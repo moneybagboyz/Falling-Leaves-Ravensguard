@@ -119,15 +119,12 @@ public sealed class HeroPartySave
     [Key(23)] public ushort[] Traded { get; set; } = [];
     [Key(24)] public int LastWalkVisitDay { get; set; }
     [Key(25)] public long LastSeq { get; set; }
-    /// <summary>P8-HR-1: the run's hero id; 0 (or absent, in an older save) is Person 0, <see cref="EconomyState.HeroOwner"/>.</summary>
-    [Key(26)] public ulong HeroId { get; set; }
 
     public static HeroPartySave Capture(HeroParty p)
     {
         var c = p.Carried; var notes = p.Notebook.Notes.ToArray();
         return new HeroPartySave
         {
-            HeroId = p.Hero == EconomyState.HeroOwner ? 0 : p.Hero.Value,
             EquipItem = [.. c.Equip.Keys.Select(k => k.Value)], EquipSlot = [.. c.Equip.Values.Select(v => (byte)v)],
             StackGood = [.. c.GoodIn.Keys], StackIn = [.. c.GoodIn.Values.Select(v => v.Value)], QuickBar = [.. c.QuickBar.Select(q => q.Value)],
             NoteBook = [.. notes.Select(n => n.Book)], NoteGood = [.. notes.Select(n => n.Good)], NoteAsk = [.. notes.Select(n => n.AskMicro)], NoteBid = [.. notes.Select(n => n.BidMicro)],
@@ -140,12 +137,13 @@ public sealed class HeroPartySave
         };
     }
 
-    public HeroParty Restore()
+    /// <summary>The party of the save; <paramref name="heroId"/> is the run's hero id from the optional <see cref="HeroIdSave"/> section (0: Person 0, <see cref="EconomyState.HeroOwner"/>).</summary>
+    public HeroParty Restore(ulong heroId = 0)
     {
         if (EquipItem.Length != EquipSlot.Length || StackGood.Length != StackIn.Length || QuickBar.Length > 8 || NoteBook.Length != NoteGood.Length || NoteBook.Length != NoteDay.Length
             || KnownId.Length != KnownTrust.Length || WorkedJob.Length != WorkedSec.Length || AttrMilli.Length > 5)
             throw new Save.SaveException("Corrupt 'party' section in save.");
-        var p = new HeroParty(HeroId == 0 ? EconomyState.HeroOwner : new EntityId(HeroId));
+        var p = new HeroParty(heroId == 0 ? EconomyState.HeroOwner : new EntityId(heroId));
         for (int i = 0; i < EquipItem.Length; i++) p.Carried.Equip[new EntityId(EquipItem[i])] = (EquipSlot)EquipSlot[i];
         for (int i = 0; i < StackGood.Length; i++) p.Carried.GoodIn[StackGood[i]] = new EntityId(StackIn[i]);
         for (int i = 0; i < QuickBar.Length; i++) p.Carried.QuickBar[i] = new EntityId(QuickBar[i]);
@@ -160,6 +158,18 @@ public sealed class HeroPartySave
         p.LastWalkVisitDay = LastWalkVisitDay; p.LastSeq = LastSeq;
         return p;
     }
+}
+
+/// <summary>
+/// P8-HR-1: the optional <c>hero.id</c> section, written only when the run's hero is not the default Person 0 (a run begun after a legend): the hero's id. A run with the default id writes no section, so its
+/// bytes are what they always were, and a save without the section reads as Person 0. No version bump.
+/// </summary>
+[MessagePackObject]
+public sealed class HeroIdSave
+{
+    public const string SectionName = Save.Phase8Saves.HeroIdSection;
+    [Key(0)] public ulong Id { get; set; }
+    public static HeroIdSave? Capture(HeroParty? p) => p == null || p.Hero == EconomyState.HeroOwner ? null : new HeroIdSave { Id = p.Hero.Value };
 }
 
 [MessagePackObject]

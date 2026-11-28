@@ -163,7 +163,7 @@ public class EndingTests(ITestOutputHelper output)
         Assert.True(again.Sections[EndingSave.SectionName].Span.SequenceEqual(file.Sections[EndingSave.SectionName].Span));
         Assert.True(again.Sections[WorldSave.HeroSection].Span.SequenceEqual(file.Sections[WorldSave.HeroSection].Span));
         Assert.Null(EndingDesk.Take(w.State, "dynasty", w.Sec));                              // final: no second ending
-        Assert.Equal([EndingSave.SectionName], Phase8Saves.SectionNames);                      // the registry's one section is the one P8-0A named
+        Assert.Equal([EndingSave.SectionName, HeroIdSave.SectionName], Phase8Saves.SectionNames);   // the registry: the ending section P8-0A named, and P8-HR-1's hero id
     }
 
     [Fact]
@@ -380,12 +380,13 @@ public class EndingTests(ITestOutputHelper output)
     {
         var party = new HeroParty();
         Assert.Equal(EconomyState.HeroOwner, party.Hero); Assert.Equal(EconomyState.HeroOwner, party.Carried.Owner);
-        Assert.Equal(0UL, HeroPartySave.Capture(party).HeroId);                                                    // a default run writes the same key it always wrote (0: absent)
-        Assert.Equal(EconomyState.HeroOwner, new HeroPartySave().Restore().Hero);                                  // an older save has no key
+        Assert.Null(HeroIdSave.Capture(party));                                                                    // a default run writes no section: its bytes are what they always were (the golden trails stand)
+        Assert.Equal(EconomyState.HeroOwner, new HeroPartySave().Restore().Hero);                                  // a save without the section reads as Person 0
         var other = new HeroParty(EntityId.Make(IdKind.Person, 9_001));
-        var saved = HeroPartySave.Capture(other);
-        Assert.Equal(other.Hero.Value, saved.HeroId);
-        var again = MessagePack.MessagePackSerializer.Deserialize<HeroPartySave>(MessagePack.MessagePackSerializer.Serialize(saved)).Restore();
+        var saved = HeroIdSave.Capture(other)!;
+        Assert.Equal(other.Hero.Value, saved.Id);
+        var back = MessagePack.MessagePackSerializer.Deserialize<HeroIdSave>(MessagePack.MessagePackSerializer.Serialize(saved));
+        var again = HeroPartySave.Capture(other).Restore(back.Id);
         Assert.Equal(other.Hero, again.Hero); Assert.Equal(other.Hero, again.Carried.Owner);
         Assert.Equal(0UL, EconomyState.HeroOwner.Value);                                                           // the default equals None: why the constant stayed the default, not "nobody"
     }
