@@ -19,6 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- P8-AU-1: the audio engine is plain C# with no Godot types, so the tests compile it straight from the Game folder -->
+    <Compile Include="..\..\src\Ravensguard.Game\Audio\Engine\*.cs" Link="AudioEngine\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Ravensguard.Sim\Ravensguard.Sim.csproj" />
     <ProjectReference Include="..\..\src\Ravensguard.Content\Ravensguard.Content.csproj" />
     <ProjectReference Include="..\..\tools\Ravensguard.WorldTool\Ravensguard.WorldTool.csproj" />

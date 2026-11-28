@@ -1,5 +1,4 @@
-// Placeholder audio hooks (feedback-flavour-log 4.6): the named sounds a fight event plays and the caption of each. No files ship in Phase 4 (the file field stays empty
-// until Phase 8); the captions work now. Of several rows that match, the highest priority wins; a silent row is a choice, not an omission (test FL-11).
+// Placeholder audio hooks (feedback-flavour-log 4.6): the named sounds a fight event plays and the caption of each. No files ship yet (the files field stays empty: P8-AU-1 plays a generated tone; P8-AU-2 fills it, 1 to 6 variants a row, bus 'interface' for UI sounds); the captions work now. Of several rows that match, the highest priority wins; a silent row is a choice, not an omission (test FL-11).
 [
   {"type":"audio_event","id":"combat.hit.flesh","events":["hit"],"armour":["none","cloth","padded","leather"],"caption":"fl_cap_blow","priority":10},
   {"type":"audio_event","id":"combat.hit.metal","events":["hit","stopped"],"armour":["mail","plate","scale","helm"],"caption":"fl_cap_clash","priority":12},
@@ -18,7 +17,7 @@
   {"type":"audio_event","id":"combat.hooves","events":["charge","trampled","jumped"],"caption":"mt_cap_hooves","priority":14},
   {"type":"audio_event","id":"combat.fall","events":["fell"],"caption":"mt_cap_fall","priority":12},
   {"type":"audio_event","id":"combat.lance.break","events":["shattered"],"caption":"fl_cap_break","priority":14},
-  {"type":"audio_event","id":"combat.horn","events":["rally"],"caption":"fl_cap_horn","priority":12},
+  {"type":"audio_event","id":"combat.horn","events":["rally"],"caption":"fl_cap_horn","priority":12,"bed_exempt":true},
   {"type":"audio_event","id":"combat.rout.cry","events":["rout","fled","surrender"],"caption":"fl_cap_rout","priority":12},
   {"type":"audio_event","id":"combat.cloth","events":["wake","treat"],"priority":2},
   {"type":"audio_event","id":"combat.monster.grasp","events":["seized","frightened"],"caption":"lm_cap_grasp","priority":17},

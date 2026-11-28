@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Ravensguard.Content;
+using Ravensguard.Game.Audio;
 using Ravensguard.Game.Inputs;
 using Ravensguard.Game.UI;
 using Ravensguard.Sim.Combat;
@@ -253,6 +254,29 @@ public partial class FightView : Node2D
 
     public override void _ExitTree() { ActiveContexts.Exit(InputContext.CombatStance); }
 
+    /// <summary>P8-AU-1: hands the audio engine this frame's picture (snapshots only: who is in contact and where, the listener, the walls); the audio side never writes back.</summary>
+    void FeedAudio()
+    {
+        if (AudioHost.Instance == null) { if (GetTree()?.Root is { } root) AudioHost.Install(root, W.Content.Db); else return; }
+        var list = new List<Ravensguard.Game.Audio.Engine.Combatant>(W.Fighters.Count);
+        var riders = W.Mounts?.Pairs.Where(m => m.Mounted).Select(m => m.Rider).ToHashSet() ?? [];
+        bool heroContact = false, hostile = false;
+        var hf = HeroF;
+        foreach (var f in W.Fighters)
+        {
+            if (!f.Active) continue;
+            bool engaged = f.Act is FAct.Windup or FAct.Strike or FAct.Recover or FAct.Block or FAct.Dodge or FAct.Stagger;
+            list.Add(new(f.X, f.Y, engaged, riders.Contains(f.Id)));
+            if (hf != null && f.Team != hf.Team) { hostile = true; if (engaged && hf.Active && f.Act != FAct.Stagger) heroContact = true; }
+        }
+        var hero = hf == null ? new Ravensguard.Game.Audio.Engine.Listener((long)(_cam.X * 1000), (long)(_cam.Y * 1000), 0) : new(hf.X, hf.Y, 0);
+        var cam = new Ravensguard.Game.Audio.Engine.Listener((long)(_cam.X * 1000), (long)(_cam.Y * 1000), 0);
+        var zb = (Ravensguard.Game.Audio.Engine.ZoomBand)(int)_band;
+        var walls = W.Walls;
+        AudioHost.Feed(Ravensguard.Game.Audio.Engine.Listener.Pick(zb, cam, hero), list, hostile, false, heroContact,
+            walls == null ? null : new Ravensguard.Game.Audio.Engine.GridOcclusion((cx, cy, _) => walls.BlocksMove(cx * 1000 + 500, cy * 1000 + 500)));
+    }
+
     // ------------------------------------------------------------------ the frame
 
     public override void _Process(double delta)
@@ -271,6 +295,7 @@ public partial class FightView : Node2D
         else if (_crowd != null && W.Tick != _pubTick) { _pubTick = W.Tick; PublishCrowd(); _alpha = 1f; }   // the live tick steps the fight (a battle in the street view): a new picture each tick
         Consume();
         Feedback.Poll(); Feedback.Update(delta);
+        FeedAudio();
         CheckEnd();
         for (int i = _callouts.Count - 1; i >= 0; i--) { var c = _callouts[i]; c.Age += delta; if (c.Age > 1.4) _callouts.RemoveAt(i); else _callouts[i] = c; }
         _cam = _cam.Lerp(Centre(), (float)Math.Min(1, delta * 4));

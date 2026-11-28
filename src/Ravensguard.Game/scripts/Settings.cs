@@ -19,6 +19,10 @@ public static class Settings
     /// <summary>The auto-dress stop-gap: the hero binds his bleeding wounds when a fight ends (until the Phase 5 treatment screen).</summary>
     public static int LogTextSize { get; set; } = 1;
     public static string LogFilter { get; set; } = "";
+    /// <summary>P8-AU-1: the five audio buses (master, music, ambience, effects, interface): volume 0 to 100 and mute, section "audio".</summary>
+    public static readonly int[] AudioVolume = [100, 100, 100, 100, 100];
+    public static readonly bool[] AudioMute = new bool[5];
+    public static readonly string[] AudioBusKeys = ["master", "music", "ambience", "effects", "interface"];
     /// <summary>What this profile has been taught and the hint setting (onboarding spec 3.1): kept in the profile's settings file, not in a world save, so a new world does not re-teach what the player knows.</summary>
     public static Ravensguard.Sim.Onboarding.HintProfile Hints { get; set; } = new();
 
@@ -33,6 +37,11 @@ public static class Settings
         Captions = ReadBool(cfg, "accessibility", "captions", false);
         ReduceBlood = ReadBool(cfg, "accessibility", "reduce_blood", false);
         LogTextSize = Mathf.Clamp(ReadInt(cfg, "accessibility", "log_text_size", 1), 1, 3);
+        for (int i = 0; i < AudioVolume.Length; i++)
+        {
+            AudioVolume[i] = Mathf.Clamp(ReadInt(cfg, "audio", AudioBusKeys[i] + "_volume", 100), 0, 100);
+            AudioMute[i] = ReadBool(cfg, "audio", AudioBusKeys[i] + "_mute", false);
+        }
         var lf = cfg.GetValue("combat", "log_filter", "");
         LogFilter = lf.VariantType == Variant.Type.String ? lf.AsString() : "";
         var h = cfg.GetValue("hints", "profile", "");
@@ -62,6 +71,11 @@ public static class Settings
         cfg.SetValue("accessibility", "captions", Captions);
         cfg.SetValue("accessibility", "reduce_blood", ReduceBlood);
         cfg.SetValue("accessibility", "log_text_size", LogTextSize);
+        for (int i = 0; i < AudioVolume.Length; i++)
+        {
+            cfg.SetValue("audio", AudioBusKeys[i] + "_volume", AudioVolume[i]);
+            cfg.SetValue("audio", AudioBusKeys[i] + "_mute", AudioMute[i]);
+        }
         cfg.SetValue("combat", "log_filter", LogFilter);
         cfg.SetValue("hints", "profile", Hints.ToJson());
         var err = cfg.Save(Path);

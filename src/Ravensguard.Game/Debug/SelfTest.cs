@@ -109,6 +109,7 @@ public static class SelfTest
 
         Tools.BlueprintEditor.EditorSelfTest.Run(Check);
         World.Combat.CrowdSelfTest.Run(Check); // P7-BB-E: BB-3 camera independence, BB-18 art coverage
+        Audio.AudioSelfTest.Run(Check); // P8-AU-1: the audio engine
 
         RoomChecks(); // P5-A3
 
