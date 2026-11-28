@@ -578,7 +578,7 @@ public static partial class WorldSave
             ContinentSt = w.ContinentState == null ? null : ContinentSave.Capture(w.ContinentState),                                // the abstract continent and its caravans (resume-drift fix 1: it was never written)
             Regions = view?.CaptureResident(), PagedRegions = view != null ? view.Paged : new SortedDictionary<int, byte[]>(w.RegionSections.ToDictionary(kv => kv.Key, kv => kv.Value)),
             Tables = (w.Content != null ? IdTables.Of(w.Content).Tables : w.IdTables ?? (w.Economy != null ? IdTables.OfGoods(w.Economy.Goods) : new IdTables())).ToSave(),
-            Hero = w.Hero?.ToSave(), Economy = rides.Economy, Abstract = w.Abstract == null ? null : AbstractSave.Capture(w.Abstract, w.Population), Farming = w.Farming == null ? null : FarmingSave.Capture(w.Farming), Codex = codex == null ? null : new CodexSave { Unlocked = codex.Unlocked.ToArray() },
+            Hero = w.Hero?.ToSave(), Economy = rides.Economy, Abstract = w.Abstract == null ? null : AbstractSave.Capture(w.Abstract, w.Population), Farming = w.Farming == null ? null : FarmingSave.Capture(w.Farming), Codex = codex == null ? null : CodexSave.From(codex),
             Live = live == null ? null : new LiveSave
             {
                 WorldXRaw = live.WorldXRaw, WorldYRaw = live.WorldYRaw, Z = live.Z, Facing = (byte)live.Facing, Torch = live.Torch, Explored = live.Explored.ToBytes(),
@@ -693,8 +693,7 @@ public static partial class WorldSave
         CodexProgress? codex = null;
         if (file.Sections.ContainsKey(CodexSection))
         {
-            codex = new CodexProgress();
-            foreach (var id in Decode<CodexSave>(file, CodexSection, compressed: false).Unlocked) codex.Unlocked.Add(id);
+            codex = Decode<CodexSave>(file, CodexSection, compressed: false).ToProgress();
         }
         LiveResume? resume = null;
         if (file.Sections.ContainsKey(LiveSection))

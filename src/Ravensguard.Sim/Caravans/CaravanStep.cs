@@ -33,6 +33,10 @@ public sealed partial class ContinentTrade
                 case CaravanState.Inbound:
                     Move(ctx, st, c, endSec, time);
                     break;
+                case CaravanState.AtGate when c.SeaHarbour != 0:                              // P8-LW-5b: at a quay a ship calls (ContinentTrade.Sea.cs)
+                    SeaGateHour(ctx, st, c, endSec, time);
+                    Rest(c, endSec);
+                    break;
                 case CaravanState.AtGate:
                     if (endSec >= c.WaitUntilSec) { if (OwnerOf(c) is { } own) own.Arrive(ctx, this, c, time); else GateTrade(ctx, st, c, time); }
                     Rest(c, endSec);
@@ -65,7 +69,7 @@ public sealed partial class ContinentTrade
         }
         if (to >= limit)
         {
-            if (out_) { c.State = CaravanState.AtGate; c.Region = c.Neighbour; c.WaitUntilSec = endSec + 3 * 3600L; }
+            if (out_) { c.State = CaravanState.AtGate; c.Region = c.SeaHarbour != 0 ? c.Home : c.Neighbour; c.WaitUntilSec = endSec + 3 * 3600L; }
             else Settle(ctx, st, c, time);
         }
     }
@@ -199,7 +203,7 @@ public sealed partial class ContinentTrade
         long left = led.Balance(c.Account).Mites;
         if (left > 0) { led.Transfer(c.Account, hoard, new Coin(left), TransferReason.Hoard); LootMites += left; }
         c.Crew = []; c.Guards = 0;
-        c.State = CaravanState.Lost; c.LostDay = (int)time.TotalDays; c.Region = c.Home;
+        c.State = CaravanState.Lost; c.LostDay = (int)time.TotalDays; c.Region = c.Home; c.SeaHarbour = 0;
         CaravansLost++;
         if (OwnerOf(c) is { } own) own.Lost(ctx, this, c, time);                            // P7-IN4: the works writes the trip off
         ctx.Outbox.Chronicle(time, "caravan_lost", [c.Id], [Why.Of(CauseKind.Raid, "ch_why_caravan_lost", ChronParam.Place("place", _ew.World.Population.Region.Settlements[c.Settlement].Id))], ("caravan", c.Id.ToString()), ("settlement", _ew.World.Population.Region.Settlements[c.Settlement].Name));
@@ -217,7 +221,7 @@ public sealed partial class ContinentTrade
     /// <summary>The caravan is home with its trip done: back to idle, the guards released.</summary>
     public void EndTrip(Caravan c)
     {
-        c.State = CaravanState.Idle; c.Region = c.Home; c.Dist = 0; c.PrevDist = 0; c.Trips++; TripsDone++;
+        c.State = CaravanState.Idle; c.Region = c.Home; c.Dist = 0; c.PrevDist = 0; c.Trips++; TripsDone++; c.SeaHarbour = 0;
         c.GuardsRelease(_ew.World.People);
     }
 
@@ -327,7 +331,7 @@ public sealed partial class ContinentTrade
             }
             c.ProfitTotalMites += back - c.FloatMites - c.PurchaseMites;
         }
-        c.State = CaravanState.Idle; c.Region = c.Home; c.Dist = 0; c.PrevDist = 0; c.Trips++; TripsDone++;
+        c.State = CaravanState.Idle; c.Region = c.Home; c.Dist = 0; c.PrevDist = 0; c.Trips++; TripsDone++; c.SeaHarbour = 0;
         c.GuardsRelease(pt);
     }
 }

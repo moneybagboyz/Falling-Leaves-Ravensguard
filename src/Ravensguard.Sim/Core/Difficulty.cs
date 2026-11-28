@@ -13,10 +13,14 @@ public sealed record Difficulty
     public static readonly int[] BanditChoices = [100, 50, 150, 200];
     public static readonly int[] PaceChoices = [1, 2, 3, 4];
     public static readonly int[] IndustryOutputChoices = [100, 200, 300, 400, 500];
+    /// <summary>P8-AX-1 (accessibility 3.2): the hero's parry window in permille of the calibrated one: 1,000 (normal), 1,500 or 2,000.</summary>
+    public static readonly int[] ParryAssistChoices = [1000, 1500, 2000];
     /// <summary>The six values every save has held since Phase 4: the minimum an array must have to be read at all (a shorter one reads as the default).</summary>
     public const int ValueCount = 6;
     /// <summary>P7-0A: with the seventh value (<see cref="IndustryOutputPct"/>).</summary>
     public const int ValueCountP7 = 7;
+    /// <summary>P8-AX-1: with the eighth value (<see cref="ParryAssistPm"/>); a seven-value array reads as 1,000.</summary>
+    public const int ValueCountP8 = 8;
 
     /// <summary>Bleed rate at a wound's creation and the infection chance per day, percent of the calibrated value.</summary>
     public int WoundLethalityPct { get; init; } = 100;
@@ -29,6 +33,11 @@ public sealed record Difficulty
     public int AgingPace { get; init; } = 1;
     /// <summary>P7-0A (overview 8.1): industry output, 100 to 500 percent in steps of 100 (the shortfall of a hand-built works against the sheets). Read by the industry stage runtime (P7-IN1).</summary>
     public int IndustryOutputPct { get; init; } = 100;
+    /// <summary>P8-AX-1 (accessibility 3.2): the hero's parry and block timing windows in permille (1,000, 1,500 or 2,000); scales the hero's parry window in the fight only, never an NPC's. The window is <c>ticks x pm / 1000</c> rounded up (<see cref="ParryWindowTicks"/>).</summary>
+    public int ParryAssistPm { get; init; } = 1000;
+
+    /// <summary>The parry window in sim ticks at an assist: <c>baseTicks x pm / 1000</c>, rounded up (accessibility 3.5).</summary>
+    public static int ParryWindowTicks(int baseTicks, int assistPm) => (int)(((long)baseTicks * Math.Max(1000, assistPm) + 999) / 1000);
 
     public static readonly Difficulty Default = new();
     public bool IsDefault => this == Default;
@@ -44,8 +53,13 @@ public sealed record Difficulty
     /// <summary>Case fatality percent after the slider (Rare x0.5, Frequent x1.5), capped at 90.</summary>
     public int PlagueFatalityPct(int basePct) => Math.Min(90, basePct * (Plague == PlagueSeverity.Rare ? 50 : Plague == PlagueSeverity.Frequent ? 150 : 100) / 100);
 
-    /// <summary>The visible values in a fixed order (wound index, bandit index, economy, plague, ironman, pace, then the industry output index only when it is not the default 100, so a world that never touched it keeps its bytes) for saves and the library.</summary>
-    public int[] ToArray() => [Array.IndexOf(WoundChoices, WoundLethalityPct), Array.IndexOf(BanditChoices, BanditPct), (int)Economy, (int)Plague, Ironman ? 1 : 0, AgingPace, .. IndustryOutputPct == 100 ? Array.Empty<int>() : new[] { Array.IndexOf(IndustryOutputChoices, IndustryOutputPct) }];
+    /// <summary>The visible values in a fixed order (wound index, bandit index, economy, plague, ironman, pace, then the industry output index only when it is not the default 100, then the parry assist index only when it is not 1,000 (which forces the seventh), so a world that never touched them keeps its bytes) for saves and the library.</summary>
+    public int[] ToArray()
+    {
+        int[] six = [Array.IndexOf(WoundChoices, WoundLethalityPct), Array.IndexOf(BanditChoices, BanditPct), (int)Economy, (int)Plague, Ironman ? 1 : 0, AgingPace];
+        if (ParryAssistPm != 1000) return [.. six, Math.Max(0, Array.IndexOf(IndustryOutputChoices, IndustryOutputPct)), Math.Max(0, Array.IndexOf(ParryAssistChoices, ParryAssistPm))];
+        return IndustryOutputPct == 100 ? six : [.. six, Array.IndexOf(IndustryOutputChoices, IndustryOutputPct)];
+    }
 
     public static Difficulty FromArray(int[]? v)
     {
@@ -55,6 +69,7 @@ public sealed record Difficulty
             WoundLethalityPct = WoundChoices[Math.Clamp(v[0], 0, WoundChoices.Length - 1)], BanditPct = BanditChoices[Math.Clamp(v[1], 0, BanditChoices.Length - 1)],
             Economy = (EconomyHarshness)Math.Clamp(v[2], 0, 2), Plague = (PlagueSeverity)Math.Clamp(v[3], 0, 3), Ironman = v[4] != 0, AgingPace = Math.Clamp(v[5], 1, 4),
             IndustryOutputPct = v.Length > ValueCount ? IndustryOutputChoices[Math.Clamp(v[6], 0, IndustryOutputChoices.Length - 1)] : 100,      // a six-value array (every save before Phase 7) reads as 100
+            ParryAssistPm = v.Length > ValueCountP7 ? ParryAssistChoices[Math.Clamp(v[7], 0, ParryAssistChoices.Length - 1)] : 1000,           // a seven-value array (every save before P8-AX-1) reads as 1,000
         };
     }
 

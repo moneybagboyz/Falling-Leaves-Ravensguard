@@ -44,7 +44,8 @@ public static class PixelTheme
 
     public static Theme Build()
     {
-        var t = new Theme { DefaultFontSize = 16 };
+        int step = Settings.Data.TextSize;
+        var t = new Theme { DefaultFontSize = Ravensguard.Sim.Access.DisplayMath.FontSize(step) };       // P8-AX-1: the text size step (normal 16, large 20, largest 24)
         if (ResourceLoader.Exists(FontPath) && ResourceLoader.Load<Font>(FontPath) is FontFile ff)
         {
             ff.Antialiasing = TextServer.FontAntialiasing.None;
@@ -115,7 +116,7 @@ public static class PixelTheme
         t.AddType("TitleLabel");
         t.SetTypeVariation("TitleLabel", "Label");
         t.SetColor("font_color", "TitleLabel", Gold);
-        t.SetFontSize("font_size", "TitleLabel", 32);
+        t.SetFontSize("font_size", "TitleLabel", Ravensguard.Sim.Access.DisplayMath.TitleSize(step));
         t.AddType("GoodLabel");
         t.SetTypeVariation("GoodLabel", "Label");
         t.SetColor("font_color", "GoodLabel", new Color("8fc46a"));

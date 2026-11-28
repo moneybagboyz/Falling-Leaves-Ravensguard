@@ -1,98 +1,147 @@
+using System.Collections.Generic;
 using Godot;
+using Ravensguard.Sim.Access;
 
 namespace Ravensguard.Game;
 
-/// <summary>Display and accessibility settings, stored in user://settings.cfg.</summary>
+/// <summary>
+/// The profile's settings, stored in user://settings.cfg and never in a save (accessibility 3.1; the parry assist is the one run setting and lives in the header's difficulty array). The values are one
+/// <see cref="PlayerSettings"/> (plain, tested in the sim project); this class is the file, the engine side of applying them (window, scale, frame cap, text size) and the old property names the rest of
+/// the game reads. A change applies at once through <see cref="Changed"/> except the window mode and size, which wait for Apply (<see cref="ApplyWindow"/>) and its 15 s revert.
+/// </summary>
 public static class Settings
 {
     public const string Path = "user://settings.cfg";
-    /// <summary>0 = Auto (the largest whole scale at which a 960x540 layout still fits the window), otherwise 1..3.</summary>
-    public static int UiScale { get; set; } = 0;
-    // The three accessibility toggles below have no readers yet. Effects code MUST go through the
-    // Accessibility facade (never read these or ignore them) so the toggles work from day one.
-    public static bool ScreenShake { get; set; } = true;
-    public static bool Flashes { get; set; } = true;
-    public static bool SlowMotion { get; set; } = true;
-    // P4-D combat feel (feedback-flavour-log 4.7): captions for important sounds, reduced blood, the combat log's text size (1x to 3x) and its filters
-    public static bool Captions { get; set; } = false;
-    public static bool ReduceBlood { get; set; } = false;
-    /// <summary>The auto-dress stop-gap: the hero binds his bleeding wounds when a fight ends (until the Phase 5 treatment screen).</summary>
-    public static int LogTextSize { get; set; } = 1;
-    public static string LogFilter { get; set; } = "";
+    public static PlayerSettings Data { get; set; } = new();
+
+    /// <summary>Raised after any value changes (the theme, the facades and the open screens refresh from it).</summary>
+    public static event System.Action? Changed;
+
     /// <summary>What this profile has been taught and the hint setting (onboarding spec 3.1): kept in the profile's settings file, not in a world save, so a new world does not re-teach what the player knows.</summary>
     public static Ravensguard.Sim.Onboarding.HintProfile Hints { get; set; } = new();
+
+    // ---- the old names (Phase 4 and 7 code reads these) over the one record
+    /// <summary>0 = Auto (the whole-number fit, or the exact fit with smooth scaling), otherwise 1..3.</summary>
+    public static int UiScale { get => Data.UiScale; set => Data.UiScale = Mathf.Clamp(value, 0, 3); }
+    public static bool ScreenShake { get => Data.Shake != ShakeLevel.Off; set => Data.Shake = value ? ShakeLevel.On : ShakeLevel.Off; }
+    public static bool Flashes { get => Data.Flashes; set => Data.Flashes = value; }
+    public static bool SlowMotion { get => Data.SlowMotion; set => Data.SlowMotion = value; }
+    public static bool Captions { get => Data.Captions != CaptionMode.Off; set => Data.Captions = value ? (Data.Captions == CaptionMode.Off ? CaptionMode.Important : Data.Captions) : CaptionMode.Off; }
+    public static bool ReduceBlood { get => Data.ReduceBlood; set => Data.ReduceBlood = value; }
+    public static int LogTextSize { get => Data.LogTextSize; set => Data.LogTextSize = Mathf.Clamp(value, 1, 3); }
+    public static string LogFilter { get => Data.LogFilter; set => Data.LogFilter = value ?? ""; }
+    public static bool NameplatesAlways => Data.NameplatesAlways;
+    public static bool PauseOnAnyInterrupt => Data.PauseOnAnyInterrupt;
+
+    /// <summary>Tells every listener a value changed: call after setting a field of <see cref="Data"/>.</summary>
+    public static void Raise() => Changed?.Invoke();
 
     public static void Load()
     {
         var cfg = new ConfigFile();
-        if (cfg.Load(Path) != Error.Ok) return;
-        UiScale = Mathf.Clamp(ReadInt(cfg, "display", "ui_scale", 0), 0, 3);
-        ScreenShake = ReadBool(cfg, "accessibility", "screen_shake", true);
-        Flashes = ReadBool(cfg, "accessibility", "flashes", true);
-        SlowMotion = ReadBool(cfg, "accessibility", "slow_motion", true);
-        Captions = ReadBool(cfg, "accessibility", "captions", false);
-        ReduceBlood = ReadBool(cfg, "accessibility", "reduce_blood", false);
-        LogTextSize = Mathf.Clamp(ReadInt(cfg, "accessibility", "log_text_size", 1), 1, 3);
-        var lf = cfg.GetValue("combat", "log_filter", "");
-        LogFilter = lf.VariantType == Variant.Type.String ? lf.AsString() : "";
+        var pairs = new Dictionary<string, string>(System.StringComparer.Ordinal);
+        if (cfg.Load(Path) == Error.Ok)
+        {
+            foreach (var section in cfg.GetSections())
+                foreach (var key in cfg.GetSectionKeys(section))
+                {
+                    var v = cfg.GetValue(section, key);
+                    pairs[section + "/" + key] = v.VariantType switch { Variant.Type.Bool => v.AsBool() ? "true" : "false", Variant.Type.Int => v.AsInt64().ToString(System.Globalization.CultureInfo.InvariantCulture), Variant.Type.String => v.AsString(), _ => "" };
+                }
+        }
+        Data = PlayerSettings.FromPairs(pairs);
         var h = cfg.GetValue("hints", "profile", "");
         Hints = Ravensguard.Sim.Onboarding.HintProfile.FromJson(h.VariantType == Variant.Type.String ? h.AsString() : "");
-    }
-
-    // Type-checked reads: a hand-edited or corrupt file falls back to the default instead of throwing InvalidCastException.
-    static bool ReadBool(ConfigFile cfg, string section, string key, bool def)
-    {
-        var v = cfg.GetValue(section, key, def);
-        return v.VariantType == Variant.Type.Bool ? v.AsBool() : def;
-    }
-
-    static int ReadInt(ConfigFile cfg, string section, string key, int def)
-    {
-        var v = cfg.GetValue(section, key, def);
-        return v.VariantType == Variant.Type.Int ? (int)v.AsInt64() : def;
+        Changed?.Invoke();
     }
 
     public static void Save()
     {
         var cfg = new ConfigFile();
-        cfg.SetValue("display", "ui_scale", UiScale);
-        cfg.SetValue("accessibility", "screen_shake", ScreenShake);
-        cfg.SetValue("accessibility", "flashes", Flashes);
-        cfg.SetValue("accessibility", "slow_motion", SlowMotion);
-        cfg.SetValue("accessibility", "captions", Captions);
-        cfg.SetValue("accessibility", "reduce_blood", ReduceBlood);
-        cfg.SetValue("accessibility", "log_text_size", LogTextSize);
-        cfg.SetValue("combat", "log_filter", LogFilter);
+        foreach (var (key, value) in Data.ToPairs())
+        {
+            int slash = key.IndexOf('/');
+            string section = key[..slash], name = key[(slash + 1)..];
+            if (value == "true" || value == "false") cfg.SetValue(section, name, value == "true");
+            else if (int.TryParse(value, out var n)) cfg.SetValue(section, name, n);
+            else cfg.SetValue(section, name, value);
+        }
         cfg.SetValue("hints", "profile", Hints.ToJson());
         var err = cfg.Save(Path);
         if (err != Error.Ok) GD.PushWarning($"Could not save {Path}: {err}");
     }
 
-    /// <summary>Integer UI scale only: Auto = clamp(min(height / 540, width / 960), 1, 3), or a fixed 1x/2x/3x.</summary>
-    public static int EffectiveScale(Window window) =>
-        UiScale > 0 ? UiScale : AutoScale(window.Size.X, window.Size.Y);
+    /// <summary>Applies a change at once: saves it, refreshes the facades and the open screens, and re-applies what the engine holds (scale, frame cap, text size).</summary>
+    public static void Commit(Window? window = null)
+    {
+        Save();
+        if (window != null) ApplyLive(window);
+        Changed?.Invoke();
+    }
 
-    public static int AutoScale(int width, int height) => System.Math.Clamp(System.Math.Min(height / 540, width / 960), 1, 3);
+    // ---- scale
 
-    public static void ApplyScale(Window window) => window.ContentScaleFactor = EffectiveScale(window);
+    /// <summary>The whole-number fit (kept for the self test and the old callers): the largest whole factor at which 960 x 540 fits.</summary>
+    public static int AutoScale(int width, int height) => DisplayMath.WholeScale(width, height);
+
+    /// <summary>The UI scale as the engine takes it: a whole 1 to 3, or with smooth scaling on Auto the exact fit (1.0 to 4.0).</summary>
+    public static float EffectiveScaleF(Window window) => DisplayMath.ScaleMilli(window.Size.X, window.Size.Y, Data.UiScale, Data.SmoothScaling) / 1000f;
+
+    public static int EffectiveScale(Window window) => Mathf.Max(1, Mathf.RoundToInt(EffectiveScaleF(window)));
+
+    public static void ApplyScale(Window window) => window.ContentScaleFactor = EffectiveScaleF(window);
+
+    // ---- the engine side
+
+    /// <summary>What applies at once: scale, frame cap, vsync, the text size (the router rebuilds its theme from <see cref="Changed"/>).</summary>
+    public static void ApplyLive(Window window)
+    {
+        ApplyScale(window);
+        Engine.MaxFps = Data.FrameCap;
+        if (DisplayServer.GetName() != "headless") DisplayServer.WindowSetVsyncMode(Data.VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+        Audio.AudioMix.Apply();
+    }
+
+    /// <summary>Applies the window mode and size (the settings screen asks first and reverts after 15 s unless kept). Any size works: the scale follows it.</summary>
+    public static void ApplyWindow(Window window)
+    {
+        if (DisplayServer.GetName() == "headless") return;
+        switch (Data.WindowMode)
+        {
+            case WindowMode.Fullscreen: window.Mode = Window.ModeEnum.ExclusiveFullscreen; break;
+            case WindowMode.Borderless: window.Mode = Window.ModeEnum.Windowed; window.Borderless = true; window.Size = DisplayServer.ScreenGetSize(window.CurrentScreen); window.Position = DisplayServer.ScreenGetPosition(window.CurrentScreen); break;
+            default:
+                window.Mode = Window.ModeEnum.Windowed; window.Borderless = false;
+                if (Data.ResolutionW >= 640 && Data.ResolutionH >= 360) window.Size = new Vector2I(Data.ResolutionW, Data.ResolutionH);
+                break;
+        }
+        ApplyScale(window);
+    }
+
+    /// <summary>The window values as they are now, to put back when a changed window mode is not kept.</summary>
+    public static (WindowMode Mode, int W, int H) WindowNow(Window window) =>
+        (window.Mode is Window.ModeEnum.ExclusiveFullscreen or Window.ModeEnum.Fullscreen ? WindowMode.Fullscreen : window.Borderless ? WindowMode.Borderless : WindowMode.Windowed, window.Size.X, window.Size.Y);
 }
 
 /// <summary>
-/// Read-side of the accessibility toggles. Screen shake, flashes (white flashes, strobing, hit-flash) and slow motion
-/// (hit-stop, time dilation) code must ask here before doing anything: Accessibility.ShakeScale(1f) etc.
+/// Read-side of the accessibility toggles. Screen shake, flashes (white flashes, strobing, hit-flash) and slow motion (hit-stop, time dilation) code must ask here before doing anything:
+/// Accessibility.ShakeScale(1f) etc. The numbers behind them are <see cref="MotionPolicy"/> and <see cref="CaptionRules"/> in the sim project, where the tests are.
 /// </summary>
 public static class Accessibility
 {
-    public static bool ScreenShakeEnabled => Settings.ScreenShake;
-    public static bool FlashesEnabled => Settings.Flashes;
-    public static bool SlowMotionEnabled => Settings.SlowMotion;
-    public static bool CaptionsEnabled => Settings.Captions;
-    public static bool ReduceBloodEnabled => Settings.ReduceBlood;
+    public static bool ScreenShakeEnabled => Settings.Data.Shake != ShakeLevel.Off;
+    public static bool FlashesEnabled => Settings.Data.Flashes;
+    public static bool SlowMotionEnabled => Settings.Data.SlowMotion;
+    public static bool CaptionsEnabled => Settings.Data.Captions != CaptionMode.Off;
+    public static CaptionMode CaptionMode => Settings.Data.Captions;
+    /// <summary>The caption text size step, 1 to 3.</summary>
+    public static int CaptionSize => Settings.Data.CaptionSize;
+    public static bool ReduceBloodEnabled => Settings.Data.ReduceBlood;
     /// <summary>The combat log's text size step, 1 to 3.</summary>
-    public static int LogTextSize => Settings.LogTextSize;
+    public static int LogTextSize => Settings.Data.LogTextSize;
 
-    /// <summary>Scales a shake amplitude: 0 when screen shake is off.</summary>
-    public static float ShakeScale(float amplitude) => ScreenShakeEnabled ? amplitude : 0f;
+    /// <summary>Scales a shake amplitude: 0 when screen shake is off, 40% on low.</summary>
+    public static float ShakeScale(float amplitude) => amplitude * MotionPolicy.ShakePermille(Settings.Data.Shake) / 1000f;
     /// <summary>Returns a flash intensity of 0 when flashes are off.</summary>
     public static float FlashScale(float intensity) => FlashesEnabled ? intensity : 0f;
     /// <summary>Time scale to use for dramatic slow motion: 1 (normal speed) when slow motion is off.</summary>

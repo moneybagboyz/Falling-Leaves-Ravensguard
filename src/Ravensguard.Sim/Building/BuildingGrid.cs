@@ -116,12 +116,17 @@ public sealed class BuildingGrid
         return l != null && l.InBounds(x, y) ? l.Fixture[l.Idx(x, y)] : null;
     }
 
-    public BuildingGrid Clone() => new(Id, Width, Height, Rooms, Levels.Values.Select(l => l.Clone()));
+    public BuildingGrid Clone() => new(Id, Width, Height, Rooms, Levels.Values.Select(l => l.Clone())) { WaterSide = WaterSide };
     /// <summary>P7-IN2: an open-air plan (no roof is laid over it; the industry tier plans).</summary>
     public bool OpenAir { get; init; }
+    /// <summary>P8-LW-5: the side the water lies beyond ("n", "e", "s" or "w"; null = none), kept turned with the grid; the plan detector treats the cells beyond that side as water.</summary>
+    public string? WaterSide { get; init; }
 
-    public BuildingGrid Rotate90() => new(Id, Height, Width, Rooms, Levels.Values.Select(l => l.Rotate90())) { OpenAir = OpenAir };
-    public BuildingGrid MirrorX() => new(Id, Width, Height, Rooms, Levels.Values.Select(l => l.MirrorX())) { OpenAir = OpenAir };
+    private static string? Turn(string? s) => s switch { "n" => "e", "e" => "s", "s" => "w", "w" => "n", _ => s };
+    private static string? Flip(string? s) => s switch { "e" => "w", "w" => "e", _ => s };
+
+    public BuildingGrid Rotate90() => new(Id, Height, Width, Rooms, Levels.Values.Select(l => l.Rotate90())) { OpenAir = OpenAir, WaterSide = Turn(WaterSide) };
+    public BuildingGrid MirrorX() => new(Id, Width, Height, Rooms, Levels.Values.Select(l => l.MirrorX())) { OpenAir = OpenAir, WaterSide = Flip(WaterSide) };
 
     /// <summary>Applies the mirror (if any) and then <paramref name="quarterTurns"/> clockwise rotations.</summary>
     public BuildingGrid Transform(int quarterTurns, bool mirror)

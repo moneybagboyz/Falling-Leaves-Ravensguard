@@ -153,6 +153,9 @@ public static class Sailing
 public struct SlipAcc
 {
     private long _x, _y;
+    /// <summary>The carry as saved (P8-LW-5: the hero's helm saves it so a save at sea resumes the same).</summary>
+    public readonly (long X, long Y) Carry => (_x, _y);
+    public void Load(long x, long y) { _x = x; _y = y; }
     public void Add(ShipFrame f, int leewayMmps, int windToQ24)
     {
         if (leewayMmps <= 0) return;

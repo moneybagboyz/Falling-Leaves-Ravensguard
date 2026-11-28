@@ -27,7 +27,7 @@ public static class CodexRules
     static bool IsDevContext(InputContext c) => c == InputContext.BlueprintEditor && !OS.IsDebugBuild();
 
     /// <summary>The authored rule pages (not generated from the key map): every hint's "learn more" opens one of these or a controls page.</summary>
-    public static readonly string[] RulePages = ["talk", "jobs", "weight", "hunger", "cold", "horses", "sleep", "saving", "reporting", "rumours", "trade", "inventory", "crafting", "light", "travel", "camp", "forage", "carts", "squad"];
+    public static readonly string[] RulePages = CodexBook.RulePageIds;
 
     public static List<CodexRule> FromInput()
     {

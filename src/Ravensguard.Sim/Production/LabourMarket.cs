@@ -261,7 +261,7 @@ public sealed class LabourMarket
     /// <summary>The idle a business may hire: its settlement's, and for a manor those of every settlement of the fief (the lord's labour is called from his villages).</summary>
     private List<int> PoolFor(Business b, BusinessKind kind)
     {
-        if (kind.Id != "manor") return _idle[b.Settlement];
+        if (kind.Id is not ("manor" or "harbour")) return _idle[b.Settlement];                      // P8-LW-5b: a harbour's porters come from the fief's idle, as a manor's hands do (a quay town has few idle of its own)
         _fiefPool.Clear();
         int fief = _pop.Region.Settlements[b.Settlement].FiefIndex;
         if (fief < 0) return _idle[b.Settlement];

@@ -1,4 +1,5 @@
 using Ravensguard.Art;
+using Ravensguard.Sim.Access;
 
 static string? FindRoot()
 {
@@ -22,6 +23,7 @@ if (args.Length == 0 || args[0] is "-h" or "--help")
           preview  [--out art/out/preview.png] [--set v2] [--filter id-prefix,..] [--scale 2] [--width 1500]   contact sheet (--set v2: tileset v2 only)
           scene    [--out dir] [--scale 2]             village-corner composites scene-summer.png / scene-winter.png (season recolour demo)
           rig      [--out art/out] [--out-game dir]    bake the posed paper-doll rig: rig_32x64.png + rig_index.json
+          cvd                                          colour-blind check of the faction palette and the UI state colours (CIEDE2000 under protan, deutan and tritan sight; exit 1 on failure; P8-AX-1)
           same     <dirA> <dirB>                      compare two atlas folders: PNGs by decoded pixels, other files by bytes (*.import ignored); exit 1 on any difference
           rig-preview [--out path] [--scale 3] [--outfits soldier,peasant] [--cols idle:0,walk:1,..]   contact sheet of rig outfits, 4 directions
         """);
@@ -49,6 +51,30 @@ if (args[0] == "same")
     }
     Console.WriteLine(diffs == 0 ? $"same: {fa.Length} files match" : $"{diffs} difference(s)");
     return diffs == 0 ? 0 : 1;
+}
+
+if (args[0] == "cvd")
+{
+    // accessibility 3.3: every pair of faction colours at least 20 apart in CIEDE2000 under normal sight and each dichromacy, every pair also apart by its shape marker, every state colour with an icon
+    var cols = FactionPalette.Colours; int bad = 0; double worst = 1000;
+    var worstByView = new Dictionary<Cvd, double>();
+    for (int i = 0; i < cols.Length; i++)
+        for (int j = i + 1; j < cols.Length; j++)
+            foreach (var v in ColourVision.Views)
+            {
+                double de = ColourVision.Distance(cols[i], cols[j], v);
+                worst = Math.Min(worst, de); worstByView[v] = Math.Min(worstByView.GetValueOrDefault(v, 1000), de);
+                if (de < FactionPalette.MinDeltaE) { Console.Error.WriteLine($"faction {i} and {j}: {de:0.0} under {v} (need {FactionPalette.MinDeltaE})"); bad++; }
+            }
+    for (int i = 0; i < cols.Length; i++)
+        for (int j = i + 1; j < cols.Length; j++)
+            if (FactionPalette.Shapes[i] == FactionPalette.Shapes[j]) { Console.Error.WriteLine($"faction {i} and {j} share the shape {FactionPalette.Shapes[i]}"); bad++; }
+    foreach (var s in FactionPalette.States) if (string.IsNullOrEmpty(s.Icon)) { Console.Error.WriteLine($"state colour {s.Id} has no icon"); bad++; }
+    Console.WriteLine($"cvd: {cols.Length} factions, {cols.Length * (cols.Length - 1) / 2} pairs; smallest distance {worst:0.0} (pass mark {FactionPalette.MinDeltaE}); by view: {string.Join(", ", worstByView.Select(kv => $"{kv.Key} {kv.Value:0.0}"))}");
+    foreach (var s in FactionPalette.States)
+        Console.WriteLine($"  state {s.Id,-8} #{s.Rgb:X6} icon {s.Icon,-10} against the backdrop: " + string.Join(", ", ColourVision.Views.Select(v => $"{v} {ColourVision.Distance(s.Rgb, 0x141118, v):0}")));
+    Console.WriteLine(bad == 0 ? "cvd: ok" : $"cvd: {bad} failure(s)");
+    return bad == 0 ? 0 : 1;
 }
 
 var root = FindRoot() ?? Directory.GetCurrentDirectory();

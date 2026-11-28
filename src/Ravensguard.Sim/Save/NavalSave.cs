@@ -111,12 +111,25 @@ public sealed class NavalSave
     [Key(4)] public FrameSave[] Frames { get; set; } = [];
     /// <summary>P8-LW-4: the running sea as flat (kind, key, value) triples; absent or empty reads as none.</summary>
     [Key(5)] public long[]? Trade { get; set; }
+    /// <summary>P8-LW-5: the harbours (key 6) and the counter for built ones (key 8); absent reads as none and the counter as 1,000,000.</summary>
+    [Key(6)] public HarbourRowSave[]? Harbours { get; set; }
+    /// <summary>P8-LW-5b: the ships' calls under way (key 7) and the lots riding barges (key 10); absent reads as none.</summary>
+    [Key(7)] public ShipCallSave[]? Calls { get; set; }
+    [Key(8)] public long? NextHarbour { get; set; }
+    [Key(10)] public BargeLotSave[]? BargeLots { get; set; }
+    /// <summary>P8-LW-5: the hero's helm (key 9): rudder, sail, oars, stamina and the slip carry.</summary>
+    [Key(9)] public long[]? Helm { get; set; }
 
     public static NavalSave? CaptureOrNull(NavalBook? b) => b is { IsEmpty: false } ? Capture(b) : null;
 
     public static NavalSave Capture(NavalBook b) => new()
     {
         NextRaid = b.Next,
+        Helm = b.Helm,
+        Calls = b.Calls.Count == 0 ? null : [.. b.Calls.Values.Select(ShipCallSave.Of)],
+        BargeLots = b.BargeLots.Count == 0 ? null : [.. b.BargeLots.Select(BargeLotSave.Of)],
+        Harbours = b.Harbours.Rows.Count == 0 ? null : [.. b.Harbours.Rows.Values.Select(HarbourRowSave.Of)],
+        NextHarbour = b.Harbours.NextHarbour == HarbourBook.FirstBuilt ? null : b.Harbours.NextHarbour,
         Trade = b.Trade.Count == 0 ? null : [.. b.Trade.SelectMany(kv => new long[] { kv.Key.Kind, kv.Key.Key, kv.Value })],
         Ships = [.. b.Ships.Values.Select(x => new ShipRowSave { Ship = x.Ship, State = (byte)x.State, Captor = x.Captor.Value, Entry = x.Entry, Serial = x.Serial, BurnCarry = x.BurnCarry, SailDown = x.SailDown, Bailers = x.Bailers, Burning = [.. x.Burning] })],
         Binds = [.. b.Binds.Select(x => new BindSave { A = x.A, B = x.B, Lines = x.Lines, HaulMen = x.HaulMen, HaulS = x.HaulS, Joined = x.Joined, OffLx = x.OffLx, OffLy = x.OffLy, OffHeading = x.OffHeading, Throws = x.Throws })],
@@ -133,6 +146,11 @@ public sealed class NavalSave
     public NavalBook Restore()
     {
         var b = new NavalBook { Next = NextRaid };
+        if (NextHarbour is { } nh) b.Harbours.NextHarbour = nh;
+        b.Helm = Helm;
+        if (Calls != null) foreach (var cs in Calls) { var c = cs.ToCall(); b.Calls[c.Id] = c; }
+        if (BargeLots != null) foreach (var ls in BargeLots) b.BargeLots.Add(ls.ToLot());
+        if (Harbours != null) foreach (var hs in Harbours) { var row = hs.ToRow(); b.Harbours.Rows[row.Id] = row; }
         if (Trade != null) for (int i = 0; i + 2 < Trade.Length; i += 3) b.Trade[((byte)Trade[i], (int)Trade[i + 1])] = Trade[i + 2];
         foreach (var r in Raids)
         {
@@ -153,5 +171,51 @@ public sealed class NavalSave
         foreach (var x in Binds) b.Binds.Add(new GrappleBind { A = x.A, B = x.B, Lines = x.Lines, HaulMen = x.HaulMen, HaulS = x.HaulS, Joined = x.Joined, OffLx = x.OffLx, OffLy = x.OffLy, OffHeading = x.OffHeading, Throws = x.Throws });
         foreach (var f in Frames) b.Frames[f.Id] = new ShipFrameState(f.Id, f.X, f.Y, f.Heading, f.Speed, f.TurnPerTick, f.AccX, f.AccY, f.RiderKinds, f.RiderIds, f.RiderLx, f.RiderLy, f.RiderDecks);
         return b;
+    }
+}
+
+/// <summary>P8-LW-5: one harbour of the naval book (key 6 of <see cref="NavalSave"/>): mooring points and ships, the quay's holder, the hauling carry and the warehouse's goods as (good, quantity) pairs.</summary>
+[MessagePackObject]
+public sealed class HarbourRowSave
+{
+    [Key(0)] public long Id { get; set; }
+    [Key(1)] public int Settlement { get; set; }
+    [Key(2)] public byte Source { get; set; }
+    [Key(3)] public int Structure { get; set; }
+    [Key(4)] public int QuayX { get; set; }
+    [Key(5)] public int QuayY { get; set; }
+    [Key(6)] public int[] MooringX { get; set; } = [];
+    [Key(7)] public int[] MooringY { get; set; } = [];
+    [Key(8)] public ulong[] MooringShip { get; set; } = [];
+    [Key(9)] public bool Crane { get; set; }
+    [Key(10)] public ulong Business { get; set; }
+    [Key(11)] public int CallsIn { get; set; }
+    [Key(12)] public int CallsOut { get; set; }
+    [Key(13)] public long DutySeason { get; set; }
+    [Key(14)] public ulong Holder { get; set; }
+    [Key(15)] public byte HolderKind { get; set; }
+    [Key(16)] public long CarryG { get; set; }
+    [Key(17)] public long[] Stock { get; set; } = [];
+    [Key(18)] public ulong? WarehouseOwner { get; set; }
+
+    public static HarbourRowSave Of(HarbourRow r) => new()
+    {
+        Id = r.Id, Settlement = r.Settlement, Source = (byte)r.Source, Structure = r.Structure, QuayX = r.QuayX, QuayY = r.QuayY,
+        MooringX = [.. r.Moorings.Select(m => m.XMm)], MooringY = [.. r.Moorings.Select(m => m.YMm)], MooringShip = [.. r.Moorings.Select(m => m.Ship.Value)],
+        Crane = r.Crane, Business = r.Business, CallsIn = r.CallsIn, CallsOut = r.CallsOut, DutySeason = r.DutySeason, Holder = r.Holder.Value, HolderKind = (byte)r.HolderKind,
+        CarryG = r.Live?.CarryG ?? r.CarryG,
+        WarehouseOwner = r.WarehouseOwner.Value == 0 ? null : r.WarehouseOwner.Value,
+        Stock = r.WarehouseOwner.Value != 0 ? [] : r.Warehouse != null ? [.. r.Warehouse.Rows().OrderBy(x => x.Good).SelectMany(x => new long[] { x.Good, x.Qty })] : r.PendingStock ?? [],
+    };
+
+    public HarbourRow ToRow()
+    {
+        var r = new HarbourRow
+        {
+            Id = Id, Settlement = Settlement, Source = (HarbourSource)Source, Structure = Structure, QuayX = QuayX, QuayY = QuayY, Crane = Crane, Business = Business, CallsIn = CallsIn, CallsOut = CallsOut,
+            DutySeason = DutySeason, Holder = new EntityId(Holder), HolderKind = (Ravensguard.Sim.Economy.PurseKind)HolderKind, CarryG = CarryG, PendingStock = Stock.Length == 0 ? null : Stock, WarehouseOwner = new EntityId(WarehouseOwner ?? 0),
+        };
+        for (int i = 0; i < MooringX.Length; i++) r.Moorings.Add(new Mooring { XMm = MooringX[i], YMm = MooringY[i], Ship = new EntityId(MooringShip[i]) });
+        return r;
     }
 }

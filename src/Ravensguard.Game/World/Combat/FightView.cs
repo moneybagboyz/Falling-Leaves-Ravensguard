@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Ravensguard.Content;
+using Ravensguard.Game.Audio;
 using Ravensguard.Game.Inputs;
 using Ravensguard.Game.UI;
 using Ravensguard.Sim.Combat;
@@ -239,19 +240,52 @@ public partial class FightView : Node2D
     bool _watchPaused;
     void WatchPause(bool p) { _watchPaused = p; SetPaused?.Invoke(p); }
 
+    /// <summary>P8-AX-1 (Watch tab): the profile's choice of which of the four watch signals pause, and the assist that pauses on any; the Ai policy of an autopilot hero is left alone.</summary>
+    static InterruptPolicy WatchPolicy(InterruptKind kind, InterruptPolicy policy)
+    {
+        if (policy == InterruptPolicy.Ai) return policy;
+        int bit = kind switch { InterruptKind.WatchDanger => Ravensguard.Sim.Access.WatchKinds.Danger, InterruptKind.WatchOver => Ravensguard.Sim.Access.WatchKinds.Over, InterruptKind.WatchLosing => Ravensguard.Sim.Access.WatchKinds.Losing, InterruptKind.WatchAmmoOut => Ravensguard.Sim.Access.WatchKinds.AmmoOut, _ => 0 };
+        bool pauses = bit != 0 ? Ravensguard.Sim.Access.SpeedAssist.WatchPauses(Settings.Data.WatchPauseMask, bit) : policy == InterruptPolicy.Pause;
+        return Ravensguard.Sim.Access.SpeedAssist.Pauses(pauses, Settings.Data.PauseOnAnyInterrupt) ? InterruptPolicy.Pause : InterruptPolicy.Notify;
+    }
+
     /// <summary>The watch signals of the last steps, through the interrupt router at the frame (the barrier of the view): Pause stops the fight and asks, Notify shows a line.</summary>
     void PollWatch()
     {
         if (W.Watch is not { } ws || ws.Signals.Count == 0) return;
         var routed = WatchInterrupts.Route(ws.TakeSignals(), Bus, W.GameSec, Autopilot, Router);
-        foreach (var (sig, pol) in routed)
+        foreach (var (sig, routedPol) in routed)
         {
+            var pol = WatchPolicy(sig.Kind, routedPol);
             if (pol == InterruptPolicy.Pause) { Bus.Resume(); WatchPause(true); Hud.ShowPrompt(sig); }
             else if (pol == InterruptPolicy.Notify) Hud.Toast(L.T(sig.Kind switch { InterruptKind.WatchLosing => "wm_note_losing", InterruptKind.WatchAmmoOut => "wm_note_ammo", InterruptKind.WatchOver => "wm_note_over", _ => "wm_note_danger" }));
         }
     }
 
-    public override void _ExitTree() { ActiveContexts.Exit(InputContext.CombatStance); }
+    public override void _ExitTree() { ActiveContexts.Exit(InputContext.CombatStance); HoldActions.ResetAll(); }
+
+    /// <summary>P8-AU-1: hands the audio engine this frame's picture (snapshots only: who is in contact and where, the listener, the walls); the audio side never writes back.</summary>
+    void FeedAudio()
+    {
+        if (AudioHost.Instance == null) { if (GetTree()?.Root is { } root) AudioHost.Install(root, W.Content.Db); else return; }
+        var list = new List<Ravensguard.Game.Audio.Engine.Combatant>(W.Fighters.Count);
+        var riders = W.Mounts?.Pairs.Where(m => m.Mounted).Select(m => m.Rider).ToHashSet() ?? [];
+        bool heroContact = false, hostile = false;
+        var hf = HeroF;
+        foreach (var f in W.Fighters)
+        {
+            if (!f.Active) continue;
+            bool engaged = f.Act is FAct.Windup or FAct.Strike or FAct.Recover or FAct.Block or FAct.Dodge or FAct.Stagger;
+            list.Add(new(f.X, f.Y, engaged, riders.Contains(f.Id)));
+            if (hf != null && f.Team != hf.Team) { hostile = true; if (engaged && hf.Active && f.Act != FAct.Stagger) heroContact = true; }
+        }
+        var hero = hf == null ? new Ravensguard.Game.Audio.Engine.Listener((long)(_cam.X * 1000), (long)(_cam.Y * 1000), 0) : new(hf.X, hf.Y, 0);
+        var cam = new Ravensguard.Game.Audio.Engine.Listener((long)(_cam.X * 1000), (long)(_cam.Y * 1000), 0);
+        var zb = (Ravensguard.Game.Audio.Engine.ZoomBand)(int)_band;
+        var walls = W.Walls;
+        AudioHost.Feed(Ravensguard.Game.Audio.Engine.Listener.Pick(zb, cam, hero), list, hostile, false, heroContact,
+            walls == null ? null : new Ravensguard.Game.Audio.Engine.GridOcclusion((cx, cy, _) => walls.BlocksMove(cx * 1000 + 500, cy * 1000 + 500)));
+    }
 
     // ------------------------------------------------------------------ the frame
 
@@ -271,9 +305,10 @@ public partial class FightView : Node2D
         else if (_crowd != null && W.Tick != _pubTick) { _pubTick = W.Tick; PublishCrowd(); _alpha = 1f; }   // the live tick steps the fight (a battle in the street view): a new picture each tick
         Consume();
         Feedback.Poll(); Feedback.Update(delta);
+        FeedAudio();
         CheckEnd();
         for (int i = _callouts.Count - 1; i >= 0; i--) { var c = _callouts[i]; c.Age += delta; if (c.Age > 1.4) _callouts.RemoveAt(i); else _callouts[i] = c; }
-        _cam = _cam.Lerp(Centre(), (float)Math.Min(1, delta * 4));
+        _cam = _cam.Lerp(Centre(), (float)Math.Min(1, delta * (Settings.Data.CameraFollow switch { 1 => 2.5, 3 => 7.0, _ => 4.0 })));     // P8-AX-1: camera follow speed (slow, normal, fast)
         PlaceCrowd();
         QueueRedraw();
     }
@@ -376,10 +411,10 @@ public partial class FightView : Node2D
         if (Actions.HeldLoose("combatstance.move_left")) dx -= 1;
         if (Actions.HeldLoose("combatstance.move_right")) dx += 1;
         int md = FightMath.DirIndex(dx * 1024, dy * 1024);
-        bool sprint = Actions.HeldLoose("combatstance.sprint");
+        bool sprint = HoldActions.Polled("combatstance.sprint");                         // P8-AX-1: hold or toggle
         if (md != _lastMoveDir || sprint != _lastSprint) { _lastMoveDir = md; _lastSprint = sprint; Send(new FightInput(FightInputKind.Move, md, sprint ? 1 : 0)); }
         var m = GetGlobalMousePosition() - Screen(h.X, h.Y);
-        if (m.LengthSquared() > 64)
+        if (m.LengthSquared() > 64f * 10000f / (Settings.Data.MouseSensitivity * Settings.Data.MouseSensitivity))     // P8-AX-1: mouse sensitivity scales the aim dead zone (8 px at 100%)
         {
             int fd = FightMath.DirIndex((int)(m.X * 100), (int)(m.Y * 100));
             if (fd != _lastFaceDir) { _lastFaceDir = fd; Send(new FightInput(FightInputKind.Face, fd)); }
@@ -423,11 +458,14 @@ public partial class FightView : Node2D
         if (h == null || !h.Player) return;
         if (_calling) { if (e is InputEventKey { Pressed: true, Echo: false }) { CallingKey(e); GetViewport().SetInputAsHandled(); } return; }
         bool handled = true;
-        if (e is InputEventMouseButton mb)
+        // P8-AX-1 (AX-10): attack and block are actions like the rest, so a rebind to another key or button works; block is hold or toggle (AX-5)
+        bool pointer = e is InputEventMouseButton || e is InputEventKey { Echo: false };
+        if (pointer && Actions.PressedLoose(e, "combatstance.attack")) Send(new FightInput(FightInputKind.AttackDown, _attack, -1, -1));
+        else if (pointer && Actions.ReleasedLoose(e, "combatstance.attack")) Send(new FightInput(FightInputKind.AttackUp));
+        else if (pointer && (Actions.PressedLoose(e, "combatstance.block") || Actions.ReleasedLoose(e, "combatstance.block")))
         {
-            if (mb.ButtonIndex == MouseButton.Left) Send(mb.Pressed ? new FightInput(FightInputKind.AttackDown, _attack, -1, -1) : new FightInput(FightInputKind.AttackUp));
-            else if (mb.ButtonIndex == MouseButton.Right) Send(new FightInput(mb.Pressed ? FightInputKind.BlockDown : FightInputKind.BlockUp));
-            else handled = false;
+            bool on = HoldActions.Event(e, "combatstance.block", out bool flipped);
+            if (flipped) Send(new FightInput(on ? FightInputKind.BlockDown : FightInputKind.BlockUp));
         }
         else if (e is InputEventKey { Pressed: true, Echo: false })
         {

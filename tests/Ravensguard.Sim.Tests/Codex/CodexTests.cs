@@ -27,8 +27,8 @@ public class CodexTests(ITestOutputHelper output)
     public void Book_holds_every_category_and_unlocks_by_region_realm_or_site()
     {
         var (w, book) = Make(2);
-        foreach (var c in Enum.GetValues<CodexCategory>()) Assert.NotEmpty(book.In(c));
-        output.WriteLine($"{book.Entries.Count} entries, {book.UnlockedCount} unlocked; " + string.Join(", ", Enum.GetValues<CodexCategory>().Select(c => $"{c} {book.In(c).Count(e => e.Unlocked)}/{book.In(c).Count()}")));
+        foreach (var c in Enum.GetValues<CodexCategory>().Where(c => c != CodexCategory.Manual)) Assert.NotEmpty(book.In(c));   // the manual is added by AddManual (ManualTests)
+        output.WriteLine($"{book.Entries.Count} entries, {book.UnlockedCount} unlocked; " + string.Join(", ", Enum.GetValues<CodexCategory>().Where(c => c != CodexCategory.Manual).Select(c => $"{c} {book.In(c).Count(e => e.Unlocked)}/{book.In(c).Count()}")));
         Assert.Equal(book.Entries.Count, book.Entries.Select(e => e.Id).Distinct().Count());
         Assert.All(book.In(CodexCategory.Rule), e => Assert.True(e.Unlocked));
         Assert.All(book.In(CodexCategory.Landmark), e => Assert.False(e.Unlocked));

@@ -112,7 +112,8 @@ public partial class App : Node
             _ = CrashCallbackProbe();
         }
         var win = GetWindow();
-        Settings.ApplyScale(win);
+        Settings.ApplyLive(win);                                      // P8-AX-1: scale, frame cap, vsync, master volume
+        Settings.ApplyWindow(win);                                    // and the saved window mode and size
         win.SizeChanged += () => Settings.ApplyScale(win);
         InputBootstrap.Init();
 
@@ -182,6 +183,7 @@ public partial class App : Node
             await Frames(1); // MainMenu (pushed in _Ready)
             Router.Push(new SettingsScreen(Router)); await Frames(1);
             Router.Pop(); await Frames(1);
+            await Debug.AccessChecks.Smoke(GetTree(), Router);           // P8-AX-1: AX-2 (live changes) and AX-3 (no clipped label at 960x540, largest text)
             Router.Push(new World.StreetView(Router)); await Frames(2);
             Router.Pop(); await Frames(1);
             // the combat stance (P4-C): a duel on the shipped fight draws and steps for a few frames

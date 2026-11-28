@@ -57,6 +57,8 @@ public sealed class SiteBook
     public List<string> Slain { get; } = [];
     /// <summary>P8-LM-3: the monster lairs by site id: kind, legend and how far each is known (filled once, when the legends are told).</summary>
     public SortedDictionary<ulong, LairRecord> Lairs { get; } = [];
+    /// <summary>P8-LM-4: the world's outside-content version (<c>RegionSettings.OutsideContent</c>), set when the book is wired; not saved (the settings carry it).</summary>
+    public int ContentVersion;
     /// <summary>P8-LM-3: the mines the hero opened as walkable sites (the region is rebuilt from its seed; these are put back into it).</summary>
     public List<OpenedMine> OpenedMines { get; } = [];
     /// <summary>Chronicle entries the abstract tier made (type, game second, data), drained into the chronicle by the system's outbox.</summary>
@@ -70,8 +72,10 @@ public sealed class SiteBook
     {
         lock (Sync)
         {
-            if (Lairs.Count > 0) return;
-            foreach (var l in Ravensguard.Sim.Sites.Lairs.Resolve(region, c, seed, history)) Lairs[l.SiteId] = new LairRecord { Kind = l.Kind, Legend = l.Legend.Value, Met = LairMet.None };
+            // P8-LM-4: per region, keeping what the book has (a record that is there is the saved one): the home region at the start, a region built later when it is attached
+            if (ContentVersion < 1 && Lairs.Count > 0) return;
+            foreach (var l in Ravensguard.Sim.Sites.Lairs.Resolve(region, c, seed, history))
+                if (!Lairs.ContainsKey(l.SiteId)) Lairs[l.SiteId] = new LairRecord { Kind = l.Kind, Legend = l.Legend.Value, Met = LairMet.None };
         }
     }
 

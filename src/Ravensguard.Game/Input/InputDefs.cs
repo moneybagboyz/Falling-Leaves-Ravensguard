@@ -19,7 +19,7 @@ public static class InputDefs
         const InputContext G = InputContext.Global, W = InputContext.World, C = InputContext.CombatStance,
             S = InputContext.CalledShot, B = InputContext.Build, U = InputContext.Menu, E = InputContext.BlueprintEditor, T = InputContext.Trade, R = InputContext.Mounted, H = InputContext.Choice,
             V = InputContext.VehicleDesigner,
-            Lg = InputContext.Ledger, Tr = InputContext.Treatment, Fc = InputContext.Faction, Ta = InputContext.Tactical, Ow = InputContext.OrderWheel, Ar = InputContext.Armoury;
+            Lg = InputContext.Ledger, Tr = InputContext.Treatment, Fc = InputContext.Faction, Ta = InputContext.Tactical, Ow = InputContext.OrderWheel, Ar = InputContext.Armoury, Hm = InputContext.Helm;
 
         // Global
         A(G, "console", Binding.P(Key.Quoteleft)); // physical: the backtick key position on any layout
@@ -214,6 +214,8 @@ public static class InputDefs
         A(U, "follow_cause", K(Key.F));
         A(U, "follow_effect", K(Key.D));
         A(U, "open_here", K(Key.O));
+        A(U, "tales", K(Key.H));      // P8-EN-2: the world library's ended runs, each a tale with its epilogue
+        A(U, "save_text", K(Key.M));  // P8-EN-2: the epilogue screen writes its text to user://epilogues/
         A(U, "dev_blueprints", K(Key.B)); // dev-only entry: the blueprint editor (debug builds)
 
         // Trade screen (trade-inventory-character spec 6, overview 5A): a modal context, so N and Tab mean something else here. Shift (x10) and Ctrl (all) are read with Left/Right.
@@ -251,6 +253,13 @@ public static class InputDefs
         A(Ar, "steward", K(Key.S));
         A(Ar, "commission", K(Key.C));
         A(Ar, "back", K(Key.Escape));
+
+        // The helm (P8-LW-5, leftovers 3.8): the keys of a sea ship the hero sails; live with World and Mounted, and they take WASD and R from World while on. E (world.act) leaves the helm.
+        A(Hm, "port", K(Key.A));
+        A(Hm, "starboard", K(Key.D));
+        A(Hm, "sail_up", K(Key.W));
+        A(Hm, "sail_down", K(Key.S));
+        A(Hm, "oars", K(Key.R));
 
         // The treatment screen (P6-B1, medicine 4.1, overview 6): a modal screen alone with Global; the paper-doll's parts, the verbs of a part, the patients in reach.
         A(Tr, "up", K(Key.Up));

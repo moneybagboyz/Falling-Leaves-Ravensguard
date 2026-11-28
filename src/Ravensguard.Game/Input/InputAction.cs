@@ -9,7 +9,9 @@ public enum InputContext { Global, World, CombatStance, CalledShot, Build, Menu,
     /// <summary>P7-BB-D: the order wheel (modal while R is held, alone with Global).</summary>
     OrderWheel,
     /// <summary>P8-WS-1: the Armoury screen (modal, alone with Global).</summary>
-    Armoury }
+    Armoury,
+    /// <summary>P8-LW-5: the helm of a sea ship the hero sails (stacks on World and Mounted; its keys take the move keys while it is on).</summary>
+    Helm }
 
 /// <summary>Key = layout keycode (F-keys, digits, symbols); PhysicalKey = scancode position (letters and the console key, so AZERTY/QWERTZ keep WASD); Mouse = button.</summary>
 public enum BindingKind { Key, Mouse, PhysicalKey }

@@ -156,7 +156,7 @@ public sealed partial class FightWorld
         {
             bool guard = ts == FAct.Block;
             // parry: RMB pressed in the 4 ticks before the impact (4.2)
-            if (guard && Tick - _snapBlockSince[t.Id] < K.ParryWindowTicks && Tick >= t.ParryDeadUntil && t.WeaponArm && t.Launcher == null)
+            if (guard && Tick - _snapBlockSince[t.Id] < ParryWindowOf(t) && Tick >= t.ParryDeadUntil && t.WeaponArm && t.Launcher == null)
             {
                 int p = Math.Min(K.ParryCapPm, t.Skill * 1000 / K.ParrySkillDivisor + (t.Shield?.Def.ParryBonusPoints ?? 0) * 10) * atk.Def.ParryPm / 1000;
                 if (DefenceRoll(t, a.Id, serial, 1) < p)

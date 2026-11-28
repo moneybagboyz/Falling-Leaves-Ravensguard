@@ -19,6 +19,8 @@ public sealed class ProspectActions
     public Action? Write;
     public Action<EntityId>? Read;
     public Action? Licence;
+    /// <summary>P8-LM-4: open the ore body known under the hero as a mine to walk (tile, resource code, estimated tonnes).</summary>
+    public Action<int, int, long>? OpenMine;
 }
 
 /// <summary>
@@ -125,6 +127,14 @@ public partial class ProspectPanel : Control
         _body.AddChild(UiKit.Hint(L.T("px_ui_rights")));
         if (v.OreKnownHere) _body.AddChild(Line(L.F("px_ui_right_row", v.RightHolder, M(v.LicenceFee)), L.T("px_ui_btn_petition"), Petition, v.RightHolder.Length > 0));
         else _body.AddChild(Row(L.T("px_ui_no_ore_here"), true));
+        // P8-LM-4: a known ore body under the hero may be opened as a mine he can walk (a level for each 10 m of depth)
+        var ore = here.Where(k => ResourceCode.IsOre(k.Resource)).OrderByDescending(k => k.ConfidencePm).FirstOrDefault();
+        if (ore != null)
+        {
+            long tonnes = ore.EstG / 1_000_000;
+            var o = ore;
+            _body.AddChild(Line(L.F("px_ui_openmine_row", Res(o.Resource), Ravensguard.Sim.Sites.MineSites.LevelsFor(Ravensguard.Sim.Sites.MineSites.DepthFor(tonnes))), L.T("px_ui_btn_openmine"), () => _act.OpenMine?.Invoke(o.Tile, o.Resource, tonnes), _act.OpenMine != null));
+        }
         foreach (var l in v.Licences) _body.AddChild(Row(L.F("px_ui_licence_row", Res(ResourceCode.Ore(l.Mineral)), l.Tile % N, l.Tile / N, l.RoyaltyPm / 10)));
     }
 

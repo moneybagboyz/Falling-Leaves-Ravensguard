@@ -44,6 +44,8 @@ public sealed partial class OwnershipWorld : IBusinessSteering
     public Ravensguard.Sim.Land.LandWorld? Land { get; set; }
     /// <summary>The building rooms (RoomDetector v2) the business stations come from.</summary>
     public Func<Ravensguard.Sim.Building.RoomWorld?>? Rooms { get; set; }
+    /// <summary>P8-LW-5: the world's naval book (made when first asked for), where a harbour founded on its quay gets its row; null where the world keeps none (a bare test world).</summary>
+    public Func<Ravensguard.Sim.Naval.NavalBook>? Naval { get; set; }
     public Ravensguard.Sim.Travel.FairBook? Fairs { get; set; }
     public Ravensguard.Sim.Land.LandChronicle? Chron { get; set; }
     /// <summary>What the desk shows the hero after each hour (steward reports, alerts, prospecting results).</summary>

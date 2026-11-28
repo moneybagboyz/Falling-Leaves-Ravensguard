@@ -175,13 +175,14 @@ public partial class StreetView
 
     void OpenFightView(FightWorld fight, int hero, BattleBubble? bubble = null)
     {
+        fight.ParryAssistPm = Runtime?.State.Difficulty.ParryAssistPm ?? 1000;      // P8-AX-1 (accessibility 3.2): the run's parry assist widens the hero's window in this fight (the saved header value; a load comes through here too)
         var book = WatchBookOf();
         _fightLayer = new CanvasLayer { Layer = 6, Name = "FightLayer" };
         AddChild(_fightLayer);
         _fightView = new FightView(fight, hero, i => _rec.FightInput(i), _rig)
         {
             SetPaused = p => _rec.SetSpeed(p ? SimSpeed.Paused : SimSpeed.X1), Name = "FightView", StanceChanged = KeepStance,
-            TakeBackOnInput = book.TakeBackOnInput, Bus = _travel?.Bus ?? new InterruptBus(), Bubble = bubble,
+            TakeBackOnInput = book.TakeBackOnInput && Settings.Data.WatchTakeBack, Bus = _travel?.Bus ?? new InterruptBus(), Bubble = bubble,
         };
         if (Runtime?.State.Autopilot is { } ap && ap.States.TryGetValue(EconomyState.HeroOwner, out var row) && row.Enabled) { _fightView.Autopilot = row; _fightView.Router = ap.Router; }
         _fightLayer.AddChild(_fightView);
@@ -191,7 +192,7 @@ public partial class StreetView
     int FightStepsPerSlice()
     {
         if (_fightView == null || _world.Fight == null || !_fightView.Watching || _world.Clock.Speed == SimSpeed.Paused) return 1;
-        int want = WatchSpeed.Capped((int)_world.Clock.Speed, WatchBookOf().SpeedCap);
+        int want = WatchSpeed.Capped((int)_world.Clock.Speed, Ravensguard.Sim.Access.SpeedAssist.WatchCap(WatchBookOf().SpeedCap, Settings.Data.WatchSpeedCap));
         int n = WatchSpeed.StepsPerFrame(want, _lastFightSliceMs);
         if (n < want && _frames - _speedDropShown > 120) { _speedDropShown = _frames; _router?.ShowToast(L.F("wm_speed_drop", n), 2f); }
         return n;

@@ -1,0 +1,18 @@
+// The manual: Combat (phase-8 codex spec 3.1). Titles and bodies are localisation keys cx_<id>_t and cx_<id>_b in en.csv; {param} tokens bind to content.
+[
+  {"type": "codex_entry", "id": "man.fight_basics", "category": "combat", "unlock": {"kind": "always"}, "links": ["man.reach", "man.stamina", "man.armour"]},
+  {"type": "codex_entry", "id": "man.reach", "category": "combat", "unlock": {"kind": "event", "event": "in_fight"}, "links": ["man.fight_basics", "man.weapons"]},
+  {"type": "codex_entry", "id": "man.weapons", "category": "combat", "unlock": {"kind": "always"}, "links": ["man.armour", "man.reach"]},
+  {"type": "codex_entry", "id": "man.armour", "category": "combat", "unlock": {"kind": "always"}, "links": ["man.encumbrance", "man.armour_gaps", "man.weapons"]},
+  {"type": "codex_entry", "id": "man.armour_gaps", "category": "combat", "unlock": {"kind": "event", "event": "in_fight"}, "links": ["man.armour", "man.wounds"]},
+  {"type": "codex_entry", "id": "man.guard", "category": "combat", "unlock": {"kind": "event", "event": "in_fight"}, "links": ["man.stamina", "man.shields"]},
+  {"type": "codex_entry", "id": "man.shields", "category": "combat", "unlock": {"kind": "event", "event": "in_fight"}, "links": ["man.guard", "man.formations"]},
+  {"type": "codex_entry", "id": "man.stamina", "category": "combat", "unlock": {"kind": "event", "event": "in_fight"}, "links": ["man.fight_basics", "man.encumbrance"]},
+  {"type": "codex_entry", "id": "man.ranged", "category": "combat", "unlock": {"kind": "event", "event": "in_fight"}, "links": ["man.weapons", "man.fire_arrows"]},
+  {"type": "codex_entry", "id": "man.fire_arrows", "category": "combat", "unlock": {"kind": "event", "event": "siege_seen"}, "links": ["man.ranged", "man.fire_spread", "man.engines"]},
+  {"type": "codex_entry", "id": "man.morale", "category": "combat", "unlock": {"kind": "event", "event": "battle_seen"}, "links": ["man.formations", "man.captives"], "params": {"base_morale": {"path": "morale_rules:default:base_x100", "format": "x100"}}},
+  {"type": "codex_entry", "id": "man.captives", "category": "combat", "unlock": {"kind": "event", "event": "battle_seen"}, "links": ["man.morale", "man.reputation"], "params": {"bandit_days": {"path": "captivity_rules:default:bandit_hold_days"}, "army_days": {"path": "captivity_rules:default:army_hold_days"}}},
+  {"type": "codex_entry", "id": "man.formations", "category": "combat", "unlock": {"kind": "event", "event": "battle_seen"}, "links": ["man.morale", "man.commanding"]},
+  {"type": "codex_entry", "id": "man.commanding", "category": "combat", "unlock": {"kind": "event", "event": "battle_seen"}, "links": ["man.formations", "man.warband"]},
+  {"type": "codex_entry", "id": "man.practice", "category": "combat", "unlock": {"kind": "always"}, "links": ["man.skills", "man.fight_basics"]}
+]

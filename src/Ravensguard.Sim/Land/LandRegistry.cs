@@ -224,6 +224,24 @@ public sealed class LandRegistry
         return _names?.Invoke(holder) ?? "";
     }
 
+    /// <summary>
+    /// P8-LW-5 (harbours 3.5): who holds the ground at a point (region metres): the claimant of a claim there, the grantee of a charter, the holder of the lot's deed, the holder of the parcel's deed; null where nobody holds it
+    /// (wild land). A lease is the lessee's to use but the lessor's to hold, so a leased ground reads as its lessor's. Pure; the same order as <see cref="May"/>.
+    /// </summary>
+    public (EntityId Holder, PurseKind Kind)? HolderAt(int xM, int yM)
+    {
+        int t = LandRules.TileAt(xM, yM);
+        foreach (var c in _book.Claims)
+            if (c.State is ClaimState.Open or ClaimState.Deeded && t >= 0 && Array.BinarySearch(c.Tiles, t) >= 0) return (c.Claimant, c.ClaimantPurse);
+        foreach (var c in _book.Charters)
+            if (c.State != CharterState.Lapsed && t >= 0 && Array.BinarySearch(c.Tiles, t) >= 0) return (c.Grantee, c.GranteePurse);
+        var (s, l) = LotAt(xM, yM);
+        if (s >= 0 && LotDeed(s, l) is { } ld) return ld.IsLease ? (ld.Lessor, ld.LessorPurse) : (ld.Holder, ld.HolderPurse);
+        int p = t >= 0 ? _r.ParcelMap[t] - 1 : -1;
+        if (p >= 0 && ParcelDeed(p) is { } pd) return pd.IsLease ? (pd.Lessor, pd.LessorPurse) : (pd.Holder, pd.HolderPurse);
+        return null;
+    }
+
     // ------------------------------------------------------------------ may (spec 4.1)
 
     /// <summary>

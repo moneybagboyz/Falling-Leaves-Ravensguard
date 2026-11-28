@@ -18,6 +18,8 @@ public interface IPhase7SeedStep
     string Section { get; }
     /// <summary>Derives the state into <see cref="Phase7SeedContext.State"/>; returns whether it changed anything.</summary>
     bool Seed(Phase7SeedContext ctx);
+    /// <summary>P8-LW-5: whether the step's state is already present in a loaded save (default: its <see cref="Section"/> is among the save's sections). A step whose section is shared with other state overrides it.</summary>
+    bool Present(Phase7SeedContext ctx, IReadOnlyCollection<string> sections) => sections.Contains(Section);
 }
 
 /// <summary>
@@ -37,7 +39,7 @@ public static class Phase7Seeding
     public const string LoadNote = "Phase 7 state derived at load";
 
     /// <summary>The registered steps (none at P7-0A); each Phase 7 part adds its own, kept in <see cref="PlannedOrder"/> order.</summary>
-    public static readonly IReadOnlyList<IPhase7SeedStep> DefaultSteps = [];
+    public static readonly IReadOnlyList<IPhase7SeedStep> DefaultSteps = [new HarbourSeedStep()];     // P8-LW-5: the harbours, the one step registered
 
     /// <summary>Whether a save already holds any Phase 7 section.</summary>
     public static bool HasAnySection(IReadOnlyCollection<string> sectionNames) => SectionNames.Any(sectionNames.Contains);
@@ -52,7 +54,7 @@ public static class Phase7Seeding
         bool any = false;
         foreach (var step in steps)
         {
-            if (presentSections != null && presentSections.Contains(step.Section)) continue;      // its state is saved: never derived again
+            if (presentSections != null && step.Present(ctx, presentSections)) continue;          // its state is saved: never derived again
             any |= step.Seed(ctx);
         }
         return fromSave && any ? [LoadNote] : [];

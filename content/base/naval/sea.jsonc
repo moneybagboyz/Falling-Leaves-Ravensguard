@@ -10,5 +10,6 @@
     "beach_slope_pm": 80, "beach_max_height_cm": 300,
     "raid_cultures": ["north"], "raid_in_peace_pm": 300, "raid_ships_max": 4, "raid_men_min": 30, "raid_men_max": 60, "guards_min": 6, "guards_max": 10,
     "weak_guards": 12, "risk_mites_per_guard": 3000, "sail_km_per_day": 100, "land_hour_of_day": 5, "raid_hours": 4, "run_hours": 1, "bell_m": 3000, "ride_m_per_hour": 8000,
-    "loot_grain_kg": 60, "loot_household_pct": 60, "loot_coin_pct": 50, "captives_max": 6, "burn_max": 1, "grain_mites_per_kg": 12 }
+    "loot_grain_kg": 60, "loot_household_pct": 60, "loot_coin_pct": 50, "captives_max": 6, "burn_max": 1, "grain_mites_per_kg": 12,
+    "quayage_mites_per_ship_day": 150, "porterage_mites_per_t": 30, "cranage_mites_per_t": 20, "call_crew": 12, "unpaid_leave_days": 2 }
 ]

@@ -142,6 +142,72 @@ public static class UniqueNpcs
         return placed;
     }
 
+    // ------------------------------------------------------------------ outside the home region (P8-LM-4)
+
+    /// <summary>The region ids an NPC may be given as a domain: not the home, and at least a quarter of its continent cells land. In id order.</summary>
+    public static List<int> DomainCandidates(Ravensguard.Sim.WorldGen.Continent continent, RegionCoord home)
+    {
+        var list = new List<int>();
+        for (int id = 0; id < RegionCoord.Count; id++)
+        {
+            var rc = RegionCoord.FromId(id);
+            if (rc == home) continue;
+            int land = 0;
+            for (int y = 0; y < RegionCoord.CellsPerSide; y++)
+                for (int x = 0; x < RegionCoord.CellsPerSide; x++)
+                {
+                    int cell = (rc.CellY + y) * Ravensguard.Sim.WorldGen.Continent.Size + rc.CellX + x;
+                    if (!continent.Ocean[cell] && !continent.Lake[cell]) land++;
+                }
+            if (land * 4 >= RegionCoord.CellsPerSide * RegionCoord.CellsPerSide) list.Add(id);
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// The one region (an id) a character may live in outside the home region: the candidate with the least draw of stream 0x838 keyed on the NPC and the region id (ties by id), or -1 when
+    /// there is none. A pure function of the seed, the NPC and the continent: no region is generated to find it, so every order of building regions agrees.
+    /// </summary>
+    public static int DomainOf(Ravensguard.Sim.WorldGen.Continent continent, ulong seed, string npc, RegionCoord home, IReadOnlyList<int>? candidates = null)
+    {
+        candidates ??= DomainCandidates(continent, home);
+        int best = -1; ulong bk = ulong.MaxValue; ulong key = Fnv(npc);
+        foreach (int id in candidates)
+        {
+            ulong k = DetRng.Next(seed, id, key, RngStreams.NpcDomain, 0);
+            if (k < bk) { bk = k; best = id; }
+        }
+        return best;
+    }
+
+    /// <summary>The NPCs whose domain is a region, in id order.</summary>
+    public static List<UniqueNpcDef> DomainOfRegion(ContentDatabase db, Ravensguard.Sim.WorldGen.Continent continent, ulong seed, RegionCoord home, RegionCoord at)
+    {
+        var cand = DomainCandidates(continent, home);
+        return [.. All(db).Where(d => d.Place.Kind != "role" && DomainOf(continent, seed, d.Id, home, cand) == at.Id)];
+    }
+
+    /// <summary>
+    /// Places the characters whose domain is this region (not the home region: that is <see cref="Place"/>) into a region built later, by the same fit and chance as the home region, skipping any in
+    /// <paramref name="claimed"/> (the ones the world took at its start). A pure function of the region, the seed, the content and the two world facts, so any build order gives the same people.
+    /// </summary>
+    public static List<NpcPlacement> PlaceOutside(Population pop, WorldHistory? history, ContentDatabase db, Ravensguard.Sim.WorldGen.Continent continent, ulong seed, RegionCoord home, RegionCoord at,
+        string heroOrigin, IReadOnlySet<string>? claimed, IReadOnlyList<string>? cultureNames)
+    {
+        var placed = new List<NpcPlacement>();
+        var region = pop.Region;
+        foreach (var d in DomainOfRegion(db, continent, seed, home, at))
+        {
+            if (claimed != null && claimed.Contains(d.Id) || pop.People.RowOfAuthored(d.Id) >= 0) continue;
+            var fit = Fit(d, region, history, heroOrigin, seed);
+            if (fit == null) continue;
+            if (DetRng.Range(seed, (long)RegionKey(region), Fnv(d.Id), RngStreams.NpcPlacement, 0, 0, 1000) >= d.Place.ChancePm) continue;
+            var (settlement, ax, ay) = fit.Value;
+            placed.Add(Create(pop, d, settlement, ax, ay, db, seed, cultureNames, null));
+        }
+        return placed;
+    }
+
     private static NpcPlacement Create(Population pop, UniqueNpcDef d, int settlement, int ax, int ay, ContentDatabase db, ulong seed, IReadOnlyList<string>? cultureNames, IdAllocator? ids)
     {
         var pt = pop.People; var hht = pop.Households; var region = pop.Region;

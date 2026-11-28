@@ -83,4 +83,13 @@ public sealed record SeaRulesDef : ContentDef
     public int BurnMax { get; init; } = 1;
     /// <summary>The grain a mite buys, for scoring a village's stores (mites a kilogram).</summary>
     public int GrainMitesPerKg { get; init; } = 12;
+    // ---- P8-LW-5 (harbours 3.3, 3.4): what a harbour takes, and a calling ship
+    /// <summary>Quayage: mites a ship a day moored (a labourer's day, as keelage and anchorage were a flat due a ship).</summary>
+    public int QuayageMitesPerShipDay { get; init; } = 150;
+    /// <summary>Porterage: mites a tonne moved by porters; cranage: mites a tonne moved by the crane.</summary>
+    public int PorterageMitesPerT { get; init; } = 30;
+    public int CranageMitesPerT { get; init; } = 20;
+    /// <summary>A calling cog's crew, and the days an unpaid ship waits before it leaves with its hold.</summary>
+    public int CallCrew { get; init; } = 12;
+    public int UnpaidLeaveDays { get; init; } = 2;
 }

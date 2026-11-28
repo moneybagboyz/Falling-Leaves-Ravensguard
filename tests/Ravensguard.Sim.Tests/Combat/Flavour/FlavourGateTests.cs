@@ -467,7 +467,7 @@ public class FlavourGateTests(FlavourFixture fx) : IClassFixture<FlavourFixture>
         Assert.Equal(0, lp.ShakePx); Assert.False(lp.SlowMotion); Assert.True(lp.FlashMs > 0);
         // the Game facade scales by the same toggles (Accessibility.ShakeScale and friends): the planner's numbers go through it unchanged
         var src = File.ReadAllText(Path.Combine(Dialogue.TalkKit.Root(), "src", "Ravensguard.Game", "scripts", "Settings.cs"));
-        Assert.Contains("ScreenShakeEnabled ? amplitude : 0f", src);
+        Assert.Contains("ShakeScale(float amplitude) => amplitude * MotionPolicy.ShakePermille(Settings.Data.Shake) / 1000f", src);       // P8-AX-1: off is 0, low 40 percent, on all of it (MotionPolicy, tested in AX-2 and AX-4)
         Assert.Contains("FlashesEnabled ? intensity : 0f", src);
         Assert.Contains("SlowMotionEnabled ? slowMotionScale : 1f", src);
     }

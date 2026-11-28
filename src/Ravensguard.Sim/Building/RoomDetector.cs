@@ -95,7 +95,7 @@ public sealed class RoomDetector(PieceCatalog pieces, IReadOnlyList<RoomTypeDef>
             }
         }
         var (len, wid) = RoomShape.Box(cells);
-        var shape = new RoomShape(len, wid, windows.Count, doors.Count, doorTags);
+        var shape = new RoomShape(len, wid, windows.Count, doors.Count, doorTags, WaterEdgeOf(g, lv, cells));
         var matches = roomTypes.Where(t => Satisfies(t, cells.Count, enclosed, tags, lv.Z, shape))
             .OrderByDescending(t => t.Priority).ThenBy(t => t.Id, StringComparer.Ordinal).ToList();
         var declared = letters.Select(c => g.Rooms[c]).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
@@ -105,6 +105,25 @@ public sealed class RoomDetector(PieceCatalog pieces, IReadOnlyList<RoomTypeDef>
             Doors = doors.Values.OrderBy(d => d.Cell.Y).ThenBy(d => d.Cell.X).ToList(),
             Matches = matches, Letters = letters, DeclaredPurposes = declared,
         };
+    }
+
+    /// <summary>P8-LW-5 (harbours 3.1): the plan's <c>quay_edge</c> cells of the room whose neighbour outside the room lies beyond the plan's water side (the plan's own "water"), so the plan detector agrees with the live one.</summary>
+    private int WaterEdgeOf(BuildingGrid g, BuildingLevel lv, List<(int, int)> cells)
+    {
+        if (g.WaterSide == null) return 0;
+        var inRoom = new HashSet<(int, int)>(cells); int n = 0;
+        foreach (var (x, y) in cells)
+        {
+            if (lv.Structure[lv.Idx(x, y)] is not { } id || !pieces.TryGet(id, out var p) || !PieceCatalog.TagsOf(p).Contains("quay_edge")) continue;
+            foreach (var (dx, dy) in N4)
+            {
+                int nx = x + dx, ny = y + dy;
+                if (inRoom.Contains((nx, ny))) continue;
+                bool beyond = g.WaterSide switch { "n" => ny < 0, "s" => ny >= lv.Height, "w" => nx < 0, "e" => nx >= lv.Width, _ => false };
+                if (beyond) { n++; break; }
+            }
+        }
+        return n;
     }
 
     private void Count(string? id, Dictionary<string, int> tags, ref int beds)

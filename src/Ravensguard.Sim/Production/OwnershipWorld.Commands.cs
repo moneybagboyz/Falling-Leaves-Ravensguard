@@ -51,7 +51,17 @@ public sealed partial class OwnershipWorld
             if (!mayUse(cx, cy)) return OwnResult.No("bz_not_your_building");
         }
         IReadOnlyDictionary<string, int> stations = stationsOverride ?? StationsOf(structure);
-        if (!KindsFor(stations).Contains(kind)) return OwnResult.No("bz_no_stations", kindId);
+        Ravensguard.Sim.Building.RoomV2? roomFound = null;
+        if (kind.Room != null)
+        {
+            // P8-LW-5 (harbours 3.3): a kind founded on a recognised room: the structure must hold the room, and a harbour needs a warehouse within 60 m of its quay
+            var rwh = Rooms?.Invoke();
+            roomFound = rwh?.Rooms.FirstOrDefault(r => r.Primary?.Id == kind.Room && rwh.StructureAt(r.Origin.X, r.Origin.Y, r.Z) == structure);
+            if (roomFound == null) return OwnResult.No("hb_no_quay");
+            if (kind.Room == "harbour" && Ravensguard.Sim.Naval.HarbourBook.WarehouseNear(rwh!, roomFound) == null) return OwnResult.No("hb_no_warehouse");
+            stations = new Dictionary<string, int>();
+        }
+        else if (!KindsFor(stations).Contains(kind)) return OwnResult.No("bz_no_stations", kindId);
         if (capital < 0 || HeroCoin < capital) return new OwnResult(false, "bz_cannot_afford", [M(capital)], capital, CannotAfford: true);
         var b = Prod.NewBusiness(kind, settlement, lot, row);
         b.OwnerWorks = false;                                                                       // the hero's hands are his own (crafting, the desk's work), never the abstract tier's
@@ -60,8 +70,20 @@ public sealed partial class OwnershipWorld
         if (capital > 0) Econ.Ledger.Transfer(HeroPurse, b.Purse, new Coin(capital), TransferReason.Gift);
         b.Capital = capital; b.CashStart = capital;
         var h = Hold(b); h.FoundedDay = day; h.HandsOn = true; if (structure > 0) h.Premises.Add(structure);
+        if (roomFound != null) OpenHarbour(b, roomFound, settlement);
         Event(day, "business_founded", [Hero, b.Id], [Why.Of(CauseKind.Trade, "ch_why_hero_opened", ChronParam.Person("who", Hero))], ("settlement", Pop.Region.Settlements[settlement].Name), ("kind", kind.Id), ("capital", capital.ToString()), ("stations", b.Stations.Count.ToString()));
         return new OwnResult(true, "bz_founded", [Name(b), b.Stations.Count, M(capital)], capital, b.Id);
+    }
+
+    /// <summary>P8-LW-5 (harbours 3.3): the harbour row of a quay a business was founded on, with the holder of the quay's land (3.5) taken from the land registry, else the settlement's lord.</summary>
+    private void OpenHarbour(Business b, Ravensguard.Sim.Building.RoomV2 quay, int settlement)
+    {
+        var rw = Rooms?.Invoke(); if (rw == null || Naval?.Invoke() is not { } nb) return;
+        var row = nb.Harbours.FromRoom(rw, quay, settlement); if (row == null) return;
+        row.Business = b.Id.Value;
+        var held = Land?.Registry().HolderAt(row.QuayX, row.QuayY);
+        var (id, kind) = held ?? Ravensguard.Sim.Land.LandRegistry.LordOf(Pop, settlement);
+        row.Holder = id; row.HolderKind = kind;
     }
 
     /// <summary>Puts coin into a business's cash box (<c>Gift</c>, counted as capital) or takes it out (<c>Dividend</c>, to the hero's purse).</summary>

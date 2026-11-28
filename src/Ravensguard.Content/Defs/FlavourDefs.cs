@@ -79,7 +79,49 @@ public sealed record AudioEventDef : ContentDef
     public int Priority { get; init; } = 10;
     /// <summary>The <c>tr()</c> key of the caption ("[sword clash]"); empty: no caption.</summary>
     public string Caption { get; init; } = "";
+    /// <summary>P8-AX-1 (accessibility 3.4): the sound matters to play (a death, a parry, a bone breaking, an arrow, a horn): its caption shows in the "important" caption mode as well as in "all". Every important row has a caption.</summary>
+    public bool Important { get; init; }
     /// <summary>A file under <c>assets/audio/placeholder</c>; empty while there is none.</summary>
     public string File { get; init; } = "";
     public bool Silent { get; init; }
+    /// <summary>The files of the variants (1 to 6) under <c>assets/audio</c>; empty while there are none (P8-AU-1 plays a generated tone).</summary>
+    public List<string> Files { get; init; } = [];
+    /// <summary>The bus (effects or interface); empty is effects.</summary>
+    public string Bus { get; init; } = "";
+    /// <summary>The row still plays over a battle bed although its priority is below 14 (the horn).</summary>
+    public bool BedExempt { get; init; }
+}
+
+/// <summary>
+/// An ambience row (audio spec 3.4): the one or two loops that play at a kind of place in a weather at an hour band. A missing cell falls back to the place in clear weather by day.
+/// <see cref="Files"/> parallels <see cref="Loops"/> (empty while there are none: a generated tone plays); <see cref="Silent"/> is a choice, not an omission.
+/// </summary>
+[ContentType("ambience")]
+public sealed record AmbienceDef : ContentDef
+{
+    /// <summary>town, village, road, forest, marsh, coast, deck, underground or battle_camp.</summary>
+    public string Place { get; init; } = "";
+    /// <summary>clear, rain, storm, snow or fog.</summary>
+    public string Weather { get; init; } = "clear";
+    /// <summary>dawn, day, dusk or night.</summary>
+    public string Hour { get; init; } = "day";
+    public List<string> Loops { get; init; } = [];
+    public List<string> Files { get; init; } = [];
+    public bool Silent { get; init; }
+}
+
+/// <summary>
+/// A piece of music for one state (audio spec 3.5, D4: ambient and minimal): 2 to 4 stems that play together while the state lasts. <see cref="Culture"/> empty is the one set for every group.
+/// <see cref="Files"/> parallels <see cref="Stems"/>; <see cref="BarMs"/> is the bar a stem change waits for; <see cref="LengthMs"/> is how long a calm piece plays before the silence.
+/// </summary>
+[ContentType("music")]
+public sealed record MusicDef : ContentDef
+{
+    /// <summary>calm, tension or battle.</summary>
+    public string State { get; init; } = "";
+    public string Culture { get; init; } = "";
+    public List<string> Stems { get; init; } = [];
+    public List<string> Files { get; init; } = [];
+    public int BarMs { get; init; } = 4000;
+    public int LengthMs { get; init; } = 90_000;
 }

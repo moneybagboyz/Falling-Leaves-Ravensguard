@@ -51,7 +51,7 @@ public partial class StreetView
             var content = rt.State.Content;
             _leaving = true;
             _router.ReturnToMainMenu();
-            if (content != null) EpilogueScreen.Open(_router, rt.State, content, d.View);
+            if (content != null) EpilogueScreen.Open(_router, rt.State, content, d.View, Run?.WorldId ?? "");
             return;
         }
         if (_endingTaking || _leaving || _ap?.PendingEnding is not { } id || _endingAsked == id || (_router.HasModal)) return;

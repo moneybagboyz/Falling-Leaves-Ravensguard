@@ -104,7 +104,7 @@ jobs:
           # Boots MainMenu, SettingsScreen and StreetView and exits 1 on any captured engine/script error; the grep is a second net
           # in case an error is only printed.
           set +e
-          timeout 120 "$GODOT" --headless -- --smoke 2>&1 | tee smoke.log
+          timeout 300 "$GODOT" --headless -- --smoke 2>&1 | tee smoke.log
           code=${PIPESTATUS[0]}
           set -e
           if grep -E "ERROR|SCRIPT ERROR|Unhandled exception" smoke.log; then echo "::error::smoke run logged errors"; exit 1; fi

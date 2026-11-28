@@ -25,7 +25,7 @@ Carried in: a larger parry window and hold-or-toggle (phase-4, decided with the 
 | Text | text size (normal, large, largest: 8, 12 and 16 px pixel font), nameplates always on, log line spacing |
 | Motion | screen shake (on, low, off), hit flashes (on, off), slow motion (on, off), camera follow speed |
 | Audio | the five bus volumes, mono, captions (off, important, all), caption size |
-| Controls | rebinding per context (today), hold-or-toggle for sprint, block and the order wheel, mouse sensitivity, pad settings (`13-controller-and-steam-deck.md`) |
+| Controls | rebinding per context (today), hold-or-toggle for sprint, block and the order wheel, mouse sensitivity (pad settings moved to after 1.0 with D5; `13-controller-and-steam-deck.md`) |
 | Assists | the parry window (3.2), pause on any interrupt, slower real-time speed caps |
 | Watch | take-back on a key, speed cap while watching, which interrupt kinds pause (phase-4's rows) |
 | Hints | off, minimal, full (`04-codex-and-onboarding.md`) |

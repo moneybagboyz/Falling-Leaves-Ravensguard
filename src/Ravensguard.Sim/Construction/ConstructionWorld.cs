@@ -110,7 +110,7 @@ public sealed partial class ConstructionWorld
             if (!_siteGhosts.TryGetValue(g.Site, out var set)) _siteGhosts[g.Site] = set = new GhostSet();
             set.Add(g);
         }
-        Rooms = Costs.Library.NewWorld();
+        Rooms = Costs.Library.NewWorld(); Rooms.WaterAt = _waterAt;                  // P8-LW-5: the sea under a quay room
         _built.Clear(); _witness.Clear(); _beams = 0;
         foreach (var b in Book.Built.Values) { _built[b.SlotKey] = b; if (b.Slot == GhostSlot.Structure && Costs.Get(b.Piece)?.Kind == PieceKind.Beam) _beams++; }
         var edits = new List<CellEdit>();
@@ -301,7 +301,8 @@ public sealed partial class ConstructionWorld
         BuildingGrid g;
         try { g = Costs.Library.Grid(blueprint).Transform(quarterTurns, mirror); }
         catch (Exception) { return PlaceResult.No("cn_unknown_plan", blueprint); }
-        var cells = Costs.PlanCells(g).Select(c => new PlaceCell(ox + c.X, oy + c.Y, c.Z, c.Piece)).ToList();
+        if (WaterSideCheck(g, ox, oy) is { } dry) return PlaceResult.No(dry.Key, dry.Args);                  // P8-LW-5 (harbours 3.2): a plan with a water side wants water along it
+        var cells = Costs.PlanCells(g, g.OpenAir ? null : "roof_thatch").Select(c => new PlaceCell(ox + c.X, oy + c.Y, c.Z, c.Piece)).ToList();      // P8-LW-5: an open-air plan (a quay) has no roof
         return Place(owner, ownerKind, household, cells, nowSec, default, allOrNothing: true, blueprint, pile);
     }
 

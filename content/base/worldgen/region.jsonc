@@ -47,6 +47,10 @@
     "war_safe_km": 10,
     "lair_safe_km": 3,
     // P8-LM-1: new worlds use landmark placer v2 (2 to 5 a region, 3 km apart, 40 templates); a save without the key stays on v1
-    "landmark_placer": 2
+    "landmark_placer": 2,
+    // P8-LW-5: new worlds get a generated harbour in each coastal town (placer v1); a save without the key stays on Phase 7's seeded harbours
+    "harbour_placer": 1,
+    // P8-LM-4: new worlds put unique NPCs and lairs into regions generated later (a save without the key stays on the home-only world)
+    "outside_content": 1
   }
 ]

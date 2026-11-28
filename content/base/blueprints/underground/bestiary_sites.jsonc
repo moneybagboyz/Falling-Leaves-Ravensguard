@@ -42,5 +42,23 @@
       "+..$....+",
       "#~~...~~#",
       "#~~~~~~~#",
+      "####+####" ] },
+  // P8-LM-4: the mountain troll's hall: a cleft of grey stone, its bed of heaped hides and the bones of what it ate (outside content 1)
+  { "type": "site_room", "id": "troll_hall", "purposes": ["den", "lair"], "kinds": ["Cave"], "walls": "rock", "rows": [
+      "####+####",
+      "##.o.o.##",
+      "#.......#",
+      "+..bbb..+",
+      "#..$.$..#",
+      "##.....##",
+      "####+####" ] },
+  // P8-LM-4: the lindworm's nest: a flooded chamber, the coil lying on a drier shelf
+  { "type": "site_room", "id": "worm_nest", "purposes": ["den", "lair", "water"], "kinds": ["Cave"], "walls": "rock", "rows": [
+      "####+####",
+      "##~~~~~##",
+      "#~~.b.~~#",
+      "+~.bbb.~+",
+      "#~~$.$~~#",
+      "##~~~~~##",
       "####+####" ] }
 ]

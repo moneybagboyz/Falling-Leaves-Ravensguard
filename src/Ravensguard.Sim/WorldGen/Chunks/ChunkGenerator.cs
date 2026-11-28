@@ -313,6 +313,7 @@ public sealed partial class ChunkGenerator
         PaintSettlements(buf);
         PaintRoads(buf);
         PlaceBuildings(buf);
+        PlaceHarbours(buf);                                          // P8-LW-5: a generated harbour's quay and warehouse (harbour placer 1 only)
         var props = new List<PendingProp>();
         CollectProps(buf, props);
         CollectLandmarkProps(buf, props);

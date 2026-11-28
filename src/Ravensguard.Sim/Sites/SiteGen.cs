@@ -42,7 +42,7 @@ public static partial class SiteGen
         internal Job(SiteContent c, SiteHistoryInfo h, ulong worldSeed)
         {
             _c = c; _h = h;
-            _t = c.TemplateFor(h.Kind.ToString(), h.MonsterLair ? "lair" : h.Sub, h.Kind == SiteKind.Mine ? h.Mine.ToString().ToLowerInvariant() : null, h.LairKind)
+            _t = c.TemplateFor(h.Kind.ToString(), h.MonsterLair ? "lair" : h.Sub, h.Kind == SiteKind.Mine ? (h.Drowned ? "drowned" : h.Mine.ToString().ToLowerInvariant()) : null, h.LairKind, h.ContentVersion)
                 ?? throw new InvalidOperationException($"no site template for {h.Kind} {h.Sub}");
             _seed = worldSeed ^ 0x5173_0000_0000_0000UL;
             int lo = Math.Max(1, _t.Levels[0]), hi = Math.Max(lo, _t.Levels.Count > 1 ? _t.Levels[1] : lo);

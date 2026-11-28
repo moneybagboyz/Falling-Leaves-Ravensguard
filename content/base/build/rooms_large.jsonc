@@ -16,5 +16,7 @@
   { "type": "room_type", "large": true, "id": "granary_depot", "name": "Granary depot", "purpose": "storage", "storage_kind": "grain", "priority": 27, "min_area": 80, "max_doors": 1, "requires": [{ "tag": "granary_bin", "min": 4 }, { "tag": "staddle_floor" }] },
   // kit and men: a lockable room with stands or racks, and a room of bunks with a rack (the hearth in the building is checked by the barracks' upkeep)
   { "type": "room_type", "large": true, "id": "armoury",       "name": "Armoury",       "purpose": "armoury", "priority": 57, "min_area": 20, "door_tag": "lockable", "requires": [{ "tag": "arms_store", "min": 2 }] },
-  { "type": "room_type", "large": true, "id": "barracks",      "name": "Barracks",      "purpose": "barracks", "priority": 58, "min_area": 24, "requires": [{ "tag": "bunk", "min": 4 }, { "tag": "weapon_rack" }] }
+  { "type": "room_type", "large": true, "id": "barracks",      "name": "Barracks",      "purpose": "barracks", "priority": 58, "min_area": 24, "requires": [{ "tag": "bunk", "min": 4 }, { "tag": "weapon_rack" }] },
+  // P8-LW-5 (harbours 3.1): an open quay of 120 m2 and 24 m or more of front on the water, with two mooring posts; `water_edge` counts quay-front cells that have water outside the room
+  { "type": "room_type", "large": true, "id": "harbour", "name": "Harbour quay", "purpose": "harbour", "priority": 59, "enclosed": false, "min_area": 120, "min_length": 24, "water_edge": 24, "requires": [{ "tag": "quay_edge", "min": 24 }, { "tag": "mooring_post", "min": 2 }] }
 ]

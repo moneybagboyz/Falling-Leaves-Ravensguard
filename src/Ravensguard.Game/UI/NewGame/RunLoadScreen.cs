@@ -151,7 +151,7 @@ public partial class RunLoadScreen : Control
         {
             r.Runtime.Dispose();
             _router.Pop();
-            EpilogueScreen.Open(_router, r.State, _in!.Content.Db);
+            EpilogueScreen.Open(_router, r.State, _in!.Content.Db, null, _entry.WorldId);
             return;
         }
         var lib = _in!.Library;

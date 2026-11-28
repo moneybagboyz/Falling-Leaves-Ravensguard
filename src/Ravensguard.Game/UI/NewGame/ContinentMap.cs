@@ -32,15 +32,17 @@ public static class ContinentMap
     }
     static uint Shade(uint c, int pct) { var (r, g, b) = Un(c); return Rgb(r * pct / 100, g * pct / 100, b * pct / 100); }
 
-    /// <summary>Golden-angle hue steps give well separated colours for any realm count.</summary>
-    public static uint RealmColor(int idx)
+    /// <summary>P8-AX-1 (accessibility 3.3): the realm's colour from the colour-blind-safe faction palette (every pair at least 20 apart in CIEDE2000 under normal sight and each dichromacy; test AX-8); the shape marker beside it is <see cref="Ravensguard.Sim.Access.FactionPalette.ShapeOf"/>.</summary>
+    public static uint RealmColor(int idx) => Ravensguard.Sim.Access.FactionPalette.ColourOf(idx);
+
+    /// <summary>Cultures keep the golden-angle hue steps (they are not factions and carry no marker).</summary>
+    public static uint CultureColor(int idx)
     {
+        idx = idx * 3 + 1;
         int hue = idx * 137 % 360, sector = hue / 60, f = hue % 60 * 255 / 60;
         int v = 235, p = 90, q = 235 - (235 - 90) * f / 255, t = 90 + (235 - 90) * f / 255;
         return sector switch { 0 => Rgb(v, t, p), 1 => Rgb(q, v, p), 2 => Rgb(p, v, t), 3 => Rgb(p, q, v), 4 => Rgb(t, p, v), _ => Rgb(v, p, q) };
     }
-
-    public static uint CultureColor(int idx) => RealmColor(idx * 3 + 1);
 
     public static uint BiomeColor(Biome b) => b switch
     {
@@ -134,6 +136,7 @@ public static class ContinentMap
         {
             if (o.Legends) DrawLegends(img, h);
             if (o.Towns) DrawTowns(img, h);
+            if (o.Layer == MapLayer.Realm && o.Towns) DrawRealmMarkers(img, h);
         }
         var bytes = new byte[Px * Px * 4];
         for (int i = 0; i < img.Length; i++)
@@ -159,6 +162,43 @@ public static class ContinentMap
                 int cell = h.Settlements[r.Capital].Cell;
                 Square(img, cell % N * Scale + 1, cell / N * Scale + 1, 3, Rgb(255, 215, 0), Rgb(20, 14, 12));
             }
+    }
+
+    /// <summary>
+    /// A shape at each living realm's capital (accessibility 3.3): the second channel of a faction, readable without any colour. Nine pixels wide, white on a dark ring; the shape is the faction's
+    /// (<see cref="Ravensguard.Sim.Access.FactionPalette.ShapeOf"/>), so two realms never share both colour and shape.
+    /// </summary>
+    static void DrawRealmMarkers(uint[] img, WorldHistory h)
+    {
+        foreach (var r in h.Realms)
+        {
+            if (!r.Alive || r.Capital < 0 || r.Capital >= h.Settlements.Count) continue;
+            int cell = h.Settlements[r.Capital].Cell, cx = cell % N * Scale + 1, cy = cell / N * Scale + 1;
+            var shape = Ravensguard.Sim.Access.FactionPalette.ShapeOf(r.Index);
+            for (int dy = -5; dy <= 5; dy++)
+                for (int dx = -5; dx <= 5; dx++)
+                {
+                    if (InShape(shape, dx, dy, 4)) Pixel(img, cx + dx, cy + dy, Rgb(255, 255, 255));
+                    else if (InShape(shape, dx, dy, 5)) Pixel(img, cx + dx, cy + dy, Rgb(20, 14, 12));
+                }
+        }
+    }
+
+    /// <summary>Whether (dx, dy) lies inside a marker shape of radius <paramref name="r"/> pixels.</summary>
+    public static bool InShape(Ravensguard.Sim.Access.MarkerShape shape, int dx, int dy, int r)
+    {
+        int ax = Math.Abs(dx), ay = Math.Abs(dy);
+        return shape switch
+        {
+            Ravensguard.Sim.Access.MarkerShape.Circle => dx * dx + dy * dy <= r * r,
+            Ravensguard.Sim.Access.MarkerShape.Square => ax <= r - 1 && ay <= r - 1,
+            Ravensguard.Sim.Access.MarkerShape.Triangle => dy >= -r && dy <= r - 1 && ax <= (dy + r) / 2,
+            Ravensguard.Sim.Access.MarkerShape.Diamond => ax + ay <= r,
+            Ravensguard.Sim.Access.MarkerShape.Cross => (ax <= 1 && ay <= r) || (ay <= 1 && ax <= r),
+            Ravensguard.Sim.Access.MarkerShape.Star => (ax <= 1 && ay <= r) || (ay <= 1 && ax <= r) || (ax == ay && ax <= r - 1),
+            Ravensguard.Sim.Access.MarkerShape.Ring => dx * dx + dy * dy <= r * r && dx * dx + dy * dy >= (r - 2) * (r - 2),
+            _ => ax <= r - 1 && ay <= 1,                                                  // a bar
+        };
     }
 
     static void DrawLegends(uint[] img, WorldHistory h)

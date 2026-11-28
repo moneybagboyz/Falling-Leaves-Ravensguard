@@ -94,6 +94,8 @@ public sealed record BusinessDef : ContentDef
     public int PoweredLabourPm { get; init; }
     /// <summary>P7-LB2: a kind loaded right after the ordinary kinds and before the industries' stage kinds (by id among the late ones), so adding it moves no ordinary business-kind index (the loader sorts the rest by id).</summary>
     public bool Late { get; init; }
+    /// <summary>P8-LW-5 (harbours 3.3): a kind founded on a recognised room of this type instead of stations (null = none).</summary>
+    public string? Room { get; init; }
 }
 
 /// <summary>

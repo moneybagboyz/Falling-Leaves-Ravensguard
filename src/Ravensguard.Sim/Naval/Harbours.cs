@@ -76,8 +76,12 @@ public sealed class Harbour
     public Store Warehouse { get; }
     public int Porters { get; set; }
     public bool Crane { get; set; }
+    /// <summary>P8-LW-5: the book row this harbour was built from (null for a harbour a test builds by hand).</summary>
+    public HarbourRow? Row { get; set; }
     private readonly SeaRules _rules; private readonly GoodCatalog _goods;
     private long _carryG;
+    /// <summary>The hauling carry (grams x 1000), saved with the row so a haul resumes where it stopped.</summary>
+    public long CarryG { get => _carryG; set => _carryG = value; }
 
     public Harbour(int settlement, Store warehouse, GoodCatalog goods, SeaRules rules) { Settlement = settlement; Warehouse = warehouse; _goods = goods; _rules = rules; }
 
@@ -117,23 +121,50 @@ public sealed class Harbour
         return new CustomsResult(led.Transfer(payer, treasury, new Coin(duty), TransferReason.Customs), duty);
     }
 
-    /// <summary>Grams a second the harbour can move: porters carry 30 kg a 90 s trip each, a crane lifts 500 kg a 120 s lift.</summary>
-    public long GramsPerSecondX1000 => (Porters * (long)_rules.D.PorterKg * 1_000_000L / _rules.D.PorterTripSec) + (Crane ? _rules.D.CraneKg * 1_000_000L / _rules.D.CraneLiftSec : 0);
+    /// <summary>
+    /// P8-LW-5 (harbours 3.5): the customs go to the holder of the quay's land (a person's purse, a household's, or the fief's treasury), not through the realm's collector: the duty is the value at the rate the caller resolved
+    /// (the realm's, by good and direction), paid from the ship's account.
+    /// </summary>
+    public CustomsResult PayCustomsToHolder(Ledger led, PurseId payer, PurseId holder, long valueMites, int pct)
+    {
+        long duty = valueMites * pct / 100;
+        if (duty <= 0) return new CustomsResult(true, 0);
+        bool ok = led.Transfer(payer, holder, new Coin(duty), TransferReason.Customs);
+        if (ok && Row != null) Row.DutySeason += duty;
+        return new CustomsResult(ok, duty);
+    }
+
+    /// <summary>Grams a second the porters can move, times 1,000 (30 kg a 90 s trip each).</summary>
+    public long PorterRateX1000 => Porters * (long)_rules.D.PorterKg * 1_000_000L / _rules.D.PorterTripSec;
+    /// <summary>Grams a second the crane can move, times 1,000 (500 kg a 120 s lift), 0 without one; a harbour no porter works hauls nothing, crane or not.</summary>
+    public long CraneRateX1000 => Crane && Porters > 0 ? _rules.D.CraneKg * 1_000_000L / _rules.D.CraneLiftSec : 0;
+
+    /// <summary>Grams a second the harbour can move: porters carry 30 kg a 90 s trip each, a crane lifts 500 kg a 120 s lift (a crane is worked by the porters: with none, nothing moves).</summary>
+    public long GramsPerSecondX1000 => PorterRateX1000 + CraneRateX1000;
+
+    /// <summary>The share of <paramref name="movedG"/> the crane lifted, by the two rates (the rest the porters carried).</summary>
+    public long CraneShareG(long movedG) => GramsPerSecondX1000 == 0 ? 0 : movedG * CraneRateX1000 / GramsPerSecondX1000;
 
     /// <summary>
     /// The hauling jobs of <paramref name="seconds"/> seconds: goods move from the ship's hold to the warehouse in good-id order, as many grams as the porters and the crane carry (the remainder carried over),
     /// stopping where the warehouse is full. Returns the grams moved; the goods are real (stores, no creation).
     /// </summary>
-    public long Unload(Store hold, int seconds)
+    public long Unload(Store hold, int seconds) => Haul(hold, Warehouse, seconds, null);
+
+    /// <summary>P8-LW-5 (harbours 3.4): the reverse of <see cref="Unload"/>, at the same rate: goods move from the warehouse into a ship's hold in good-id order (only the goods <paramref name="only"/> allows, when given).</summary>
+    public long Load(Store hold, int seconds, Store? from = null, Func<ushort, bool>? only = null) => Haul(from ?? Warehouse, hold, seconds, only);
+
+    private long Haul(Store from, Store to, int seconds, Func<ushort, bool>? only)
     {
         long can = (GramsPerSecondX1000 * seconds + _carryG) / 1000; _carryG = (GramsPerSecondX1000 * seconds + _carryG) % 1000;
         long moved = 0;
-        foreach (var (good, qty) in hold.Rows().OrderBy(r => r.Good))
+        foreach (var (good, qty) in from.Rows().OrderBy(r => r.Good))
         {
             if (can <= 0) break;
+            if (only != null && !only(good)) continue;
             long unit = Math.Max(1, _goods.MassG(good, 1));
             long n = Math.Min(qty, can / unit); if (n <= 0) continue;
-            long got = Store.MoveUpTo(hold, Warehouse, good, n);
+            long got = Store.MoveUpTo(from, to, good, n);
             moved += got * unit; can -= got * unit;
             if (got < n) break;
         }

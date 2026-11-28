@@ -218,6 +218,7 @@ public sealed class RideBook
     {
         if (DrivenVehicle is { } v) { v.Driven = false; foreach (var id in v.Team) if (Animals.Find(id) is { } a) { a.XMm = v.XMm; a.YMm = v.YMm; } }
         Driving = EntityId.None;
+        if (Helm != null) { Helm = null; HelmSaved?.Invoke(null); }                   // P8-LW-5: he leaves the helm
     }
 
     /// <summary>Hitches the nearest standing animal to the nearest vehicle (20 game seconds is the view's pace).</summary>
@@ -300,6 +301,12 @@ public sealed class RideBook
     /// </summary>
     private RideStep PlanBoat(VehicleRow v, bool hard, bool drift, long nowSec)
     {
+        // P8-LW-5 (leftovers 3.8): a sea ship the hero commands is sailed by the helm (Naval/HeroHelm), one 20 Hz tick a game second; a river boat keeps the rowing below
+        if (SeaHelmFor != null)
+        {
+            if (Helm == null || Helm.Ship.Id != v.Id) { Helm = SeaHelmFor(v); if (Helm == null) HelmSaved?.Invoke(null); }
+            if (Helm != null) return PlanSea(v, Helm, nowSec);
+        }
         var water = WaterNow();
         if (v.Water is WaterState.Slipway or WaterState.Sunk || water == null) return new RideStep(0, Gait.Walk, true, false, true);
         var st = Vehicles.StatsOf(v); var wt = Templates.Water;
@@ -315,6 +322,31 @@ public sealed class RideBook
         _boatAccQ16 += (long)ground * 65536;                                            // Q16.16 metres x 20,000 (a real second is 20 game seconds, mm to m)
         int raw = (int)(_boatAccQ16 / 20_000); _boatAccQ16 -= raw * 20_000L; int mm = (int)((long)raw * 1000 >> 16);
         return new RideStep(mm, hard ? Gait.Gallop : drift ? Gait.Walk : Gait.Trot, true, false, ground <= 0, raw);
+    }
+
+    /// <summary>P8-LW-5: opens the helm of a ship the hero drives (set by <see cref="Ravensguard.Sim.Naval.HelmDesk.Attach"/>); null: no sea ships.</summary>
+    public Func<VehicleRow, Ravensguard.Sim.Naval.HeroHelm?>? SeaHelmFor { get; set; }
+    /// <summary>P8-LW-5: told after each helm tick with the helm, and with null when he leaves it (the naval book keeps the frame and key 9).</summary>
+    public Action<Ravensguard.Sim.Naval.HeroHelm?>? HelmSaved { get; set; }
+    /// <summary>P8-LW-5: the live weather's wind: from (compass degrees) and m/s; set by the game from the sim's weather.</summary>
+    public Func<(int FromDeg, int Mps)> SeaWind { get; set; } = () => (0, 0);
+    /// <summary>P8-LW-5: the hero's helm while he drives a sea ship (null otherwise).</summary>
+    public Ravensguard.Sim.Naval.HeroHelm? Helm { get; private set; }
+
+    /// <summary>A helm key from the hero (W, S, A, D, R as <see cref="Ravensguard.Sim.Naval.HelmKey"/>): ignored with no helm.</summary>
+    public void PressHelm(Ravensguard.Sim.Naval.HelmKey key) => Helm?.Press(key);
+
+    /// <summary>One 20 Hz tick of the ship under the helm. On ground that is not water (no <see cref="WaterNow"/>) the ship is aground and does not move. The step is the distance the frame went, mm.</summary>
+    private RideStep PlanSea(VehicleRow v, Ravensguard.Sim.Naval.HeroHelm h, long nowSec)
+    {
+        var f = h.Frame; int x0 = f.XMm, y0 = f.YMm;
+        if (WaterNow() == null) { f.SpeedMmps = 0; return new RideStep(0, Gait.Walk, true, false, true); }
+        var (from, mps) = SeaWind();
+        h.Tick(from, mps, nowSec);
+        v.XMm = f.XMm; v.YMm = f.YMm; v.Water = WaterState.Afloat;
+        HelmSaved?.Invoke(h);
+        long dx = f.XMm - x0, dy = f.YMm - y0; int mm = (int)IntMath.Isqrt(dx * dx + dy * dy);
+        return new RideStep(mm, Gait.Trot, true, false, f.SpeedMmps <= 0);
     }
 
     /// <summary>
@@ -371,7 +403,7 @@ public sealed class RideBook
             RideMath.StepSecond(a, b, step.Gait, movedMm, RideMath.LoadRatioPm(RiderKg, b.CarryKg), nowSec, Seed, s, forced);
             if (movedMm > 0 && step.Gait != Gait.Walk && nowSec / 60 != _useSec) { _useSec = nowSec / 60; RidingUses += step.Gait == Gait.Gallop ? 80 : 60; }
         }
-        else if (DrivenVehicle is { IsBoat: true } boat) { boat.OdometerMm += movedMm; AccountBoat(boat, nowSec); }
+        else if (DrivenVehicle is { IsBoat: true } boat) { boat.OdometerMm += movedMm; if (Helm == null) AccountBoat(boat, nowSec); }
         else if (DrivenVehicle is { } v)
         {
             long before = v.OdometerMm;

@@ -207,7 +207,7 @@ public class ContentRemapTests
         Assert.Equal(cur.Get(IdTables.Proficiencies)!, v8.Get(IdTables.Proficiencies)!);
         Assert.Equal(cur.Get(IdTables.Extractions)!.Except(["mining_gold"]), v8.Get(IdTables.Extractions)!);                                                                                   // P7-CN1: gold mining
         Assert.Equal(cur.Get(IdTables.BookRecipes)!.Except(["make_dry_cask", "forge_spearheads", "forge_kettle_hats", "lay_rope", "refine_gold"]), v8.Get(IdTables.BookRecipes)!);                            // P7-IN2: the cooperage recipe is in the recipe book
-        var p7Late = new[] { "armoury", "fulling_mill", "furnace_house", "granary_depot", "hammer_mill", "ropewalk", "stamp_mill", "warehouse" };                 // P7-LB2: the large buildings' kinds, loaded after the ordinary kinds
+        var p7Late = new[] { "armoury", "fulling_mill", "furnace_house", "granary_depot", "hammer_mill", "harbour", "ropewalk", "stamp_mill", "warehouse" };                 // P7-LB2: the large buildings' kinds, loaded after the ordinary kinds
         Assert.Equal(cur.Get(IdTables.Businesses)!.Except(newKinds).Except(p7Stages).Except(p7Late), v8.Get(IdTables.Businesses)!);
         // the v7 tables differ only by Phase 3's recipes and proficiencies, every one of which is still in the content
         Assert.Subset(new HashSet<string>(cur.Get(IdTables.CraftRecipes)!), new HashSet<string>(LegacyIdTables.V7.Get(IdTables.CraftRecipes)!));

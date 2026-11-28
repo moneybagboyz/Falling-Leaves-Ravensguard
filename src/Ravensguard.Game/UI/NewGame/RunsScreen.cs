@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Ravensguard.Game.Inputs;
 
@@ -9,13 +10,15 @@ public partial class RunsScreen : Control
 {
     readonly ScreenRouter _router;
     readonly string? _worldId;
+    readonly bool _talesOnly;
     List<RunEntry> _runs = new();
     int _sel;
     VBoxContainer _rows = null!;
     Label _empty = null!;
     Button _load = null!;
 
-    public RunsScreen(ScreenRouter router, string? worldId = null) { _router = router; _worldId = worldId; }
+    /// <summary>With <paramref name="talesOnly"/> the list holds the world's ended runs only (P8-EN-2): each opens as its epilogue, read-only.</summary>
+    public RunsScreen(ScreenRouter router, string? worldId = null, bool talesOnly = false) { _router = router; _worldId = worldId; _talesOnly = talesOnly; }
 
     public override void _Ready()
     {
@@ -24,21 +27,22 @@ public partial class RunsScreen : Control
         root.AddThemeConstantOverride("separation", 10);
         margin.AddChild(root);
         _runs = RunCatalog.List(NewGameServices.Library, _worldId);
-        string title = _worldId != null && _runs.Count > 0 ? L.F("RUNS_TITLE_WORLD", _runs[0].WorldName) : L.T("RUNS_TITLE");
+        if (_talesOnly) _runs = _runs.Where(r => r.Ended).ToList();
+        string title = _talesOnly ? L.F("ep_tales_title", NewGameServices.Library.List().FirstOrDefault(w => w.Id == _worldId)?.Name ?? "") : _worldId != null && _runs.Count > 0 ? L.F("RUNS_TITLE_WORLD", _runs[0].WorldName) : L.T("RUNS_TITLE");
         root.AddChild(UiKit.Title(title));
-        root.AddChild(UiKit.Hint(L.T("RUNS_HELP"), true));
+        root.AddChild(UiKit.Hint(L.T(_talesOnly ? "ep_tales_help" : "RUNS_HELP"), true));
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _rows.AddThemeConstantOverride("separation", 6);
         scroll.AddChild(_rows);
         root.AddChild(scroll);
-        _empty = UiKit.Body(L.T("RUNS_EMPTY"));
+        _empty = UiKit.Body(L.T(_talesOnly ? "ep_tales_empty" : "RUNS_EMPTY"));
         root.AddChild(_empty);
         var bottom = new HBoxContainer();
         bottom.AddThemeConstantOverride("separation", 8);
         var back = UiKit.Key(L.T("UI_BACK"), "menu.back", 180);
         back.Pressed += _router.Pop;
-        _load = UiKit.Key(L.T("RUNS_LOAD"), "menu.accept", 260);
+        _load = UiKit.Key(L.T(_talesOnly ? "ep_tales_open" : "RUNS_LOAD"), "menu.accept", 260);
         _load.Pressed += LoadSelected;
         bottom.AddChild(back);
         bottom.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });

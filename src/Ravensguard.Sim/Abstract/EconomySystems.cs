@@ -246,6 +246,7 @@ public sealed class ContinentTradeSystem : AbstractSystem
         if (ctx.HourOfDay != 3) return;   // off hour 0, which carries the daily globals (decision I40)
         var ew = ctx.World.Get<EconomyWorld>(); if (ew == null) return;
         ew.Trade.Daily(ctx.Time);
+        ew.Regional.Barges = Ravensguard.Sim.Naval.BargeOps.For(ctx.World);                  // P8-LW-5b: the barges of the running sea carry the lots between their ends
         ew.Regional.Daily(ctx.Time);
     }
 }

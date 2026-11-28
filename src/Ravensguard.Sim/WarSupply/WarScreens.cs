@@ -92,7 +92,29 @@ public static class WarScreens
             string[] cells = [RuleLedger.Mark + r.What, r.Who, amount, state, r.Day >= 0 ? "d" + r.Day : "", ""];
             rows.Add(new LedgerRow(LedgerTab.Fief, new EntityId((ulong)(++serial)), cells, [serial, 0, r.Value, 0, 0, (long)al], al));
         }
+        foreach (var r in HarbourCustoms(st)) rows.Add(new LedgerRow(LedgerTab.Fief, new EntityId((ulong)(++serial)), r.Cells, [serial, 0, r.Mites, 0, 0, 0], OwnerAlert.None));
         return rows;
+    }
+
+    /// <summary>
+    /// P8-LW-5b (harbours 3.5, R6): the customs the hero's quays took this season, a line for each harbour whose land he holds (his own purse, his household's, or the treasury of a fief he holds): "harbour customs", the place, the
+    /// mites (<c>HarbourRow.DutySeason</c>, the duties the ships paid to the holder), the calls in and out this season. Read from the naval book; nothing is written.
+    /// </summary>
+    public static List<(string[] Cells, long Mites)> HarbourCustoms(WorldState st)
+    {
+        var list = new List<(string[], long)>(); var nb = st.Naval; if (nb == null || nb.Harbours.Rows.Count == 0 || st.Party == null) return list;
+        var hero = st.Party.Hero; var pop = st.Population; var pt = pop.People;
+        int hrow = Ravensguard.Sim.Succession.HeroPerson.RowOf(pt, st.Hero, hero);
+        EntityId hh = hrow >= 0 && pt.Household[hrow] >= 0 ? pop.Households.IdOf(pt.Household[hrow]) : EntityId.None;
+        var fiefs = new HashSet<EntityId>();
+        if (st.Rule != null) foreach (var f in st.Rule.Fiefs.Values) if (f.Holder == (long)hero.Value && !f.Forfeited && (uint)f.Fief < (uint)pop.Region.Fiefs.Count) fiefs.Add(pop.Region.Fiefs[f.Fief].Id);
+        foreach (var row in nb.Harbours.Rows.Values)
+        {
+            bool mine = row.Holder == hero || (hh.Value != 0 && row.Holder == hh) || fiefs.Contains(row.Holder);
+            if (!mine) continue;
+            list.Add(([Ravensguard.Sim.Rule.RuleLedger.Mark + "lg_hb_customs", PlaceName(st, row.Settlement), M(row.DutySeason), row.CallsIn + " / " + row.CallsOut, "", ""], row.DutySeason));
+        }
+        return list;
     }
 
     /// <summary>The armouries the hero may see (the keys of the works' armouries, ascending).</summary>

@@ -155,6 +155,8 @@ public static class Actions
     /// <summary>Press that also matches with extra Shift/Ctrl/Alt held (the caller reads the modifiers from the event): trade quantity steps with Shift (x10) and Ctrl (all).</summary>
     public static bool PressedLoose(InputEvent e, string id) => !UiCaptured && !ActiveContexts.Suppressed(id) && e.IsActionPressed(id, false, false);
     public static bool Released(InputEvent e, string id) => !UiCaptured && !ActiveContexts.Suppressed(id) && e.IsActionReleased(id, true);
+    /// <summary>Release that ignores modifiers still held (a swing released while sprinting with Shift down).</summary>
+    public static bool ReleasedLoose(InputEvent e, string id) => !UiCaptured && !ActiveContexts.Suppressed(id) && e.IsActionReleased(id, false);
     /// <summary>Same as Pressed but ignores UiCaptured (for the console/inspector toggles themselves).</summary>
     public static bool PressedAlways(InputEvent e, string id) => e.IsActionPressed(id, false, true);
 
@@ -183,4 +185,41 @@ public static class Actions
             if (!ActiveContexts.Suppressed(s.Id) && Input.IsActionPressed(s.Id, true)) return false;
         return true;
     }
+}
+
+/// <summary>
+/// Hold or toggle for sprint, block and the order wheel (accessibility 3.1, AX-5): the profile's mode per action, one <see cref="Ravensguard.Sim.Access.HoldToggle"/> each, fed the raw key state. Hold behaves as
+/// before; Toggle switches on a press and stays on with no key held. A mode change or a new screen drops any toggled state so nothing sticks.
+/// </summary>
+public static class HoldActions
+{
+    static readonly Dictionary<string, Ravensguard.Sim.Access.HoldToggle> _by = new();
+
+    static Ravensguard.Sim.Access.HoldMode ModeOf(string id) => id[(id.IndexOf('.') + 1)..] switch
+    {
+        "sprint" => Settings.Data.Sprint, "block" => Settings.Data.Block, "order_wheel" => Settings.Data.OrderWheel, _ => Ravensguard.Sim.Access.HoldMode.Hold,
+    };
+
+    static Ravensguard.Sim.Access.HoldToggle Of(string id)
+    {
+        if (!_by.TryGetValue(id, out var h)) _by[id] = h = new Ravensguard.Sim.Access.HoldToggle(ModeOf(id));
+        h.SetMode(ModeOf(id));
+        return h;
+    }
+
+    /// <summary>Polled: whether the action is on now (sprint with Shift while walking reads loosely, as <see cref="Actions.HeldLoose"/> does).</summary>
+    public static bool Polled(string id, bool loose = true) => Of(id).Feed(loose ? Actions.HeldLoose(id) : Actions.Held(id));
+
+    /// <summary>Event-driven: feeds a press or release of the action (when <paramref name="e"/> is one) and returns whether the action is on; <paramref name="changed"/> says it flipped.</summary>
+    public static bool Event(InputEvent e, string id, out bool changed)
+    {
+        var h = Of(id); bool before = h.Active;
+        if (Actions.PressedLoose(e, id)) h.Feed(true);
+        else if (Actions.ReleasedLoose(e, id)) h.Feed(false);
+        changed = h.Active != before;
+        return h.Active;
+    }
+
+    /// <summary>Drops every toggled state (a fight ends, a screen opens).</summary>
+    public static void ResetAll() { foreach (var h in _by.Values) h.Reset(); }
 }

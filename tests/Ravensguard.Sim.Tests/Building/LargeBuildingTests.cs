@@ -45,15 +45,15 @@ public class LargeBuildingTests(ITestOutputHelper output)
     public void Content_ElevenRoomTypes_ThirteenPlans_AndTheKindsAreLoadedLast()
     {
         var large = Db.All<RoomTypeDef>().Where(t => t.Large).Select(t => t.Id).OrderBy(i => i, StringComparer.Ordinal).ToList();
-        Assert.Equal(["armoury", "barracks", "fulling_mill", "furnace_house", "granary_depot", "hammer_mill", "manufactory_hall", "ropewalk", "saw_mill", "stamp_mill", "warehouse"], large);
-        var plans = new[] { "hammer_mill_small", "fulling_mill", "saw_mill_gang", "saw_shed_frame", "furnace_house", "stamp_mill", "ropewalk_120", "warehouse_stone", "granary_depot", "armoury_keep", "barracks_40", "manufactory_hall_smiths", "windmill_post" };
+        Assert.Equal(["armoury", "barracks", "fulling_mill", "furnace_house", "granary_depot", "hammer_mill", "harbour", "manufactory_hall", "ropewalk", "saw_mill", "stamp_mill", "warehouse"], large);
+        var plans = new[] { "hammer_mill_small", "fulling_mill", "saw_mill_gang", "saw_shed_frame", "furnace_house", "stamp_mill", "ropewalk_120", "warehouse_stone", "warehouse_timber", "harbour_quay", "harbour_quay_crane", "granary_depot", "armoury_keep", "barracks_40", "manufactory_hall_smiths", "windmill_post" };
         foreach (var p in plans) Assert.True(Lib.Blueprints.Any(b => b.Def.Id == p), p);
         // every large type sits above its small cousin
         foreach (var t in Db.All<RoomTypeDef>().Where(t => t.Large && t.Purpose.StartsWith("work:", StringComparison.Ordinal) || t.Id is "warehouse" or "granary_depot"))
             foreach (var small in Db.All<RoomTypeDef>().Where(s => !s.Large && s.Purpose == t.Purpose)) Assert.True(t.Priority > small.Priority, $"{t.Id} over {small.Id}");
         // the late kinds come after every other kind (and the stage kinds), so no earlier index moved
         var prod = ProductionContent.Load(Db, new GoodCatalog(Db));
-        var late = new[] { "armoury", "fulling_mill", "furnace_house", "granary_depot", "hammer_mill", "ropewalk", "stamp_mill", "warehouse" };
+        var late = new[] { "armoury", "fulling_mill", "furnace_house", "granary_depot", "hammer_mill", "harbour", "ropewalk", "stamp_mill", "warehouse" };      // P8-LW-5: the harbour kind is a late kind too
         int first = Array.FindIndex(prod.Kinds, k => k.Id == late[0]);
         Assert.Equal(late, prod.Kinds.Skip(first).Take(late.Length).Select(k => k.Id).ToArray());          // right after the ordinary kinds, before the stage kinds
         Assert.True(prod.Kinds.Take(first).All(k => k.Stage == null) && prod.Kinds.Skip(first + late.Length).All(k => k.Stage != null));
@@ -91,7 +91,7 @@ public class LargeBuildingTests(ITestOutputHelper output)
         Assert.Equal(2, wh.Rooms.Count(r => r.Primary?.Id == "warehouse"));
         // a plain storeroom, a guardroom and a smithy stay what they were
         Assert.DoesNotContain(PlanWorld("smithy_house").Rooms, r => r.Primary?.Large == true);
-        foreach (var e in Lib.Blueprints.Where(b => !new[] { "hammer_mill_small", "fulling_mill", "saw_mill_gang", "saw_shed_frame", "furnace_house", "stamp_mill", "ropewalk_120", "warehouse_stone", "granary_depot", "armoury_keep", "barracks_40", "manufactory_hall_smiths" }.Contains(b.Def.Id)))
+        foreach (var e in Lib.Blueprints.Where(b => !new[] { "hammer_mill_small", "fulling_mill", "saw_mill_gang", "saw_shed_frame", "furnace_house", "stamp_mill", "ropewalk_120", "warehouse_stone", "warehouse_timber", "harbour_quay", "harbour_quay_crane", "granary_depot", "armoury_keep", "barracks_40", "manufactory_hall_smiths" }.Contains(b.Def.Id)))
             Assert.DoesNotContain(PlanWorld(e.Def.Id).Rooms, r => r.Primary?.Large == true);
     }
 

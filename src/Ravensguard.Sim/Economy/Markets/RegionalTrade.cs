@@ -16,6 +16,8 @@ public sealed class RegionalTrade
     private readonly List<MarketBook>[] _byFief;
     private readonly bool[] _skip;
     public long MovedUnits, SpentMites;
+    /// <summary>P8-LW-5b: the barges of the running sea (set by the continent trade system each day): a lot between two barge-served books rides the barge and waits for it.</summary>
+    public Ravensguard.Sim.Naval.BargeOps? Barges { get; set; }
     public long[] MovedByGood;
 
     public RegionalTrade(MarketSystem markets, EconomyState econ, Region region)
@@ -58,6 +60,8 @@ public sealed class RegionalTrade
                     if (surplus > bestSurplus) { bestSurplus = surplus; src = s; }
                 }
                 if (src == null) continue;
+                var bg = Barges?.Serving(src.SettlementIndex, b.SettlementIndex);                      // P8-LW-5b (leftovers 3.10): a barge serves the two books: the lot waits for it, nothing moves today
+                if (bg is { AtSeller: false }) continue;
                 long q = Math.Min(want, bestSurplus / 2);
                 if (q <= 0) continue;
                 // the 40 percent budget is a cap on this purchase: no more units than the remaining budget buys at the source's ask
@@ -66,6 +70,12 @@ public sealed class RegionalTrade
                 long cash = led.Balance(m.Purse).Mites;
                 var r = src.Buy(m, g, q, 1300, day);
                 if (r.Qty <= 0) continue;
+                if (bg is { AtSeller: true } lot && Barges!.Load(lot.Barge, m, src.SettlementIndex, b.SettlementIndex, g, r.Qty) is long loaded and > 0)      // it rides: listed at the buyer's book when the barge gets there, the freight paid then
+                {
+                    MovedUnits += loaded; MovedByGood[g] += loaded; SpentMites += r.PaidMites; budget -= r.PaidMites;
+                    if (loaded < r.Qty) b.List(m, g, r.Qty - loaded, 1000, day, merchantLot: true);
+                    continue;
+                }
                 // carriage: the carters of the fief take 3 percent of the price, paid to the source market's purse (a stand-in for their wages and the animals' keep)
                 long carriage = r.PaidMites * 3 / 100;
                 if (carriage > 0 && !led.Transfer(m.Purse, src.TollPurse, new Coin(carriage), TransferReason.Trade)) carriage = 0;

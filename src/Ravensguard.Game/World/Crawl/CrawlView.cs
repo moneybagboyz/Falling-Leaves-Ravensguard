@@ -72,7 +72,7 @@ public partial class CrawlView : Node2D
         int dx = (Actions.HeldLoose("world.move_right") ? 1 : 0) - (Actions.HeldLoose("world.move_left") ? 1 : 0);
         int dy = (Actions.HeldLoose("world.move_down") ? 1 : 0) - (Actions.HeldLoose("world.move_up") ? 1 : 0);
         int dir = dx == 0 && dy == 0 ? -1 : DirOf(dx, dy);
-        int flags = (Actions.HeldLoose("world.sprint") ? 1 : 0) | (_sneak ? 4 : 0);
+        int flags = (HoldActions.Polled("world.sprint") ? 1 : 0) | (_sneak ? 4 : 0);
         if (dir == _lastDir && flags == _lastFlags) return;
         _lastDir = dir; _lastFlags = flags;
         Send(new CrawlInput(CrawlInputKind.Move, dir, flags));

@@ -261,7 +261,7 @@ public class BestiaryTests(SiteFixture fx, Xunit.Abstractions.ITestOutputHelper 
     [Fact]
     public void EveryKindOfLair_BuildsASite_WithItsMonsterOnItsBier_AndTheNewTemplatesStandUp()
     {
-        Assert.Equal(26, fx.S.Templates.Count);
+        Assert.Equal(28, fx.S.Templates.Count);                                                      // 26 in LM-3, and the troll's and the lindworm's own halls of LM-4
         Assert.Empty(fx.S.Validate());
         ulong id = 7100;
         foreach (var (kind, lair, levels, site) in new[] { ("draugr", true, 3, SiteKind.Barrow), ("barghest", true, 3, SiteKind.Barrow), ("cave_beast", true, 2, SiteKind.Cave), ("bog_thing", true, 3, SiteKind.Cave),

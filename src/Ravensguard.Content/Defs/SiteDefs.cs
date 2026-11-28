@@ -85,6 +85,8 @@ public sealed record SiteTemplateDef : ContentDef
     public bool Taboo { get; init; }
     /// <summary>Old natural caves 100-300, rotten props 400-700, fresh mines 50 (permille): the instability of the long spans (4.5.3).</summary>
     public List<int> Instability { get; init; } = [0, 0];
+    /// <summary>The outside-content version (<c>RegionSettings.OutsideContent</c>) that first uses the template: 0 (the default) every world, 1 only worlds made with the LM-4 content, so an older world keeps its templates.</summary>
+    public int Since { get; init; }
 }
 
 /// <summary>

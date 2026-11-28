@@ -27,6 +27,8 @@ public sealed class BusinessKind
     public int LabourPm = 1000;
     /// <summary>P7-LB1: the worker-hours in permille while the premises' machines are powered (0: no machine changes it); a saw mill's gang saw: 125.</summary>
     public int PoweredLabourPm;
+    /// <summary>P8-LW-5: the room type this kind is founded on (a harbour on a quay room) instead of stations; null for every other kind.</summary>
+    public string? Room;
     /// <summary>P7-IN1: the stage kind a business of this kind is a stage of (a works' stage, run by <c>IndustryWorld</c>, never by Phase 2's planner); null for every ordinary kind.</summary>
     public Industry.StageKind? Stage;
     public int StaffCapacity => Slots.Sum(s => s.Count);
@@ -82,6 +84,7 @@ public sealed class ProductionContent
         BusinessKind Make(BusinessDef d)
         {
             var k = new BusinessKind { Index = (ushort)kinds.Count, Id = d.Id, Trader = d.Trader, Salaried = d.Salaried || d.Trader, OwnerOccupation = Enum.Parse<Occupation>(d.OwnerOccupation), FoundedOnly = d.FoundedOnly, LabourPm = Math.Clamp(d.LabourPm, 1, 1000), PoweredLabourPm = Math.Clamp(d.PoweredLabourPm, 0, 1000) };
+            k.Room = d.Room;
             if (d.LotUse.Length > 0) k.Lot = Enum.Parse<LotUse>(d.LotUse);
             foreach (var s in d.Stations) if (Array.IndexOf(RecipeBook.StationKinds, s.Kind) < 0) throw new InvalidDataException($"business '{d.Id}': unknown station kind '{s.Kind}'");
             k.Stations = [.. d.Stations.Select(s => (s.Kind, s.Count))];

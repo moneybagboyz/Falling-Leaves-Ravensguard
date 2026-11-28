@@ -20,6 +20,8 @@ public partial class StreetView
     {
         if (_ride == null) return;
         _ride.WaterNow = BoatWaterHere;
+        _ride.SeaWind = () => (_wx.WindFrom, (int)MathF.Round(_wx.WindMps));              // P8-LW-5: the helm sails in the live weather
+        if (Runtime?.State is { Content: { } sc } rs) Ravensguard.Sim.Naval.HelmDesk.Attach(_ride, () => rs.Naval ??= new Ravensguard.Sim.Naval.NavalBook(), Ravensguard.Sim.Naval.SeaRules.From(sc), Ravensguard.Sim.Economy.EconomyState.HeroOwner);
         _world.Navigable = (x, y, z) =>
         {
             var g = _world.Map?.GroundAt(x, y, z) ?? GroundKind.Grass;

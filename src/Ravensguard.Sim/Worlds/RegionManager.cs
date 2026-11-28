@@ -66,6 +66,13 @@ public sealed class RegionManager
     public bool TrimTerrain { get; set; }
     /// <summary>Raised (under the manager's lock, on the thread that attached) when a built region becomes ready; <see cref="RegionRecordSet"/> takes the region's records in at once, so a chunk of it never streams before its saved chunk entries are in the store.</summary>
     public event Action<GeneratedRegion>? Attached;
+    /// <summary>
+    /// The world facts a region built later needs for its unique characters (P8-LM-4): the home region (the characters it took are in <see cref="UniqueClaimed"/>), the hero's origin (a rival is placed
+    /// only for that origin) and the continent's culture names. Set once at world start or load, before any neighbour is built; unset (no <see cref="Home"/>) the manager places none.
+    /// </summary>
+    public RegionCoord? Home { get; set; }
+    public IReadOnlySet<string>? UniqueClaimed { get; set; }
+    public string HeroOrigin { get; set; } = "";
     /// <summary>Make every region's chunk generator when it is built, however far the travellers are (tests that stream any region at once).</summary>
     public bool KeepGenerators { get; set; }
 
@@ -209,6 +216,9 @@ public sealed class RegionManager
         var region = RegionGenerator.Generate(Continent, History, at, Settings);
         LandmarkPlacer.Place(region, History, Content);
         var pop = Populator.Populate(region, History, Content);
+        // P8-LM-4: the characters whose domain this region is (content version 1 only; the same people in any build order)
+        if (Settings.OutsideContent >= 1 && Home is { } home)
+            Ravensguard.Sim.People.UniqueNpcs.PlaceOutside(pop, History, Content, Continent, Continent.Settings.Seed, home, at, HeroOrigin, UniqueClaimed, [.. Continent.Cultures.Select(c => c.Name)]);
         var rec = RecordsFactory?.Invoke(at, region, pop);
         pop = rec?.Population ?? pop;
         if (TrimTerrain) region.TrimDerived();

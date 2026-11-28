@@ -173,6 +173,12 @@ public partial class StreetView
         Write = () => IssueBiz(BusinessDesk.Write(HeroTile(), HeroNow())),
         Read = item => IssueBiz(BusinessDesk.Read(item, HeroNow())),
         Licence = () => IssueBiz(BusinessDesk.Licence(_pxTileOverride >= 0 ? _pxTileOverride : HeroTile(), HeroNow())),
+        OpenMine = (tile, code, tonnes) =>
+        {
+            int n = Ravensguard.Sim.WorldGen.Region.Region.Size;
+            string name = L.F("px_ui_mine_name", L.T(ResourceCode.Key(code)));
+            SiteCommand(Ravensguard.Sim.Sites.SiteDesk.OpenMineCommand(tile % n, tile / n, (int)ResourceCode.Mineral(code), (int)Math.Clamp(tonnes, 0, int.MaxValue), Ravensguard.Sim.Sites.MineSites.DepthFor(tonnes), name, HeroNow()));
+        },
     };
 
     // ------------------------------------------------------------------ the Q menu

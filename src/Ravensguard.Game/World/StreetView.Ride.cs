@@ -143,11 +143,39 @@ public partial class StreetView
 
     void AfterRideCommand() { }
 
+    /// <summary>
+    /// P8-LW-5 (leftovers 3.8): the helm of a sea ship the hero sails. The Helm input layer is on while the ride book holds a helm (stacked on World and Mounted); A and D put the rudder over (released: amidships), W and S set and strike sail,
+    /// R puts the oars out or in; each is one recorded ride command, so a replay repeats it. Every frame the HUD's view is <see cref="Ravensguard.Sim.Naval.HelmView.Of"/> the ship's own frame, and null when he is not at a helm.
+    /// </summary>
+    bool _helmFed;
+    void HelmFeed()
+    {
+        Ravensguard.Sim.Naval.HelmView? view = null; bool on = false;
+        if (_ride != null)
+            lock (_ride.Gate)
+                if (_ride.Helm is { } h) { on = true; view = h.View(_wx.WindFrom, (int)MathF.Round(_wx.WindMps), 0, 0); }
+        if (on != ActiveContexts.IsOn(InputContext.Helm)) { if (on) ActiveContexts.Enter(InputContext.Helm); else ActiveContexts.Exit(InputContext.Helm); }
+        if (view != null || _helmFed) SetHelm(view);                            // the dev command's view is left alone until a real helm was held
+        _helmFed = view != null;
+    }
+
+    bool HelmInput(InputEvent e)
+    {
+        if (_ride?.Helm == null || e is not InputEventKey) return false;
+        if (Actions.Pressed(e, "helm.port")) { _rec.RideCommand(RideCode.HelmBase + (int)Ravensguard.Sim.Naval.HelmKey.Port); return true; }
+        if (Actions.Pressed(e, "helm.starboard")) { _rec.RideCommand(RideCode.HelmBase + (int)Ravensguard.Sim.Naval.HelmKey.Starboard); return true; }
+        if ((Actions.Released(e, "helm.port") && !Actions.Held("helm.starboard")) || (Actions.Released(e, "helm.starboard") && !Actions.Held("helm.port"))) { _rec.RideCommand(RideCode.HelmBase + (int)Ravensguard.Sim.Naval.HelmKey.Amidships); return true; }
+        if (Actions.Pressed(e, "helm.sail_up")) { _rec.RideCommand(RideCode.HelmBase + (int)Ravensguard.Sim.Naval.HelmKey.SailUp); return true; }
+        if (Actions.Pressed(e, "helm.sail_down")) { _rec.RideCommand(RideCode.HelmBase + (int)Ravensguard.Sim.Naval.HelmKey.SailDown); return true; }
+        if (Actions.Pressed(e, "helm.oars")) { _rec.RideCommand(RideCode.HelmBase + (int)Ravensguard.Sim.Naval.HelmKey.Oars); return true; }
+        return false;
+    }
+
     /// <summary>Per frame: draws the mount, the cart and the animals standing about, lifts the hero onto the horse or the bench, and updates the bars.</summary>
     void RideRender(HeroSnapshot h, Vector2 feet)
     {
         if (_ride == null || _rideSprites == null) return;
-        RideContext();
+        RideContext(); HelmFeed();
         RideSprites.HeroSeat seat;
         lock (_ride.Gate) seat = _rideSprites.Sync(_ride, h.Facing, h.Moving, feet, GetProcessDeltaTime(), h.Z == _viewZ);   // P5-G: the tick worker's vehicle pass writes under the same lock
         _heroSprite.Lift = seat.Seated ? seat.Lift : 0f;

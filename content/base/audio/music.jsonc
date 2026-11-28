@@ -1,0 +1,7 @@
+// Music (audio spec 3.5, D4: ambient and minimal, music only at key moments). One set for every culture group; 2 to 4 stems a state that play together; `files` parallels `stems` and is empty until P8-AU-2.
+// Calm plays a piece of `length_ms` and then waits 60 to 180 s in silence; tension and battle play while the state lasts. A stem change waits for the bar (`bar_ms`); layers crossfade in 4 s.
+[
+  {"type":"music","id":"music.calm.a","state":"calm","stems":["music.calm.drone","music.calm.air"],"bar_ms":4000,"length_ms":90000},
+  {"type":"music","id":"music.tension.a","state":"tension","stems":["music.tension.drone","music.tension.pulse"],"bar_ms":4000,"length_ms":90000},
+  {"type":"music","id":"music.battle.a","state":"battle","stems":["music.battle.drone","music.battle.pulse","music.battle.drums"],"bar_ms":4000,"length_ms":90000}
+]

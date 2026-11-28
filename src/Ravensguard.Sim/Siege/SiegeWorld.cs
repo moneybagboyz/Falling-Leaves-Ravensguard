@@ -34,6 +34,8 @@ public static class SiegeConfig
 {
     /// <summary>P8-LW-1: the abstract storm's loss divisors, re-fitted to the live storm (the reference, as in AW-C): 1,200 men through a breach on 300 cost the host 1.9 and the garrison 13.3 dead on average over 50 seeds (the first fit was 4,000 and 2,000: 82 and 109). Garrisons yield in droves once the wall is held, so the dead are few.</summary>
     public const int StormLostAttackersDiv = 190_000, StormLostDefendersDiv = 16_400;
+    /// <summary>P8-LW-5 (harbours and leftovers 3.11): the permille of the garrison that survives a won abstract storm and yields (is taken prisoner): through a breach, and over the walls. To be fitted to the live storm's mean yield (a named D11 ratchet).</summary>
+    public const int StormYieldBreachPm = 600, StormYieldWallPm = 400;
     public const int LinesDays = 2, StarveDays = 5, ReliefDays = 3, OutnumberedRatio = 4, TermsEveryDays = 5, AssaultCooldown = 4, LiveFallbackHours = 24;
     public const int TrainReachM = 30_000, RansomPct = 25, SackPlunderCoinPct = 40, SackPlunderGoodsPct = 40, BurnOneIn = 5, BurnLossPct = 50, SackKillMinPermille = 10, SackKillSpanPermille = 40;
     public const int WinterDesertPm = 10, ExposurePm = 4, BuildersPerEngine = 80, CrewPerEngine = 8, LiftShortDays = 12;

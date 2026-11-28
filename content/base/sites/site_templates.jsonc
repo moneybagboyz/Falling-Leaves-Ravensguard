@@ -129,6 +129,16 @@
     "inhabitants": [ {"role": "smugglers", "chance_pm": 250, "count": [2, 5]} ],
     "hazards": [ {"id": "flood", "chance_pm": 500, "value": [100, 250]} ] },
 
+  // P8-LM-4: the lairs of the mountain troll and the lindworm (outside content 1: a world made before keeps the plain lair cave). "mine.drowned" above is chosen for an abandoned mine of three levels.
+  { "type": "site_template", "id": "cave.troll_hall", "since": 1, "kind": "Cave", "sub": "lair:mountain_troll", "layout": "cave", "levels": [2, 3], "size_tiles": [48, 64], "walls": "rock", "instability": [100, 250],
+    "rooms": { "required": ["cave_chamber"], "weighted": [{"room": "cave_chamber", "weight": 40}, {"room": "cave_passage", "weight": 40}, {"room": "cellar_store", "weight": 10}], "min": 3, "max": 5, "lair": "troll_hall" },
+    "loot": { "flat_mites": 900, "tables": ["victims_remnants"] },
+    "hazards": [ {"id": "collapse", "chance_pm": 150, "zones": [1, 1], "value": [100, 300]} ] },
+  { "type": "site_template", "id": "cave.worm_nest", "since": 1, "kind": "Cave", "sub": "lair:lindworm", "layout": "cave", "levels": [3, 3], "size_tiles": [48, 64], "walls": "rock", "instability": [100, 250],
+    "rooms": { "required": ["cave_chamber"], "weighted": [{"room": "cave_chamber", "weight": 30}, {"room": "cave_passage", "weight": 30}, {"room": "underground_river", "weight": 40}], "min": 3, "max": 5, "lair": "worm_nest" },
+    "loot": { "flat_mites": 1400, "tables": ["victims_remnants"] },
+    "hazards": [ {"id": "flood", "chance_pm": 400, "value": [100, 220]} ] },
+
   { "type": "site_template", "id": "battlefield", "kind": "Battlefield", "sub": "*", "layout": "surface", "levels": [0, 0], "size_tiles": [48, 48],
     "loot": { "flat_mites": 1500, "tables": ["battlefield_scatter"] },
     "inhabitants": [ {"role": "wolves", "chance_pm": 150, "count": [2, 3]} ] },

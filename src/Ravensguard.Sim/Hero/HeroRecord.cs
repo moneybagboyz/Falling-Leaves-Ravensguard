@@ -221,4 +221,24 @@ public sealed class HeroSave
 public sealed class CodexSave
 {
     [Key(0)] public string[] Unlocked { get; set; } = [];
+    /// <summary>P8-CX-1 (additive key): the opened manual pages as "id" or "id:stage" (a monster page's stage); absent while none is open.</summary>
+    [Key(1)] public string[]? Manual { get; set; }
+
+    public static CodexSave From(Ravensguard.Sim.Codex.CodexProgress p) => new()
+    {
+        Unlocked = p.Unlocked.ToArray(),
+        Manual = p.Manual.Count == 0 ? null : [.. p.Manual.Select(kv => kv.Value > 0 ? kv.Key + ":" + kv.Value : kv.Key)],
+    };
+
+    public Ravensguard.Sim.Codex.CodexProgress ToProgress()
+    {
+        var p = new Ravensguard.Sim.Codex.CodexProgress();
+        foreach (var id in Unlocked) p.Unlocked.Add(id);
+        foreach (var m in Manual ?? [])
+        {
+            int c = m.LastIndexOf(':');
+            if (c > 0 && int.TryParse(m.AsSpan(c + 1), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int st)) p.Manual[m[..c]] = st; else p.Manual[m] = 0;
+        }
+        return p;
+    }
 }

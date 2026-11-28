@@ -20,6 +20,9 @@ public sealed partial class ConstructionWorld
         finally { May = may; }
     }
 
+    /// <summary>P8-LW-5b: every ghost of a site built at once, in build order, the way the abstract hours of growth finish a plot (a stand-in for a crew, for tests and the soak); the materials are not taken from the pile, so the caller keeps the mass books.</summary>
+    public void BuildAtOnce(ConstructionSite s, long sec) { foreach (var g in BuildOrder(s)) BuiltByGrowth(g, sec); SyncStructures(); Refresh(s); }
+
     /// <summary>The build order of a site's ghosts (the order a crew takes them in when everything is ready: level, kind, distance from the pile, id).</summary>
     internal List<Ghost> BuildOrder(ConstructionSite s) =>
         [.. GhostsOf(s.Id).Where(g => g.Work == GhostWork.Build).OrderBy(g => g.Z).ThenBy(g => KindRank(CostOf(g).Kind)).ThenBy(g => Math.Abs(g.X - s.PileX) + Math.Abs(g.Y - s.PileY)).ThenBy(g => g.Id)];

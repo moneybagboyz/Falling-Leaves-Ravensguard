@@ -53,4 +53,6 @@ public sealed record RoomTypeDef : ContentDef
     public int StorageLitresPerM2 { get; init; }
     /// <summary>One of the large buildings' types: when a declared purpose can also be met by a small room type, the purpose-gap report names the small type's gaps (a bare storeroom lacks a "storage" piece, not warehouse bays).</summary>
     public bool Large { get; init; }
+    /// <summary>P8-LW-5 (harbours 3.1): at least this many of the room's cells carrying <c>quay_edge</c> have a 4-neighbour outside the room that is water (0 = off).</summary>
+    public int WaterEdge { get; init; }
 }

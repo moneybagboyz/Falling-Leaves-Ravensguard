@@ -32,6 +32,9 @@ public sealed class DifficultyRows
             d => d with { Plague = (PlagueSeverity)(((int)d.Plague + 1) % 4) });
         _paceButton = Row(into, "DIFF_PACE", d => L.T("DIFF_PACE_" + d.AgingPace), d => L.F("DIFF_PACE_HELP", d.AgingPace),
             d => d with { AgingPace = Next(Difficulty.PaceChoices, d.AgingPace) });
+        // P8-AX-1 (accessibility 3.2): the one assist that changes the sim, shown beside the honest sliders and saved with the world
+        Row(into, "ax_parry", d => L.T("ax_parry_" + d.ParryAssistPm), d => L.F("ax_parry_world_help", d.ParryAssistPm / 10),
+            d => d with { ParryAssistPm = Next(Difficulty.ParryAssistChoices, d.ParryAssistPm) });
         _paceFixed = UiKit.Hint("", true);
         into.AddChild(_paceFixed);
         Refresh(false, 1);
@@ -78,6 +81,7 @@ public sealed class DifficultyRows
         if (d.Economy != EconomyHarshness.Normal) parts.Add(L.F("DIFF_SHORT_ECONOMY", L.T("DIFF_ECONOMY_" + d.Economy.ToString().ToUpperInvariant())));
         if (d.Plague != PlagueSeverity.Normal) parts.Add(L.F("DIFF_SHORT_PLAGUE", L.T("DIFF_PLAGUE_" + d.Plague.ToString().ToUpperInvariant())));
         if (d.AgingPace != 1) parts.Add(L.F("DIFF_SHORT_PACE", d.AgingPace));
+        if (d.ParryAssistPm != 1000) parts.Add(L.F("ax_parry_short", d.ParryAssistPm / 10));
         return string.Join(", ", parts);
     }
 }

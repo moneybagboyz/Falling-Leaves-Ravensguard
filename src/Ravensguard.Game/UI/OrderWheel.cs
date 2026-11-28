@@ -64,7 +64,9 @@ public partial class OrderWheel : Control
     {
         if (!Visible) return;
         if (e is InputEventMouseMotion mm) { Hover(mm.Position); AcceptEvent(); return; }
-        if (Actions.Released(e, _holdAction)) { Issue(); GetViewport().SetInputAsHandled(); return; }
+        // P8-AX-1 (hold or toggle): held, the wheel issues on release; as a toggle the key that opened it opens and the next press issues
+        bool toggle = Settings.Data.OrderWheel == Ravensguard.Sim.Access.HoldMode.Toggle;
+        if (toggle ? Actions.Pressed(e, _holdAction) : Actions.Released(e, _holdAction)) { Issue(); GetViewport().SetInputAsHandled(); return; }
         if (e is InputEventKey { Pressed: true, Echo: false } or InputEventMouseButton { Pressed: true })
         {
             if (Actions.Pressed(e, "orderwheel.cancel")) { Close(); GetViewport().SetInputAsHandled(); return; }

@@ -383,7 +383,7 @@ public sealed partial class RoomWorld
         foreach (var (k, v) in _info) t._info[k] = v;
         foreach (var (k, v) in _cells) t._cells[k] = v;
         foreach (var p in _purposes.Skip(1)) t.PurposeId(p);
-        t.WaterAt = WaterAt; t.OnTownLot = OnTownLot;
+        t.WaterAt = WaterAt; t.OnTownLot = OnTownLot; t._planWater.AddRange(_planWater);
         t.RebuildStructures(); t.RebuildAll();
         return t;
     }

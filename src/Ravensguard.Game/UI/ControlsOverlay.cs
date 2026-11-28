@@ -40,6 +40,7 @@ public partial class ControlsOverlay : Control
         new("tactical", [.. Of(InputContext.Tactical)], [], InputContext.Tactical),                     // P7-BB-D
         new("orderwheel", [.. Of(InputContext.OrderWheel)], [], InputContext.OrderWheel),               // P7-BB-D
         new("armoury", [.. Of(InputContext.Armoury)], [], InputContext.Armoury),                         // P8-WS-1
+        new("helm", [.. Of(InputContext.Helm)], [("E", "OVERLAY_HELM_LEAVE")], InputContext.Helm),                  // P8-LW-5
     ];
 
     public static OverlayView View(string id) => Views().First(v => v.Id == id);
@@ -84,13 +85,15 @@ public partial class ControlsOverlay : Control
             var id = v.Id; b.Pressed += () => { _router.Pop(); Open(_router, id, _codex); };
             tabs.AddChild(b);
         }
-        var grid = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill }; grid.AddThemeConstantOverride("h_separation", 28); grid.AddThemeConstantOverride("v_separation", 2);
+        var grid = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill }; grid.AddThemeConstantOverride("h_separation", 16); grid.AddThemeConstantOverride("v_separation", 2);
         grid.AddChild(UiKit.Hint(L.T("OVERLAY_COL_ACTION"))); grid.AddChild(UiKit.Hint(L.T("OVERLAY_COL_KEY"))); grid.AddChild(UiKit.Hint(L.T("OVERLAY_COL_MOUSE")));
         foreach (var (name, keys, mouse) in Rows(_view, InputBootstrap.Map))
         {
-            grid.AddChild(new Label { Text = name, CustomMinimumSize = new Vector2(300, 0) });
-            var k = new Label { Text = keys, CustomMinimumSize = new Vector2(160, 0) }; k.AddThemeColorOverride("font_color", PixelTheme.Gold); grid.AddChild(k);
-            grid.AddChild(new Label { Text = mouse, CustomMinimumSize = new Vector2(160, 0) });
+            // P8-AX-1: the three columns wrap, so the larger text steps still fit 960 pixels
+            const TextServer.AutowrapMode wrap = TextServer.AutowrapMode.WordSmart;
+            grid.AddChild(new Label { Text = name, CustomMinimumSize = new Vector2(200, 0), SizeFlagsHorizontal = SizeFlags.ExpandFill, AutowrapMode = wrap });
+            var k = new Label { Text = keys, CustomMinimumSize = new Vector2(120, 0), AutowrapMode = wrap }; k.AddThemeColorOverride("font_color", PixelTheme.Gold); grid.AddChild(k);
+            grid.AddChild(new Label { Text = mouse, CustomMinimumSize = new Vector2(120, 0), AutowrapMode = wrap });
         }
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         scroll.AddChild(grid); var panel = UiKit.Panel(scroll, 0, 0); panel.SizeFlagsVertical = SizeFlags.ExpandFill; root.AddChild(panel);
