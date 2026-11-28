@@ -114,7 +114,7 @@ public class Phase7PlumbingTests
     [Fact]
     public void Phase7Seeding_NoStepsRegistered_ChangesNothingAndSaysNothing_AndTheSectionRegistryHasTen()
     {
-        Assert.Empty(Phase7Seeding.DefaultSteps);
+        Assert.Equal(["harbours"], Phase7Seeding.DefaultSteps.Select(s => s.Name));                  // P8-LW-5: the harbours step is the one registered (an inland world derives nothing from it)
         Assert.Equal(10, Phase7Seeding.SectionNames.Length); Assert.Equal(10, Phase7Seeding.SectionNames.Distinct().Count());
         Assert.Empty(Phase7Seeding.SectionNames.Intersect(Phase6Seeding.SectionNames));
         var st = EconFixture.WorldWith(null);

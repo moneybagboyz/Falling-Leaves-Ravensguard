@@ -76,12 +76,27 @@ public sealed partial class RoomWorld
         room.Stations = stations;
         room.ValuePerM2 = (int)((furnValue + (floorValue + wallValue) / 2) / area);
         var (blen, bwid) = RoomShape.Box(cells.Select(k => { var (cx, cy, _) = Unpack(k); return (cx, cy); }));
-        room.Shape = new RoomShape(blen, bwid, windows.Count, doors.Count, doorTags);
+        room.Shape = new RoomShape(blen, bwid, windows.Count, doors.Count, doorTags, WaterEdgeOf(cells));
         room.Matches = _types.Where(t => Satisfies(t, room)).ToList();
         var primary = room.Primary;
         if (primary?.StorageKind != null) { room.StorageKind = primary.StorageKind; room.StorageL = (long)area * (primary.StorageLitresPerM2 > 0 ? primary.StorageLitresPerM2 : LitresPerM2); }
         room.PurposeGaps = Gaps(room);
         return room;
+    }
+
+    /// <summary>P8-LW-5 (harbours 3.1): the room's cells carrying a <c>quay_edge</c> piece that have a 4-neighbour outside the room which is water (<see cref="WaterAt"/>); 0 when no water is known.</summary>
+    private int WaterEdgeOf(List<long> cells)
+    {
+        if (WaterAt == null && _planWater.Count == 0) return 0;
+        int n = 0;
+        foreach (var key in cells)
+        {
+            var (x, y, z) = Unpack(key);
+            if (!_cells.TryGetValue(key, out var c) || c.Structure == null || Array.IndexOf(c.Structure.Tags, "quay_edge") < 0) continue;
+            foreach (var (dx, dy) in N4)
+                if (!_roomAt.ContainsKey(Key(x + dx, y + dy, z)) && IsWater(x + dx, y + dy)) { n++; break; }
+        }
+        return n;
     }
 
     /// <summary>Spec 4.1: the cell above holds a floor, a roof or any other structure piece (a wall on a loft level covers too), or the cell is underground.</summary>
@@ -260,9 +275,22 @@ public sealed partial class RoomWorld
                     if (lv.Fixture[i] != null) edits.Add(new CellEdit(ox + x, oy + y, z, CellLayer.Fixture, lv.Fixture[i]));
                     if (lv.Letter[i] != 0 && g.Rooms.TryGetValue(lv.Letter[i], out var purpose)) edits.Add(new CellEdit(ox + x, oy + y, z, CellLayer.Purpose, purpose));
                 }
+        if (g.WaterSide != null)                                   // P8-LW-5: a plan with a water side puts water 24 cells deep beyond that side, where the plan detector looks for it too (RD-1 parity)
+        {
+            int w = g.Width, h = g.Height;
+            _planWater.Add(g.WaterSide switch { "s" => (ox, oy + h, ox + w - 1, oy + h + 23), "n" => (ox, oy - 24, ox + w - 1, oy - 1), "e" => (ox + w, oy, ox + w + 23, oy + h - 1), _ => (ox - 24, oy, ox - 1, oy + h - 1) });
+        }
         var change = Apply(edits);
         if (roofed) Merge(change, RoofOver(roofPiece, change.Touched.ToList()));
         return change;
+    }
+
+    private readonly List<(int X0, int Y0, int X1, int Y1)> _planWater = [];
+    private bool IsWater(int x, int y)
+    {
+        if (WaterAt?.Invoke(x, y) == true) return true;
+        foreach (var (x0, y0, x1, y1) in _planWater) if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return true;
+        return false;
     }
 
     private static void Merge(RoomChange into, RoomChange more)

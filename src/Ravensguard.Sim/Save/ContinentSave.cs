@@ -118,6 +118,8 @@ public sealed class CaravanSave
     [Key(39)] public long DebtMites { get; set; }
     [Key(40)] public ulong DebtTo { get; set; }
     [Key(41)] public int Used { get; set; }
+    /// <summary>P8-LW-5b: the harbour of a sea trip (absent: a trip to a land gate).</summary>
+    [Key(42)] public long? SeaHarbour { get; set; }
 }
 
 /// <summary>
@@ -166,7 +168,7 @@ public sealed class ContinentSave
                 Neighbour = c.Neighbour, GateIndex = c.GateIndex, Dist = c.Dist, PrevDist = c.PrevDist, AnchorSec = c.AnchorSec, WaitUntilSec = c.WaitUntilSec, DepartSec = c.DepartSec, FoundedSec = c.FoundedSec,
                 ArrearsMites = c.ArrearsMites, ExpectedProfitMites = c.ExpectedProfitMites, TripCostMites = c.TripCostMites, FloatMites = c.FloatMites, PurchaseMites = c.PurchaseMites,
                 WishGood = c.Cargo.Select(l => l.Good).ToArray(), WishUnits = c.Cargo.Select(l => l.Units).ToArray(), WishDest = c.Cargo.Select(l => l.Dest).ToArray(), Trips = c.Trips, LostDay = c.LostDay, TradedAtGate = c.TradedAtGate,
-                ProfitTotalMites = c.ProfitTotalMites, DangerX = c.DangerX, DebtMites = c.DebtMites, DebtTo = c.DebtTo, Used = c.Used,
+                ProfitTotalMites = c.ProfitTotalMites, DangerX = c.DangerX, DebtMites = c.DebtMites, DebtTo = c.DebtTo, Used = c.Used, SeaHarbour = c.SeaHarbour == 0 ? null : c.SeaHarbour,
             }).ToArray(),
         };
         return s;
@@ -211,7 +213,7 @@ public sealed class ContinentSave
                 Neighbour = c.Neighbour, GateIndex = c.GateIndex, Dist = c.Dist, PrevDist = c.PrevDist, AnchorSec = c.AnchorSec, WaitUntilSec = c.WaitUntilSec, DepartSec = c.DepartSec, FoundedSec = c.FoundedSec,
                 ArrearsMites = c.ArrearsMites, ExpectedProfitMites = c.ExpectedProfitMites, TripCostMites = c.TripCostMites, FloatMites = c.FloatMites, PurchaseMites = c.PurchaseMites,
                 Cargo = c.WishGood.Select((g, i) => new CargoLine { Good = g, Units = c.WishUnits[i], Dest = c.WishDest.Length > i ? c.WishDest[i] : -1 }).ToList(), Trips = c.Trips, LostDay = c.LostDay, TradedAtGate = c.TradedAtGate,
-                ProfitTotalMites = c.ProfitTotalMites, DangerX = c.DangerX, DebtMites = c.DebtMites, DebtTo = c.DebtTo, Used = c.Used,
+                ProfitTotalMites = c.ProfitTotalMites, DangerX = c.DangerX, DebtMites = c.DebtMites, DebtTo = c.DebtTo, Used = c.Used, SeaHarbour = c.SeaHarbour ?? 0,
             });
         }
         return st;

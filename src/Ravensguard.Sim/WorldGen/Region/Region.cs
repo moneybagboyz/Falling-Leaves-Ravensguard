@@ -70,6 +70,10 @@ public sealed class Region
     public IReadOnlyList<PlacedLandmark>? Landmarks { get; set; }
     /// <summary>The landmark placer version this region's world uses (<see cref="RegionSettings.LandmarkPlacer"/>); not part of <see cref="ComputeHash"/>.</summary>
     public int PlacerVersion { get; init; }
+    /// <summary>P8-LW-5: the generated harbours placed by <see cref="HarbourPlacer"/> (null until it has run). Not part of <see cref="ComputeHash"/>; see <see cref="HarbourPlacer.ComputeHash"/>.</summary>
+    public IReadOnlyList<PlacedHarbour>? Harbours { get; set; }
+    /// <summary>The harbour placer version this region's world uses (<see cref="RegionSettings.HarbourPlacer"/>); not part of <see cref="ComputeHash"/>.</summary>
+    public int HarbourVersion { get; init; }
 
     /// <summary>
     /// What the region looked like when background growth first changed it (cottages added to plans, fields and parcels appended): the lot count of every plan, the parcel count of every

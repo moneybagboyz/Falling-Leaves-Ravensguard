@@ -53,6 +53,7 @@ public static class BlueprintWriter
         if (!string.IsNullOrEmpty(meta.Style)) head.Append(", \"style\": ").Append(Q(meta.Style));
         if (!string.IsNullOrEmpty(meta.Dwelling)) head.Append(", \"dwelling\": ").Append(Q(meta.Dwelling));
         if (meta.Cultures.Count > 0) head.Append(", \"cultures\": [").Append(string.Join(", ", meta.Cultures.Select(Q))).Append(']');   // P5-C: the plan library's culture filter
+        if (!string.IsNullOrEmpty(meta.WaterSide)) head.Append(", \"water_side\": ").Append(Q(meta.WaterSide));   // P8-LW-5: the side the water lies beyond
         if (meta.PowerW > 0) head.Append(", \"power_w\": ").Append(meta.PowerW);   // P7-LB2: the watts a powered plan's machines need (the writer used to drop it)
         head.Append(',');
 

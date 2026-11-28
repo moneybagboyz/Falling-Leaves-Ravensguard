@@ -553,6 +553,12 @@ public static class RngStreams
     public const uint LadderPushes = 0x850;
     /// <summary>P8: live war: a fire arrow's draw to light the thatch, a sail or dry timber it hit (key the shot's serial).</summary>
     public const uint FireArrowIgnite = 0x851;
+    /// <summary>P8: harbours: a generated harbour's quay front, stone or timber (key settlement id).</summary>
+    public const uint HarbourPlacement = 0x860;
+    /// <summary>P8: harbours: a calling ship's crew as persons (key call id, crew index).</summary>
+    public const uint ShipCallCrew = 0x861;
+    /// <summary>P8: live war: who yields when an abstract storm takes the town (key siege id, day).</summary>
+    public const uint StormYield = 0x862;
     /// <summary>P8: live war: captain approach.</summary>
     public const uint CaptainApproach = 0x858;
     /// <summary>P8: live war: boarding jumps.</summary>

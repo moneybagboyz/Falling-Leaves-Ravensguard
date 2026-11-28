@@ -54,7 +54,15 @@ public sealed class NavalBook
     /// 3 the grams a village's water has given this season, 4 the season the catch counts are of (key 0). Hashed and saved only while any is held.
     /// </summary>
     public SortedDictionary<(byte Kind, int Key), long> Trade { get; } = [];
-    public bool IsEmpty => Raids.Count == 0 && Next <= 1 && Ships.Count == 0 && Binds.Count == 0 && Frames.Count == 0 && Trade.Count == 0;
+    /// <summary>P8-LW-5: the harbours (built, generated and seeded) and the counter for built ones; hashed and saved only while any is held.</summary>
+    public HarbourBook Harbours { get; } = new();
+    /// <summary>P8-LW-5b: the ships' calls under way (naval key 7), by call id (the caravan's id); the counter is not needed (a call is its caravan's).</summary>
+    public SortedDictionary<long, ShipCall> Calls { get; } = [];
+    /// <summary>P8-LW-5b: the lots riding barges (naval key 10), in (barge, seller book, buyer book, good) order.</summary>
+    public List<BargeLot> BargeLots { get; } = [];
+    /// <summary>P8-LW-5: the hero's helm (naval key 9, <see cref="HeroHelm.Capture"/>); null while he sails nothing.</summary>
+    public long[]? Helm;
+    public bool IsEmpty => Raids.Count == 0 && Next <= 1 && Ships.Count == 0 && Binds.Count == 0 && Frames.Count == 0 && Trade.Count == 0 && Harbours.IsEmpty && Helm == null && Calls.Count == 0 && BargeLots.Count == 0;
     public int Touched;
     public void Touch() => Touched++;
 
@@ -73,6 +81,10 @@ public sealed class NavalBook
             foreach (var l in new[] { r.Ships, r.Raiders, r.Guards, r.Captives }) { M(l.Count); foreach (var v in l) M((long)v); }
         }
         if (Trade.Count > 0) { M(-5); foreach (var ((k, key), v) in Trade) { M(k); M(key); M(v); } }                 // P8-LW-4: only while the running sea holds anything
+        if (Helm != null) { M(-8); foreach (long v in Helm) M(v); }                  // P8-LW-5: only while the hero holds a helm
+        if (!Harbours.IsEmpty) h = Harbours.Hash(h);                                 // P8-LW-5: only while the book holds a harbour, so every other world hashes as before
+        foreach (var c in Calls.Values) { M(-9); M(c.Id); M((long)c.Ship.Value); M(c.Harbour); M((long)c.State); M(c.ArriveSec); M(c.MooredSec); M(c.HeldSince); M(c.XMm); M(c.YMm); M(c.DutyPaid ? 1 : 0); M(c.DutyMites); M(c.FeesMites); M(c.InG); M(c.OutG); M(c.CraneG); M(c.InboundValue); M(c.OutboundValue); M(c.DutyDue); M(c.ImportDuty); M(c.ExportDuty); M((long)c.Caravan); M(c.FreightMites); M(c.ShipPurse.Index); foreach (long p in c.Picks) M(p); }     // P8-LW-5b: only while a call is under way
+        foreach (var l in BargeLots) { M(-10); M((long)l.Barge); M(l.SellerBook); M(l.BuyerBook); M((long)l.Buyer); M(l.Good); M(l.Units); M(l.FreightMites); M(l.Aboard ? 1 : 0); }                                          // P8-LW-5b: only while a lot rides
         if (Ships.Count + Binds.Count + Frames.Count == 0) return h;                // a world with no naval fights hashes as it did in SH-C
         foreach (var x in Ships.Values)
         {

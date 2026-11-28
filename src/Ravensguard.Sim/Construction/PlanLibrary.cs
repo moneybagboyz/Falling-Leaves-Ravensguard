@@ -4,7 +4,7 @@ using Ravensguard.Sim.Building;
 namespace Ravensguard.Sim.Construction;
 
 /// <summary>What a plan is for, as the library's purpose filter reads its declared rooms (build-mode-and-construction 4.1).</summary>
-public enum PlanPurpose : byte { Any, Dwelling, Workshop, Storage, Livestock, Civic }
+public enum PlanPurpose : byte { Any, Dwelling, Workshop, Storage, Livestock, Civic, Harbour }
 
 /// <summary>One plan of the library: a world-generation blueprint of the loaded content or one of the player's own (the "designs" of the save, or the player's mod on disk).</summary>
 public sealed record PlanEntry(string Id, string Name, BlueprintEntry Entry, bool Player, Wealth Wealth, IReadOnlyList<string> Cultures, IReadOnlyList<string> Purposes,
@@ -99,6 +99,7 @@ public sealed class PlanLibrary
             else kinds.Add(PlanPurpose.Civic);
         }
         if (!string.IsNullOrEmpty(d.Dwelling)) kinds.Add(PlanPurpose.Dwelling);
+        if (d.WaterSide != null || d.Id == "warehouse_timber") kinds.Add(PlanPurpose.Harbour);   // P8-LW-5: the "Harbour" group of the library
         int w = d.Rows.Count > 0 ? d.Rows[0].Length : 0, h = d.Rows.Count;
         var levels = new List<int> { 0 };
         levels.AddRange(d.Levels.Select(l => l.Z).Where(z => z > 0));
@@ -159,7 +160,7 @@ public sealed class PlanLibrary
                 ground.Structure[i] = floor;
             }
         }
-        return new BuildingGrid(g.Id, g.Width, g.Height, g.Rooms, levels) { OpenAir = g.OpenAir };
+        return new BuildingGrid(g.Id, g.Width, g.Height, g.Rooms, levels) { OpenAir = g.OpenAir, WaterSide = g.WaterSide };
     }
 
     /// <summary>

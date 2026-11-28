@@ -51,8 +51,27 @@ public sealed partial class SiegeWorld
     private (bool Won, int LostA, int LostD) Resolve(ArmyEnv e, SiegeRow s, List<ulong> men, List<ulong> garrison, bool breach, bool walled)
     {
         var (won, lostA, lostD) = AbstractStorm(men.Count, garrison.Count, breach, walled);
+        int before = garrison.Count;
         lostA = Slay(e, s, men, lostA, 0); lostD = Slay(e, s, garrison, lostD, 1);
+        if (won) TakeYielded(e, s, garrison, before - lostD, breach);
         return (won, lostA, lostD);
+    }
+
+    /// <summary>
+    /// P8-LW-5 (3.11): a won abstract storm takes the yielded: <c>(garrison - lostD) x StormYieldPm / 1000</c> of the garrison's living (hero excluded), chosen by stream 0x862 keyed on the siege and the day, handed to
+    /// <c>TakePrisoners</c> (captor the host's commander, the pen the place, the guards the host's men) as the live storm does. A repulsed storm takes nobody. Returns the persons taken.
+    /// </summary>
+    public List<ulong> TakeYielded(ArmyEnv e, SiegeRow s, List<ulong> garrison, int standing, bool breach)
+    {
+        var pt = Armies.People; var taken = new List<ulong>();
+        if (!Armies.Book.Hosts.TryGetValue(s.Host, out var host)) return taken;
+        int n = (int)((long)Math.Max(0, standing) * (breach ? SiegeConfig.StormYieldBreachPm : SiegeConfig.StormYieldWallPm) / 1000);
+        if (n <= 0) return taken;
+        var alive = garrison.Where(m => !Hero(m) && Armies.RowOf(m) is var r && r >= 0 && pt.Status[r] == PersonStatus.Alive)
+            .OrderBy(m => DetRng.Next(W.Seed, e.Day, m, RngStreams.StormYield, (uint)s.Id)).ThenBy(m => m).Take(n).ToList();
+        if (alive.Count == 0) return taken;
+        Armies.TakePrisoners(e, (ulong)s.Id * 4096 + (ulong)(e.Day & 4095), (ulong)host.Commander, s.Place, MenOf(s).Count, alive);
+        return alive;
     }
 
     /// <summary>The abstract storm's arithmetic (a pure function, so the live storm can be held to it, LW-1): who takes the place and what each side loses.</summary>

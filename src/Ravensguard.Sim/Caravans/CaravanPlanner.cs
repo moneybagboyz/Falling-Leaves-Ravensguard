@@ -76,6 +76,9 @@ public sealed partial class ContinentTrade
         public int Gate, Neighbour;
         public long ImportBudget;
         public int Used;
+        /// <summary>P8-LW-5b (harbours 3.4): a sea trip's harbour and sea, and the freight and duty it is expected to cost.</summary>
+        public SeaTrip? Sea;
+        public long SeaCost;
     }
 
     // ------------------------------------------------------------------ the day's planning
@@ -133,6 +136,26 @@ public sealed partial class ContinentTrade
                 if (plan != null) { plan.Used = use; if (best == null || plan.Profit > best.Profit) best = plan; }
             }
         }
+        // P8-LW-5b (harbours 3.4): the sea gates: a working harbour is a gate on the sea edges of the region; the carts run to its quay and a ship calls. The same margin rule decides whether the sea beats the land.
+        if (Harbours is { } ops && ops.Working() is { Count: > 0 } gates)
+            foreach (int sn in ops.SeaNeighbours())
+            {
+                var et = rl.ForNeighbour(sn); if (et == null) continue;
+                var nb = st.Summaries[sn];
+                if (nb.Pop <= 0 || nb.Detailed || et.PayBudgetMites <= 0) continue;
+                int km = ops.SeaKm(sn) ?? 0; if (km <= 0) continue;
+                foreach (var g in gates)
+                {
+                    var leg = LegTo(b.SettlementIndex, g.Settlement); if (leg == null) continue;
+                    var sea = new SeaTrip(g, km);
+                    foreach (int use in UseCounts)
+                    {
+                        if (use > maxFleet) break;
+                        var plan = Evaluate(now, st, et, nb, b, m, leg, -1, FleetOf(car, use), guards, cash + loanRoom, car == null || use > owned, sea);
+                        if (plan != null) { plan.Used = use; if (best == null || plan.Profit > best.Profit) best = plan; }
+                    }
+                }
+            }
         if (best == null) return;
         Launch(now, st, b, m, biz, car, best);
     }
@@ -153,7 +176,7 @@ public sealed partial class ContinentTrade
     // ------------------------------------------------------------------ the margin
 
     private Plan? Evaluate(GameTime now, ContinentState st, EdgeTrade et, RegionSummary nb, MarketBook b, MarketParty m, CaravanPath path, int gate, VehicleKind[] kinds, int guards,
-        long cash, bool founding)
+        long cash, bool founding, SeaTrip? sea = null)
     {
         var cat = _econ.Goods; int n = cat.Count; var money = _econ.Money; int spread = money.SpreadHalfPermille;
         long capMassG = 0, capVolMl = 0; int slowest = int.MaxValue;
@@ -170,6 +193,13 @@ public sealed partial class ContinentTrade
         long fodder = tripDays * 8 * kinds.Sum(Vehicles.Draught) * 20;                  // 8 kg of hay or grain a day an animal, bought at the camps at about 20 mites a kilo
         long tolls = 0; foreach (var t in path.Tolls) tolls += t.Kind == TollKind.Bridge ? 2L * kinds.Length * TollBridgeMites : (long)kinds.Length * TollGateMites;
         long transport = wages + fodder + tolls + (founding ? 0 : 0);
+        long seaFreight = 0;
+        if (sea != null && Harbours is { } sops)                                      // P8-LW-5b: the ship's crew both ways, and the carts' days waiting at the quay for it
+        {
+            var (sdays, sfreight) = SeaFreight(sops, sea.Km); seaFreight = sfreight;
+            transport += sfreight + sdays * (drivers * DriverWageMites + guards * GuardWageMites);
+            tripDays += sdays;
+        }
 
         var exportC = new List<(ushort G, long Units, long Cost, long Rev, long PerKg)>();
         var importC = new List<(ushort G, long Units, long Cost, long Rev, long PerKg)>();
@@ -253,8 +283,10 @@ public sealed partial class ContinentTrade
         long totalSpend = purchase + impPurchase;
         long capital = totalSpend * CapitalCostPermillePerDay * tripDays / 1000;
         long risk = (revenue + impRevenue) * (RiskPremiumPct) / 100;
-        long profit = gross - transport - capital - risk;
-        plan.Profit = profit; plan.Cost = transport + capital + risk; plan.Revenue = revenue + impRevenue; plan.Purchase = totalSpend; plan.ImportBudget = impPurchase;
+        long duty = sea != null && Harbours is { } dops ? (revenue + impRevenue + totalSpend) * dops.Rules.D.CustomsPct / 100 / 2 : 0;       // the holder's customs, on what goes out and what comes in
+        long profit = gross - transport - capital - risk - duty;
+        plan.Sea = sea; plan.SeaCost = seaFreight + duty;
+        plan.Profit = profit; plan.Cost = transport + capital + risk + duty; plan.Revenue = revenue + impRevenue; plan.Purchase = totalSpend; plan.ImportBudget = impPurchase;
         if (profit <= 0 || profit * 100 < (totalSpend + transport) * MinMarginPct) return null;
         return plan;
     }
@@ -328,12 +360,12 @@ public sealed partial class ContinentTrade
         long spent = 0; int day2 = day;
         foreach (var (eb, g, units) in plan.Exports) spent += LoadExport(eb, m, g, units, plan, st, store);
         long wagesAdvance = 3 * ((car.Crew.Length - car.Guards) * DriverWageMites + car.Guards * GuardWageMites);
-        long fl = plan.ImportBudget + wagesAdvance + 2000;
+        long fl = plan.ImportBudget + wagesAdvance + 2000 + plan.SeaCost;
         fl = Math.Min(fl, led.Balance(m.Purse).Mites);
         if (fl > 0) led.Transfer(m.Purse, car.Account, new Coin(fl), TransferReason.Trade);
         car.FloatMites = fl; car.PurchaseMites = spent; car.ExpectedProfitMites = plan.Profit; car.TripCostMites = plan.Cost;
         car.Cargo = plan.Imports.Select(x => new CargoLine { Good = x.Good, Units = x.Units, Dest = x.Dest }).ToList();
-        car.Path = plan.Path; car.Neighbour = plan.Neighbour; car.GateIndex = plan.Gate;
+        car.Path = plan.Path; car.Neighbour = plan.Neighbour; car.GateIndex = plan.Gate; car.SeaHarbour = plan.Sea?.Gate.Row.Id ?? 0;
         car.Dist = 0; car.PrevDist = 0; car.AnchorSec = now.Seconds; car.LastTollMm = -1; car.TradedAtGate = false;
         int jitter = DetRng.Range(w.Seed, now.TotalHours, car.Id.Value, StreamTrip, 0, 0, 4);
         car.WaitUntilSec = now.Seconds + (2 + jitter) * 3600L;

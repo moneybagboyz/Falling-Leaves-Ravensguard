@@ -69,6 +69,9 @@ public sealed class BattleOpening
     public List<BattleSideSpec> Sides = [];
     /// <summary>P8-LW-3: the ride book the sides' <see cref="BattleSideSpec.VehicleOwners"/> keep their war wagons and chariots in; null: no vehicles come (<see cref="BattleVehicles"/>).</summary>
     public Ravensguard.Sim.Animals.RideBook? Rides;
+    /// <summary>P8-LW-5 (leftovers 3.9): the fire world the fight's fire arrows light (<see cref="Ravensguard.Sim.Burning.FireArrowWiring"/>), and whether it rained in the last hour (wet thatch lights at 20 permille, not 200); null: arrows light nothing.</summary>
+    public Ravensguard.Sim.Burning.FireWorld? Fire;
+    public Func<bool>? Wet;
     /// <summary>P8-LW-3: no wagon fort on this field (an assault's walls are its own); chariots still come.</summary>
     public bool NoFort;
     /// <summary>The distance between the two front lines at the opening (the lines of three or four sides stand on the axes), mm.</summary>
@@ -142,6 +145,7 @@ public sealed partial class BattleBubble
         b.WaveUnderPm = o.WaveUnderPm;
         var w = new FightWorld(content, o.Seed, o.Id, o.GameSec, o.Ledger) { RecordEvents = false, Rules = FightRules.For(FightKind.Raid), SetupKind = FightKind.Raid };
         b.W = w;
+        if (o.Fire != null) Ravensguard.Sim.Burning.FireArrowWiring.Attach(w, o.Fire, o.OriginMm, o.Seed, o.Wet);                    // P8-LW-5: a fire arrow lights the fire world
         if (o.Terrain != null) w.UseTerrain(o.Terrain);
         if (FightWorld.WeatherRowOf(content.Db, o.Weather) is { } wr) w.WeatherRow = wr;
         var book = w.EnsureFormations();

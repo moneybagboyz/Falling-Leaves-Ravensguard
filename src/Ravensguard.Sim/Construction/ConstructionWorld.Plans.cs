@@ -28,6 +28,26 @@ public sealed partial class ConstructionWorld
     public Func<int, int, int, PropHere>? PropAt { get; set; }
     /// <summary>The lot under a point (region metres) with its street side, for the plan fitter; null: no lots (a test world).</summary>
     public Func<int, int, FitLot?>? LotAt { get; set; }
+    /// <summary>P8-LW-5 (harbours 3.2): whether a metre cell is open water (the sea); null where no water is known (a test world), when the water-side check is not made.</summary>
+    public Func<int, int, bool>? WaterAt { get => _waterAt; set { _waterAt = value; Rooms.WaterAt = value; } }
+    private Func<int, int, bool>? _waterAt;
+
+    /// <summary>
+    /// P8-LW-5 (harbours 3.2, LH2): a plan with a <c>water_side</c> is placed only where the cells along that side, just beyond it, are all water; returns the refusal (<c>cn_needs_water_side</c>, with the side) or null. A plan with no
+    /// water side, or a world with no water function, is never refused here.
+    /// </summary>
+    public ConstructionResult? WaterSideCheck(BuildingGrid g, int ox, int oy)
+    {
+        if (g.WaterSide is not { } side || WaterAt is not { } wet) return null;
+        int w = g.Width, h = g.Height;
+        for (int i = 0; i < (side is "n" or "s" ? w : h); i++)
+        {
+            var (x, y) = side switch { "s" => (ox + i, oy + h), "n" => (ox + i, oy - 1), "e" => (ox + w, oy + i), _ => (ox - 1, oy + i) };
+            if (!wet(x, y)) return ConstructionResult.No("cn_needs_water_side", side switch { "n" => "north", "e" => "east", "s" => "south", _ => "west" });
+        }
+        return null;
+    }
+
     /// <summary>The save's own designs (the "designs" section): the plan library reads them, save as blueprint writes them.</summary>
     public DesignBook? Designs { get; set; }
 
@@ -74,12 +94,13 @@ public sealed partial class ConstructionWorld
         if (lot == null) return (PlanFit.No("cn_fit_no_lot"), null);
         var power = PlanPowerOf(powerW);
         var fit = index < 0 ? PlanFitter.Fit(g, lot.Value, Costs.Library.Pieces, GroundTakes, power) : PlanFitter.FitAt(g, index, lot.Value, Costs.Library.Pieces, GroundTakes, power);
+        if (fit.Ok && fit.Grid != null && WaterSideCheck(fit.Grid, fit.X, fit.Y) is { } dry) fit = PlanFit.No(dry.Key, dry.Args) with { Index = fit.Index, Turns = fit.Turns, Mirror = fit.Mirror };      // P8-LW-5: a harbour plan wants water along its side
         return (fit, lot);
     }
 
     /// <summary>A plan grid (already resolved at its culture and wealth, and turned) placed as ghosts in one command, all or nothing (P5-B's <see cref="PlacePlan"/> for any grid).</summary>
     public PlaceResult PlacePlanGrid(EntityId owner, PurseKind ownerKind, int household, BuildingGrid g, string blueprint, int ox, int oy, long nowSec, (int X, int Y)? pile = null)
-        => Place(owner, ownerKind, household, PlanPlaceCells(g, ox, oy), nowSec, default, allOrNothing: true, blueprint, pile);
+        => WaterSideCheck(g, ox, oy) is { } dry ? PlaceResult.No(dry.Key, dry.Args) : Place(owner, ownerKind, household, PlanPlaceCells(g, ox, oy), nowSec, default, allOrNothing: true, blueprint, pile);
 
     // ------------------------------------------------------------------ undo, the remove and take-down brushes
 

@@ -111,6 +111,37 @@ public class WorldRuntimeResumeTests(ITestOutputHelper output)
         PlayContracts(rt, ctx, desk, sec);
         PlayBondage(rt, content, town, sec);
         PlayLandWorks(rt);
+        PlayHarbours(rt, sec);
+    }
+
+    /// <summary>
+    /// P8-LW-5b (LH15): the naval section's harbour keys: a seeded harbour (key 6, whose business and warehouse store the daily pass makes on both sides of the save), a ship moored mid-haul at it with its call under way (key 7, its hold and
+    /// consignment stores in the economy), the hero at the helm (key 9) and a lot riding a barge (key 10). Nothing steps the call (no caravan holds it), so both runs carry it through the save unchanged.
+    /// </summary>
+    private static void PlayHarbours(WorldRuntime rt, long sec)
+    {
+        var s = rt.State; var eco = s.Economy!; var led = eco.Ledger; var reg = s.Population.Region;
+        var nb = s.Naval ??= new Ravensguard.Sim.Naval.NavalBook();
+        int town = reg.Settlements.FindIndex(x => x.Class == SettlementClass.Town);
+        var row = new Ravensguard.Sim.Naval.HarbourRow { Id = Ravensguard.Sim.Naval.HarbourBook.SettlementId(town), Settlement = town, Source = Ravensguard.Sim.Naval.HarbourSource.Seeded, QuayX = 700, QuayY = 700, CallsIn = 2, CallsOut = 1, DutySeason = 4_321 };
+        row.Moorings.Add(new Ravensguard.Sim.Naval.Mooring { XMm = 700_000, YMm = 700_000 }); row.Moorings.Add(new Ravensguard.Sim.Naval.Mooring { XMm = 730_000, YMm = 700_000 });
+        var (hid, hkind) = Ravensguard.Sim.Land.LandRegistry.LordOf(s.Population, town); row.Holder = hid; row.HolderKind = hkind;
+        var ship = EntityId.MakeIn(IdKind.Other, s.HomeRegion.Id, 0x7A00_0001UL); row.Moorings[0].Ship = ship;
+        nb.Harbours.Rows[row.Id] = row;
+        var holdOwner = EntityId.MakeIn(IdKind.Other, s.HomeRegion.Id, 0x7A00_0002UL); var consOwner = EntityId.MakeIn(IdKind.Other, s.HomeRegion.Id, 0x7A00_0003UL);
+        ushort wool = eco.Goods.IdOf("wool_raw"), wheat = eco.Goods.IdOf("wheat");
+        eco.OpenStore(Ravensguard.Sim.Goods.StoreKind.Chest, holdOwner, 0, 0, enforce: false).Create(wheat, 120_000, CreateReason.Import);
+        eco.OpenStore(Ravensguard.Sim.Goods.StoreKind.Chest, consOwner, 0, 0, enforce: false).Create(wool, 40_000, CreateReason.Import);
+        var call = new Ravensguard.Sim.Naval.ShipCall
+        {
+            Id = 555, Ship = ship, Harbour = row.Id, ShipPurse = led.Open(PurseKind.Caravan, ship), State = Ravensguard.Sim.Naval.CallState.Hauling, ArriveSec = sec - 600, MooredSec = sec - 540, HeldSince = -1, XMm = 700_000, YMm = 700_000,
+            DutyPaid = true, DutyMites = 900, FeesMites = 0, InG = 30_000, OutG = 0, CraneG = 0, InboundValue = 30_000, OutboundValue = 20_000, DutyDue = 900, ImportDuty = 600, ExportDuty = 300,
+            HoldOwner = holdOwner, ConsignOwner = consOwner, Picks = [wheat, 120_000], FreightMites = 3_600,
+        };
+        nb.Calls[call.Id] = call;
+        nb.Helm = [1, 30, 0, 0, 900, 0, 0];
+        nb.BargeLots.Add(new Ravensguard.Sim.Naval.BargeLot { Barge = 0x7A00_0004UL, SellerBook = town, BuyerBook = town, Buyer = 99, Good = wheat, Units = 5_000, FreightMites = 0, Aboard = true });
+        nb.Touch();
     }
 
     /// <summary>
@@ -509,6 +540,17 @@ public class WorldRuntimeResumeTests(ITestOutputHelper output)
             }
             Assert.Contains(Ravensguard.Sim.Save.WillsSave.SectionName, want.Keys);
             Assert.Equal(straight.State.Succession!.Hash(straight.State.Wills), resumed.State.Succession!.Hash(resumed.State.Wills));
+            // P8-LW-5b (LH15): the naval section's harbour keys: key 6 (the harbour, its business and its warehouse a store of the economy), key 7 (the call mid-haul), key 9 (the helm), key 10 (a lot on a barge) are in both runs, the same bytes
+            Assert.Contains(Ravensguard.Sim.Save.NavalSave.SectionName, want.Keys);
+            foreach (var s in new[] { straight.State, resumed.State })
+            {
+                var nb = s.Naval!; var hr = Assert.Single(nb.Harbours.Rows.Values);
+                Assert.NotEqual(0UL, hr.Business); Assert.NotEqual(0UL, hr.WarehouseOwner.Value);
+                var call = Assert.Single(nb.Calls.Values); Assert.Equal(Ravensguard.Sim.Naval.CallState.Hauling, call.State); Assert.False(hr.Moorings[0].Free);
+                Assert.NotNull(nb.Helm); Assert.Single(nb.BargeLots);
+                Assert.InRange(s.Economy!.OtherStores[call.HoldOwner].Qty(s.Economy.Goods.IdOf("wheat")), 100_000, 120_000);      // the grain in the hold spoils a little over the days, the same in both runs
+            }
+            Assert.Equal(straight.State.Naval!.Hash(), resumed.State.Naval!.Hash());
             Assert.Contains("player.market_wagon", resumed.State.Designs!.Designs.Keys);
         }
         var bad = want.Keys.Union(got.Keys).Where(k => !(want.TryGetValue(k, out var x) && got.TryGetValue(k, out var y) && x.AsSpan().SequenceEqual(y))).ToList();

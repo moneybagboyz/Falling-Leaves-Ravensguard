@@ -19,7 +19,7 @@ public static class InputDefs
         const InputContext G = InputContext.Global, W = InputContext.World, C = InputContext.CombatStance,
             S = InputContext.CalledShot, B = InputContext.Build, U = InputContext.Menu, E = InputContext.BlueprintEditor, T = InputContext.Trade, R = InputContext.Mounted, H = InputContext.Choice,
             V = InputContext.VehicleDesigner,
-            Lg = InputContext.Ledger, Tr = InputContext.Treatment, Fc = InputContext.Faction, Ta = InputContext.Tactical, Ow = InputContext.OrderWheel, Ar = InputContext.Armoury;
+            Lg = InputContext.Ledger, Tr = InputContext.Treatment, Fc = InputContext.Faction, Ta = InputContext.Tactical, Ow = InputContext.OrderWheel, Ar = InputContext.Armoury, Hm = InputContext.Helm;
 
         // Global
         A(G, "console", Binding.P(Key.Quoteleft)); // physical: the backtick key position on any layout
@@ -251,6 +251,13 @@ public static class InputDefs
         A(Ar, "steward", K(Key.S));
         A(Ar, "commission", K(Key.C));
         A(Ar, "back", K(Key.Escape));
+
+        // The helm (P8-LW-5, leftovers 3.8): the keys of a sea ship the hero sails; live with World and Mounted, and they take WASD and R from World while on. E (world.act) leaves the helm.
+        A(Hm, "port", K(Key.A));
+        A(Hm, "starboard", K(Key.D));
+        A(Hm, "sail_up", K(Key.W));
+        A(Hm, "sail_down", K(Key.S));
+        A(Hm, "oars", K(Key.R));
 
         // The treatment screen (P6-B1, medicine 4.1, overview 6): a modal screen alone with Global; the paper-doll's parts, the verbs of a part, the patients in reach.
         A(Tr, "up", K(Key.Up));

@@ -43,4 +43,6 @@ public sealed record BlueprintDef : ContentDef
     public int PowerW { get; init; }
     /// <summary>P7-IN2: an open-air plan (the industry tier plans: pieces laid on bare ground, no walls or door); the validator does not ask it for an exterior door.</summary>
     public bool OpenAir { get; init; }
+    /// <summary>P8-LW-5 (harbours 3.1): the side of the plan the water lies beyond ("n", "e", "s" or "w"); null = none. The fitter refuses a site whose cells beyond that side are not all water.</summary>
+    public string? WaterSide { get; init; }
 }

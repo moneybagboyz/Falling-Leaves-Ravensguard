@@ -500,6 +500,7 @@ public sealed partial class LiveWorld
             case RideCode.Unload: Say("RIDE_UNLOADED", Ride.UnloadToHeap(100)); break;
             case RideCode.Reload: Say("RIDE_RELOADED", Ride.ReloadFromHeap()); break;
             case RideCode.Dig: Ride.Dig(now); Say("RIDE_DIG"); break;
+            case >= RideCode.HelmBase and < RideCode.HelmBase + 6: Ride.PressHelm((Ravensguard.Sim.Naval.HelmKey)(c - RideCode.HelmBase)); break;      // P8-LW-5: the helm keys are recorded like any ride command
         }
     }
 
@@ -517,6 +518,12 @@ public sealed partial class LiveWorld
                 continue;
             }
             var step = rb.Plan(_input.Sprint, _input.Walk, sec);
+            if (rb.Helm is { } helm)                                                // P8-LW-5: a sea ship under the helm: the hero stands where its frame is
+            {
+                TravelPlace(helm.Frame.XMm, helm.Frame.YMm, _facing); _moving = helm.Frame.SpeedMmps > 0; SyncRide();
+                rb.Account(step, step.SpeedMmPerGs, sec, false);
+                continue;
+            }
             Fixed ox = _x, oy = _y;
             bool wants = _input.Any || _path != null;
             if (wants && !step.Blocked && step.SpeedMmPerGs > 0)

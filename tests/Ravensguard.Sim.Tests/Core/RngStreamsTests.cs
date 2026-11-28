@@ -84,6 +84,15 @@ public class RngStreamsTests
         }
     }
 
+    /// <summary>P8-LW-5 (overview 6): the harbours and leftovers' streams of the live-war block are registered under their ids: 0x860 a generated quay's front, 0x861 a calling ship's crew, 0x862 who yields in an abstract storm; 0x863 to 0x86F stay free.</summary>
+    [Fact]
+    public void Phase8HarbourStreams_AreRegistered()
+    {
+        var inBlock = All().Where(x => x.Value is >= 0x860u and <= 0x86Fu).Select(x => x.Value).Order().ToArray();
+        Assert.Equal(new[] { 0x860u, 0x861u, 0x862u }, inBlock);
+        Assert.Equal(0x860u, RngStreams.HarbourPlacement); Assert.Equal(0x861u, RngStreams.ShipCallCrew); Assert.Equal(0x862u, RngStreams.StormYield);
+    }
+
     /// <summary>P8-EA-1 (overview 6): the economy and growth audit's block 0x8A0..0x8AF holds one stream, the prospectors' finds (0x8A0).</summary>
     [Fact]
     public void Phase8EconomyAuditStreams_AreRegistered()

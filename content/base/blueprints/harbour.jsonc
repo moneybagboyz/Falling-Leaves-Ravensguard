@@ -1,0 +1,65 @@
+// P8-LW-5 (harbours 3.1): the ready-made harbour plans. A quay module is 24 m of front by 6 m deep, the water to the south (`water_side` "s"): rammed fill behind a timber front with a mooring post
+// at each end. The crane plan adds a treadwheel crane. The timber warehouse reads as a `warehouse` room. Every culture lists them (`cultures` empty).
+[
+  { "type": "blueprint", "id": "harbour_quay", "name": "Harbour quay", "wealth": "poor", "open_air": true, "water_side": "s", "cultures": [],
+    "legend": { ",": "quay_fill", "=": "quay_edge_timber", "o": "bollard" },
+    "rows": [
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      "========================"
+    ],
+    "fixtures": [
+      "________________________",
+      "________________________",
+      "________________________",
+      "________________________",
+      "________________________",
+      "__o__________________o__"
+    ] },
+  { "type": "blueprint", "id": "harbour_quay_crane", "name": "Harbour quay with crane", "wealth": "poor", "open_air": true, "water_side": "s", "cultures": [],
+    "legend": { ",": "quay_fill", "=": "quay_edge_timber", "o": "bollard", "C": "treadwheel_crane" },
+    "rows": [
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,,,,,,,,,,,,",
+      "========================"
+    ],
+    "fixtures": [
+      "________________________",
+      "________________________",
+      "________________________",
+      "___________C____________",
+      "________________________",
+      "__o__________________o__"
+    ] },
+  { "type": "blueprint", "id": "warehouse_timber", "name": "Timber warehouse", "wealth": "poor", "cultures": [],
+    "legend": { "T": "wall_timber", "f": "floor_plank", "D": "door_barn", "w": "warehouse_bay", "P": "post_timber" },
+    "rooms": { "f": "storage" },
+    "rows": [
+      "TTTTTTTTTTTT",
+      "TffffffffffT",
+      "TffffffffffT",
+      "TffffffffffT",
+      "TffffPPffffT",
+      "TffffffffffT",
+      "TffffffffffT",
+      "TffffffffffT",
+      "TTTTTDTTTTTT"
+    ],
+    "fixtures": [
+      "____________",
+      "__wwwwww____",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________"
+    ] }
+]

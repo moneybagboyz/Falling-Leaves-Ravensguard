@@ -1442,7 +1442,7 @@ public partial class StreetView : Control, IHandlesBack
             ClickMove(click.Position - GlobalPosition);
             GetViewport().SetInputAsHandled(); return;
         }
-        if (RideInput(e) || TravelInput(e)) { GetViewport().SetInputAsHandled(); return; }
+        if (HelmInput(e) || RideInput(e) || TravelInput(e)) { GetViewport().SetInputAsHandled(); return; }
         if (Actions.Pressed(e, "world.pause")) TogglePause();
         else if (Actions.Pressed(e, "world.speed_1")) _rec.SetSpeed(SimSpeed.X1);
         else if (Actions.Pressed(e, "world.speed_2")) _rec.SetSpeed(SimSpeed.X2);

@@ -7865,6 +7865,20 @@ cx_mountain_troll_t2,The mountain troll
 cx_mountain_troll_b2,"A huge, strong creature of hide and bone, heavier than four men. It walks at {walk} {walk.plural|one:metre|other:metres} a second and lunges at {lunge}. It hears a sneaking man at {hear_sneak} {hear_sneak.plural|one:metre|other:metres} and hits like a falling wall. Keep distance, use the ground, and let others take its blows."
 cx_mountain_troll_t3,"The mountain troll, felled"
 cx_mountain_troll_b3,"The mountain troll is down. The herdsmen will need to find another reason to keep their goats. A trophy of that size needs a cart, and the cart needs a road. The pass is open."
+cn_needs_water_side,This plan needs open water along its whole {0} side.
+hb_no_warehouse,A harbour needs a warehouse within 60 metres of its quay.
+hb_no_quay,There is no harbour quay on that ground.
+lg_hb_customs,Harbour customs
+ch_hb_opened,"{lord} put the quay at {place} to work: {moorings} moorings, a warehouse and porters on wages."
+ch_note_hb_opened,"a quay with moorings and a warehouse earns its holder the customs of every ship that calls"
+CONTEXT_HELM,At the helm of a sea ship
+OVERLAY_HELM,Helm
+OVERLAY_HELM_LEAVE,Leave the helm (the usual act key)
+ACTION_HELM_PORT,Rudder to port
+ACTION_HELM_STARBOARD,Rudder to starboard
+ACTION_HELM_SAIL_UP,Set more sail
+ACTION_HELM_SAIL_DOWN,Strike sail
+ACTION_HELM_OARS,Oars out or in
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

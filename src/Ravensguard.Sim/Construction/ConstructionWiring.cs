@@ -89,6 +89,12 @@ public static class ConstructionWiring
             int tx = Math.Clamp(x / Ravensguard.Sim.WorldGen.Region.Region.TileM, 0, Ravensguard.Sim.WorldGen.Region.Region.Size - 1), ty = Math.Clamp(y / Ravensguard.Sim.WorldGen.Region.Region.TileM, 0, Ravensguard.Sim.WorldGen.Region.Region.Size - 1);
             return (gen.IsRoadCell(x, y), region.SlopePermille[Ravensguard.Sim.WorldGen.Region.Region.Index(tx, ty)]);
         };
+        // P8-LW-5 (harbours 3.1, 3.2): the sea under a quay (the room detector's water edge) and beyond a harbour plan's water side, read from the region's sea tiles
+        cw.WaterAt = (x, y) =>
+        {
+            int tx = x < 0 ? -1 : x / Ravensguard.Sim.WorldGen.Region.Region.TileM, ty = y < 0 ? -1 : y / Ravensguard.Sim.WorldGen.Region.Region.TileM;
+            return (uint)tx < Ravensguard.Sim.WorldGen.Region.Region.Size && (uint)ty < Ravensguard.Sim.WorldGen.Region.Region.Size && (region.Water[Ravensguard.Sim.WorldGen.Region.Region.Index(tx, ty)] & Ravensguard.Sim.WorldGen.Region.WaterFlags.Sea) != 0;
+        };
         var pal = BuildingPalette(content); var lib = PieceCosts.Of(content).Library;
         var standingCache = new Dictionary<ChunkKey, (int Ops, Ravensguard.Sim.Save.ChunkContent? Content)>();
         cw.Standing = (x, y, z) =>

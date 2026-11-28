@@ -55,4 +55,6 @@ public sealed record RegionSettingsDef : ContentDef
     public int LairSafeKm { get; init; } = 3;
     /// <summary>Landmark placer version a world made from these defaults uses (P8-LM-1): 2 is placer v2; 0 is v1.</summary>
     public int LandmarkPlacer { get; init; }
+    /// <summary>Harbour placer version a world made from these defaults uses (P8-LW-5): 1 places a harbour in each coastal town; 0 places none.</summary>
+    public int HarbourPlacer { get; init; }
 }

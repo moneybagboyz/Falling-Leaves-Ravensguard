@@ -160,6 +160,8 @@ public sealed class Caravan
     /// <summary>Coin the owner borrowed from his lord's treasury to buy the wagons, and whose treasury it is (repaid from the first trips' takings).</summary>
     public long DebtMites;
     public ulong DebtTo;
+    /// <summary>P8-LW-5b (harbours 3.4): the harbour whose quay this trip ends at (a sea gate: the cart leg runs to the quay and a ship calls for the trade); 0 for a trip to a land gate.</summary>
+    public long SeaHarbour;
 
     public int CapKg { get { int c = 0; for (int i = 0; i < Fielded; i++) c += Ravensguard.Sim.Caravans.Vehicles.CapKg(Vehicles[i]); return c; } }
     public int SlowestMmPerGs { get { int s = int.MaxValue; for (int i = 0; i < Fielded; i++) s = Math.Min(s, Ravensguard.Sim.Caravans.Vehicles.SpeedMmPerGs(Vehicles[i])); return s == int.MaxValue ? 0 : s; } }
@@ -248,7 +250,7 @@ public sealed class CaravanTable
         {
             L((long)c.Id.Value); L(c.Home); L(c.Region); L(c.Settlement); L(c.OwnerBusiness); L(c.Master); L(c.Account.Index); L((long)c.State); L(c.Neighbour); L(c.Dist); L(c.AnchorSec);
             L(c.PrevDist); L(c.WaitUntilSec); L(c.DepartSec); L(c.ArrearsMites); L(c.ExpectedProfitMites); L(c.FloatMites); L(c.PurchaseMites); L(c.Trips); L(c.LostDay); L(c.Guards); L(c.Used);
-            L(c.TradedAtGate ? 1 : 0); L(c.ProfitTotalMites); L(c.DebtMites); L((long)c.DebtTo);
+            L(c.TradedAtGate ? 1 : 0); L(c.ProfitTotalMites); L(c.DebtMites); L((long)c.DebtTo); if (c.SeaHarbour != 0) L(c.SeaHarbour);          // P8-LW-5b: only a sea trip
             foreach (var v in c.Vehicles) L((long)v);
             foreach (int m in c.Crew) L(m);
             foreach (var l in c.Cargo) { L(l.Good); L(l.Units); L(l.CostMites); L(l.Dest); }

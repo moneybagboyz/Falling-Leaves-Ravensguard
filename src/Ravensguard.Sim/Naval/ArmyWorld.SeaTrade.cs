@@ -85,7 +85,7 @@ public sealed partial class ArmyWorld
         foreach (var w in region.Waterways.Where(w => w.Points.Length >= 2 && w.WidthCm.Length > 0 && w.WidthCm.Max() >= 400).OrderBy(w => w.Id).Take(2))
         {
             var barge = BoatOf(rides, book, KBarge, w.Id, "barge", -1, w.Points[0].X * 1000L, w.Points[0].Y * 1000L); if (barge == null) continue;
-            barges++;
+            barges++; BargeOps.For(W)?.Crew(w);                                            // P8-LW-5b: two men of the village nearest the upstream end crew it (the freight purse is the first one's household)
             if (!rides.Works.Voyages.ContainsKey(barge.Id)) Voyages.Start(rides, barge, new WaterPath(w), 0, new WaterPath(w).LengthMm, e.Hour * 3600, 0, true);
         }
         book.Touch();
