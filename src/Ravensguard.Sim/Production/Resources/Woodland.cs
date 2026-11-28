@@ -60,6 +60,14 @@ public sealed class Woodland : IFuelGatherer
         return a;
     }
 
+    /// <summary>Percent of its capacity the settlement's wood rows stand at (cleared rows have no capacity); 0 when it has none. A wood being felled out reads low, a wood left to regrow reads high.</summary>
+    public int StandingPct(int settlement)
+    {
+        long stock = 0, cap = 0;
+        foreach (int row in _rows[settlement]) { stock += _layer.StockG(row); cap += _layer.CapG(row); }
+        return cap <= 0 ? 0 : (int)(stock * 100 / cap);
+    }
+
     /// <summary>Takes up to <paramref name="g"/> from the settlement's rows, nearest first, never below the floor; returns what was taken.</summary>
     public long Draw(int settlement, long g, int day)
     {

@@ -472,6 +472,39 @@ public sealed partial class ProductionSystem : IStructuralDemandSource
         ResourceKind.Stone or ResourceKind.Clay or ResourceKind.Sand => CreateReason.Mined, _ => CreateReason.Harvest,
     };
 
+    /// <summary>
+    /// P8-EA-1b (stumpage): the household that holds the standing timber on a region tile, or -1 where nobody does (the economy's wiring sets it: the holder of the parcel the tile lies in, else the lord of the fief whose waste it is; wild land and a town's commons are nobody's).
+    /// Null: all timber is free (a world without lords).
+    /// </summary>
+    public Func<int, int>? TimberOwner { get; set; }
+    /// <summary>Diagnostics (never saved, never read by the sim): the coin paid as stumpage, and the grams a works' felling crews cut on land that has an owner and on land that has none.</summary>
+    public long StumpagePaidMites, StumpageOwnedG, StumpageFreeG;
+
+    /// <summary>
+    /// A works' felling stage buys the right to cut (the sale of standing timber, which was how a wood was worked: the lord's or the holder's, paid by the cutter). <paramref name="grams"/> of <paramref name="good"/> were felled in the stage's settlement's
+    /// woodland, on the tile the crews work first (<see cref="PickTile"/>); a share (<c>stumpage_pm</c> of the industry settings) of the log's price at the settlement's book goes from the stage's box to the owner of that timber (reason Royalty), a coin transfer
+    /// that conserves the coin. A box that cannot pay it pays what it holds. Common and waste land with no owner stays free. Returns the mites paid (the works books them in its royalties column).
+    /// </summary>
+    internal long StageStumpage(Business b, ushort good, long grams)
+    {
+        if (grams <= 0 || Resources == null) return 0;
+        ExtractionKind? k = null;
+        foreach (var e in Content.Extractions) if (!e.IsMine && e.Resource == ResourceKind.Wood && e.OutGood == good) { k = e; break; }
+        if (k == null) return 0;
+        int pm = Content.Industries.Settings.StumpagePm;
+        var st = Pop.Region.Settlements[b.Settlement];
+        int row = PickTile(k, st.CenterX, st.CenterY, ResourceKind.Wood);
+        int owner = pm > 0 && row >= 0 ? TimberOwner?.Invoke(Resources.TileOf(row)) ?? -1 : -1;
+        if (owner < 0) { StumpageFreeG += grams; return 0; }
+        StumpageOwnedG += grams;
+        long micro = Markets != null ? Markets.BookForSettlement(b.Settlement).MidMicro(good) : Econ.Goods.BasePriceMilliMites(good);      // micro-mites a gram
+        long due = (long)((Int128)grams * micro * pm / 1_000_000_000);
+        long pay = Math.Min(due, Econ.Ledger.Balance(b.Purse).Mites);
+        if (pay <= 0 || !Econ.Ledger.Transfer(b.Purse, Econ.HouseholdPurse[owner], new Coin(pay), TransferReason.Royalty)) return 0;
+        StumpagePaidMites += pay;
+        return pay;
+    }
+
     private void ExtractionHour(Business b, BusinessKind kind, GameTime now)
     {
         if (Resources == null || b.Jobs.Count == 0) return;

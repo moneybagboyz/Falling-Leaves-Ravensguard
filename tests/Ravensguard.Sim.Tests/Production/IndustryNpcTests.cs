@@ -184,6 +184,8 @@ public partial class IndustryNpcTests(ITestOutputHelper output)
             long mean = x.CumulativeNetMites / 360; long payback = mean <= 0 ? long.MaxValue : x.BuildingsCostMites / mean;
             output.WriteLine($"{x.Chain}: bill {x.BuildingsCostMites}, net over 360 days {x.CumulativeNetMites} = {mean} a day, payback {payback} days ({payback / 60.0:F1} game years); last 120 days {rig.NetOver(x, 120) / 120} a day; cumulative net crossed the bill on day {(x.PaidBackDay < 0 ? -1 : x.PaidBackDay - x.StartedDay)}");
         }
+        var pr = rig.State.Production!;
+        output.WriteLine($"stumpage (P8-EA-1b): {pr.StumpagePaidMites} mites paid to the owners of {pr.StumpageOwnedG / 1000} kg of felled logs; {pr.StumpageFreeG / 1000} kg were cut on land nobody owns");
         foreach (var x in works)
         {
             long mean = x.CumulativeNetMites / 360; long payback = mean <= 0 ? long.MaxValue : x.BuildingsCostMites / mean;

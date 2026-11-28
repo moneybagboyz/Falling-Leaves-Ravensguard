@@ -66,8 +66,21 @@ public sealed class EconomyWorld
         farming.LevyMenFrom = (st, year) => War?.LevyMenFrom(st, year) ?? 0;
         farming.ManorLordOf = Labour.ManorLordOf;
         Growth = new Ravensguard.Sim.Growth.GrowthSystem(this);
+        production.TimberOwner = TimberOwnerOf;
         DayLabour = new DayLabour(production, world.Population, world.Economy, content.Ownership, Labour);
         Labour.Rebuild();
+    }
+
+    /// <summary>P8-EA-1b: who holds the standing timber on a tile (stumpage): the holder of the parcel it lies in, else the lord of the fief whose waste it is (within a lord's reach of a settlement's plan); wild land and a town's commons: nobody (-1).</summary>
+    private int TimberOwnerOf(int tile)
+    {
+        var pop = World.Population; var r = pop.Region; var hht = pop.Households;
+        if ((uint)tile >= (uint)r.ParcelMap.Length) return -1;
+        int p = r.ParcelMap[tile] - 1;
+        if (p >= 0 && p < pop.ParcelHolder.Length) { int h = pop.ParcelHolder[p]; if (h >= 0 && h < hht.Count && hht.MemberCount[h] > 0) return h; }
+        int f = Ravensguard.Sim.Land.LandRules.LandFief(r, Ravensguard.Sim.Land.LandRules.From(null), tile);
+        if (f >= 0 && f < pop.FiefLordHousehold.Length) { int l = pop.FiefLordHousehold[f]; if (l >= 0 && l < hht.Count && hht.MemberCount[l] > 0) return l; }
+        return -1;
     }
 
     /// <summary>

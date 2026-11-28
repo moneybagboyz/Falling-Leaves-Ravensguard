@@ -65,7 +65,7 @@ public sealed record GrowthTuningDef : ContentDef
 
     // ---------- assarting ----------
     /// <summary>Households clear new fields while a settlement has fewer arable acres than this a person (tenths: 23 is 2.3, plan 3a).</summary>
-    public int TargetAcresPerPersonX10 { get; init; } = 25;
+    public int TargetAcresPerPersonX10 { get; init; } = 23;
     public int AssartHoursPerAcre { get; init; } = 90;
     public int AssartTilesPerProject { get; init; } = 8;
     public int AssartMaxRadiusM { get; init; } = 2_600;
@@ -98,6 +98,8 @@ public sealed record GrowthTuningDef : ContentDef
     public int CharcoalCrewsMax { get; init; } = 24;
     public int CharcoalMinHands { get; init; } = 6;
     public long CharcoalMinWoodG { get; init; } = 400_000_000;
+    /// <summary>P8-EA-1c: a crew also needs the woods in reach to stand at this percent of their capacity or more: a wood the woodcutters and assarts are already felling out (a town's) would leave the new burners without logs within a season.</summary>
+    public int CharcoalMinStandingPct { get; init; } = 60;
 
     // ---------- immigration (decision G9) ----------
     /// <summary>Free dwellings the region's own couples do not need draw settlers, a this-th of them a season, while idle adults are under this permille of the people; at most this permille of the people in a season.</summary>

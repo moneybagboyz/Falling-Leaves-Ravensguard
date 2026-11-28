@@ -6509,7 +6509,7 @@ ui_ind_row_income,Income
 ui_ind_row_wages,Wages
 ui_ind_row_inputs,Inputs
 ui_ind_row_upkeep,Upkeep
-ui_ind_row_royalties,Royalties
+ui_ind_row_royalties,Royalties and stumpage
 ui_ind_row_net,Net
 ch_coin_mint_struck,"The mint at {place} struck {gold} gold, {silver} silver and {copper} copper pieces this season and kept {seigniorage}."
 ch_coin_copper_capped,"The mint at {place} turned back {kg} kg of copper: copper coin may not pass a fortieth of the realm's money."

@@ -362,6 +362,7 @@ public sealed partial class IndustryWorld : IStageHost
             {
                 long q = want * pm / 1000; if (q <= 0) continue;
                 b.Store.Create(g, q, CreateReason.Mined); Prod.ProducedUnits[g] += q;
+                if (g == k.Main && Prod.StageStumpage(b, g, q) is var stump and > 0) s.Add(day, WorkStage.Royalties, stump);       // P8-EA-1b: standing timber is bought of its owner; the royalties column of the balance
             }
             r.MadeG = want; r.Working = true;
             r.IdleMilli = IdleOf(r, want);

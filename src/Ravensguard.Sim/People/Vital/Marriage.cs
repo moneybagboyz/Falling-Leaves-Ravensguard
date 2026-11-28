@@ -10,6 +10,8 @@ namespace Ravensguard.Sim.People.Vital;
 /// Marriage matching gated on housing (population spec 3.3, the European marriage pattern): per cluster (the settlements of one fief, standing in for "within
 /// 5 km by road", decision V2) the proposed women are matched to unmarried men by age gap and class, kin excluded, and a couple weds only when it can be
 /// housed: one of them heads a household with a free bed, or a vacant dwelling of the cluster is free. Couples without a home wait (<c>MarriageWait</c>).
+/// P8-EA-1b: the gate has a second half, the living (<see cref="Livelihood"/>): housing and land regulate the population (plan 4A.2). A couple weds only when it has a dwelling and a living, a holding
+/// of enough arable acres for the household or a paid place; a couple with a dwelling but no living does not wait for a cottage (it adds nothing to the growth's demand for one).
 /// </summary>
 public static class Marriage
 {
@@ -32,16 +34,23 @@ public static class Marriage
             else if (age >= rates.MarryAgeMinMale && age <= rates.MarryAgeMaxMale && pt.Occupation[p] != Occupation.Priest) men[cl].Add(p);
         }
         int weddings = 0;
+        var liv = Livelihood.For(w);
         for (int c = 0; c < clusters; c++)
         {
             if (women[c].Count == 0 || men[c].Count == 0) continue;
-            var couples = Match(w, women[c], men[c], () => kin ??= pop.Kin, when, seasonal, day);
+            var couples = Match(w, women[c], men[c], () => kin ??= pop.Kin, when, seasonal, day, liv);
             if (couples.Count == 0) continue;
             couples = couples.OrderBy(x => Math.Abs(x.AgeGap - 3)).ThenBy(x => x.Man).ThenBy(x => x.Woman).ToList();
             List<(int S, int L)>? vacancies = null; int next = 0;
             foreach (var (woman, man, _) in couples)
             {
-                if (TryWed(w, woman, man, c, ref vacancies, ref next, when, ob)) weddings++;
+                var res = TryWed(w, woman, man, c, ref vacancies, ref next, when, ob, liv);
+                if (res == Wed.Done) weddings++;
+                else if (res == Wed.NoLiving)
+                {
+                    w.LivingBlocked++;
+                    if (seasonal) { pt.MarriageWait[woman] = 0; pt.MarriageWait[man] = 0; ob.Count("marriage_no_living"); }       // a couple that could not live by it asks for no cottage
+                }
                 else if (seasonal)
                 {
                     if (pt.MarriageWait[woman] < rates.MarriageWaitCap) pt.MarriageWait[woman]++;
@@ -61,7 +70,9 @@ public static class Marriage
 
     private readonly record struct Couple(int Woman, int Man, int AgeGap);
 
-    private static List<Couple> Match(SimWorld w, List<int> women, List<int> men, Func<KinGraph> kin, GameTime when, bool seasonal, int day)
+    private enum Wed { Done, NoHome, NoLiving }
+
+    private static List<Couple> Match(SimWorld w, List<int> women, List<int> men, Func<KinGraph> kin, GameTime when, bool seasonal, int day, Livelihood? liv)
     {
         var pt = w.People; var rates = w.Rates;
         var free = new List<int>(men); // ascending
@@ -72,12 +83,13 @@ public static class Marriage
                 || (seasonal && VitalMath.Roll(w.Seed, when.TotalHours, pt.IdOf(wo).Value, VitalStreams.Marriage, 0, rates.MarryChancePctPerSeason * 10_000));
             if (!proposed || free.Count == 0) continue;
             var banned = Kin2(kin(), wo);
-            int wAge = w.AgeOn(wo, day), best = -1, bestKey1 = int.MaxValue, bestKey2 = int.MaxValue;
+            int wAge = w.AgeOn(wo, day), best = -1, bestKey0 = int.MaxValue, bestKey1 = int.MaxValue, bestKey2 = int.MaxValue;
             foreach (int m in free)
             {
                 if (banned.Contains(m)) continue;
+                int k0 = liv == null || liv.Couple(m, wo) ? 0 : 1;                  // a partner the couple can live by comes first (P8-EA-1b)
                 int k1 = Math.Abs(w.AgeOn(m, day) - wAge - 3), k2 = Math.Abs((int)pt.Class[m] - (int)pt.Class[wo]);
-                if (k1 < bestKey1 || (k1 == bestKey1 && k2 < bestKey2)) { best = m; bestKey1 = k1; bestKey2 = k2; } // ascending scan: the lower index wins ties
+                if (k0 < bestKey0 || (k0 == bestKey0 && (k1 < bestKey1 || (k1 == bestKey1 && k2 < bestKey2)))) { best = m; bestKey0 = k0; bestKey1 = k1; bestKey2 = k2; } // ascending scan: the lower index wins ties
             }
             if (best < 0) continue;
             free.Remove(best);
@@ -128,35 +140,42 @@ public static class Marriage
         return res;
     }
 
-    private static bool TryWed(SimWorld w, int woman, int man, int cluster, ref List<(int S, int L)>? vacancies, ref int next, GameTime when, RegionOutbox ob)
+    private static Wed TryWed(SimWorld w, int woman, int man, int cluster, ref List<(int S, int L)>? vacancies, ref int next, GameTime when, RegionOutbox ob, Livelihood? liv)
     {
         int day = (int)when.TotalDays;
         var pt = w.People; var hht = w.Households;
         int wh = pt.Household[woman], mh = pt.Household[man];
         bool wHead = hht.Head[wh] == woman, mHead = hht.Head[mh] == man;
         bool wLone = wHead && hht.MemberCount[wh] == 1, mLone = mHead && hht.MemberCount[mh] == 1;
-        if (wh == mh) { Link(w, woman, man, when, ob); return true; }               // housemates: no move needed
+        bool noLiving = false;
+        // the living of a couple that joins household <h> (extra mouths): a paid place of either, or the household's land (P8-EA-1b); with no gate every couple lives
+        bool Lives(int h, int extra) => liv == null || liv.Paid(man) || liv.Paid(woman) || liv.Landed(h, extra);
+        if (wh == mh) { if (Lives(mh, 0)) { Link(w, woman, man, when, ob); return Wed.Done; } return Wed.NoLiving; }       // housemates: no move needed
         bool wMovable = !wHead || wLone, mMovable = !mHead || mLone;
         // (a) the groom heads a household with a free bed (a widower, a young head): the bride moves in; (b) the other way round
-        if (mHead && wMovable && hht.MemberCount[mh] < hht.Beds[mh]) { JoinHousehold(w, woman, wh, mh, wLone, when); Link(w, woman, man, when, ob); return true; }
-        if (wHead && mMovable && hht.MemberCount[wh] < hht.Beds[wh]) { JoinHousehold(w, man, mh, wh, mLone, when); Link(w, woman, man, when, ob); return true; }
-        // (c) neither heads a household: a vacant dwelling of the cluster (the couple sets up its own hearth)
+        if (mHead && wMovable && hht.MemberCount[mh] < hht.Beds[mh]) { if (Lives(mh, 1)) { JoinHousehold(w, woman, wh, mh, wLone, when); Link(w, woman, man, when, ob); return Wed.Done; } noLiving = true; }
+        if (wHead && mMovable && hht.MemberCount[wh] < hht.Beds[wh]) { if (Lives(wh, 1)) { JoinHousehold(w, man, mh, wh, mLone, when); Link(w, woman, man, when, ob); return Wed.Done; } noLiving = true; }
+        // (c) neither heads a household: a vacant dwelling of the cluster (the couple sets up its own hearth); a new hearth has no land, so it lives by a paid place
         if (!wHead && !mHead)
         {
             vacancies ??= Vacancies(w, cluster);
             while (next < vacancies.Count && w.Population.LotHousehold[vacancies[next].S][vacancies[next].L] >= 0) next++;
             if (next < vacancies.Count)
             {
-                var (s, l) = vacancies[next++];
-                NewHousehold(w, woman, man, wh, mh, s, l, when);
-                Link(w, woman, man, when, ob);
-                return true;
+                if (liv == null || liv.Paid(man) || liv.Paid(woman))
+                {
+                    var (s, l) = vacancies[next++];
+                    NewHousehold(w, woman, man, wh, mh, s, l, when);
+                    Link(w, woman, man, when, ob);
+                    return Wed.Done;
+                }
+                noLiving = true;
             }
         }
         // (d) no dwelling free: the couple lives with the groom's family, else the bride's, when a bed is free (the stem family, decision V5)
-        if (!mHead && wMovable && (hht.MemberCount[mh] + 1) * 100 <= hht.Beds[mh] * w.Rates.StemJoinMaxOccupancyPct && !HasFertileCouple(w, mh, day)) { JoinHousehold(w, woman, wh, mh, wLone, when); Link(w, woman, man, when, ob); return true; }
-        if (!wHead && mMovable && (hht.MemberCount[wh] + 1) * 100 <= hht.Beds[wh] * w.Rates.StemJoinMaxOccupancyPct && !HasFertileCouple(w, wh, day)) { JoinHousehold(w, man, mh, wh, mLone, when); Link(w, woman, man, when, ob); return true; }
-        return false;
+        if (!mHead && wMovable && (hht.MemberCount[mh] + 1) * 100 <= hht.Beds[mh] * w.Rates.StemJoinMaxOccupancyPct && !HasFertileCouple(w, mh, day)) { if (Lives(mh, 1)) { JoinHousehold(w, woman, wh, mh, wLone, when); Link(w, woman, man, when, ob); return Wed.Done; } noLiving = true; }
+        if (!wHead && mMovable && (hht.MemberCount[wh] + 1) * 100 <= hht.Beds[wh] * w.Rates.StemJoinMaxOccupancyPct && !HasFertileCouple(w, wh, day)) { if (Lives(wh, 1)) { JoinHousehold(w, man, mh, wh, mLone, when); Link(w, woman, man, when, ob); return Wed.Done; } noLiving = true; }
+        return noLiving ? Wed.NoLiving : Wed.NoHome;
     }
 
     /// <summary>True when a married woman of fertile age already lives in the household: a stem family has one young couple at a time (decision V5).</summary>

@@ -154,8 +154,9 @@ public sealed partial class GrowthSystem
             int hh = pt.Household[p]; if (hh < 0) continue;
             c[ClusterOf(hht.Settlement[hh])].Waiting++;
         }
+        var liv = Ravensguard.Sim.People.Vital.Livelihood.For(W);
         for (int h = 0; h < hht.Count; h++)
-            if (hht.MemberCount[h] > T.AdultsPerHouseholdMax && AdultsIn(h, day) > T.AdultsPerHouseholdMax) c[ClusterOf(hht.Settlement[h])].Crowded++;      // P8-BL-1: more than six adults, not a bed count
+            if (hht.MemberCount[h] > T.AdultsPerHouseholdMax && AdultsIn(h, day) > T.AdultsPerHouseholdMax && (liv == null || HasCoupleWithPlace(liv, h))) c[ClusterOf(hht.Settlement[h])].Crowded++;      // P8-BL-1: more than six adults, not a bed count; P8-EA-1b: nobody builds a cottage for a couple who cannot make a living
         for (int s = 0; s < Region.Settlements.Count; s++)
         {
             var lots = Region.Settlements[s].Plan.Lots; int cl = ClusterOf(s);
@@ -165,6 +166,22 @@ public sealed partial class GrowthSystem
         foreach (var pr in State.Projects) if (pr.Kind == ProjectKind.Cottage) c[ClusterOf(pr.Settlement)].Projects++;
         return c;
     }
+
+    /// <summary>P8-EA-1b: a crowded household asks for a cottage only when a married couple under its roof, not the head and his wife, holds a paid place: it is the one that could set up its own hearth (a new hearth has no land).</summary>
+    private bool HasCoupleWithPlace(Ravensguard.Sim.People.Vital.Livelihood liv, int h)
+    {
+        var pt = W.People; int head = W.Households.Head[h];
+        foreach (int m in W.Households.Members(h))
+        {
+            if (pt.Status[m] != PersonStatus.Alive || m == head) continue;
+            int sp = pt.Spouse[m]; if (sp < 0 || sp == head || pt.Status[sp] != PersonStatus.Alive) continue;
+            if (liv.Paid(m) || liv.Paid(sp)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Diagnostics (never saved, never read by the sim): cottages started for waiting couples and for crowded households since the world was built.</summary>
+    public long DiagStartsWaiting, DiagStartsCrowded;
 
     /// <summary>The living members of a household aged 16 and over.</summary>
     private int AdultsIn(int h, int day)
@@ -196,6 +213,7 @@ public sealed partial class GrowthSystem
                    && State.Lots.Count(l => l.Dwelling != DwellingType.None) + State.Projects.Count(p => p.Kind == ProjectKind.Cottage) < landCap)
             {
                 if (!TryStartCottage(cl, now, ob)) break;
+                if (starts < waiting / Math.Max(1, T.WaitingPerCottage)) DiagStartsWaiting++; else DiagStartsCrowded++;
                 starts++; need--; yr.CottagesStarted++;
             }
         }
@@ -626,7 +644,7 @@ public sealed partial class GrowthSystem
     {
         var logs = _cat.IdOf("logs");
         if (!_coalDear[ClusterOf(s)] || book.MidRatioPermille(logs) > 1000) return false;
-        if (_ew.Woodland.AvailableG(s) < T.CharcoalMinWoodG) return false;
+        if (_ew.Woodland.AvailableG(s) < T.CharcoalMinWoodG || _ew.Woodland.StandingPct(s) < T.CharcoalMinStandingPct) return false;
         return HandsOf(s, day).Count >= T.CharcoalMinHands;
     }
 

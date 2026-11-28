@@ -90,12 +90,14 @@ public sealed partial class ContinentTrade
 
     /// <summary>The region's coin is steered to grow by this much a year, permille of its seed money a head (plan 4A.1: a money supply growing 1 to 2 percent a year).</summary>
     public const int CoinGrowthPermillePerYear = 10;
+    /// <summary>P8-EA-1d: the path compounds at this many basis points a year (1.05 percent, plan 4A.1's 1 to 2). It was simple interest at <see cref="CoinGrowthPermillePerYear"/> (a straight line: 2 times the start at year 100, which is 69 to 71 basis points compounded, under the audit's 74 floor); a head count that fell a little pulled the base down with it.</summary>
+    public const int CoinGrowthBpPerYear = 105;
     /// <summary>Half the width of the band around that path, permille of the base: inside it the desk trades freely both ways.</summary>
     public const int CoinBandPermille = 50;
 
     /// <summary>
     /// The border desk's budgets (decision I42). The region's coin is steered along a path: the seed money a head (<c>seed_money_crowns_per_person</c>) for the people it has
-    /// now, grown <see cref="CoinGrowthPermillePerYear"/> a year (simple), with a band of <see cref="CoinBandPermille"/> either side. The desk buys a glut for the
+    /// now, grown <see cref="CoinGrowthBpPerYear"/> a year (compound, P8-EA-1d; it was simple at 10 permille), with a band of <see cref="CoinBandPermille"/> either side. The desk buys a glut for the
     /// neighbours' coin only while the region's coin is under the band's top, and its agents buy a short good from the neighbours only while the region's coin is over
     /// four times the band under the path (a short book matters more than the coin); each budget is what is left to that edge, and the desk's thresholds lean with the coin (a region under its path sells a glut from
     /// 1.5 x its cover instead of 2.8 x, one over it tops a book up from half its cover instead of 0.3 x). The desk paid out of an 8 percent float of the region's coin plus what its imports had taken out,
@@ -108,7 +110,8 @@ public sealed partial class ContinentTrade
         var w = _ew.World; long people = Math.Max(1, w.Vital.Alive);
         long baseCoin = people * _econ.Money.SeedMoneyCrownsPerPerson * 100L;
         long years = Math.Max(0, now.Year - w.Population.NowYear);                       // whole years since the world began
-        long path = baseCoin + (long)((Int128)baseCoin * CoinGrowthPermillePerYear * years / 1000), band = baseCoin * CoinBandPermille / 1000;
+        Int128 grown = baseCoin; for (long y = 0; y < years && y < 400; y++) grown = grown * (10_000 + CoinGrowthBpPerYear) / 10_000;      // compounded, integer maths
+        long path = (long)grown, band = baseCoin * CoinBandPermille / 1000;
         long coin = _econ.Ledger.Audit().InPurses.Mites;
         _deskRoom = Math.Max(0, path + band - coin);
         _deskImportRoom = Math.Max(0, coin - (path - 4 * band));

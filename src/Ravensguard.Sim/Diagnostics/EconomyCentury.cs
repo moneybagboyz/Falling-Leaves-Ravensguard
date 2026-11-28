@@ -17,11 +17,14 @@ public sealed class EconomyYearRow
     public long MinesOpen, MinesWorking, MinesWorkedOut, MinesClosed, OreLeftT, OreInitialT, VeinOreT, MinedThisYearT;
     /// <summary>Median mid price over the books with a merchant, milli-mites a kilogram (a piece for a piece good): grain (wheat), timber (logs), planks, charcoal, bar iron, woollen cloth.</summary>
     public long Grain, Timber, Planks, Charcoal, Iron, Cloth;
-    public long CoinInPurses, CoinCirculating;
+    public long CoinInPurses, CoinCirculating, CoinMinted, CoinImmigrated, CoinEmigrated, CoinMelted, CoinInHoards;
     public long BusinessesOpen, BusinessesClosed, BusinessesEmpty, BusinessesFailing;
     public long WoodlotsOpen, CharcoalOpen, FisheriesOpen;
     /// <summary>The brakes on births (the marriage and dwelling gate, against hunger): co-resident wives of 18 to 44, those whose food reserve cuts their conception (multiplier under 1000), the mean of
     /// that multiplier (permille), those in a crowded house; unmarried adults of 18 to 44 and those of them waiting for a home; the dwellings standing empty; births and marriages so far.</summary>
+    /// <summary>P8-EA-1b: the dwellings growth has built (all years), the acres it has cleared, the cottages started for waiting couples and for crowded households, and the proposals the living gate stopped.</summary>
+    public long[] Fam = new long[16];
+    public long FieldAcres, DwellingsBuilt, AcresClearedTotal, StartsWaiting, StartsCrowded, LivingBlocked, StumpageMites;
     public long Wives, WivesFoodBraked, WivesFoodMultPm, WivesCrowded, Singles, SinglesWaiting, FreeDwellings, Births, Marriages, Immigrants, Emigrants;
 }
 
@@ -63,6 +66,10 @@ public static class EconomyCentury
             var lots = pop.Region.Settlements[st].Plan.Lots;
             for (int l = 0; l < lots.Count && l < pop.LotBeds[st].Length; l++) if (pop.LotBeds[st][l] >= 2 && pop.LotHousehold[st][l] < 0 && lots[l].IsDwelling && lots[l].Dwelling != WorldGen.Region.DwellingType.Manor) r.FreeDwellings++;
         }
+        foreach (var parcel in sim.Population.Region.Parcels) r.FieldAcres += parcel.FieldCount;
+        Array.Copy(sim.FamDiag, r.Fam, 16);
+        r.DwellingsBuilt = ew.Growth.State.Lots.Count; foreach (var gy in ew.Growth.State.Years) r.AcresClearedTotal += gy.AcresCleared;
+        r.StartsWaiting = ew.Growth.DiagStartsWaiting; r.StartsCrowded = ew.Growth.DiagStartsCrowded; r.LivingBlocked = sim.LivingBlocked; r.StumpageMites = ew.Production.StumpagePaidMites;
         r.Births = sim.Vital.Births; r.Marriages = sim.Vital.Marriages; r.Immigrants = sim.Vital.Immigrants; r.Emigrants = sim.Vital.Emigrants;
         long food = 0;
         for (int h = 0; h < hht.Count; h++)
@@ -116,7 +123,7 @@ public static class EconomyCentury
             list.Sort(); prices[k] = list.Count == 0 ? 0 : list[list.Count / 2];
         }
         (r.Grain, r.Timber, r.Planks, r.Charcoal, r.Iron, r.Cloth) = (prices[0], prices[1], prices[2], prices[3], prices[4], prices[5]);
-        var au = e.Ledger.Audit(); r.CoinInPurses = au.InPurses.Mites; r.CoinCirculating = au.Circulating.Mites;
+        var au = e.Ledger.Audit(); r.CoinInPurses = au.InPurses.Mites; r.CoinCirculating = au.Circulating.Mites; (r.CoinMinted, r.CoinImmigrated, r.CoinEmigrated, r.CoinMelted, r.CoinInHoards) = (au.Minted.Mites, au.Immigrated.Mites, au.Emigrated.Mites, au.Melted.Mites, au.InHoards.Mites);
         return r;
     }
 
@@ -129,7 +136,7 @@ public static class EconomyCentury
     public static string Line(EconomyYearRow r) =>
         $"  {r.Year,4} {r.Alive,7} {r.Households,4} {r.Idle,5} {r.HungryHouseholds,8} {r.HungerDeaths,7} {r.FoodDaysX10PerHead / 10.0,7:0.0} {r.FertilityMeanX10 / 10.0,4:0.0} {r.FallowFields,6} {r.ClearedRows,7} {r.WoodStockT,6}/{r.WoodCapT,-6} {r.FishStockKg / 1000,6}/{r.FishCapKg / 1000,-4} {r.GameAnimals,5} " +
         $"{r.MinesOpen,6}/{r.MinesWorking}/{r.MinesWorkedOut}/{r.MinesClosed,-14} {r.OreLeftT,6}/{r.OreInitialT,-7} {r.MinedThisYearT,6} {r.Grain / 1000.0,6:0.00} {r.Timber / 1000.0,6:0.00} {r.Planks / 1000.0,6:0.00} {r.Charcoal / 1000.0,8:0.00} {r.Iron / 1000.0,6:0.00} {r.Cloth / 1000.0,7:0.00} {r.CoinInPurses / 1_000_000,6} {r.CoinCirculating / 1_000_000,6}  " +
-        $"{r.BusinessesOpen,5}/{r.BusinessesClosed}/{r.BusinessesEmpty}/{r.BusinessesFailing,-20} {r.WoodlotsOpen,7} {r.CharcoalOpen,8} {r.FisheriesOpen,7} | wives {r.Wives} foodBraked {r.WivesFoodBraked} mult {r.WivesFoodMultPm} crowded {r.WivesCrowded} singles {r.Singles} waiting {r.SinglesWaiting} freeDwellings {r.FreeDwellings} births {r.Births} marriages {r.Marriages} immig {r.Immigrants} emig {r.Emigrants}";
+        $"{r.BusinessesOpen,5}/{r.BusinessesClosed}/{r.BusinessesEmpty}/{r.BusinessesFailing,-20} {r.WoodlotsOpen,7} {r.CharcoalOpen,8} {r.FisheriesOpen,7} | wives {r.Wives} foodBraked {r.WivesFoodBraked} mult {r.WivesFoodMultPm} crowded {r.WivesCrowded} singles {r.Singles} waiting {r.SinglesWaiting} freeDwellings {r.FreeDwellings} births {r.Births} marriages {r.Marriages} immig {r.Immigrants} emig {r.Emigrants} | fam ev {r.Fam[0]} landed {r.Fam[1]} landless {r.Fam[2]} members {r.Fam[4]} hhInSett {r.Fam[3]} town/vil/farm {r.Fam[5]}/{r.Fam[6]}/{r.Fam[7]} landlessMites {r.Fam[8]} single {r.Fam[9]} | fieldAcres {r.FieldAcres} built {r.DwellingsBuilt} cleared {r.AcresClearedTotal} startsW {r.StartsWaiting} startsC {r.StartsCrowded} noLiving {r.LivingBlocked} stump {r.StumpageMites} | coinM minted {r.CoinMinted / 1_000_000} immig {r.CoinImmigrated / 1_000_000} emig {r.CoinEmigrated / 1_000_000} melted {r.CoinMelted / 1_000_000} hoards {r.CoinInHoards / 1_000_000}";
 
     /// <summary>Coin growth a year over a span, in basis points (a hundredth of a percent), compounded: the plan asks 100 to 200 (1 to 2 percent a year).</summary>
     public static long CoinGrowthBp(long from, long to, int years)

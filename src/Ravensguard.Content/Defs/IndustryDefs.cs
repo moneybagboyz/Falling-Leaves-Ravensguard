@@ -165,6 +165,8 @@ public sealed record IndustrySettingsDef : ContentDef
     public int AccidentFallMm { get; init; } = 3000;
     /// <summary>Mites a worker-hour of hand building is priced at when a tier plan's bill is added to the works' buildings cost (5.3a).</summary>
     public int PlanLabourMites { get; init; } = 30;
+    /// <summary>P8-EA-1b: the stumpage a works' felling stage pays the owner of the standing timber it cuts, in permille of the log's price at the local book (the price of a standing tree was a third to a half of the log's: the rest paid the felling and the hauling). 0: felling is free.</summary>
+    public int StumpagePm { get; init; }
 
     // ---- P7-IN4 (industries 5.10): selling at the gate and your own caravan
     /// <summary>The caravan master's pay: a day's wage and a share of the sales (permille), and the Trading skill a master needs.</summary>

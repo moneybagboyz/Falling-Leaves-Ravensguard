@@ -127,7 +127,8 @@ public sealed partial class GrowthSystem
             int t = RegionData.Index(x, y);
             if (Region.Built[t] != 0 || Region.ParcelMap[t] != 0 || Region.Mineral[t] != 0 || taken.Contains(t)) continue;
             if ((Region.Water[t] & (WaterFlags.Lake | WaterFlags.River | WaterFlags.Sea)) != 0) continue;
-            if (Region.HeightCm[t] > bestH) { bestH = Region.HeightCm[t]; best = t; }
+            int hgt = t < Region.HeightCm.Length ? Region.HeightCm[t] : 0;                       // a neighbour region keeps no height grid (empty): its first free tile of the twelve is taken
+            if (hgt > bestH) { bestH = hgt; best = t; }
         }
         return best;
     }

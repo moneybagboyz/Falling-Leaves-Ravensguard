@@ -172,6 +172,13 @@ public sealed class PopulationDailySystem : AbstractSystem
             }
             if (v.FamineStreak[s] < r.FamineDays) continue;
             var cause = FamineCause(w, ctx.Time, _hungry[s], _total[s]);
+            { var fd = w.FamDiag; fd[0]++; fd[3] += _total[s]; fd[5 + (int)settlements[s].Class]++;
+              for (int h2 = 0; h2 < hht.Count; h2++)
+              {
+                  if (hht.MemberCount[h2] == 0 || hht.Settlement[h2] != s || e.FoodCoverDaysX10[h2] >= 30) continue;
+                  if (hht.ParcelCount[h2] > 0) fd[1]++; else { fd[2]++; fd[8] += e.Ledger.Balance(e.HouseholdPurse[h2]).Mites; }
+                  fd[4] += hht.MemberCount[h2]; if (hht.MemberCount[h2] == 1) fd[9]++;
+              } }
             var id = ctx.Outbox.Chronicle(ctx.Time, "famine", [settlements[s].Id], [cause], ("settlement", settlements[s].Name), ("hungry_households", _hungry[s].ToString()),
                 ("households", _total[s].ToString()));
             v.FamineEntry[s] = id.Value;
@@ -305,7 +312,7 @@ public sealed class PopulationMigrationSystem : AbstractSystem
     /// <summary>
     /// How many people may come to the region this season (background growth, decision G9; replaces the cap of integration decision I27, which let people in only while the region
     /// held fewer than it started with). Two pulls: the shortfall against the starting head count, a sixth of it a season as before, and the free dwellings the region's own
-    /// waiting couples do not need, a <see cref="GrowthTuningDef.ImmigrationSurplusDivisor"/>th of them a season, but only while jobs are there (idle adults under
+    /// waiting couples do not need, a <see cref="GrowthTuningDef.ImmigrationSurplusDivisor"/>th of them a season (P8-EA-1b: and only as many as the region's fields still feed at 2.3 acres a head), but only while jobs are there (idle adults under
     /// <see cref="GrowthTuningDef.ImmigrationMaxIdlePermille"/> of the people). Never more than <see cref="GrowthTuningDef.ImmigrationMaxPermilleOfAlive"/> of the people in a season.
     /// </summary>
     public static long ImmigrationQuota(SimWorld w)
@@ -330,7 +337,16 @@ public sealed class PopulationMigrationSystem : AbstractSystem
             int hh = pt.Household[p]; if (hh < 0 || hht.Class[hh] == SocialClass.Gentry || hht.ParcelCount[hh] > 0) continue;
             int age = w.AgeOn(p, day); if (age >= 16 && age < 60) idle++;
         }
-        if (idle * 1000 <= alive * g.ImmigrationMaxIdlePermille) pull += Math.Max(0, vacant - waiting) / Math.Max(1, g.ImmigrationSurplusDivisor);
+        if (idle * 1000 <= alive * g.ImmigrationMaxIdlePermille)
+        {
+            long free = Math.Max(0, vacant - waiting);
+            if (w.Rates.LivingAcresPerHeadX10 > 0)                                     // P8-EA-1b: a settler needs a living too: a dwelling empty is not room enough, the fields must feed one more head at the household line (plan 3a, 2.3 acres)
+            {
+                long acres = 0; foreach (var parcel in pop.Region.Parcels) acres += parcel.FieldCount;
+                free = Math.Min(free, Math.Max(0, acres * 10 / w.Rates.LivingAcresPerHeadX10 - alive));
+            }
+            pull += free / Math.Max(1, g.ImmigrationSurplusDivisor);
+        }
         return Math.Min(alive * g.ImmigrationMaxPermilleOfAlive / 1000, pull);
     }
 

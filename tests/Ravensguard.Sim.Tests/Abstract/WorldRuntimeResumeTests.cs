@@ -387,7 +387,7 @@ public class WorldRuntimeResumeTests(ITestOutputHelper output)
         if (!worker) { rt.AdvanceTo(GameTime.FromGameHours(to)); return; }
         rt.Start();
         var home = rt.State.HomeRegion; var t = GameTime.FromGameHours(to);
-        while (rt.HourDone < to) { rt.Pump(t, home.OriginXM + 16000, home.OriginYM + 16000); Thread.Sleep(1); }
+        while (rt.HourDone < to && rt.Fault == null) { rt.Pump(t, home.OriginXM + 16000, home.OriginYM + 16000); Thread.Sleep(1); }     // a faulted worker never advances: stop and let the assert below name the fault, not hang
         rt.Quiesce();
         Assert.Null(rt.Fault);
     }

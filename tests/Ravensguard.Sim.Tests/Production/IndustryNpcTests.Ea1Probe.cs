@@ -22,7 +22,7 @@ public partial class IndustryNpcTests
             if (d % 30 != 0) continue;
             output.WriteLine($"day {d}: {G("bricks")}, {G("firewood")}, {G("straw")}, {G("logs")}, {G("timber_planks")}, {G("sawdust")}, {G("iron_bloom")}, {G("iron_ore")}");
             foreach (var x in works)
-                output.WriteLine($"   {x.Chain}: net30 {rig.NetOver(x, 30)} | " + string.Join(" | ", x.Stages.Select(s => $"{rig.Iw.KindOf(s).Id.Replace("stage_", "")} in {s.Sum(WorkStage.Income, rig.Day, 30)} w {s.Sum(WorkStage.Wages, rig.Day, 30)} i {s.Sum(WorkStage.Inputs, rig.Day, 30)} u {s.Sum(WorkStage.Upkeep, rig.Day, 30)}")));
+                output.WriteLine($"   {x.Chain}: net30 {rig.NetOver(x, 30)} | " + string.Join(" | ", x.Stages.Select(s => $"{rig.Iw.KindOf(s).Id.Replace("stage_", "")} in {s.Sum(WorkStage.Income, rig.Day, 30)} w {s.Sum(WorkStage.Wages, rig.Day, 30)} i {s.Sum(WorkStage.Inputs, rig.Day, 30)} u {s.Sum(WorkStage.Upkeep, rig.Day, 30)} r {s.Sum(WorkStage.Royalties, rig.Day, 30)}")));
         }
     }
 }

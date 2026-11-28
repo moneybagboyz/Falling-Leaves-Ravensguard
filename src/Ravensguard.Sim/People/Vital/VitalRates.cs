@@ -56,6 +56,8 @@ public sealed record VitalRates
     public int ChevagePct { get; init; }
     /// <summary>Dowry as percent of the bride's household purse.</summary>
     public int DowryPct { get; init; } = 5;
+    /// <summary>P8-EA-1b, the living gate of marriage (plan 4A.2: housing and land regulate the population): the arable acres, in tenths, a head of a household needs from its own holding for the household to live by the land (plan 3a: about 2.3 an acre a person, so 23). 0: no gate (a world without an economy).</summary>
+    public int LivingAcresPerHeadX10 { get; init; }
     /// <summary>Share (percent) of each good that both households give a new couple to start with (stand-in until markets exist, decision V4).</summary>
     public int SettleInGoodsPct { get; init; } = 10;
     /// <summary>When true every birth, marriage and death is chronicled (tests, debugging); otherwise only notables, hunger/cold/violence deaths (capped per day) and famine.</summary>
@@ -69,7 +71,7 @@ public sealed record VitalRates
     /// The rates of a world with the whole economy (the game and the soaks): chevage (decision I11) and the north-west European marriage pattern, brides from 22 and
     /// grooms from 25 (integration decision I39, revised by decision G14 now that housing is the brake: was 21 and 23, 16 and 18 before; late medieval north-west Europe married at 22 to 26 for women and 24 to 28 for men): later marriage is what kept the pre-industrial English under-15 share near 30 percent.
     /// </summary>
-    public static readonly VitalRates EconomyDefault = Default with { ChevagePct = 50, MarryAgeMinFemale = 22, MarryAgeMinMale = 25 };
+    public static readonly VitalRates EconomyDefault = Default with { ChevagePct = 50, MarryAgeMinFemale = 22, MarryAgeMinMale = 25, LivingAcresPerHeadX10 = 23 };
 }
 
 /// <summary>The one RNG stream numbers of the vital kernels (overview 2.3).</summary>
