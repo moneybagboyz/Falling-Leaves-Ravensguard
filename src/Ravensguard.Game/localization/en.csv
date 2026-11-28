@@ -424,10 +424,17 @@ CODEX_OPEN_LEGENDS,Open in the legends viewer
 CODEX_CLOSE_HINT,{0} closes the Codex
 CODEX_CAT_LEGEND,Legends
 CODEX_CAT_PLACE,Places
-CODEX_CAT_PERSON,People
+CODEX_CAT_PERSON,Figures
 CODEX_CAT_LANDMARK,Landmarks
-CODEX_CAT_RULE,Rules
+CODEX_CAT_RULE,Rules and controls
 CODEX_NEW_ENTRY,Codex: {0}
+CODEX_NEW_ENTRIES,Codex: {0} new entries
+CODEX_PREV,Previous page
+CODEX_NEXT,Next page
+CODEX_SEE_ALSO,See also
+CODEX_STAGE_1,Heard of
+CODEX_STAGE_2,Met
+CODEX_STAGE_3,Slain
 CODEX_BASICS_TITLE,How to play
 CODEX_BASICS_TEXT,"You walk the lands of a world that already has a long history. Talk to people, visit landmarks and read the signs of what happened where you stand. Open your character with {0}, this Codex with {1} and the map with {2}. The Codex fills as you learn: legends of the realms around you, the places and people they name, and the landmarks you find."
 CODEX_CONTROLS,Controls: {0}
@@ -7559,6 +7566,305 @@ D_U_ASP_ASK,I could carry a letter.
 D_U_ASP_OFFER,"A sealed note for a friend in the next town. It says nothing of importance, and you must not read it. If you carry it quickly and tell no one, I will see you rewarded, and remember it."
 D_U_ASP_TAKE,I will carry it.
 D_U_ASP_TAKEN,"Good. Wait for the reply, and bring it to me, not to anyone else. I will know if it has been opened."
+cx_group_people,People
+cx_group_body,Body and wounds
+cx_group_combat,Combat
+cx_group_mounted,Mounted
+cx_group_armies,Armies
+cx_group_sieges,Sieges
+cx_group_ships,Ships
+cx_group_economy,Economy
+cx_group_industry,Industry
+cx_group_building,Building
+cx_group_crafting,Crafting
+cx_group_law,Law
+cx_group_faith,Faith
+cx_group_family,Family
+cx_group_world,World and weather
+cx_group_monsters,Monsters
+cx_group_controls,Controls
+cx_attributes_t,Attributes
+cx_attributes_b,"Five numbers describe a body: Strength, Toughness, Dexterity, Perception and Wits. Strength lifts and strikes, Toughness shrugs off hurt and carries weight, Dexterity quickens hands and feet, Perception sees and hears, and Wits learns and plans. They change slowly, through hard use, training and age. Open your character with {@world.panel_character} to read them beside your skills."
+cx_skills_t,Skills
+cx_skills_b,"A skill is learned by doing. Each use of a trade, a weapon or a craft teaches a little, and the gain slows as the level climbs, so a master is the work of years. Practice at the yard teaches the basics of fighting safely; real work teaches faster, and a teacher or an apprenticeship speeds it further. Skills decide what you may make, how well, and what others will pay you to do."
+cx_needs_t,"Hunger, rest and warmth"
+cx_needs_b,"Everyone in the world, you included, grows hungry, tired and cold by the hour. Needs build slowly and punish late: a hungry body works badly, a tired one fumbles, a cold one weakens and then sickens. The strip at the top of the screen warns well before the harm. Bread, a bed and dry clothes are cheap beside what neglect costs, and every person you meet is living by the same rules."
+cx_opinion_t,Opinion and trust
+cx_opinion_b,"Every person keeps an opinion of you, built from what they have seen and heard. Gifts, fair dealing and kept promises raise it; theft, lies and violence in front of them lower it. Trust opens doors: friends give better prices, share rumours and lend a hand, and strangers do not. Opinion also travels, as gossip, so a deed in one village is known in the next within days."
+cx_reputation_t,Standing and renown
+cx_reputation_b,"Your standing is what the law-abiding think of you; your renown is how far your name has travelled. They are separate. A famous thief has great renown and poor standing; a quiet reeve may have the reverse. Standing changes how lords, guilds and the church treat you, whom they will hire or hang, and whether a gate is opened. Both are earned by deeds that others see, and both are slow to repair."
+cx_class_t,"Peasant, burgher and gentry"
+cx_class_b,"People belong to one of three classes. Peasants farm, labour and serve; burghers trade and make in the towns; the gentry hold land and bear arms by right. Class sets what a person owns, whom they may marry without scandal, how the law weighs their word, and what they are expected to wear and carry. Rising from one to another is possible, but it takes years and the grudging agreement of those already there."
+cx_origin_t,Where you began
+cx_origin_b,"Your origin decided your first skills, your first kit and who first took an interest in you. It is a start, not a fate: a runaway serf may end a baron, and a minor heir may die in a ditch. Every origin has a mentor who will lend you something and set you a small errand, and every origin has an old rival, who has gone another way."
+cx_mentor_t,Your mentor
+cx_mentor_b,"In the first hour a person who knows you offers a small job and the loan of a beast, and trusts you with an errand. Do it honestly and promptly: the loan comes back, the wage is paid, and the mentor remembers. Break the trust and word follows you. The errand is deliberately modest; nothing in it is a test you cannot fail and begin again."
+cx_talking_depth_t,What people know
+cx_talking_depth_b,"A person knows their own work, their household, their street and what they have heard lately. A villager can tell you the way to the next town and who is selling; a reeve knows the manor's quarrels; a priest knows the sick. Ask the right person the right thing. Topics open as you learn the words for them, and a stranger's first answers are short; friends say more."
+cx_rumours_chain_t,How rumours travel
+cx_rumours_chain_b,"A rumour begins with someone who saw something. Each teller who passes it on may soften it, sharpen it or get it wrong, and the Journal's trace shows the chain back to the first witness and the event itself. A rumour from a close source is likely true; one that has passed through many mouths is a mood more than a fact. Check what matters before you act on it."
+cx_ambitions_t,Ambitions
+cx_ambitions_b,"An ambition is a long aim you choose for yourself: a place, a name, a house. Each is a tree: finish a step and a few new ones open, never more than four, and some choices close others for good. The Ambitions tab lists what you have done, what is offered and what you set aside. Nothing forces you down one path, and nothing on it is hidden from you once offered."
+cx_autopilot_t,The autopilot
+cx_autopilot_b,"The autopilot runs the days between your own choices. Give it a directive, such as earning, training or travelling, and it works toward it by the same rules as everyone else, stopping when something needs you: a danger, a deadline, a decision. It is a convenience, not a cheat; it spends your coin and your time exactly as you would. Open it with {@world.autopilot}."
+cx_endings_t,Endings
+cx_endings_b,"The story can end in six ways, and a life that ends well is not the only kind. You may take an ending when it is offered, and an offer lapses if left. When one is taken, your life is told as an epilogue, and the world goes on without you. Dying in a ditch is also an ending; it simply has no chance to be chosen."
+cx_legacy_t,Heirs and legacy
+cx_legacy_b,"What you leave behind outlives you: land, debts, a name, children who may carry on. If you have a house and an heir, a death need not end the story; the heir is another person with their own skills and their own grudges. Wills decide who takes what, and a poorly kept will is a quarrel waiting to happen."
+cx_wounds_t,Wounds
+cx_wounds_b,"A wound is not a number off a bar. A blow reaches a place on the body, passes through skin, fat and muscle, and may break bone, cut a tendon or open a vessel; armour, if any, takes part of it first. Each wound has its own effects and its own healing. Where you were hit matters more than how often, and the combat log tells the story of each blow in plain words."
+cx_bleeding_t,Bleeding
+cx_bleeding_b,"Blood is life, counted. A cut vessel loses it steadily, a cut artery fast, and a body that loses too much faints and then dies. Pressure and a bandage slow or stop it, and linen is worth carrying for no other reason. A person who is bleeding and left alone usually does not recover; a person helped within minutes usually does."
+cx_bandages_t,Bandages and binding
+cx_bandages_b,"A clean bandage stops bleeding and keeps a wound clean while it knits. Use it on yourself or on another from the character panel. A dirty cloth stops blood but invites infection, and a wound left open to wet and filth turns bad within days. Carry linen, keep it dry, and change a dressing when it is soaked."
+cx_pain_t,Pain and shock
+cx_pain_b,"Pain is the body's alarm, and it also slows the hand. A badly hurt fighter flinches, slows and drops things; a very badly hurt one cannot stand. Shock follows great pain or great blood loss: the body goes grey, cold and quiet. Pain eases with rest, with the right medicine and with time, and it can be quieted by drink or by a priest's hand, but never for free."
+cx_fractures_t,Broken bones
+cx_fractures_b,"A bone may be bruised, cracked, broken, displaced or shattered, and each grade heals worse than the last. A broken leg ends a walk; a broken arm ends a fight. Set and splinted, a clean break heals in weeks; left alone, it may knit crooked and never serve properly again. A surgeon's hands are worth their fee."
+cx_infection_t,Infection and fever
+cx_infection_b,"A wound that stays dirty, wet or unbound can turn bad. Wound fever follows: heat, thirst, a weak pulse. It kills the weak and the old easily and the strong sometimes. Clean the wound, keep it covered and dry, and rest. A fever that begins is a sickness in its own right and is nursed like one."
+cx_healing_t,Healing
+cx_healing_b,"Wounds heal in the order they were made, the small ones first, at a pace that depends on your health, your rest and your food. Hard work and hunger slow the knitting; a bed, a roof and meat speed it. A scar remains where the cut was deep, and some losses do not come back at all: an eye, a hand, the use of a leg. Plan for the long mend, not the quick one."
+cx_treatment_t,Surgeons and barbers
+cx_treatment_b,"A barber lets blood, pulls teeth and binds simple wounds; a physician sets bones, sews deep cuts and tends fevers, for a larger fee. There is roughly one physician for every {people_per_physician} {people_per_physician.plural|one:person|other:people}, and few villages have one. A bed at the physician's costs {bed_day} a day. Skilled care changes the odds, never the certainty, and a bad surgeon can do harm."
+cx_sickness_t,Sickness
+cx_sickness_b,"The common illnesses are the cough, the ague, the flux, the lung fever and the wound fever, and each has its own course. Most pass in days; the weak do not always recover. Sickness spreads in crowded rooms, bad water and cold, and a household nurses its own. Rest, clean water, warmth and food are the cure for most; a physician is for the cases that worsen."
+cx_exposure_t,Exposure
+cx_exposure_b,"Cold and wet kill more travellers than swords. What you wear sets how much warmth you keep: wool and fur hold it, wet cloth loses it fast, and wind carries it away. The weather line warns hours before a chill bites. Shelter, a fire and a change of dry clothes are the cure; hurrying through a storm is not."
+cx_encumbrance_t,Carrying and weight
+cx_encumbrance_b,"What you carry has weight and bulk, and a person can bear only so much. Above about half of your limit you slow; far above it you cannot move. Packs, bags and carts share the load, and an animal carries many times what a man can. Heavy armour is a trade: protection against speed and stamina."
+cx_fight_basics_t,How a fight works
+cx_fight_basics_b,"A fight is a series of moments, not a roll of dice. You choose where to stand, what to swing and when to guard; the blow lands where it is aimed, with the force of the swing, against whatever stands in the way. Skill makes you quicker and more exact, but a lucky hit can end any fight. Fight when you have to, and leave when you can."
+cx_reach_t,Reach and distance
+cx_reach_b,"A longer weapon strikes first. A spear outreaches a sword, a sword outreaches a knife, and getting inside a long weapon's reach is how a short one wins. Distance is also time: the closer you stand, the less warning you have. Backing away costs ground; stepping in costs risk."
+cx_weapons_t,Weapons and how they wound
+cx_weapons_b,"Edges cut, points pierce and weights crush, and each does best against a different foe. A sword cuts soft flesh well and glances off plate; a mace stuns through a helm; a spear punches through mail. The weapon's weight decides how fast it moves and how hard it lands, and a good weapon in a poor hand is still only a stick."
+cx_armour_t,Armour
+cx_armour_b,"Armour is worn in layers, each protecting some parts of the body. A padded coat softens a blow, mail turns a cut, plate stops almost anything, and each can fail in its own way: stitches burst, rings break, plates dent. Armour is heavy, hot and costly, and any gap in it is an invitation. Fit and repair matter as much as the metal."
+cx_armour_gaps_t,Gaps and called shots
+cx_armour_gaps_b,"A called shot aims at one part of the body instead of the nearest. It is slower and harder, but it can find the throat, the armpit or the joint of a plate harness. Against an unarmoured foe it is rarely worth the delay; against a knight in steel it may be the only thing that works. Open the called-shot menu with {@world.called_shot}."
+cx_guard_t,"Blocking, parrying and dodging"
+cx_guard_b,"You may meet a blow with a shield, a parry or a step aside. A shield spares your body and wears out; a parry turns a blow but costs your weapon's edge and your balance; a dodge costs nothing but stamina and space. No guard is perfect, and an attacker who feints can make a defender commit to the wrong one."
+cx_shields_t,Shields
+cx_shields_b,"A shield is the cheapest armour in the world and the most used. It stops arrows, turns blades and, held in a line, makes a wall. It tires the arm, can be split by an axe, and does nothing against a blow from behind. In a shield wall each man is covered by his neighbour, which is why holding the line matters more than winning your own duel."
+cx_stamina_t,Stamina
+cx_stamina_b,"Every strike, parry and step tires you, and a tired fighter is slower, weaker and easier to hit. Pace yourself: a short, hard exchange followed by a step back is better than a flurry that leaves you gasping. Armour, weight and wounds all drain stamina faster. When the other man is breathing hard, he is the one to press."
+cx_ranged_t,"Bows, crossbows and throwing"
+cx_ranged_b,"A bow needs strength and years of practice; a crossbow needs a winding and a steady hand; a thrown knife or axe needs both and one chance. Range matters: arrows fall off with distance, wind pushes them, and trees and walls stop them. Missiles are cheapest against unarmoured men and least against a shield. Throw with {@world.throw}, and always keep a way out."
+cx_fire_arrows_t,Fire arrows
+cx_fire_arrows_b,"A fire arrow carries a lit wrapping. It is poor against steel and fine against thatch, timber and engines. A dry roof catches in moments; a wet one hardly at all. Archers use them against besieged towns and wooden defences, and a wind carries the fire further than anyone intends."
+cx_morale_t,Morale
+cx_morale_b,"Men fight until they are afraid enough to stop. Fear grows when friends fall, when they are outflanked, outnumbered or alone, and when their captain dies; it falls when a banner stands, a line holds or they are winning. A base steadiness of about {base_morale} out of a hundred means most men will run before they die. A rout is catching, and a broken force rarely rallies the same day."
+cx_captives_t,Yielding and prisoners
+cx_captives_b,"A beaten man may yield, and a victor may take him, rob him, ransom him or kill him. Captives are held for ransom by the party that took them: bandits for about {bandit_days} {bandit_days.plural|one:day|other:days} before they let a poor prisoner go, armies for up to {army_days} while a ransom is argued. How you treat the beaten is remembered by the people who watch."
+cx_formations_t,Formations and orders
+cx_formations_b,"Men in a formation fight as one body: a line, a wedge, a shield wall. Orders decide what each does: hold, advance, fall back, charge. Give them with the order wheel, {@world.order_wheel}, and watch the field with {@world.tactical_overlay}. A formation that keeps its order is far stronger than the same men scattered, and breaks quickly if the order fails."
+cx_commanding_t,Commanding
+cx_commanding_b,"A commander shapes a battle before it starts and steers it as it goes. Pick the ground, place the formations, watch for the moment the enemy tires or breaks, and spend your reserve then. Your own sword matters less than your timing. Captains near the line hold the men's nerve; a captain who falls costs the line more than his own weight."
+cx_practice_t,The practice yard
+cx_practice_b,"Every settlement of any size has a place to hit things safely. Dummies teach strikes without risk; sparring partners teach how a real foe moves, with blunted weapons, and stop before real harm. Practice gains stop at a modest level, because nothing teaches like the real thing, but it is a good place to learn your own weapon before you stake your life on it."
+cx_riding_t,Riding
+cx_riding_b,"Mount an animal beside you with {@world.act}. A horse walks, trots, canters and gallops, and each gait costs it more. A galloping horse tires fast, and a tired horse stumbles. Feed and water your mount, rest it, and do not ride it lame. The beast is not a machine: it has its own temper and needs."
+cx_horse_care_t,Caring for a horse
+cx_horse_care_b,"A horse needs fodder, water, shelter and rest. A neglected one weakens, balks and sickens, and an overworked one dies. Grooming and a stall at night keep it sound. A good warhorse costs more than most houses and cannot be replaced in a hurry. Treat it as the long investment it is."
+cx_charge_t,The charge
+cx_charge_b,"A charging horse is a weapon: its mass and speed behind a lance or a sword are more than any foot soldier can stop by himself. At a closing speed of {charge_min} {charge_min.plural|one:metre|other:metres} a second or more the shock is great; below {trample_min} it is a trot, not a charge. A braced spear or a ditch turns a charge into a disaster. Pick the ground first."
+cx_levy_t,The levy
+cx_levy_b,"When a lord calls his men, every household of his fief owes a man, aged {min_age} to {max_age}, who comes with what he can carry. The levy is poorly armed and quickly tired, but it is large and it is free for a short time: after service the lord owes each man a wage. A levy is the usual way an army begins, and the usual way a harvest is lost."
+cx_muster_t,Muster
+cx_muster_b,"A muster is the gathering: the lord sends his summons, the men leave their fields, and the host forms at a named place. It takes days to gather, and a late muster means a late campaign. A levy that has mustered cannot be at home, so a muster in harvest time costs the fief dearly. Honouring a summons is a duty; ignoring it is a quarrel with your lord."
+cx_purveyance_t,Purveyance
+cx_purveyance_b,"An army eats, and it eats the land it stands on. Purveyance is the right of a lord to take food and fodder from the people near his host, usually against a promise to pay. Paid in full it is an inconvenience; unpaid it is plunder. The levy marches on its stomach, and a host that cannot be fed melts away."
+cx_marching_t,Marching
+cx_marching_b,"An army marches at the pace of its slowest foot and its heaviest wagon, perhaps a few hours' walk a day, less in mud and hills. It halts to eat, camps to sleep and must rest the wounded. Armies are seen on the road long before they arrive, which is how towns have time to close their gates."
+cx_warband_t,Warbands
+cx_warband_b,"A lord keeps a standing warband: a few men of his own household, paid and armed, who ride the fief, escort his goods, chase bandits and garrison his keep. A warband's size depends on the lord's wealth, and it is the lord's real strength between musters. Soldiers in a warband are professionals, and they fight like it."
+cx_wages_t,Soldiers' pay
+cx_wages_b,"A retained man draws about {retainer_wage} a day. Wages unpaid breed trouble: after {arrears_free} {arrears_free.plural|one:day|other:days} men begin to drift, and after {arrears_days} {arrears_days.plural|one:day|other:days} a company dismisses itself. Pay on time, or be ready to lose the army. In the same way you must pay the men who follow you, or they will stop following."
+cx_desertion_t,Desertion
+cx_desertion_b,"Men desert when they are hungry, unpaid, beaten, homesick or needed at harvest. A deserter who goes home is rarely pursued; one who turns to the roads becomes a bandit. A commander who watches the signs, such as arrears, rations, morale and the weather, can prevent more desertion than any hanging."
+cx_drill_t,Drill and promotion
+cx_drill_b,"Soldiers who drill together grow stronger and more skilled over weeks, and the steady, hard-working ones are promoted. A levyman may become a spearman or an archer; a spearman, a man-at-arms. Drilled companies keep order under fear, and cost more to keep. Good troops are made slowly, and lost fast."
+cx_squad_t,Your followers
+cx_squad_b,"People you hire follow you, share your camp, eat your bread and expect pay. At most {squad_cap} may travel with you. They have their own loyalty, which rises with fair pay, food and victories and falls with neglect, danger and your debts. A follower unpaid for {unpaid_days} {unpaid_days.plural|one:day|other:days} will leave. Open the squad panel with {@world.panel_squad}."
+cx_siege_basics_t,Sieges
+cx_siege_basics_b,"A siege begins when a host sits down before a walled place and cuts it off. It ends by assault, by starvation, by treaty or when the besiegers give up. Time favours whoever has the stronger stomach: a well-stocked town outlasts a hungry host, and a hungry town outlasts a stubborn lord. Most sieges end without a great assault."
+cx_walls_t,Walls and gates
+cx_walls_b,"A wall is a row of stones with hit points, each metre standing or fallen. A blow does damage only if it is strong enough to count at all, and more strength does more. A breach is a hole in the wall, and it stays until masons mend it. The weakest point of any wall is its gate, and the strongest defence of any gate is the men behind it."
+cx_engines_t,Siege engines
+cx_engines_b,"Ladders reach the wall-walk; rams batter the gate under a roof of hides; towers roll up to the wall; trebuchets throw stones over it. Engines are built from timber and iron hauled to the field, crewed by men who must be fed and protected, and burned if the defenders can reach them. An engine is slow, large and vulnerable, and worth far more than the men it costs."
+cx_assault_t,The assault
+cx_assault_b,"An assault is a battle on several levels: ladders and towers to the wall, defenders on the walk and in the towers, men at the gate, murder holes above it. It is the bloodiest thing an army does, and usually the last resort. A defender who holds the wall wins; an attacker who gets one tower to the walk may win everything."
+cx_starvation_t,Starvation and relief
+cx_starvation_b,"A town's real stores decide a siege. Each household, granary and market holds what it holds, and the besieger's job is to stop more arriving. As food runs short, prices rise and the poor are the first to starve. A relief army, a gate opened by treachery or a sally for supplies can turn things at any time, and winter hurts the besiegers too."
+cx_sack_t,Surrender and sack
+cx_sack_b,"A town may open its gates on terms, and a lord who keeps his word to a town that surrendered is trusted by the next one. A town taken by assault is a different matter: custom leaves it to the victors, and what follows is what history remembers. Whether you spare it is your choice, and your name carries the answer."
+cx_ships_t,Ships and boats
+cx_ships_b,"A boat floats on its hull, moves by oar, sail or pole, and steers by a rudder or an oar. Draught decides where it can go: a shallow boat crosses where a deep one grounds. Weight low and cargo evenly stowed keep it upright; too much on one side and it rolls. A hull in good repair keeps the water out, and a leak must be bailed."
+cx_storms_t,Storms and wrecks
+cx_storms_b,"A gale of more than {storm_mps} {storm_mps.plural|one:metre|other:metres} a second is a storm, and a storm at sea is the end of small boats. The ship may be driven onto a shore or broken at anchor. Sailors who wreck may reach the beach, and a beach is not a safe place. Weigh the day's weather before you leave harbour."
+cx_ferries_t,Ferries and fords
+cx_ferries_b,"A river may be crossed by ford, ferry or bridge. A ford is free and fickle, closing for about {ford_days} {ford_days.plural|one:day|other:days} after heavy rain. A ferry costs a fare and runs when the ferryman is at the landing. A bridge is dear to build and costly to keep, and a lord may close it to enemies. Know which crossing you need before the weather decides."
+cx_sea_trade_t,Trade by sea
+cx_sea_trade_b,"Coastal villages fish and trade by boat. A barge carries many times what a cart does, a ship more than that, and both go where roads do not. A harbour's customs take about {customs} percent of a cargo. Sea trade makes coastal towns richer than inland ones, and makes them targets, because raiders know what is stowed in the holds."
+cx_money_t,Coin and change
+cx_money_b,"Money is metal: gold for great sums, silver for ordinary trade, copper for small change, and prices are quoted in all three. Pieces differ in weight and purity, and a changer takes about {changer_fee} percent for swapping one for another. Your purse has weight, and a heavy purse is a poor way to carry wealth on the road. Debts and deposits are better kept in a trusted house."
+cx_prices_t,Prices
+cx_prices_b,"Prices rise when goods are scarce and fall when they are plentiful, in every town, every day. A good sells higher where it is rare and lower where it is made. Carry goods from where they are cheap to where they are dear, and the difference is your profit, less the road's costs. A trader who knows two towns' prices can live on that alone."
+cx_markets_t,Markets
+cx_markets_b,"A market opens at dawn and closes at dusk: from hour {open_hour} to hour {close_hour}. Stalls hold what their keepers have to sell, and the toll is about {toll} percent. A market in a town is busier than one in a village, and a market day is when a place brings its news along with its goods. Come early; the best goods go first."
+cx_wages_work_t,Wages and odd jobs
+cx_wages_work_b,"Odd jobs are posted on the board in a town and told by the reeve in a village: guard a load, haul a barrow, carry a letter. The poster sets aside the wage when the job is posted, so it is there when the work is done. At most {board_cap} jobs stand on a board at once, and an unclaimed job is reposted after about {repost_days} {repost_days.plural|one:day|other:days}."
+cx_trade_routes_t,Trade routes
+cx_trade_routes_b,"Goods move along roads between places that have them and places that want them. A road kept open by a strong lord is safer and busier than one left to weather and bandits. A route that pays gets more traffic, and more traffic draws more thieves. If you find an unserved route, you have found a living."
+cx_caravans_t,Caravans
+cx_caravans_b,"A caravan is a string of carts and animals under a merchant, escorted for the road. It carries bulk goods between towns and pays for guards because the cargo is worth the cost. A caravan guard earns good money and sees the world; a caravan robbed ruins a merchant, so merchants pay to avoid it."
+cx_carts_t,Carts and wagons
+cx_carts_b,"A cart carries more than any beast, along a road that suits it. Mud, hills, broken axles and a weak team slow it, and a stuck cart must be dug out, unloaded or abandoned. Check your load against your team before you set out; a cart that cannot move is just a heavy box."
+cx_taxes_t,Taxes and dues
+cx_taxes_b,"A lord takes a share of what his people produce: rent for land, tithes for the church, fees at markets and a toll at the bridge. A subsidy of about {subsidy} percent may be called in a bad year, and a tallage of {tallage} percent falls on towns that cannot refuse. Pay what is owed; the penalty for refusing is always worse."
+cx_rents_t,Rents and land
+cx_rents_b,"Land is held from a lord, and the rent is paid in coin, in kind or in labour. A burgage in a town costs {burgage} a season. Quitrent is lighter, but it never ends. Owners may sell, but a lord's consent matters more than a buyer's price. Land is the most lasting wealth there is."
+cx_debt_t,Debt
+cx_debt_b,"A debt is a promise in writing or in memory. Unpaid, it becomes a quarrel, then a case before the reeve, then a fine, then the gaol. A lender who is paid trusts you more next time; a lender who is not will tell others. Borrow only against sure income, and pay first what you can least afford to lose."
+cx_guilds_t,Guilds
+cx_guilds_b,"A guild is a company of makers or traders who protect their trade: they set standards, share work, train apprentices and keep outsiders from undercutting them. A master of a guild commands respect and a fair price. Being in a guild gives you protection and obligations; being outside it limits what you may sell where."
+cx_farming_t,Farming
+cx_farming_b,"Farms plough in spring, sow, tend and reap in autumn, and a year's crop feeds the year. Soil, rain, seed and labour all matter, and a poor year in any of them hurts. Some fields lie fallow to recover; some are manured or marled. A harvest lost to weather, war or levy is a hungry winter."
+cx_mining_t,Mining and quarrying
+cx_mining_b,"Mines take ore from the ground and quarries take stone; both are hard, dangerous work. A shaft needs props against collapse, drains against flood and air against bad vapour. Prospectors read the rocks for signs. A rich seam makes a village a town, and a failed mine ruins one."
+cx_smelting_t,Smelting and the forge
+cx_smelting_b,"Ore is crushed, roasted and smelted with charcoal, which means cutting wood. Iron comes out as a bloom, is hammered, and then goes to the smith. A forge needs fuel, water for quenching and a wind, and a master smith needs years to learn it. Good steel is rare, and weapons made from it are valued accordingly."
+cx_chains_t,Production chains
+cx_chains_b,"Nothing is made from nothing. Bread needs flour, flour needs grain, grain needs a field; a sword needs steel, steel needs iron, and iron needs ore and charcoal. When one link fails, everything after it feels it. Find the scarce link in a chain, and you find where the money is."
+cx_build_basics_t,Building
+cx_build_basics_b,"Open the build menu with {@world.build}. Pieces such as floors, walls, posts and roofs are placed on cells, and each costs material and labour. A piece must be held up by something: a wall on a foundation, a roof on walls. Builders work by day and when it is not raining, and a structure left unfinished in winter is ruined by spring."
+cx_foundations_t,Foundations and support
+cx_foundations_b,"A structure stands only if the load above it reaches the ground. A beam may span about {beam_span} {beam_span.plural|one:tile|other:tiles}, and a floor may stand {max_level} {max_level.plural|one:level|other:levels} high at most. Cellars go down to {cellar_depth} {cellar_depth.plural|one:level|other:levels}. If a support is cut or burned, what it held may fall, and a falling house hurts those inside it."
+cx_rooms_t,Rooms and what they do
+cx_rooms_b,"A room is a space with walls, a floor, a roof and a door. What a room is for follows from what is in it: a bed makes a bedroom, a hearth a kitchen, a bench and forge a smithy. The game reads your building and names its rooms, and some jobs need the right room. Shape your house for the life you want to live in it."
+cx_ownership_t,Owning and renting
+cx_ownership_b,"A plot, a house or a business may be owned or rented. Ownership is recorded, and the law protects it. A deed shows who holds what, and for how long. Sell, rent out or bequeath what you own; neglect it, and it falls into ruin, or into someone else's hands."
+cx_crafting_t,Making things
+cx_crafting_b,"Press {@world.make} beside a workstation to see what you can make. A recipe asks for materials, tools, a station and a skill. Craft takes game time and is interrupted if you leave. What you make has a quality, shaped by your skill and the materials, and is worth more or less accordingly."
+cx_quality_t,Quality
+cx_quality_b,"Every made thing has a quality, from poor to masterwork. Quality comes from the maker's skill, the materials and the tools. A better blade cuts deeper and lasts longer; better cloth keeps out more cold. Price follows quality, steeply, so a master's work is worth many times a beginner's."
+cx_repair_t,Repair and wear
+cx_repair_b,"Tools, weapons and clothes wear with use, and a worn thing fails sooner. A smith or a tailor can mend it for a fee, and you can do the same with skill and material. A well-kept kit lasts years; a neglected one fails at the worst moment. Check your gear before a long road."
+cx_apprentices_t,Apprentices and masters
+cx_apprentices_b,"A master takes an apprentice for a term of about {term} {term.plural|one:day|other:days}, teaching a recipe every {per_recipe} {per_recipe.plural|one:day|other:days}. A master may keep at most {max_apprentices} at once, and a master needs a skill of {master_min} at least. Apprenticeship is the surest way to a trade, and a mastered trade is the surest way to a living."
+cx_light_t,Light and dark
+cx_light_b,"At night you see little, and work by lamp or candle or fire. Dark makes tasks harder and some impossible: you cannot read, sew or aim well in it. Torches, lamps and hearths cast light a few metres. Carry a light on a night road with {@world.torch}, and remember that light draws attention as well as sight."
+cx_crimes_t,Crimes
+cx_crimes_b,"Theft, assault, trespass, arson, murder and other wrongs are crimes, each with its own weight. A crime is a crime only if someone sees it or finds it: people have to know. A witness may report it, and the report may name you. The same act can be a mere quarrel in one place and a hanging matter in another."
+cx_witnesses_t,Witnesses and sight
+cx_witnesses_b,"People see by day to about {sight_day} {sight_day.plural|one:metre|other:metres}, less at dusk, far less at night, and indoors only what is lit. Within {recognise} {recognise.plural|one:metre|other:metres} they can tell who you are, unless you are hooded. A witness who knows you reports you; a stranger reports a description. If nobody saw, nobody can say."
+cx_hue_cry_t,The hue and cry
+cx_hue_cry_b,"When a crime is seen, a shout goes up, and everyone within about {hear} {hear.plural|one:metre|other:metres} who hears it may join the chase. Guards come, and neighbours too. The cry is quickest in a town and slowest in a field, and outrunning it is more a matter of nerve than speed. A fugitive who reaches a wall, a boat or a wood may be out of its reach."
+cx_justice_t,Courts and punishment
+cx_justice_b,"A reeve or a lord hears cases and sets punishments: a fine, the stocks, lashes, a term in gaol, outlawry, the gallows. The penalty depends on the crime, the person and the mood of the court. Standing, friends and a fine paid in time soften sentences. Fleeing a trial is itself a crime."
+cx_testimony_t,Whose word counts
+cx_testimony_b,"In a dispute the word of a gentleman outweighs a burgher's, and a burgher's a peasant's. Oaths matter, and so do friends who will swear to your character. A stranger's word is worth little against a neighbour's. This is unjust, and it is how things are."
+cx_bounties_t,Bounties
+cx_bounties_b,"A person wanted for a crime may have a price on their head, paid by the victim, the lord or the town. A bounty lapses after about {expiry} {expiry.plural|one:day|other:days} if no one claims it. Bounty hunters work for it, and so do ordinary people who happen to meet the wanted man. Wanted men avoid towns, which is where bounties are posted."
+cx_outlawry_t,Outlawry
+cx_outlawry_b,"An outlaw is outside the law: anyone may take their goods, and anyone may kill them without penalty. The sentence follows a grave crime or a flight from justice. Outlaws live in woods and ruins, rob on the road and are hunted for coin. A pardon is possible, and costly."
+cx_bandits_t,Bandits
+cx_bandits_b,"Bandits are desperate men: deserters, outlaws, the starving. They rob lone travellers, take captives for ransom and fight to win or flee. A band is rarely more than a handful, and rarely stays in one place long. Travel in company, avoid the road at night, and keep your coin where a thief cannot reach it."
+cx_stealth_t,Sneaking
+cx_stealth_b,"Move slowly with {@world.sneak} and you are heard from only a few metres, where walking carries {walk_noise} {walk_noise.plural|one:metre|other:metres} and running {run_noise}. Noise comes from walking, doors, picked locks, breaking things and fighting. In the dark, in the rain and with a hood you are harder to know. Cautious and quiet is the way of a thief."
+cx_heists_t,Heists and break-ins
+cx_heists_b,"A lock may be picked, a door forced and a window climbed, each with its own noise. Sleepers wake easily and guards walk their rounds. A prize in a house is worth what the owner would pay to keep it, and the owner will pay in vengeance as well as coin. Plan the way out before the way in."
+cx_church_t,The church
+cx_church_b,"The church holds parishes with priests, sees with bishops and holy days through the year. It feeds the poor, buries the dead, marries the living and teaches the faith. It is also a landlord and a power, with its own courts, and it may be a friend or an enemy of the lords around it. Know the local parish before you need it."
+cx_priest_t,Priests and services
+cx_priest_b,"A priest says services, hears confessions, marries, baptises and buries. A parish without one is poor in faith and in comfort. Piety rises with regular attendance and good works. A priest who is respected has great influence in a village, and a priest who is scorned has none."
+cx_tithe_t,Tithes and alms
+cx_tithe_b,"A tenth of what a household produces belongs to the church, paid in grain, cloth or coin. The church uses it for its upkeep and for alms to the poor. A parish that is badly served stops paying, and one that is well served pays gladly. Alms are given from the church's reserve and from the faithful."
+cx_holy_days_t,Holy days
+cx_holy_days_b,"Through the year there are holy days, on which work stops, markets close and people go to church. A feast day is also a day for fairs, marriages and tournaments. A traveller who arrives on a holy day finds doors shut and prices high, and the one who works on it is noticed."
+cx_saints_t,Saints and relics
+cx_saints_b,"A saint is a holy person whose bones, belongings or tomb are held to work wonders. Pilgrims travel to shrines, and shrines draw trade. A relic is valuable to the church and to the town that holds it, and a stolen relic is grave sacrilege. Wearing a pilgrim's badge brings you some goodwill on the road."
+cx_heresy_t,Heresy and excommunication
+cx_heresy_b,"A teaching the church rejects is heresy, and heresies spread in bad times, among the discontented. The church may preach against it, hold a hearing or cast out its followers. A man excommunicated loses his place in church and in law, and some of his friends. Few lords are bold enough to defy it for long."
+cx_courtship_t,Courtship
+cx_courtship_b,"A courtship begins with a meeting, a gift or an introduction. Each meeting adds a little trust, and a family weighs class, wealth and standing before it says yes. A rebuff is not final, but pushing hard is a mistake. Some suitors win through patience, and some through the dowry."
+cx_marriage_t,Marriage
+cx_marriage_b,"A wedding needs the consent of both and often of their families, a priest, a day that is not a fast, and a fee. A dowry accompanies the bride: about {dowry_peasant} percent of a peasant's holdings, {dowry_burgher} of a burgher's, {dowry_gentry} of a gentleman's. Marry above you and you may be scorned; marry below and you may be pitied."
+cx_children_t,Children and upbringing
+cx_children_b,"A child is a dependant until the age of {adult}, and its lessons begin at about {lessons}. A risk of about {birth_risk} in a hundred attends each childbirth, and death is not rare. A child may be taught by a parent, a tutor or a master, and grows into the adult its upbringing made it. Children are the future of a house, and its greatest expense."
+cx_wills_t,Wills and inheritance
+cx_wills_b,"A will says who takes what. Without one, custom decides, and custom favours the eldest son. A widow, a younger child or a friend may be left with nothing. A good will is plain, witnessed and kept where it will be found. A bad one is the start of a feud."
+cx_dynasty_t,Houses and dynasties
+cx_dynasty_b,"A house is a line of descent that holds land and a name. Marriages bind houses; deaths without heirs end them. A great house outlives its members, and a lord's choice of wife or heir can change a realm. Read the chronicle for who is who, who is allied with whom and who is owed what."
+cx_fief_oath_t,Oaths and fealty
+cx_fief_oath_b,"A man swears fealty to his lord and the lord swears protection in return. Breaking the oath is treason, and the lord who fails his man loses his loyalty. Your own oaths bind you to what you swore, and others will hold you to them. Give your word only where you mean to keep it."
+cx_seasons_t,The seasons
+cx_seasons_b,"Spring is for sowing, summer for growth, autumn for harvest and winter for waiting. Day length, temperature and travel conditions change with the year, and so do prices and the mood of the villages. Prepare for winter in autumn: wood, food and warm clothes, and a place to sleep out of the wind."
+cx_weather_travel_t,Weather and the road
+cx_weather_travel_b,"Rain slows a traveller, snow slows him more, and fog hides the way. Rivers swell and ford closings last about {ford_days} {ford_days.plural|one:day|other:days}. A storm is a reason to stop. Check the sky before leaving shelter, and do not trust a clear morning in a wet season."
+cx_roads_t,Roads and travel
+cx_roads_b,"Roads join towns and villages, kept by lords and travellers, and the better the road the faster you travel. Off the road you walk slowly through woods, marsh and hills. Click a far place and you walk there on your own, stopping if something happens. Longer trips need food, water and a sense of when to stop."
+cx_camp_t,Making camp
+cx_camp_b,"At dusk, about {dusk_lead} {dusk_lead.plural|one:minute|other:minutes} before dark, look for a place to camp: at least {camp_min} {camp_min.plural|one:metre|other:metres} from any settlement, on flat ground, out of the wind. A fire gives light for about {fire_radius} {fire_radius.plural|one:metre|other:metres} and warmth for a few; up to {sentries} {sentries.plural|one:sentry|other:sentries} may keep watch. Camp with company if you can; a lone sleeper is easy prey."
+cx_fire_tending_t,Fires
+cx_fire_tending_b,"A fire needs dry fuel, tinder and a spark, and rain makes all three harder. It burns a few kilograms of wood an hour and must be fed. A fire dries clothes, cooks food, warms the cold and keeps off many beasts. Put it out before you leave, or the wind may spread it."
+cx_fire_spread_t,When a fire spreads
+cx_fire_spread_b,"Fire jumps from thatch to thatch, from a roof to a beam, from a barn to a barn. A dry summer and a wind carry it far, and a town with narrow streets burns fast. Wet roofs, stone walls and open ground are the cure. Everyone fights a fire in a town, and the fire does not forgive late buckets."
+cx_forage_t,Foraging and hunting
+cx_forage_b,"The land gives food to those who know where to look: berries, roots, nuts, fish and game. Press {@world.forage} to forage a tile and {@world.hunt} to hunt, but both thin the stock and winter gives less. Game flees noise and wind. A snare set in the evening may feed you in the morning."
+cx_landmarks_t,Landmarks
+cx_landmarks_b,"Landmarks mark where something happened: a battlefield, a standing stone, a shrine, a plague pit, a beacon, a ferry. Each has a story that you learn by visiting, and some have a keeper who still tends the place. A landmark often hides a site: a barrow, a cave, a ruin. Read its lore; the rumours of its neighbourhood make more sense afterwards."
+cx_sites_t,"Ruins, barrows and caves"
+cx_sites_b,"Old places hold loot, danger and sometimes a monster. A site has levels and rooms, traps and doors, and what lives in it is rarely friendly. Go in with light, rope, food and a way back, and tell someone where you have gone. Sites that have been cleared fill up again in time."
+cx_legends_t,Legends
+cx_legends_b,"The history of the world is written in legends: wars, plagues, saints, betrayals, great deeds and lost things. You learn them by hearing them, in conversation, at landmarks and in the Codex. A legend is true in outline and varied in detail. The world's past is not decoration: it decides where its landmarks stand."
+cx_politics_t,Lords and realms
+cx_politics_b,"Lords rule realms and fiefs, take and give oaths, make alliances and declare war. A truce lasts about {truce} {truce.plural|one:season|other:seasons}, an alliance about {alliance}, and tribute of about {tribute} percent may be paid for {tribute_seasons} {tribute_seasons.plural|one:season|other:seasons} after a defeat. The slow change in who holds what is the world's own plot, and it goes on whether or not you watch it."
+cx_unrest_t,Unrest and revolt
+cx_unrest_b,"A people who are taxed too much, hungry or abused grow angry; at first they grumble, then they gather, then they riot, and in the worst cases they take up arms. A lord who relieves the hungry, listens to grievances and keeps his guards fed has a quiet fief. A lord who does not will learn, in time, how thin his walls are."
+cx_famine_t,Famine
+cx_famine_b,"When the harvest fails, bread rises and the poor go hungry. A famine empties villages, brings sickness and sends men to the roads as bandits. Granaries held by lords and churches may feed some; many will starve. A prudent household keeps a store, and a prudent lord opens his barns before the riot."
+cx_plague_t,Plague
+cx_plague_b,"A great plague kills many in a season and returns in waves. It begins slowly, with a cough, a fever and then the marks; after about {incubation} {incubation.plural|one:day|other:days} incubation, it runs for about {illness} {illness.plural|one:day|other:days}. Quarantine, burned bedding and avoiding crowds help, and a town may be shut for {quarantine} {quarantine.plural|one:day|other:days}. Flee early and carry nothing the sick have touched."
+cx_lairs_t,Lairs and rumours
+cx_lairs_b,"A monster is a rumour before it is a creature. Villagers speak of a thing in the barrow, a beast in the cave, and the stories are partly true. A lair is tied to a legend, and the same creature may be told differently in the next valley. Act on a rumour only after you have asked who saw it."
+cx_draugr_t1,Something in the barrow
+cx_draugr_b1,"The old folk say a dead man still keeps his barrow and wakes to those who disturb it. Nobody in the village has gone in and come out to tell it plainly. They leave the mound alone, and some leave a loaf at its foot at the turning of the year."
+cx_draugr_t2,The draugr
+cx_draugr_b2,"A dead man who did not rest, risen in his own barrow. It sleeps until it hears noise within about {wake_noise} {wake_noise.plural|one:metre|other:metres}, then walks at {walk} {walk.plural|one:metre|other:metres} a second and does not tire. It sees in the dark to {dark_sight} {dark_sight.plural|one:metre|other:metres}. A cut does little; fire does more. Go in quietly, or do not go."
+cx_draugr_t3,"The draugr, laid again"
+cx_draugr_b3,"You have put a draugr down. It burned, as such things do, and what was left was only bone and a heap of rags. The village that told the tale will tell a different one now. Barrows keep other stories, and the dead in them are not all as restless."
+cx_cave_beast_t1,Eyes in the cave
+cx_cave_beast_b1,"Shepherds speak of a cave in the hills where their sheep go and do not come back, and of eyes seen in the dark. The older ones say it is a wolf the size of a pony. The younger ones say it is a story to keep children from the rocks."
+cx_cave_beast_t2,The cave beast
+cx_cave_beast_b2,"A great predator of the deep caves, heavy, quiet and quick. It walks at {walk} {walk.plural|one:metre|other:metres} a second and lunges at {lunge}, and it hears a sneaking man at {hear_sneak} {hear_sneak.plural|one:metre|other:metres}. It sleeps by day and rests between rushes. Fight it with a wall at your back and light in your hand."
+cx_cave_beast_t3,"The cave beast, slain"
+cx_cave_beast_b3,"The cave beast is dead. Its den was bones and cloth, as everyone said. Sheep will graze that hill again, and the story will grow with every telling. The renown of the deed will reach further than the beast ever did."
+cx_bog_thing_t1,Lights on the marsh
+cx_bog_thing_b1,"People on the edge of the marsh tell of lights at night, of a man seen in the reeds who does not answer, and of a drover who walked in after his cattle. They keep to the causeway, and they do not whistle near the water."
+cx_bog_thing_t2,The bog-thing
+cx_bog_thing_b2,"A manlike thing of peat and old black oak, with no blood to lose. It is slow, {walk} {walk.plural|one:metre|other:metres} a second, and hears a sneaking man at only {hear_sneak} {hear_sneak.plural|one:metre|other:metres}, but it drags what it holds toward the water, and the water is where it is strongest. Keep to firm ground and do not let it close."
+cx_bog_thing_t3,"The bog-thing, undone"
+cx_bog_thing_b3,"The thing came apart in the end, into peat and black wood. The marsh keeps its mists, and the causeway is safer. Nothing found in the reeds is quite what it seems, and it is as well to remember that."
+cx_barghest_t1,The black hound
+cx_barghest_b1,"A great black dog is said to run the old roads at night, and to be a sign of a death in the house it passes. Most people have only heard it howl. A few swear they have seen its eyes, and they do not go out after dark."
+cx_barghest_t2,The barghest
+cx_barghest_b2,"A spectral hound that runs faster than a horse: its rush is {lunge} {lunge.plural|one:metre|other:metres} a second. It hears a sneaking man at {hear_sneak} {hear_sneak.plural|one:metre|other:metres} and it shakes the courage of those who face it at night. A wall at your back, light and company are your best defence. Do not run."
+cx_barghest_t3,"The barghest, laid"
+cx_barghest_b3,"The black hound is dead. The roads are quiet at night, and the village sleeps better. The people who saw it fall will be given drink for a year. Whether it was ever more than a very large dog is a question the tale will never settle."
+cx_lindworm_t1,The great worm
+cx_lindworm_b1,"In the oldest tales there is a worm, as long as a barn, that lies under a hill and wakes once in a generation. The old tell it quietly. The young laugh, until a flock goes missing or a hillside burns."
+cx_lindworm_t2,The lindworm
+cx_lindworm_b2,"A huge serpent of scale and muscle, six segments long, that crushes what it catches. It strikes at {lunge} {lunge.plural|one:metre|other:metres} a second and hears a sneaking man at {hear_sneak} {hear_sneak.plural|one:metre|other:metres}. A grip on you is deadly; steel does little to the scale, but its softer places can be found. Most who have met it have not told the tale."
+cx_lindworm_t3,"The lindworm, dead"
+cx_lindworm_b3,"The great worm lies dead. Your name will be told for a generation, and the hillside will be dug for scale and bone. There are not many such creatures, and each one's end is a story that will outlive the hill."
+cx_mountain_troll_t1,A giant in the high places
+cx_mountain_troll_b1,"Herdsmen in the high valleys speak of a giant who throws stones at those who cross his pass. Nobody has seen his face. They pay a toll in goats to be left in peace, and they do not like to be asked about it."
+cx_mountain_troll_t2,The mountain troll
+cx_mountain_troll_b2,"A huge, strong creature of hide and bone, heavier than four men. It walks at {walk} {walk.plural|one:metre|other:metres} a second and lunges at {lunge}. It hears a sneaking man at {hear_sneak} {hear_sneak.plural|one:metre|other:metres} and hits like a falling wall. Keep distance, use the ground, and let others take its blows."
+cx_mountain_troll_t3,"The mountain troll, felled"
+cx_mountain_troll_b3,"The mountain troll is down. The herdsmen will need to find another reason to keep their goats. A trophy of that size needs a cart, and the cart needs a road. The pass is open."
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

@@ -1,0 +1,17 @@
+// The manual: World and weather (phase-8 codex spec 3.1). Titles and bodies are localisation keys cx_<id>_t and cx_<id>_b in en.csv; {param} tokens bind to content.
+[
+  {"type": "codex_entry", "id": "man.seasons", "category": "world", "unlock": {"kind": "always"}, "links": ["man.weather_travel", "man.farming"]},
+  {"type": "codex_entry", "id": "man.weather_travel", "category": "world", "unlock": {"kind": "event", "event": "weather_changed", "args": {"kind": "rain"}}, "links": ["man.exposure", "man.camp"], "params": {"ford_days": {"path": "weather_settings:weather_defaults:ford_closed_days"}}},
+  {"type": "codex_entry", "id": "man.roads", "category": "world", "unlock": {"kind": "event", "event": "path_long", "args": {"min": "1000"}}, "links": ["man.camp"], "rules": ["rule.travel"]},
+  {"type": "codex_entry", "id": "man.camp", "category": "world", "unlock": {"kind": "event", "event": "camp_possible"}, "links": ["man.fire_tending"], "rules": ["rule.camp"], "params": {"dusk_lead": {"path": "travel_settings:travel:dusk_lead_minutes"}, "camp_min": {"path": "travel_settings:travel:camp_min_from_settlement_m"}, "fire_radius": {"path": "travel_settings:travel:fire_light_radius_m"}, "sentries": {"path": "travel_settings:travel:sentry_max"}}},
+  {"type": "codex_entry", "id": "man.fire_tending", "category": "world", "unlock": {"kind": "event", "event": "weather_changed", "args": {"kind": "rain"}}, "links": ["man.fire_spread", "man.exposure"]},
+  {"type": "codex_entry", "id": "man.fire_spread", "category": "world", "unlock": {"kind": "event", "event": "fire_seen"}, "links": ["man.fire_tending"]},
+  {"type": "codex_entry", "id": "man.forage", "category": "world", "unlock": {"kind": "event", "event": "forage_ground"}, "links": ["man.needs"], "rules": ["rule.forage"]},
+  {"type": "codex_entry", "id": "man.landmarks", "category": "world", "unlock": {"kind": "event", "event": "dialogue_opened"}, "links": ["man.sites", "man.legends"]},
+  {"type": "codex_entry", "id": "man.sites", "category": "world", "unlock": {"kind": "event", "event": "dialogue_opened"}, "links": ["man.landmarks", "man.lairs"]},
+  {"type": "codex_entry", "id": "man.legends", "category": "world", "unlock": {"kind": "always"}, "links": ["man.landmarks", "man.rumours_chain"]},
+  {"type": "codex_entry", "id": "man.politics", "category": "world", "unlock": {"kind": "event", "event": "dialogue_opened"}, "links": ["man.dynasty", "man.warband", "man.unrest"], "params": {"truce": {"path": "politics_settings:politics:truce_seasons"}, "alliance": {"path": "politics_settings:politics:alliance_seasons"}, "tribute": {"path": "politics_settings:politics:tribute_pct"}, "tribute_seasons": {"path": "politics_settings:politics:tribute_seasons"}}},
+  {"type": "codex_entry", "id": "man.unrest", "category": "world", "unlock": {"kind": "event", "event": "dialogue_opened"}, "links": ["man.taxes", "man.famine"]},
+  {"type": "codex_entry", "id": "man.famine", "category": "world", "unlock": {"kind": "event", "event": "need_above", "args": {"kind": "hunger", "min": "600"}}, "links": ["man.farming", "man.unrest", "man.plague"]},
+  {"type": "codex_entry", "id": "man.plague", "category": "world", "unlock": {"kind": "event", "event": "plague_seen"}, "links": ["man.sickness", "man.famine"], "params": {"incubation": {"path": "disease_settings:disease:incubation_days"}, "illness": {"path": "disease_settings:disease:illness_days"}, "quarantine": {"path": "disease_settings:disease:quarantine_days"}}}
+]

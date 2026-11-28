@@ -86,6 +86,8 @@ public static class SelfTest
         // codex key hints are tokens resolved at display time, so a rebind shows
         Check(UI.CodexRules.ResolveKeys("{@world.map}") != "{@world.map}" && UI.CodexRules.ResolveKeys("plain") == "plain", "CodexRules.ResolveKeys");
         Check(UI.CodexRules.FromInput().All(r => !r.Text.Contains("[")), "codex rule text holds rendered key hints instead of tokens");
+        // P8-CX-1: the manual's words and group names are imported (a missing key would show as its own name), and every group but the controls has a name
+        Check(Ravensguard.Content.CodexGroups.All.All(g => L.T("cx_group_" + g) != "cx_group_" + g) && L.T("cx_wages_b") != "cx_wages_b" && L.T("cx_draugr_t3") != "cx_draugr_t3", "the manual's keys are in the translation");
 
         // saved runs: Continue picks the newest save, a loaded run never saves its manual slot over an autosave or the Ironman file, and the keys exist
         var t0 = new System.DateTime(2026, 1, 1, 12, 0, 0, System.DateTimeKind.Utc);

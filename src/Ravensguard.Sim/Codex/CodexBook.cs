@@ -13,7 +13,7 @@ namespace Ravensguard.Sim.Codex;
 /// embark region, and the rules of play. Entries are locked until "heard of": for now that means they lie within the embark region's realm(s), or hang on
 /// a site or landmark of the region; landmarks themselves unlock when the hero has been near them. Rules are always open.
 /// </summary>
-public sealed class CodexBook
+public sealed partial class CodexBook
 {
     /// <summary>Event types that make a legend worth a page.</summary>
     public static readonly HashSet<string> MajorTypes = new(StringComparer.Ordinal)
@@ -168,14 +168,17 @@ public sealed class CodexBook
         // ---- the rules of play
         if (rules != null) foreach (var r in rules) b.Add(new CodexEntry { Id = r.Id, Category = CodexCategory.Rule, Title = r.Title, Text = r.Text }, true);
 
-        b._entries.Sort((x, y) =>
-        {
-            int c = x.Category.CompareTo(y.Category);
-            if (c != 0) return c;
-            c = x.Category == CodexCategory.Rule || x.Category == CodexCategory.Landmark ? 0 : x.Year.CompareTo(y.Year);
-            return c != 0 ? c : string.CompareOrdinal(x.Id, y.Id);
-        });
+        b._entries.Sort(Order);
         return b;
+    }
+
+    /// <summary>The order of the book: by category, then year (legends, places, people), then id.</summary>
+    private static int Order(CodexEntry x, CodexEntry y)
+    {
+        int c = x.Category.CompareTo(y.Category);
+        if (c != 0) return c;
+        c = x.Category is CodexCategory.Rule or CodexCategory.Landmark or CodexCategory.Manual ? 0 : x.Year.CompareTo(y.Year);
+        return c != 0 ? c : string.CompareOrdinal(x.Id, y.Id);
     }
 
     private static bool CellInRegion(RegionData region, int cell)
@@ -246,9 +249,10 @@ public sealed class CodexBook
         var b8 = new byte[8];
         void L(long v) { System.Buffers.Binary.BinaryPrimitives.WriteInt64LittleEndian(b8, v); h.AppendData(b8); }
         void S(string s) { L(s.Length); h.AppendData(Encoding.UTF8.GetBytes(s)); }
-        L(_entries.Count);
+        L(_entries.Count(e => e.Category != CodexCategory.Manual));    // P8-CX-1: the manual is the game's, not the world's: the hash stays that of the generated book
         foreach (var e in _entries)
         {
+            if (e.Category == CodexCategory.Manual) continue;
             S(e.Id); L((long)e.Category); S(e.Title); S(e.Text); L(e.Year);
             L(e.Sources.Count); foreach (var s in e.Sources) L((long)s.Value);
         }
@@ -262,10 +266,20 @@ public sealed class CodexBook
     public CodexProgress ToProgress()
     {
         var p = new CodexProgress();
-        foreach (var e in _entries) if (e.Unlocked && e.Category != CodexCategory.Rule) p.Unlocked.Add(e.Id);
+        foreach (var e in _entries)
+        {
+            if (!e.Unlocked || e.Category == CodexCategory.Rule) continue;
+            if (e.Category == CodexCategory.Manual) { if (e.Def is { Unlock.Kind: not "always" }) p.Manual[e.Id] = e.Stage; }
+            else p.Unlocked.Add(e.Id);
+        }
+        foreach (var (id, st) in _pendingManual) p.Manual.TryAdd(id, st);
         return p;
     }
 
     /// <summary>Opens the entries a save recorded; ids this world no longer has are ignored.</summary>
-    public void Apply(CodexProgress p) { foreach (var id in p.Unlocked) Unlock(id); }
+    public void Apply(CodexProgress p)
+    {
+        foreach (var id in p.Unlocked) Unlock(id);
+        foreach (var (id, st) in p.Manual) ApplyManual(id, st);
+    }
 }

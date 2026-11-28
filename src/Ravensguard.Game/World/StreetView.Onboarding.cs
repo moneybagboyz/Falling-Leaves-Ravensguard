@@ -87,12 +87,13 @@ public partial class StreetView
     }
 
     /// <summary>Raises a hint event. Cheap: the engine looks at the hints of that event only.</summary>
-    void Raise(string ev, string kind = "", long value = 0) => _hints?.Raise(ev, kind, value, _obReal);
+    void Raise(string ev, string kind = "", long value = 0) { _hints?.Raise(ev, kind, value, _obReal); RaiseManual(ev, kind, value); }
 
     // ------------------------------------------------------------------ per frame
 
     void OnboardingTick(double delta)
     {
+        ManualTick(delta);
         if (_hints == null || _hintToast == null) return;
         _obReal += delta;
         long clock = _world.Clock.Now.Seconds; _hints.GameNow = clock;
