@@ -88,3 +88,23 @@ Built only from the chronicle and the state at the end. Nothing is projected for
 ## 8. Technical defaults
 - An ended run cannot be continued as the same hero. A new character is a new run.
 - Achievements for endings (RL, D10) read the `ending` section only.
+
+## P8-HR-1. A per-run hero id, and the start "after the legend"
+
+Lifts the D11 ratchet (1) recorded under "Built (P8-EN-2)" in the Phase 8 overview. Until now the player hero was the fixed entity `EconomyState.HeroOwner` (Person 0), so an ended hero held the one id a second hero would need.
+
+### Rules
+1. **The hero id is run state.** `HeroParty.Hero` is the one place the run's hero id lives (it already existed as an `init` property; it now has a constructor argument and a save key). `WorldState.HeroId` reads it (`Party?.Hero ?? EconomyState.HeroOwner`). `EconomyState.HeroOwner` stays as the **default** (Person 0), so a new game, every existing save and every test fixture that builds a bare party behave exactly as before. Code that needs "the hero" reads the party or `WorldState.HeroId`; it never assumes 0. Where only a person table is at hand (the hourly wound prune, the harbour founder), the hero is the row whose status is `PersonStatus.Hero`, or the default id when the world has no row.
+2. **Succession is unchanged.** An heir takes up the *same* hero id (the dead hero's purse, pack, wounds-book key and standing rows are the heir's, `SuccessionDesk`); only the person row (`HeroRecord.PersonIndex`) changes to the heir's own. So the id of a line never changes within a run.
+3. **After the legend** (`AfterTheLegend.Begin`): over an ended state (`EndingDesk.IsEnded`), a new character gets a **fresh id** from the world's allocator (Person kind, above the table's counter, never 0), a new person row (`HeroPerson.Insert`, the origin's kin as at a new game), a purse seeded with the origin's crowns, a new `HeroParty` and `HeroRecord`. The ended hero is untouched: the same id, the same row (a plain person on the NPC AI since EN-6), his deeds, offices, property and chronicle entries. The new run's `ending` section is cleared and its hero's `EndedAt` is null (the legend lives in the *old run's* save and run file, which are never overwritten: the new character is saved as a new run). The chronicle gains `hero_after_legend` (subject the new hero, cause none) so the world reads "a stranger came after the legend of X".
+4. **Standing and the old hero's state do not pass.** The new hero starts with no standing rows, no skills book, no autopilot row, no wounds book, no known people: every one of those is keyed on the hero's id, and the id is new. The old hero's own rows stay under his id.
+5. **The library** offers it: a world with legends starts its new character "after the legend" by default (the legend picked, the newest by default), with "from the first day" as the other choice (EN-8: the world as generated, unchanged). Without legends the start is as before.
+
+### Saves
+Version stays 8. The party section gains an additive optional key `HeroId` (0 or absent = Person 0). A save of a default-id run writes 0; an older save has no key and reads 0. Nothing else is added.
+
+### Tests
+- EN-7 (full): an ended world, a new character after the legend: the old hero keeps id, row, deeds and chronicle; the new hero has a different non-zero id, a row with status Hero, a purse and a pack of his own; the world ticks a week with both; the state saves and loads with the same hero id; the old hero takes no second ending and the new one can be offered one.
+- HR-1 (default): a default party's hero is Person 0 and a save without the key restores to it.
+- HR-2: the hero id of a fresh-id run reaches every consumer that used the constant (purse reads, the wound prune, the contract and law purse lookups).
+- Golden hashes are unchanged (new games keep id 0).
