@@ -47,6 +47,8 @@ public partial class StreetView
     BuildAnswer? _bAns; Task<BuildAnswer?>? _bTask; string _bSent = "";
     BuildCatalog? _bCatalog;
     BuildPalette? _bPal;
+    Ravensguard.Game.UI.ProspectPanel.Inset? _bRes;
+    double _bResAcc;
     BuildPreviewLayer? _bLayer;
     long _bSeen;
     double _bDesignsAcc = 99;
@@ -81,6 +83,8 @@ public partial class StreetView
             GetNode<Control>("Hud").AddChild(_bPal);
         }
         _bPal.Visible = true; _bLayer.Visible = true;
+        if (_bRes == null) { _bRes = new Ravensguard.Game.UI.ProspectPanel.Inset(120); GetNode<Control>("Hud").AddChild(_bRes); }   // P8-PP-2: what he knows of the ground, beside the palette
+        _bRes.Visible = true; _bResAcc = 9;
         if (_hintLabel != null) _hintLabel.Visible = false;
         if (_hintToast != null) { _hintToast.OffsetTop -= BuildHintLift; _hintToast.OffsetBottom -= BuildHintLift; }   // the first hour's hints show above the palette
         _bCulture ??= LocalCulture();
@@ -95,6 +99,7 @@ public partial class StreetView
         _bSaveDialog?.Close();
         ActiveContexts.Exit(InputContext.Build);
         if (_bPal != null) _bPal.Visible = false;
+        if (_bRes != null) _bRes.Visible = false;
         if (_bLayer != null) { _bLayer.Visible = false; _bLayer.Clear(); }
         if (_hintLabel != null) _hintLabel.Visible = true;
         if (_hintToast != null) { _hintToast.OffsetTop += BuildHintLift; _hintToast.OffsetBottom += BuildHintLift; }
@@ -172,6 +177,8 @@ public partial class StreetView
         else if (Actions.Pressed(e, "build.deconstruct")) { _bTool = _bTool == BTool.TakeDown ? BTool.Piece : BTool.TakeDown; _bFrom = null; RefreshPalette(); }
         else if (Actions.Pressed(e, "build.commit")) CommitPlan();
         else if (Actions.Pressed(e, "build.site_panel")) OpenSitePanel();
+        else if (Actions.Pressed(e, "build.verbs")) BuildVerbsMenu();
+        else if (Actions.Pressed(e, "build.act")) BuildAct();
         else return false;
         return true;
     }
@@ -389,6 +396,7 @@ public partial class StreetView
             }
         HandWorkTick();
         if (!_bOn) return;
+        if (_bRes != null && (_bResAcc += delta) > 1) { _bResAcc = 0; RefreshBusiness(); _bRes.Set(_pxView); }        // P8-PP-2: the resource inset, once a second
         if (_fightView != null || _ride is { IsMounted: true } or { IsDriving: true }) { CloseBuildMode(); return; }
         // WASD pan (the World's move keys are off)
         var pan = new Vector2((Actions.HeldLoose("build.pan_right") ? 1 : 0) - (Actions.HeldLoose("build.pan_left") ? 1 : 0), (Actions.HeldLoose("build.pan_down") ? 1 : 0) - (Actions.HeldLoose("build.pan_up") ? 1 : 0));
@@ -399,7 +407,7 @@ public partial class StreetView
         if (_bDesignsAcc > 3)
         {
             _bDesignsAcc = 0;
-            _ = Bar(rt, () => rt.State.Designs?.Designs.Select(kv => (kv.Key, kv.Value.Text)).ToList() ?? []).ContinueWith(t => { if (t.IsCompletedSuccessfully) _bDesigns = t.Result; });
+            _ = Bar(rt, () => rt.State.Designs?.Designs.Select(kv => (kv.Key, kv.Value.Text)).ToList() ?? []).ContinueWith(t => { if (t.IsCompletedSuccessfully) { var made = t.Result; Callable.From(() => { _bDesigns = made; }).CallDeferred(); } });   // P8-PP-2 (G5, PP-9): the plan library's list is set on the main thread
         }
         // the preview: one ask at a time, the newest
         if (_bTask is { IsCompleted: true } done)

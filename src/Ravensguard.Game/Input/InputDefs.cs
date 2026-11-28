@@ -173,6 +173,8 @@ public static class InputDefs
         A(B, "save_blueprint", K(Key.S, Mods.Ctrl));
         A(B, "site_panel", K(Key.J));
         A(B, "close", K(Key.B));
+        A(B, "verbs", K(Key.Q));              // P8-PP-2: the verbs of the cell under the cursor
+        A(B, "act", K(Key.E));                // P8-PP-2: the hero's hands on the ghost under the cursor
 
         // Menu
         A(U, "up", K(Key.Up));

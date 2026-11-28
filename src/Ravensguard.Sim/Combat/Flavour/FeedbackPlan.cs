@@ -32,6 +32,8 @@ public struct HitFeedback
     /// <summary>Presentation freeze in milliseconds (severing, heart, brain, kills of a named foe near the hero).</summary>
     public int HitStopMs;
     public bool SlowMotion;
+    /// <summary>P8-PP-2 (PP-6): the hero's parry-riposte killed this one: a longer, deeper moment (0.3x for 0.6 real s) in place of the ordinary slow motion.</summary>
+    public bool RiposteKill;
     public Callout Callout, Callout2;
     /// <summary>The sound the event plays ("" none) and its intensity 0..1000.</summary>
     public string Sound;
@@ -47,6 +49,11 @@ public sealed class FeedbackPlanner(FightLog log, IReadOnlyList<AudioEventDef> a
 {
     public IFeedbackSettings Settings { get; set; } = settings;
 
+    // P8-PP-2 (PP-6): the hero's parry-riposte, followed through the lines: Riposte (hero parried) -> the hero's next Windup -> that blow's Hit -> the Death of its target at the same tick
+    public const int RiposteArmTicks = 24, RiposteKillTicks = 2;
+    int _armTick = -1_000_000, _ripTarget = -1, _ripHitTick = -1_000_000;
+    bool _winding;
+
     /// <summary>The effects of a line. <paramref name="near"/>: the line is the hero's or within 6 m of the camera focus (slow motion and shake only then).</summary>
     public HitFeedback Plan(in FightLine l, bool near)
     {
@@ -57,6 +64,7 @@ public sealed class FeedbackPlanner(FightLog log, IReadOnlyList<AudioEventDef> a
         long units = b == null ? 0 : b.FinalMilli / 1000;
         long initial = b == null ? 0 : b.InitialMilli / 1000;
         int sev = Math.Max(0, (int)l.Severity);
+        TrackRiposte(l);
         switch (l.Kind)
         {
             case FightEventKind.Hit:
@@ -82,12 +90,27 @@ public sealed class FeedbackPlanner(FightLog log, IReadOnlyList<AudioEventDef> a
             case FightEventKind.Death:
                 f.Callout = new Callout("fl_call_killed", 4);
                 if (Settings.SlowMotionOn && near && (heroInvolved || NamedOrBeast(l))) { f.SlowMotion = true; f.HitStopMs = 60; }
+                if (Settings.SlowMotionOn && near && log.Hero >= 0 && l.Actor == _ripTarget && l.Tick - _ripHitTick <= RiposteKillTicks) { f.SlowMotion = true; f.RiposteKill = true; }
                 break;
             case FightEventKind.Rout: case FightEventKind.Rally: case FightEventKind.Surrender: f.Callout = new Callout("fl_call_banner", 1); break;
         }
         var cue = AudioMap.Resolve(log, l, audio);
         if (cue != null && !cue.Silent) { f.Sound = cue.Id; f.Intensity = (int)Math.Clamp(initial * 1000 / 128, 0, 1000); if (Settings.CaptionsOn && (cue.Important || Settings.CaptionsAll)) f.Caption = cue.Caption; }
         return f;
+    }
+
+    /// <summary>Follows the hero's riposte: a parry opens it, the hero's next windup is the riposte blow, and if that blow's hit is followed by its target's death the kill is a riposte kill.</summary>
+    void TrackRiposte(in FightLine l)
+    {
+        if (log.Hero < 0) return;
+        bool hero = l.Actor == log.Hero;
+        switch (l.Kind)
+        {
+            case FightEventKind.Riposte when hero: _armTick = l.Tick; _winding = false; break;
+            case FightEventKind.Windup when hero && l.Tick - _armTick <= RiposteArmTicks: _winding = true; _armTick = -1_000_000; break;
+            case FightEventKind.Hit when hero && _winding: _winding = false; _ripTarget = l.Target; _ripHitTick = l.Tick; break;
+            case FightEventKind.Hit or FightEventKind.Blocked or FightEventKind.Missed or FightEventKind.Stopped or FightEventKind.Whiff or FightEventKind.Dodged or FightEventKind.Parried when hero: _winding = false; break;
+        }
     }
 
     bool NamedOrBeast(in FightLine l) => log.TryInfo(l.Actor, out var f) && (f.Named || f.Kind != "human");
@@ -180,7 +203,10 @@ public static class VoicePool
 public sealed class SlowMotionGovernor
 {
     public const int ScalePm = 350, HoldMs = 400, InMs = 80, OutMs = 150, CooldownMs = 3000, MaxPerMinute = 6;
+    /// <summary>P8-PP-2 (PP-6): the hero's parry-riposte kill holds a deeper, longer moment: 0.3x for 0.6 s.</summary>
+    public const int RiposteScalePm = 300, RiposteHoldMs = 600;
     private long _startMs = -1_000_000, _cooldownUntil;
+    private int _scalePm = ScalePm, _holdMs = HoldMs;
     private readonly Queue<long> _starts = new();
 
     /// <summary>Asks for a slow-motion moment at <paramref name="nowMs"/> real time; true when it starts.</summary>
@@ -189,7 +215,16 @@ public sealed class SlowMotionGovernor
         if (!allowed || nowMs < _cooldownUntil) return false;
         while (_starts.Count > 0 && nowMs - _starts.Peek() > 60_000) _starts.Dequeue();
         if (_starts.Count >= MaxPerMinute) return false;
-        _starts.Enqueue(nowMs); _startMs = nowMs; _cooldownUntil = nowMs + CooldownMs;
+        _starts.Enqueue(nowMs); _startMs = nowMs; _cooldownUntil = nowMs + CooldownMs; _scalePm = ScalePm; _holdMs = HoldMs;
+        return true;
+    }
+
+    /// <summary>P8-PP-2 (PP-6): the riposte-kill moment. It replaces an ordinary moment that has just begun (the killing blow itself may have asked first) and ignores the cooldown, but never runs with <paramref name="allowed"/> false.</summary>
+    public bool RequestRiposte(long nowMs, bool allowed)
+    {
+        if (!allowed) return false;
+        _startMs = nowMs; _cooldownUntil = nowMs + CooldownMs; _scalePm = RiposteScalePm; _holdMs = RiposteHoldMs;
+        _starts.Enqueue(nowMs);
         return true;
     }
 
@@ -197,14 +232,14 @@ public sealed class SlowMotionGovernor
     public int Scale(long nowMs)
     {
         long t = nowMs - _startMs;
-        if (t < 0 || t >= HoldMs) return 1000;
-        int drop = 1000 - ScalePm;
+        if (t < 0 || t >= _holdMs) return 1000;
+        int drop = 1000 - _scalePm;
         if (t < InMs) return (int)(1000 - drop * t / InMs);
-        if (t >= HoldMs - OutMs) return (int)(ScalePm + drop * (t - (HoldMs - OutMs)) / OutMs);
-        return ScalePm;
+        if (t >= _holdMs - OutMs) return (int)(_scalePm + drop * (t - (_holdMs - OutMs)) / OutMs);
+        return _scalePm;
     }
 
-    public bool Active(long nowMs) => nowMs - _startMs is >= 0 and < HoldMs;
+    public bool Active(long nowMs) => nowMs - _startMs >= 0 && nowMs - _startMs < _holdMs;
 }
 
 /// <summary>Turns real time into fight steps: 20 a second at scale 1000, fewer when slowed. The remainder is kept, so the total of steps follows the scaled time exactly.</summary>

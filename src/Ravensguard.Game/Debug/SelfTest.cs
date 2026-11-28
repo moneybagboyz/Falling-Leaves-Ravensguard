@@ -233,7 +233,8 @@ public static class SelfTest
             {
                 var want = InputDefs.All.Where(a => a.Context == ctx).Select(a => a.Id).ToHashSet();
                 Check(want.IsSubsetOf(v.Actions), $"overlay '{v.Id}' misses actions of its context {ctx}: {string.Join(",", want.Except(v.Actions))}");
-                if (v.Id != "mounted") Check(want.SetEquals(v.Actions), $"overlay '{v.Id}' is not exactly the actions of {ctx}");
+                if (v.Id == "build") Check(want.SetEquals(v.Actions.Except(UI.ControlsOverlay.BuildWorldKept)) && UI.ControlsOverlay.BuildWorldKept.All(k => v.Actions.Contains(k) && Ravensguard.Game.Inputs.ContextRules.BuildKeptWorld.Contains(k["world.".Length..])), "overlay 'build' is not the Build actions and the World keys it keeps");     // P8-PP-2
+                else if (v.Id != "mounted") Check(want.SetEquals(v.Actions), $"overlay '{v.Id}' is not exactly the actions of {ctx}");
             }
             var rows = UI.ControlsOverlay.Rows(v, map);
             Check(rows.Count == v.Actions.Length + v.Local.Length && rows.All(r => r.Name.Length > 0 && (r.Keys.Length > 0 || r.Mouse.Length > 0)), $"overlay '{v.Id}' has an empty row");

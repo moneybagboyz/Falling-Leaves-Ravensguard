@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Ravensguard.Content;
 using Ravensguard.Game.Audio;
+using Ravensguard.Game.Presentation;
 using Ravensguard.Sim.Combat.Flavour;
 using Ravensguard.Sim.Combat.Melee2;
 using Ravensguard.Sim.Core;
@@ -29,7 +30,7 @@ public sealed class AccessibilityFeedback : IFeedbackSettings
 /// </summary>
 public sealed class FightFeedback
 {
-    public const int MaxDecals = 400, MaxCallouts = 120;
+    public const int MaxCallouts = 120;
 
     readonly FightLog _log;
     readonly FightWorld _w;
@@ -39,7 +40,6 @@ public sealed class FightFeedback
     readonly Dictionary<int, double> _tint = [];
     readonly Dictionary<int, double> _lastFlash = [];
     readonly List<Callout3> _callouts = [];
-    readonly List<Decal> _decals = [];
     readonly List<Caption> _captions = [];
     readonly record struct Caption(string Text, int XMm, int YMm, double Age);
     int _serial = -1;
@@ -49,7 +49,6 @@ public sealed class FightFeedback
     int _jitter;
 
     public readonly record struct Callout3(int XMm, int YMm, string Text, Color Col, bool Bold, double Age);
-    public readonly record struct Decal(int XMm, int YMm, int Size, int Tick, int Shade);
 
     public FightFeedback(FightLog log, FightWorld w, IReadOnlyList<AudioEventDef> audio)
     {
@@ -58,7 +57,14 @@ public sealed class FightFeedback
     }
 
     public IReadOnlyList<Callout3> Callouts => _callouts;
-    public IReadOnlyList<Decal> Decals => _decals;
+    /// <summary>P8-PP-2 (PP-7): the blood on the ground. The street view hands in its own store (kept for the session, never saved) with the site of the fight, the game minute and the rain; a view with none keeps a private one on the fight's own clock.</summary>
+    public BloodDecals Blood { get; set; } = new();
+    public string Site { get; set; } = "fight";
+    public bool Outdoor { get; set; } = true;
+    public Func<long>? GameMinute { get; set; }
+    public Func<bool>? Raining { get; set; }
+    long NowMin => GameMinute?.Invoke() ?? _w.Tick / 1200;
+    bool Rain => Raining?.Invoke() ?? false;
     /// <summary>The screen shake offset in pixels (zero with the setting off).</summary>
     public Vector2 Shake => _shake;
     public bool HitStopping => _hitStop > 0;
@@ -144,12 +150,12 @@ public sealed class FightFeedback
             if (amp > 0f) { _shakeAmp = amp; _shakeLeft = f.ShakeMs / 1000.0; }
         }
         if (f.HitStopMs > 0) _hitStop = f.HitStopMs / 1000.0;
-        if (f.SlowMotion) _slow.Request((long)(_clock * 1000), Accessibility.SlowMotionEnabled);
-        if (f.Decal > 0 && !Accessibility.ReduceBloodEnabled && _decals.Count < MaxDecals * 4)
+        if (f.RiposteKill) _slow.RequestRiposte((long)(_clock * 1000), Accessibility.SlowMotionEnabled);
+        else if (f.SlowMotion) _slow.Request((long)(_clock * 1000), Accessibility.SlowMotionEnabled);
+        if (f.Decal > 0 && !Accessibility.ReduceBloodEnabled)
         {
             int jx = DetRng.Range(_log.Seed, l.Tick, (ulong)l.Serial, RngStreams.CosmeticJitter, 1, -250, 251), jy = DetRng.Range(_log.Seed, l.Tick, (ulong)l.Serial, RngStreams.CosmeticJitter, 2, -150, 151);
-            _decals.Add(new Decal(x + jx, y + jy, f.Decal, l.Tick, DetRng.Range(_log.Seed, l.Tick, (ulong)l.Serial, RngStreams.CosmeticJitter, 3, 0, 3)));
-            if (_decals.Count > MaxDecals) _decals.RemoveAt(0);
+            Blood.Add(Site, new BloodDecals.Decal(x + jx, y + jy, f.Decal, DetRng.Range(_log.Seed, l.Tick, (ulong)l.Serial, RngStreams.CosmeticJitter, 3, 0, 3), NowMin, Outdoor), NowMin, Rain);
         }
         if (f.Sound.Length > 0) AudioBus.Emit(f.Sound, x, y, f.Intensity);
         if (f.Caption.Length > 0 && Accessibility.CaptionsEnabled)
@@ -197,18 +203,18 @@ public sealed class FightFeedback
 
     // ------------------------------------------------------------------ drawing
 
-    /// <summary>Blood on the ground (4.4): pools sized by the wound, drying to brown as the fight goes on.</summary>
+    /// <summary>Blood on the ground (4.4, P8-PP-2): pools sized by the wound, red while fresh, dark brown after 2 game hours, fading in the third day, washed by rain outdoors.</summary>
     public void DrawDecals(CanvasItem ci, Func<int, int, Vector2> screen, float ppm)
     {
-        foreach (var d in _decals)
+        long now = NowMin;
+        foreach (var d in Blood.At(Site, now, Rain))
         {
-            float age = Math.Clamp((_w.Tick - d.Tick) / 600f, 0, 1);               // a fresh red becomes a brown stain
-            var col = new Color(0.55f, 0.05f, 0.05f).Lerp(new Color(0.3f, 0.12f, 0.06f), age);
-            col.A = 0.6f;
+            var (r, g, b) = BloodDecals.Colour(d, now);
+            var col = new Color(r / 255f, g / 255f, b / 255f, BloodDecals.AlphaPm(d, now) / 1000f);
             var p = screen(d.XMm, d.YMm);
-            float r = (d.Size * 0.09f + 0.05f + d.Shade * 0.015f) * ppm;
+            float rad = (d.Size * 0.09f + 0.05f + d.Shade * 0.015f) * ppm;
             ci.DrawSetTransform(p, 0, new Vector2(1, 0.45f));
-            ci.DrawCircle(Vector2.Zero, r, col);
+            ci.DrawCircle(Vector2.Zero, rad, col);
             ci.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         }
     }

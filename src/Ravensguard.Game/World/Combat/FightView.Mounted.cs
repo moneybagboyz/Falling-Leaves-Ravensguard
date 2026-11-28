@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Ravensguard.Game.Presentation;
 using Ravensguard.Sim.Combat.Melee2;
 using Ravensguard.Sim.Combat.Mounted;
 
@@ -156,6 +157,33 @@ public partial class FightView
             case FightEventKind.BraceStrike: return (L_F("mt_ev_brace", N(e.Actor)), new Color(0.7f, 0.9f, 1f), a, L_T("mt_call_brace"));
             case FightEventKind.Shattered: return (L_F("mt_ev_shattered", N(e.Actor)), new Color(0.9f, 0.75f, 0.55f), a, L_T("mt_call_shatter"));
             default: return null;
+        }
+    }
+
+    /// <summary>
+    /// P8-PP-2 (PP-8): the horse wound diagram beside the called-shot doll of a rider: the mount's parts as a side view, a wound in amber with a stroke, a bleeding one in red with a dot, a lost one dark with a cross,
+    /// and the part chosen in the list outlined in gold. Shapes carry what colour does, so it reads without colour.
+    /// </summary>
+    void DrawHorseDiagram(Vector2 at, Fighter rider, int selPart)
+    {
+        if (Mounts?.Riding(rider.Id) is not { } m) return;
+        var h = W.Fighters[m.Horse];
+        DrawString(_font, at + new Vector2(0, -6), L_T("pp_horse_title"), HorizontalAlignment.Left, 120, 12, Colors.LightGray);
+        foreach (var c in HorseDiagram.Cells)
+        {
+            int pi = h.Plan.IndexOf(c.PartId); if (pi < 0) continue;
+            bool wounded = false, bleeding = false;
+            foreach (var w in h.Book.Records) if (w.Part == pi) { wounded = true; if (w.BleedX10 > 0) bleeding = true; }
+            int shade = HorseDiagram.Shade((h.MissingMask & (1UL << pi)) != 0, bleeding, wounded);
+            var col = c.Far ? new Color(0.36f, 0.28f, 0.2f) : new Color(0.55f, 0.42f, 0.3f);
+            if (shade == 1) col = new Color(0.85f, 0.55f, 0.2f); else if (shade == 2) col = new Color(0.8f, 0.1f, 0.1f); else if (shade == 3) col = new Color(0.2f, 0.2f, 0.2f);
+            var r = new Rect2(at + new Vector2(c.X, c.Y), new Vector2(c.W, c.H));
+            DrawRect(r, col);
+            bool on = selPart == HorsePartBase + pi;
+            DrawRect(r, on ? new Color(1f, 0.82f, 0.2f) : new Color(0.15f, 0.12f, 0.1f), false, on ? 3 : 1);
+            if (shade == 1) DrawLine(r.Position + new Vector2(2, r.Size.Y - 2), r.Position + new Vector2(r.Size.X - 2, 2), new Color(0.2f, 0.1f, 0.05f), 2);
+            else if (shade == 2) DrawCircle(r.GetCenter(), Math.Min(4, Math.Min(r.Size.X, r.Size.Y) / 2 - 1), Colors.White);
+            else if (shade == 3) { DrawLine(r.Position, r.End, new Color(0.7f, 0.7f, 0.7f), 1); DrawLine(r.Position + new Vector2(r.Size.X, 0), r.Position + new Vector2(0, r.Size.Y), new Color(0.7f, 0.7f, 0.7f), 1); }
         }
     }
 

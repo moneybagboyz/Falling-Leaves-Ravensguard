@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Ravensguard.Game.Inputs;
+using Ravensguard.Game.Presentation;
 using Ravensguard.Game.UI.NewGame;
 using Ravensguard.Sim.Combat.Flavour;
 
@@ -23,6 +24,11 @@ public partial class AfterFightPanel : Control
     public int Bleeding { get; init; }
     /// <summary>P6-E4 (REDESIGN_PLAN 3f, failure teaches): opens the Chronicle at the latest entry about the hero, so a defeat shows its cause chain.</summary>
     public Action? Why { get; init; }
+    /// <summary>P8-PP-2 (PP-8): the next-step buttons. Loot opens the pack, prisoners the squad; each runs after the report closes.</summary>
+    public Action? Loot { get; init; }
+    public Action? Prisoners { get; init; }
+    /// <summary>The next-step buttons by id ("treat", "loot", "prisoners", "leave"), for the smoke.</summary>
+    public readonly Dictionary<string, Button> StepButtons = [];
 
     public AfterFightPanel(AfterFightReport report, int groundItems = 0, int arrows = 0) { _report = report; _spoils = groundItems; _arrows = arrows; Name = "AfterFightPanel"; }
 
@@ -80,12 +86,24 @@ public partial class AfterFightPanel : Control
         Section(body, "fl_ui_rep_next");
         Line(body, L.T("fl_ui_rep_next_hint"), false, true);
 
+        // P8-PP-2 (PP-8): the next steps, the same four after every fight: treat wounds, loot, take prisoners, leave. One that cannot be done now is greyed with its reason as the tooltip.
         var bottom = new HBoxContainer(); bottom.AddThemeConstantOverride("separation", 8); root.AddChild(bottom);
-        var close = new Button { Text = L.T("fl_ui_close"), CustomMinimumSize = new Vector2(160, 32) }; close.Pressed += Close; bottom.AddChild(close);
-        if (Treat != null && Bleeding > 0) { var tb = new Button { Text = L.T("tr_after_btn"), CustomMinimumSize = new Vector2(180, 32) }; tb.Pressed += () => { Close(); Treat(); }; bottom.AddChild(tb); }
-        if (Why != null && (r.Wounds.Count > 0 || r.Fallen.Count > 0)) { var wb = new Button { Text = L.T("ch_ui_why_btn"), CustomMinimumSize = new Vector2(220, 32) }; wb.Pressed += () => { Close(); Why(); }; bottom.AddChild(wb); }
-        bottom.AddChild(UiKit.Hint(L.F("fl_ui_close_hint", InputBootstrap.Hint("world.last_report"))));
-        close.GrabFocus();
+        foreach (var st in NextSteps.Plan(r.Wounds.Count + r.MinorWounds, Bleeding, _spoils + _arrows, r.Yielded))
+        {
+            var b = new Button { Text = L.T(st.TextKey), CustomMinimumSize = new Vector2(120, 32), Disabled = !st.Enabled, Name = "Step_" + st.Id };
+            if (!st.Enabled) b.TooltipText = L.T(st.WhyNotKey);
+            string id = st.Id;
+            b.Pressed += () =>
+            {
+                Close();
+                switch (id) { case "treat": Treat?.Invoke(); break; case "loot": Loot?.Invoke(); break; case "prisoners": Prisoners?.Invoke(); break; }
+            };
+            if (id == "treat" && Treat == null || id == "loot" && Loot == null || id == "prisoners" && Prisoners == null) { b.Disabled = true; if (st.Enabled) b.TooltipText = L.T("pp_next_why_here"); }
+            StepButtons[id] = b; bottom.AddChild(b);
+        }
+        if (Why != null && (r.Wounds.Count > 0 || r.Fallen.Count > 0)) { var wb = new Button { Text = L.T("ch_ui_why_btn"), CustomMinimumSize = new Vector2(130, 32) }; wb.Pressed += () => { Close(); Why(); }; bottom.AddChild(wb); }
+        var hint = UiKit.Hint(L.F("fl_ui_close_hint", InputBootstrap.Hint("world.last_report"))); hint.ClipText = true; hint.SizeFlagsHorizontal = SizeFlags.ExpandFill; hint.CustomMinimumSize = new Vector2(0, 0); bottom.AddChild(hint);
+        (StepButtons["leave"]).GrabFocus();
     }
 
     static void Section(VBoxContainer v, string key)

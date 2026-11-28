@@ -217,7 +217,7 @@ public partial class StreetView
                     if (pick < 0) pick = ts.Rumours.Held.Keys.OrderBy(k => k).FirstOrDefault(-1);
                     if (pick >= 0) TalkSystem.HeroHears(w, ts, ts.Rumours.HeldBy(pick)[0], pick, rt.HourDone + 30, HearHow.Told);
                     return 0;
-                }).ContinueWith(_ => _talk.Refresh());
+                }).ContinueWith(_ => Callable.From(() => _talk.Refresh()).CallDeferred());   // P8-PP-2 (PP-9): the panel is refreshed on the main thread
             }
         }
         if (_talkShotStage != 2 || _frames != _talkShotAt + 90) return;

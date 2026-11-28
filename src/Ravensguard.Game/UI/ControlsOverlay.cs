@@ -20,6 +20,9 @@ public sealed record OverlayView(string Id, string[] Actions, (string Keys, stri
 /// </summary>
 public partial class ControlsOverlay : Control
 {
+    /// <summary>The World actions that stay on in build mode (time, camera, level, nameplates, the overlay, save and load, the bug report), in the order <see cref="ContextRules.BuildKeptWorld"/> lists them.</summary>
+    public static readonly string[] BuildWorldKept = [.. new[] { "pause", "speed_1", "speed_2", "speed_4", "speed_8", "camera_up", "camera_down", "camera_left", "camera_right", "zoom_in", "zoom_out", "camera_home", "level_up", "level_down", "nameplates", "controls_overlay", "quicksave", "quickload", "report_bug" }.Select(n => "world." + n)];
+
     static IEnumerable<string> Of(InputContext c) => InputDefs.All.Where(a => a.Context == c).Select(a => a.Id);
 
     /// <summary>Every page, in the order the player meets them. Built from the table at call time.</summary>
@@ -32,7 +35,7 @@ public partial class ControlsOverlay : Control
         new("camp", ["world.camp", "world.forage", "world.act", "world.context_menu", "world.torch", "choice.pick_1", "choice.pick_2", "choice.pick_3", "choice.pick_4", "choice.pick_5", "choice.pick_6", "choice.pick_7", "world.pause", "world.panel_inventory"], [], null),
         new("travel", ["world.map", "world.context_menu", "world.camp", "world.forage", "world.speed_1", "world.speed_2", "world.speed_4", "world.speed_8", "choice.pick_1", "choice.pick_2", "choice.pick_3", "world.pause", "world.sprint", "world.panel_journal"], [("Enter", "OVERLAY_TRAVEL_HERE")], null),
         new("called_shot", [.. Of(InputContext.CalledShot)], [], InputContext.CalledShot),
-        new("build", [.. Of(InputContext.Build)], [], InputContext.Build),
+        new("build", [.. Of(InputContext.Build), .. BuildWorldKept], [], InputContext.Build),     // P8-PP-2: and the World keys build mode keeps
         new("vehicle_designer", [.. Of(InputContext.VehicleDesigner)], [], InputContext.VehicleDesigner),          // P5-G
         new("ledger", [.. Of(InputContext.Ledger)], [], InputContext.Ledger),                            // P5-F
         new("treatment", [.. Of(InputContext.Treatment)], [], InputContext.Treatment),                    // P6-B1

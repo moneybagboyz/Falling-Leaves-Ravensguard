@@ -110,6 +110,21 @@ public partial class StreetView
     }
 
     /// <summary>The crafting session: bound to the world's hero when there is one (the pack, the jobs and the clock are the world's), else the dev hamlet's own starter pack.</summary>
+    /// <summary>P8-PP-2: Q beside a station (in the room or within 6 m): the craft screen filtered to what that station makes. One verb a station, the nearest first.</summary>
+    void CraftVerbs(List<QMenu.Verb> v)
+    {
+        if (_router == null || _hero == null || _source?.Content == null) return;
+        int light = _world.Clock.Now.Hour is < 6 or >= 20 ? 120 : 255;
+        var reach = CraftReachHere(light);
+        if (reach == null || reach.Stations.Count == 0) return;
+        v.Add(new(L.T("pp_q_craft_head"), () => { }, Heading: true));
+        foreach (var st in reach.Stations.OrderBy(x => x.DistMm).ThenBy(x => x.Station, StringComparer.Ordinal))
+        {
+            string id = st.Station;
+            v.Add(new(L.F("pp_q_craft_at", st.Name), () => OpenCrafting(id)));
+        }
+    }
+
     CraftingSession NewCraftingSession(int light, Ravensguard.Sim.Crafting.ReachScan? reach)
         => new(_source!.Content!, _hero!, _world.Clock.Now.Seconds, true, reach == null ? ["hearth", "workbench", "oven", "forge", "anvil"] : [], light, _heroLink, reach)
         {

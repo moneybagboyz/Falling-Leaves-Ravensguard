@@ -119,10 +119,10 @@ public partial class InventoryScreen : Control
         // P5-E (items-quality-and-wear 7): the tooltip says what the tier and the wear do: a weapon's edge against the best its material takes (a masterwork at full condition), an armour's protection
         var tiers = Ravensguard.Sim.Goods.QualityTiers.Default;
         if (_hw.Content.Contains("weapon_shape", it.Shape))
-            nameLabel.TooltipText = L.F("cf_ui_tip_edge", Ravensguard.Sim.Goods.QualityTiers.EdgePm(tiers.Combat(it.Quality), it.ConditionPermille) * 100 / tiers.Combat(Ravensguard.Sim.Goods.ItemQuality.Masterwork),
+            nameLabel.TooltipText = L.F("pp_tip_edge", Ravensguard.Game.Presentation.ItemTips.EdgePct(it.ConditionPermille)) + "\n" + L.F("cf_ui_tip_edge", Ravensguard.Sim.Goods.QualityTiers.EdgePm(tiers.Combat(it.Quality), it.ConditionPermille) * 100 / tiers.Combat(Ravensguard.Sim.Goods.ItemQuality.Masterwork),
                 it.Material.Length > 0 ? it.Material.Replace('_', ' ') : it.Name.ToLowerInvariant()) + ((it.Flags & Ravensguard.Sim.Goods.ItemFlags.Brittle) != 0 ? "\n" + L.T("cf_ui_brittle") : "");
         else if (_hw.Content.Contains("armour_shape", it.Shape))
-            nameLabel.TooltipText = L.F("cf_ui_tip_protection", (tiers.Combat(it.Quality) / 1000.0).ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture),
+            nameLabel.TooltipText = L.F("cf_ui_tip_protection", Ravensguard.Game.Presentation.ItemTips.ProtectionX(tiers.Combat(it.Quality)),
                 it.Quality == Ravensguard.Sim.Goods.ItemQuality.Common ? L.T("Q_COMMON").ToLowerInvariant() : L.T("iq_tier_" + it.Quality.ToString().ToLowerInvariant()));
         if (nameLabel.TooltipText.Length > 0) nameLabel.MouseFilter = MouseFilterEnum.Stop;
         row.AddChild(nameLabel);

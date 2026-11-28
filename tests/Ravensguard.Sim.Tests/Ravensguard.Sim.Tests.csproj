@@ -21,6 +21,8 @@
   <ItemGroup>
     <!-- P8-AU-1: the audio engine is plain C# with no Godot types, so the tests compile it straight from the Game folder -->
     <Compile Include="..\..\src\Ravensguard.Game\Audio\Engine\*.cs" Link="AudioEngine\%(Filename)%(Extension)" />
+    <!-- P8-PP-2: the presentation rules that are plain C# (blood decals, the morale bar, tooltip lines, walkers) compile here too -->
+    <Compile Include="..\..\src\Ravensguard.Game\Presentation\*.cs" Link="Presentation\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
