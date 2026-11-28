@@ -7,6 +7,7 @@ No NuGet dependencies (PNG is written with `System.IO.Compression`).
 ```
 dotnet run --project tools/Ravensguard.Art -- bake     --out art/out            # PNG atlases + index.json
 dotnet run --project tools/Ravensguard.Art -- validate                          # exit 1 on any problem
+dotnet run --project tools/Ravensguard.Art -- cvd                               # colour-blind check of the faction palette and state colours (CIEDE2000 >= 20 under protan, deutan and tritan sight; exit 1 on failure)
 dotnet run --project tools/Ravensguard.Art -- preview  --out art/out/preview.png # 2x contact sheet
 dotnet run --project tools/Ravensguard.Art -- rig      --out art/out [--out-game src/Ravensguard.Game/assets/art]  # rig atlas + rig_index.json
 dotnet run --project tools/Ravensguard.Art -- rig-preview --out art/out/rig.png --scale 3 [--outfits soldier,peasant] [--cols walk:0,strike:1]

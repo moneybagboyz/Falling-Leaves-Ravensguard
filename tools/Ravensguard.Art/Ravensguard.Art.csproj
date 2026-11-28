@@ -8,4 +8,8 @@
     <RootNamespace>Ravensguard.Art</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ravensguard.Sim\Ravensguard.Sim.csproj" />
+  </ItemGroup>
+
 </Project>

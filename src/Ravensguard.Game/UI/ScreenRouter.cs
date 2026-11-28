@@ -25,6 +25,8 @@ public partial class ScreenRouter : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Theme = PixelTheme.Build();
+        _themeStep = Settings.Data.TextSize;
+        Settings.Changed += OnSettingsChanged;
         TextureFilter = TextureFilterEnum.Nearest;
         var backdrop = new ColorRect { Name = "Backdrop", Color = PixelTheme.Backdrop, MouseFilter = MouseFilterEnum.Ignore };
         backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -40,6 +42,17 @@ public partial class ScreenRouter : Control
         _toasts.GrowVertical = GrowDirection.Begin;
         _overlay.AddChild(_toasts);
     }
+
+    int _themeStep = -1;
+    /// <summary>A setting changed: a new text size step rebuilds the theme at once (P8-AX-1, AX-2); every screen under the router inherits it.</summary>
+    void OnSettingsChanged()
+    {
+        if (Settings.Data.TextSize == _themeStep) return;
+        _themeStep = Settings.Data.TextSize;
+        Theme = PixelTheme.Build();
+    }
+
+    public override void _ExitTree() => Settings.Changed -= OnSettingsChanged;
 
     public void Push(Control screen)
     {

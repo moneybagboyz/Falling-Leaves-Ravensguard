@@ -10,9 +10,12 @@ public partial class MainMenu : Control
 
     public override void _Ready()
     {
-        var center = new CenterContainer();
-        center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(center);
+        // P8-AX-1: the menu scrolls when the larger text steps make it taller than the window (960 x 540 at the largest step), and is centred when it fits
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        scroll.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(scroll);
+        var center = new CenterContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        scroll.AddChild(center);
         var v = new VBoxContainer();
         v.AddThemeConstantOverride("separation", 12);
         v.CustomMinimumSize = new Vector2(320, 0);

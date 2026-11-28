@@ -76,6 +76,32 @@ public static class PixelIcons
         return _map[icon] = ImageTexture.CreateFromImage(img);
     }
 
+    static readonly Dictionary<string, string[]> StateRows = new()
+    {
+        ["tick"] = ["..........", "........##", ".......##.", "......##..", "##...##...", ".##.##....", "..###.....", "...#......", "..........", ".........."],
+        ["bang"] = ["....##....", "....##....", "....##....", "....##....", "....##....", "....##....", "..........", "....##....", "....##....", ".........."],
+        ["cross"] = ["..........", ".##....##.", "..##..##..", "...####...", "....##....", "...####...", "..##..##..", ".##....##.", "..........", ".........."],
+        ["eye"] = ["..........", "...####...", ".##....##.", "##..##..##", "##..##..##", ".##....##.", "...####...", "..........", "..........", ".........."],
+        ["eye_closed"] = ["..........", "..........", "##########", ".##....##.", "...####...", "..#.##.#..", "..........", "..........", "..........", ".........."],
+    };
+
+    static readonly Dictionary<(string, uint), ImageTexture> _state = new();
+
+    /// <summary>
+    /// The icon that always goes with a state colour (accessibility 3.3, <see cref="Ravensguard.Sim.Access.FactionPalette.States"/>): a tick, a bang, a cross, an open and a closed eye, 12 x 12 with a dark outline, in the state's
+    /// colour, so good, warning, bad, seen and unseen read without telling the colours apart.
+    /// </summary>
+    public static ImageTexture State(string icon, Color col)
+    {
+        var key = (icon, (uint)col.ToRgba32());
+        if (_state.TryGetValue(key, out var t)) return t;
+        var img = Image.CreateEmpty(12, 12, false, Image.Format.Rgba8);
+        var rows = StateRows.TryGetValue(icon, out var r) ? r : StateRows["bang"];
+        for (int y = 0; y < 10; y++) for (int x = 0; x < 10; x++) if (rows[y][x] == '#') img.SetPixel(x + 1, y + 1, col);
+        Outline(img, Pal['d']);
+        return _state[key] = ImageTexture.CreateFromImage(img);
+    }
+
     static void Outline(Image img, Color c)
     {
         var add = new List<Vector2I>();

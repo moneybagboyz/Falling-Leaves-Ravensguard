@@ -44,6 +44,12 @@ public sealed partial class FightWorld
     /// <summary>P4-D hook: called for every event as it is emitted, whether or not <see cref="RecordEvents"/> keeps it (the flavour recorder listens; the sim never reads it).</summary>
     public Action<FightEvent>? OnEvent;
 
+    /// <summary>P8-AX-1 (accessibility 3.2): the hero's parry window in permille of the calibrated one (the run's <c>Difficulty.ParryAssistPm</c>, set by the game when it opens the fight); the hero's own window only, NPCs keep <c>K.ParryWindowTicks</c>. Not saved with the fight: a load sets it from the run again.</summary>
+    public int ParryAssistPm { get; set; } = 1000;
+
+    /// <summary>The parry window of a defender in ticks: the calibrated one, times the assist for the player's fighter, rounded up.</summary>
+    public int ParryWindowOf(Fighter f) => f.Player ? Difficulty.ParryWindowTicks(K.ParryWindowTicks, ParryAssistPm) : K.ParryWindowTicks;
+
     private readonly BlowResult _r = new();
     private readonly List<int> _impacts = [];
     private FAct[] _snapAct = [];
@@ -336,7 +342,7 @@ public sealed partial class FightWorld
             f.Stamina = Math.Max(0, f.Stamina - K.FeintX100);
             // a defender who began a parry against this wind-up has spent it
             foreach (var d in Fighters)
-                if (d.Team != f.Team && d.Act == FAct.Block && Tick - d.BlockSince < K.ParryWindowTicks + 4) d.ParryDeadUntil = Tick + K.FeintParryDeadTicks;
+                if (d.Team != f.Team && d.Act == FAct.Block && Tick - d.BlockSince < ParryWindowOf(d) + 4) d.ParryDeadUntil = Tick + K.FeintParryDeadTicks;
             Emit(FightEventKind.Feint, f.Id, f.Req.Target);
             return;
         }

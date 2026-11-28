@@ -120,6 +120,7 @@ public static class SelfTest
         OnboardingChecks();
         CommandKeyChecks(); // P7-BB-D: BB-17
         EpilogueChecks();   // P8-EN-2: EN-9, EN-10
+        AccessChecks.SelfTest(Check); // P8-AX-1: AX-1, AX-2 and AX-10, engine side
 
         GD.Print($"selftest: {(_fails == 0 ? "ok" : _fails + " failure(s)")}");
         return _fails == 0;

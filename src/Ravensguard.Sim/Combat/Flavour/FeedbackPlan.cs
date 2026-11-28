@@ -12,10 +12,12 @@ public interface IFeedbackSettings
     bool SlowMotionOn { get; }
     bool CaptionsOn { get; }
     bool ReduceBlood { get; }
+    /// <summary>P8-AX-1: captions of every sound with a caption, not only the important ones (the caption mode "all"); with <see cref="CaptionsOn"/> true and this false, only important sounds are captioned.</summary>
+    bool CaptionsAll => false;
 }
 
 /// <summary>A fixed set of toggles (tests, tools, a default).</summary>
-public sealed record FeedbackSettings(bool ShakeOn = true, bool FlashesOn = true, bool SlowMotionOn = true, bool CaptionsOn = false, bool ReduceBlood = false) : IFeedbackSettings;
+public sealed record FeedbackSettings(bool ShakeOn = true, bool FlashesOn = true, bool SlowMotionOn = true, bool CaptionsOn = false, bool ReduceBlood = false, bool CaptionsAll = false) : IFeedbackSettings;
 
 /// <summary>The part callout of a blow ("Artery", "SEVERED"): the <c>tr()</c> key and the severity colour class.</summary>
 public readonly record struct Callout(string Key, int Severity);
@@ -84,7 +86,7 @@ public sealed class FeedbackPlanner(FightLog log, IReadOnlyList<AudioEventDef> a
             case FightEventKind.Rout: case FightEventKind.Rally: case FightEventKind.Surrender: f.Callout = new Callout("fl_call_banner", 1); break;
         }
         var cue = AudioMap.Resolve(log, l, audio);
-        if (cue != null && !cue.Silent) { f.Sound = cue.Id; f.Intensity = (int)Math.Clamp(initial * 1000 / 128, 0, 1000); if (Settings.CaptionsOn) f.Caption = cue.Caption; }
+        if (cue != null && !cue.Silent) { f.Sound = cue.Id; f.Intensity = (int)Math.Clamp(initial * 1000 / 128, 0, 1000); if (Settings.CaptionsOn && (cue.Important || Settings.CaptionsAll)) f.Caption = cue.Caption; }
         return f;
     }
 

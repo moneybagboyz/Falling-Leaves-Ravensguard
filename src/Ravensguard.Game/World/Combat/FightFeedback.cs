@@ -18,6 +18,7 @@ public sealed class AccessibilityFeedback : IFeedbackSettings
     public bool FlashesOn => Accessibility.FlashScale(1f) > 0f;
     public bool SlowMotionOn => Accessibility.TimeScale(0.35f) < 1f;
     public bool CaptionsOn => Accessibility.CaptionsEnabled;
+    public bool CaptionsAll => Accessibility.CaptionMode == Ravensguard.Sim.Access.CaptionMode.All;
     public bool ReduceBlood => Accessibility.ReduceBloodEnabled;
 }
 
@@ -39,7 +40,8 @@ public sealed class FightFeedback
     readonly Dictionary<int, double> _lastFlash = [];
     readonly List<Callout3> _callouts = [];
     readonly List<Decal> _decals = [];
-    readonly List<(string Text, double Age)> _captions = [];
+    readonly List<Caption> _captions = [];
+    readonly record struct Caption(string Text, int XMm, int YMm, double Age);
     int _serial = -1;
     double _clock;
     double _shakeAmp, _shakeLeft, _hitStop;
@@ -157,7 +159,7 @@ public sealed class FightFeedback
             {
                 string dir = "ahead";
                 if (_log.Hero >= 0 && _log.Hero < _w.Fighters.Count) { var h = _w.Fighters[_log.Hero]; dir = VoicePool.Bearing(x - h.X, y - h.Y, h.FX, h.FY); }
-                _captions.Add((L.F("fl_cap_dir", text, L.T("fl_cap_dir_" + dir)), 0));
+                _captions.Add(new Caption(L.F("fl_cap_dir", text, L.T("fl_cap_dir_" + dir)), x, y, 0));
                 if (_captions.Count > 3) _captions.RemoveAt(0);
             }
         }
@@ -170,7 +172,7 @@ public sealed class FightFeedback
         for (int i = _callouts.Count - 1; i >= 0; i--) { var c = _callouts[i]; if (c.Age + dt > 1.2) _callouts.RemoveAt(i); else _callouts[i] = c with { Age = c.Age + dt }; }
         foreach (var k in _flash.Keys.ToList()) { _flash[k] -= dt; if (_flash[k] <= 0) _flash.Remove(k); }
         foreach (var k in _tint.Keys.ToList()) { _tint[k] -= dt; if (_tint[k] <= 0) _tint.Remove(k); }
-        for (int i = _captions.Count - 1; i >= 0; i--) { var c = _captions[i]; if (c.Age + dt > 2.5) _captions.RemoveAt(i); else _captions[i] = (c.Text, c.Age + dt); }
+        for (int i = _captions.Count - 1; i >= 0; i--) { var c = _captions[i]; if (c.Age + dt > 2.5) _captions.RemoveAt(i); else _captions[i] = c with { Age = c.Age + dt }; }
         if (_hitStop > 0) _hitStop = Math.Max(0, _hitStop - dt);
         if (_shakeLeft > 0)
         {
@@ -233,13 +235,30 @@ public sealed class FightFeedback
             ci.DrawRect(new Rect2(0, 0, size.X, h), edge); ci.DrawRect(new Rect2(0, size.Y - h, size.X, h), edge);
             ci.DrawRect(new Rect2(0, 0, w, size.Y), edge); ci.DrawRect(new Rect2(size.X - w, 0, w, size.Y), edge);
         }
+        // captions (accessibility 3.4): a sound on screen is listed at the bottom with its bearing; one off screen is pinned to the edge it lies beyond with an arrow, so a deaf player sees where it came from
+        int cfs = Accessibility.CaptionSize switch { 3 => 24, 2 => 19, _ => 15 };
+        float lineH = cfs + 7, boxW = 300 + (cfs - 15) * 14;
+        int listed = 0;
         for (int i = 0; i < _captions.Count; i++)
         {
-            var (t, age) = _captions[i];
-            float a = (float)Math.Clamp(2.5 - age, 0, 1);
-            float y = size.Y - 70 - (_captions.Count - 1 - i) * 22;
-            ci.DrawRect(new Rect2(size.X / 2 - 150, y - 16, 300, 22), new Color(0, 0, 0, 0.55f * a));
-            ci.DrawString(font, new Vector2(size.X / 2 - 150, y), t, HorizontalAlignment.Center, 300, 15, new Color(1, 1, 1, a));
+            var c = _captions[i];
+            float a = (float)Math.Clamp(2.5 - c.Age, 0, 1);
+            var sp = screen(c.XMm, c.YMm);
+            var edge = Ravensguard.Sim.Access.CaptionRules.ArrowFor((int)(sp.X - size.X / 2), (int)(sp.Y - size.Y / 2), (int)(size.X / 2), (int)(size.Y / 2));
+            string t = c.Text;
+            if (edge != Ravensguard.Sim.Access.CaptionRules.Edge.None)
+            {
+                string g = Ravensguard.Sim.Access.CaptionRules.Glyph(edge);
+                float ex = edge == Ravensguard.Sim.Access.CaptionRules.Edge.Left ? 8 : edge == Ravensguard.Sim.Access.CaptionRules.Edge.Right ? size.X - boxW - 8 : Math.Clamp(sp.X - boxW / 2, 8, size.X - boxW - 8);
+                float ey = edge == Ravensguard.Sim.Access.CaptionRules.Edge.Up ? 40 : edge == Ravensguard.Sim.Access.CaptionRules.Edge.Down ? size.Y - 100 : Math.Clamp(sp.Y - lineH / 2, 40, size.Y - 100);
+                string tt = edge is Ravensguard.Sim.Access.CaptionRules.Edge.Right ? t + " " + g : g + " " + t;
+                ci.DrawRect(new Rect2(ex, ey - cfs, boxW, lineH), new Color(0, 0, 0, 0.55f * a));
+                ci.DrawString(font, new Vector2(ex, ey), tt, HorizontalAlignment.Center, boxW, cfs, new Color(1, 1, 1, a));
+                continue;
+            }
+            float y = size.Y - 70 - (_captions.Count - 1 - listed++) * lineH;
+            ci.DrawRect(new Rect2(size.X / 2 - boxW / 2, y - cfs - 1, boxW, lineH), new Color(0, 0, 0, 0.55f * a));
+            ci.DrawString(font, new Vector2(size.X / 2 - boxW / 2, y), t, HorizontalAlignment.Center, boxW, cfs, new Color(1, 1, 1, a));
         }
     }
 }

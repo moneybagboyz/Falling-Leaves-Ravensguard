@@ -73,7 +73,7 @@ public partial class FightLogPanel : PanelContainer
         filters.AddChild(_search);
         _scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         v.AddChild(_scroll);
-        _rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill }; _rows.AddThemeConstantOverride("separation", 2); _scroll.AddChild(_rows);
+        _rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill }; _rows.AddThemeConstantOverride("separation", 2 + Ravensguard.Sim.Access.DisplayMath.LogSpacingPx(Settings.Data.LogLineSpacing)); _scroll.AddChild(_rows);   // P8-AX-1: log line spacing
         _scroll.MouseEntered += () => _hover = true; _scroll.MouseExited += () => _hover = false;
         SetExpanded(_screen);
         Rebuild();

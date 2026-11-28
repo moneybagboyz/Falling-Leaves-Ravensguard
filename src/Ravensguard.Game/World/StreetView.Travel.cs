@@ -152,6 +152,11 @@ public partial class StreetView
         if (t.Camp is { } c) { t.StepFire(c, now); CampHour(c, now); }
         if (t.TakeDueCampJob(now) is { } doneJob) CampJobDone(t, doneJob.Kind);
         var allowed = t.Journey is { State: JourneyState.Travelling or JourneyState.Paused } ? t.Bus.AllowedSpeed(_world.WantedSpeed, now) : t.CampJob != null ? SimSpeed.X8 : _world.WantedSpeed;
+        if (Settings.PauseOnAnyInterrupt && t.Bus.TakeToast() is { } toasted)                          // P8-AX-1 (assists): any interrupt, notify included, stops the clock; the player starts it again
+        {
+            allowed = SimSpeed.Paused; _router?.ShowToast(L.F("ax_paused_by", toasted.Text.Length > 0 ? toasted.Text : toasted.Kind.ToString()), 3f);
+        }
+        allowed = (SimSpeed)Ravensguard.Sim.Access.SpeedAssist.Capped((int)allowed, Settings.Data.SpeedCap);                 // P8-AX-1: the profile's speed cap
         if (t.Journey is { State: JourneyState.Arrived } && _world.WantedSpeed == SimSpeed.X8 && !_travelHinted) { _rec.SetWantedSpeed(SimSpeed.X1); }
         if (t.Journey is { State: JourneyState.Travelling or JourneyState.Paused } || t.CampJob != null)
             if (_world.Clock.Speed != allowed && !(allowed == SimSpeed.Paused && _world.Clock.Speed == SimSpeed.Paused)) { if (allowed != SimSpeed.Paused) _speedBeforePause = allowed; _rec.SetSpeed(allowed); }

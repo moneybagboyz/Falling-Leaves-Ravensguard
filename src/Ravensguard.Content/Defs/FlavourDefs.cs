@@ -79,6 +79,8 @@ public sealed record AudioEventDef : ContentDef
     public int Priority { get; init; } = 10;
     /// <summary>The <c>tr()</c> key of the caption ("[sword clash]"); empty: no caption.</summary>
     public string Caption { get; init; } = "";
+    /// <summary>P8-AX-1 (accessibility 3.4): the sound matters to play (a death, a parry, a bone breaking, an arrow, a horn): its caption shows in the "important" caption mode as well as in "all". Every important row has a caption.</summary>
+    public bool Important { get; init; }
     /// <summary>A file under <c>assets/audio/placeholder</c>; empty while there is none.</summary>
     public string File { get; init; } = "";
     public bool Silent { get; init; }

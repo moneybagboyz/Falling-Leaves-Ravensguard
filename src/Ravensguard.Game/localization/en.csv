@@ -7894,6 +7894,104 @@ ACTION_HELM_STARBOARD,Rudder to starboard
 ACTION_HELM_SAIL_UP,Set more sail
 ACTION_HELM_SAIL_DOWN,Strike sail
 ACTION_HELM_OARS,Oars out or in
+ax_tab_text,Text
+ax_state_key,Colour key
+ax_state_good,Good
+ax_state_warning,Warning
+ax_state_bad,Bad
+ax_state_seen,Seen
+ax_state_unseen,Unseen
+ax_tab_motion,Motion
+ax_tab_audio,Audio
+ax_tab_assists,Assists
+ax_tab_watch,Watch
+ax_tab_hints,Hints
+ax_window_mode,Window mode
+ax_mode_windowed,Windowed
+ax_mode_fullscreen,Fullscreen
+ax_mode_borderless,Borderless window
+ax_window_tip,"Window mode and size change when you press Apply, and go back after 15 seconds unless you keep them."
+ax_resolution,Window size
+ax_res_keep,Keep the current size
+ax_resolution_tip,"Any window size works: the layout scales to fit it. Drag the window edge for sizes not listed."
+ax_apply_window,Apply window settings
+ax_keep,Keep
+ax_revert,Revert
+ax_revert_in,"Keep these window settings? Going back in {0} s."
+ax_scale_tip,"Auto picks the largest whole scale that fits the window, or the exact fit with smooth scaling on."
+ax_smooth,Smooth scaling (any window size)
+ax_smooth_tip,"With Auto scale, fit the interface to the window exactly instead of the largest whole number. Pixels may look uneven between whole scales."
+ax_frame_cap,Frame rate limit
+ax_no_cap,No limit
+ax_vsync,Vertical sync
+ax_text_size,Text size
+ax_text_normal,Normal
+ax_text_large,Large
+ax_text_largest,Largest
+ax_text_size_tip,"Larger text applies at once to every screen. Text drawn on the map keeps its size."
+ax_text_sample,"Sample: The road runs north through the beech wood to Harrowgate."
+ax_nameplates,Always show nameplates
+ax_log_spacing,Combat log line spacing
+ax_spacing_normal,Normal
+ax_spacing_wide,Wide
+ax_spacing_wider,Wider
+ax_on,On
+ax_low,Low
+ax_off,Off
+ax_camera_follow,Fight camera follow speed
+ax_cam_slow,Slow
+ax_cam_normal,Normal
+ax_cam_fast,Fast
+ax_camera_follow_tip,"How quickly the camera catches up with you in a fight."
+ax_vol_master,Master volume
+ax_vol_music,Music volume
+ax_vol_ambience,Ambience volume
+ax_vol_effects,Effects volume
+ax_vol_interface,Interface volume
+ax_mute_master,Mute master
+ax_mute_music,Mute music
+ax_mute_ambience,Mute ambience
+ax_mute_effects,Mute effects
+ax_mute_interface,Mute interface sounds
+ax_mono,Mono sound
+ax_captions,Captions
+ax_cap_off,Off
+ax_cap_important,Important sounds
+ax_cap_all,All sounds
+ax_captions_tip,"Captions name a sound in words and point to where it came from; one off screen shows an arrow at the screen edge."
+ax_caption_size,Caption size
+ax_controls_feel,Hold or toggle
+ax_hold,Hold
+ax_toggle,Toggle
+ax_sprint_mode,Sprint
+ax_block_mode,Block
+ax_wheel_mode,Order wheel
+ax_mouse_sens,Mouse aim sensitivity
+ax_mouse_sens_tip,"How small a mouse movement turns your fighter in a fight."
+ax_assist_help,"Assists make the game kinder to play. The parry window is part of the run and is saved with it; the rest belong to this profile."
+ax_parry,Parry window
+ax_parry_1000,Normal (100%)
+ax_parry_1500,Wider (150%)
+ax_parry_2000,Widest (200%)
+ax_parry_tip,"Scales how long before a blow your block counts as a parry. Yours only: nobody else's window changes."
+ax_parry_refused,"The parry window cannot change in an Ironman run."
+ax_parry_norun,"Open the settings from a run to change its parry window, or choose it when you make a world."
+ax_parry_ironman,"This is an Ironman run: the parry window is fixed from the start."
+ax_parry_help,"Changes the next fight. It is written in the run's history, like the other sliders."
+ax_parry_world_help,"Your parry window is {0}% of the usual one; nobody else's changes."
+ax_parry_short,"parry {0}%"
+ax_pause_any,Pause on any interrupt
+ax_speed_cap,Fastest speed outside a fight
+ax_speed_cap_tip,"Holds the clock to this speed even when you ask for faster."
+ax_paused_by,"Paused: {0}"
+ax_watch_help,"What the game does when it plays a fight for you. These are your own wishes; a run's saved watch settings can only be made slower or safer by them."
+ax_watch_takeback,Take back control on any combat key
+ax_watch_cap,Fastest speed while watching
+ax_watch_pauses,Pause the fight when
+ax_watch_danger,You are in danger
+ax_watch_over,The fight is over
+ax_watch_losing,Your side is losing
+ax_watch_ammo,You are out of ammunition
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

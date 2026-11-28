@@ -41,11 +41,14 @@ public sealed partial class AudioHost : Node2D, IAudioBackend
         AddChild(listener);
         listener.MakeCurrent();
         AudioBus.Sink = p => _pending.Enqueue(p);
+        Settings.Changed += LoadSettings;
+        LoadSettings();
     }
 
     public override void _ExitTree()
     {
         if (Instance == this) { Instance = null; AudioBus.Sink = null; }
+        Settings.Changed -= LoadSettings;
     }
 
     /// <summary>The views hand over the picture of the moment: where the listener stands and who is in contact (read from snapshots; nothing is kept here).</summary>
@@ -118,9 +121,11 @@ public sealed partial class AudioHost : Node2D, IAudioBackend
         else if (!p.Playing) p.Play();
     }
 
-    /// <summary>Copy the profile's volumes and mutes (<see cref="Settings"/>, loaded from user://settings.cfg) into the engine's buses.</summary>
+    /// <summary>Copy the profile's volumes and mutes (<see cref="Settings.Data"/>, loaded from user://settings.cfg; refreshed on <see cref="Settings.Changed"/>) into the engine's buses.</summary>
     public void LoadSettings()
     {
-        for (int i = 0; i < BusNames.Length; i++) Engine.Buses.Set((Bus)i, Settings.AudioVolume[i], Settings.AudioMute[i]);
+        var d = Settings.Data;
+        Engine.Buses.Set(Bus.Master, d.VolMaster, d.MuteMaster); Engine.Buses.Set(Bus.Music, d.VolMusic, d.MuteMusic); Engine.Buses.Set(Bus.Ambience, d.VolAmbience, d.MuteAmbience);
+        Engine.Buses.Set(Bus.Effects, d.VolEffects, d.MuteEffects); Engine.Buses.Set(Bus.Interface, d.VolInterface, d.MuteInterface);
     }
 }

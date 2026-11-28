@@ -1019,7 +1019,7 @@ public partial class StreetView : Control, IHandlesBack
         if (_opt.BenchSeconds > 0) return;
         if ((dx != 0 || dy != 0) && ApActive) ApTakeControl(L.T("AP_TOOK_CONTROL"));                   // any movement key takes the hero back at once (autopilot spec 4.5)
         if ((dx != 0 || dy != 0) && _travel?.Journey is { State: Ravensguard.Sim.Travel.JourneyState.Travelling or Ravensguard.Sim.Travel.JourneyState.Paused }) TakeControl();   // a movement key takes the hero back from auto-travel
-        _rec.SetInput(LoadInput(new MoveInput(dx, dy, Actions.HeldLoose("world.sprint"), HeroWalkInput())));
+        _rec.SetInput(LoadInput(new MoveInput(dx, dy, HoldActions.Polled("world.sprint"), HeroWalkInput())));
         var pan = new Vector2(
             (Actions.HeldLoose("world.camera_right") ? 1 : 0) - (Actions.HeldLoose("world.camera_left") ? 1 : 0),
             (Actions.HeldLoose("world.camera_down") ? 1 : 0) - (Actions.HeldLoose("world.camera_up") ? 1 : 0));
@@ -1244,7 +1244,7 @@ public partial class StreetView : Control, IHandlesBack
     void SyncPeople(float alpha)
     {
         if (_lodSprites == null || Runtime is not { } rt) return;
-        _lodSprites.Sync(_lod.People, rt.State.HomeRegion.OriginXM, rt.State.HomeRegion.OriginYM, alpha, GetProcessDeltaTime(), _band < Band.Field, Actions.Held("world.nameplates"), _heroSprite.Position, _viewZ);
+        _lodSprites.Sync(_lod.People, rt.State.HomeRegion.OriginXM, rt.State.HomeRegion.OriginYM, alpha, GetProcessDeltaTime(), _band < Band.Field, (Actions.Held("world.nameplates") || Settings.NameplatesAlways), _heroSprite.Position, _viewZ);
     }
 
     void SyncCaravans(LiveSnapshot s)
@@ -1444,10 +1444,10 @@ public partial class StreetView : Control, IHandlesBack
         }
         if (HelmInput(e) || RideInput(e) || TravelInput(e)) { GetViewport().SetInputAsHandled(); return; }
         if (Actions.Pressed(e, "world.pause")) TogglePause();
-        else if (Actions.Pressed(e, "world.speed_1")) _rec.SetSpeed(SimSpeed.X1);
-        else if (Actions.Pressed(e, "world.speed_2")) _rec.SetSpeed(SimSpeed.X2);
-        else if (Actions.Pressed(e, "world.speed_4")) _rec.SetSpeed(SimSpeed.X4);
-        else if (Actions.Pressed(e, "world.speed_8")) _rec.SetSpeed(SimSpeed.X8);
+        else if (Actions.Pressed(e, "world.speed_1")) _rec.SetSpeed(CapSpeed(SimSpeed.X1));
+        else if (Actions.Pressed(e, "world.speed_2")) _rec.SetSpeed(CapSpeed(SimSpeed.X2));
+        else if (Actions.Pressed(e, "world.speed_4")) _rec.SetSpeed(CapSpeed(SimSpeed.X4));
+        else if (Actions.Pressed(e, "world.speed_8")) _rec.SetSpeed(CapSpeed(SimSpeed.X8));
         else if (Actions.Pressed(e, "world.torch")) _rec.ToggleTorch();
         else if (Actions.Pressed(e, "world.level_up")) ChangeView(1);
         else if (Actions.Pressed(e, "world.level_down")) ChangeView(-1);
@@ -1496,6 +1496,14 @@ public partial class StreetView : Control, IHandlesBack
 
     bool _menuPaused, _toSettings, _leaving;
 
+    /// <summary>P8-AX-1 (accessibility 3.2): what the settings screen may do to this run, the parry assist. A change is the barrier's, through <c>WorldState.ChangeDifficulty</c> (Ironman refuses it and nothing is written).</summary>
+    RunAssist? RunAssistOf() => Runtime is not { } rt ? null : new RunAssist(
+        () => rt.State.Difficulty.ParryAssistPm, () => rt.State.Difficulty.Ironman,
+        pm => rt.AtBarrier(() => rt.State.ChangeDifficulty(rt.State.Difficulty with { ParryAssistPm = pm }, rt.State.Clock.Now)).GetAwaiter().GetResult());
+
+    /// <summary>P8-AX-1 (assists): the profile's cap on the real-time speed, 1x to 8x; none by default.</summary>
+    static SimSpeed CapSpeed(SimSpeed s) => (SimSpeed)Ravensguard.Sim.Access.SpeedAssist.Capped((int)s, Settings.Data.SpeedCap);
+
     SimSpeed EffectiveSpeed => _menuPaused ? _speedBeforePause : _world.Clock.Speed;
 
     void OpenPauseMenu()
@@ -1504,7 +1512,7 @@ public partial class StreetView : Control, IHandlesBack
         if (_world.Clock.Speed != SimSpeed.Paused) { _speedBeforePause = _world.Clock.Speed; _rec.SetSpeed(SimSpeed.Paused); _menuPaused = true; }
         var buttons = new List<(string, Action?)> { (L.T("PAUSE_RESUME"), null) };
         if (Run != null) buttons.Add((L.T("PAUSE_SAVE"), () => StartSave(SaveKind.Manual)));
-        buttons.Add((L.T("PAUSE_SETTINGS"), () => { _toSettings = true; _router.Push(new SettingsScreen(_router)); }));
+        buttons.Add((L.T("PAUSE_SETTINGS"), () => { _toSettings = true; _router.Push(new SettingsScreen(_router, RunAssistOf())); }));
         buttons.Add((L.T("PAUSE_QUIT"), QuitToMenu));
         string body = Run is { Ironman: true } ? L.T("PAUSE_BODY_IRONMAN") : L.T("PAUSE_BODY");
         _router.ShowModal(L.T("PAUSE_TITLE"), body, () => CallDeferred(nameof(ResumeAfterMenu)), buttons.ToArray());
