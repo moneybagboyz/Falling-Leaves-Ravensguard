@@ -214,6 +214,8 @@ public static class InputDefs
         A(U, "follow_cause", K(Key.F));
         A(U, "follow_effect", K(Key.D));
         A(U, "open_here", K(Key.O));
+        A(U, "tales", K(Key.H));      // P8-EN-2: the world library's ended runs, each a tale with its epilogue
+        A(U, "save_text", K(Key.M));  // P8-EN-2: the epilogue screen writes its text to user://epilogues/
         A(U, "dev_blueprints", K(Key.B)); // dev-only entry: the blueprint editor (debug builds)
 
         // Trade screen (trade-inventory-character spec 6, overview 5A): a modal context, so N and Tab mean something else here. Shift (x10) and Ctrl (all) are read with Left/Right.

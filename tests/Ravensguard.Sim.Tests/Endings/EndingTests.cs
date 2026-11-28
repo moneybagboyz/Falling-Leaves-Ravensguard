@@ -9,6 +9,8 @@ using Ravensguard.Sim.Tests.Autopilot;
 using Ravensguard.Sim.Trade;
 using Ravensguard.Sim.Travel;
 using Ravensguard.Sim.Worlds;
+using Ravensguard.Sim.WorldGen;
+using Ravensguard.Sim.WorldGen.History;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -262,7 +264,7 @@ public class EndingTests(ITestOutputHelper output)
         foreach (var (k, v) in en.Where(kv => kv.Key.StartsWith("ep_", StringComparison.Ordinal)))
         {
             if (money.IsMatch(v)) bad.Add(k + " has a money word");
-            if (k.Contains("_offer_") || k.StartsWith("ep_journal") || k.StartsWith("ep_title") || k.StartsWith("ep_subtitle") || k.StartsWith("ep_ended") || k.StartsWith("ep_name") || k is "ep_back" or "ep_chronicle" or "ep_legends" or "ep_lost_entry") continue;
+            if (k.Contains("_offer_") || k.StartsWith("ep_journal") || k.StartsWith("ep_title") || k.StartsWith("ep_subtitle") || k.StartsWith("ep_ended") || k.StartsWith("ep_name") || k.StartsWith("ep_save") || k.StartsWith("ep_saved") || k.StartsWith("ep_tales") || k.StartsWith("ep_card") || k is "ep_back" or "ep_chronicle" or "ep_legends" or "ep_lost_entry") continue;
             var names = new[] { "person", "origin", "ambition", "year", "cause", "entry", "companion", "n", "names", "coin", "realm", "heir", "standing", "age" };
             foreach (var err in ChronGrammar.English.Check(v, names)) bad.Add(k + ": " + err);
         }
@@ -296,6 +298,107 @@ public class EndingTests(ITestOutputHelper output)
         var back = WorldSave.Restore(SaveCodec.Decode(SaveCodec.Encode(WorldSave.Capture(st, "h", "0.1"))), w.Content, "h", null, st.Continent, st.History);
         Assert.NotEqual(PersonStatus.Hero, back.Population.People.Status[heroRow]);
         Assert.Equal(st.Hero.EndedAt, back.Hero!.EndedAt);
+    }
+
+    // ------------------------------------------------------------------ EN-7 to EN-10 (P8-EN-2)
+
+    [Fact]
+    public void EN7_TheWorldAfterTheLegend_HoldsTheOldHeroAsAnOrdinaryPersonWithTheSameId_AndStaysEnded()
+    {
+        var (w, book) = Scripted(); using var _ = w;
+        var st = w.State; var pt = st.Population.People;
+        int row = st.Hero!.PersonIndex; var id = pt.IdOf(row);
+        Assert.Equal(book.HeroPerson, w.Hero.Value);
+        var bytes = SaveCodec.Encode(WorldSave.Capture(st, "h", "0.1"));
+        // what a new character in this world finds: the ended state, the old hero a person like any other (the NPC AI's), his id unchanged, his deeds in the chronicle
+        var back = WorldSave.Restore(SaveCodec.Decode(bytes), w.Content, "h", null, st.Continent, st.History);
+        var bt = back.Population.People;
+        Assert.Equal(id, bt.IdOf(row));
+        Assert.Equal(PersonStatus.Alive, bt.Status[row]);
+        Assert.NotNull(back.Ending); Assert.Equal(w.Hero.Value, back.Ending!.HeroPerson);
+        Assert.Contains(back.Chronicle.All, e => e.TypeId == "ending_taken" && e.Subjects.Contains(w.Hero));
+        Assert.Equal(st.Chronicle.All.Count, back.Chronicle.All.Count);
+        // the ended world takes no second ending: it is read-only (the start "after the legend" is a ratchet, see the overview's Built (P8-EN-2) note)
+        Assert.True(EndingDesk.IsEnded(back));
+        Assert.Null(EndingDesk.Take(back, "crown", w.Sec));
+    }
+
+    [Fact]
+    public void EN8_AWorldWithLegendsStartsFreshWithTheGeneratedHashesUnchanged_AndItsWorldFileIsNotTouched()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "ravens-en2-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var lib = new WorldLibrary(dir);
+            var content = ContinentSettings.FindBaseContent();
+            var cs = ContinentSettings.LoadDefaults(content); cs.Seed = 7;
+            var hs = HistorySettings.LoadDefaults(content); hs.Seed = 7; hs.Years = 40;
+            var made = lib.Create("Legendary", cs, hs, "h", "t0");
+            string fileBefore = File.ReadAllText(Path.Combine(lib.FolderOf(made.Info.Id), WorldLibrary.WorldFileName));
+            lib.WriteRunInfo(made.Info.Id, "aldric-1", new WorldLibrary.RunInfo("Aldric", false, "peddler", "make_your_fortune", false, 3, 4, "now"));
+            Assert.True(lib.MarkEnded(made.Info.Id, "aldric-1", "crown", 9000));
+            Assert.Single(lib.Legends(made.Info.Id));
+            // from the first day: the world regenerated for a new run is the world as generated, whatever ended in it
+            Assert.Equal(fileBefore, File.ReadAllText(Path.Combine(lib.FolderOf(made.Info.Id), WorldLibrary.WorldFileName)));
+            var fresh = lib.Load(made.Info.Id, "h", null, default);
+            Assert.Equal(made.Continent.ComputeHash(), fresh.Continent.ComputeHash());
+            Assert.Equal(made.History.ComputeHash(), fresh.History.ComputeHash());
+            Assert.Equal(made.Info.File.ContinentHash, fresh.Continent.ComputeHash());
+            Assert.Equal(made.Info.File.HistoryHash, fresh.History.ComputeHash());
+        }
+        finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+    }
+
+    [Fact]
+    public void EN9_TheEpilogueRebuiltInThePseudoLocaleHasNoEnglishLeftAndNoMissingKey()
+    {
+        var (w, book) = Scripted(); using var _ = w;
+        var en = English(); var missing = new List<string>();
+        var text = new EpilogueText
+        {
+            Tr = k => { if (en.TryGetValue(k, out var v)) return PseudoLocale.Wrap(v); missing.Add(k); return "<" + k + ">"; },
+            NameOf = (kind, id) => PseudoLocale.Wrap(kind == ChronParamKind.Person ? "Person" : "Place") + (id % 1000),
+            ContentName = key => PseudoLocale.Wrap(key[(key.IndexOf(':') + 1)..].Replace('_', ' ')),
+            Grammar = new PseudoGrammar(), Chronicle = w.State.Chronicle,
+        };
+        var paras = Epilogue.Paragraphs(book.Beats, text);
+        Assert.Equal(book.Beats.Count, paras.Count);
+        Assert.Empty(missing);
+        var english = new System.Text.RegularExpressions.Regex("[A-Za-z]");
+        foreach (var p in paras)
+        {
+            output.WriteLine(p);
+            Assert.DoesNotContain("<", p); Assert.DoesNotContain("{", p);
+            Assert.False(english.IsMatch(p), "English left in: " + p);
+        }
+        // the screen's own strings are keys too
+        foreach (var k in new[] { "ep_title", "ep_subtitle", "ep_back", "ep_chronicle", "ep_ended_readonly", "ep_save_text", "ep_saved_text", "ep_save_failed", "ep_tales_title", "ep_card_legends", "ep_tales_empty", "ep_tales_help", "ep_tales_open", "ACTION_MENU_TALES", "ACTION_MENU_SAVE_TEXT" })
+            Assert.True(en.ContainsKey(k), "missing " + k);
+        // the pseudo form keeps every template fillable
+        Assert.Equal("{n.plural|one:á|other:{n} ƀ}", PseudoLocale.Wrap("{n.plural|one:a|other:{n} b}"));
+    }
+
+    /// <summary>The pseudo-locale's grammar: English plurals, and a possessive that is not English (a language's own forms come from its grammar, never from the code).</summary>
+    private sealed class PseudoGrammar : ChronGrammar
+    {
+        public override IReadOnlyList<string> PluralSet => ChronGrammar.English.PluralSet;
+        public override string Plural(long n) => ChronGrammar.English.Plural(n);
+        public override string Form(string form, string name, char gender) => form == "gen" ? name + "ś" : name;
+    }
+
+    [Fact]
+    public void EN10_TheTextExportIsTheScreensParagraphs_AndNamedAfterTheWorldAndTheHero()
+    {
+        var (w, book) = Scripted(); using var _ = w;
+        var en = English(); var text = TextOf(w.State, en);
+        var paras = Epilogue.Paragraphs(book.Beats, text);
+        string file = EpilogueExport.Text("The tale of Aldric", "The crown, in year 31", paras);
+        Assert.Equal(paras, EpilogueExport.ParagraphsOf(file));
+        Assert.StartsWith("The tale of Aldric\nThe crown, in year 31\n\n", file);
+        Assert.EndsWith("\n", file); Assert.DoesNotContain("\n\n\n", file);
+        Assert.Equal(file, EpilogueExport.Text("The tale of Aldric", "The crown, in year 31", Epilogue.Paragraphs(book.Beats, text)));   // the same twice
+        Assert.Equal("westmarch-aldric-vane.txt", EpilogueExport.FileName("westmarch", "Aldric Vane"));
+        Assert.Equal("world-world.txt", EpilogueExport.FileName("", "!!"));
     }
 
     // ------------------------------------------------------------------ the library

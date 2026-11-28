@@ -119,9 +119,33 @@ public static class SelfTest
 
         OnboardingChecks();
         CommandKeyChecks(); // P7-BB-D: BB-17
+        EpilogueChecks();   // P8-EN-2: EN-9, EN-10
 
         GD.Print($"selftest: {(_fails == 0 ? "ok" : _fails + " failure(s)")}");
         return _fails == 0;
+    }
+
+    /// <summary>
+    /// P8-EN-2 (endings spec 5, 7): the epilogue screen and the library's tales. Its keys are in the map and the text table, the export is the screen's paragraphs through the sim's one writer (EN-10),
+    /// and the pseudo-locale form of the screen's own strings keeps every placeholder (EN-9).
+    /// </summary>
+    static void EpilogueChecks()
+    {
+        var map = KeyMap.CreateDefault();
+        Check(map.FindConflicts().Count == 0, "EN-2: the default key map has conflicts");
+        Check(map.Get("menu.tales").SequenceEqual([Binding.K(Key.H)]) && map.Get("menu.save_text").SequenceEqual([Binding.K(Key.M)]), "EN-2: tales is not H or save_text is not M");
+        var keys = ParseCsv(ReadRes("res://localization/en.csv")).Select(r => r[0]).ToHashSet();
+        foreach (var a in InputDefs.All.Where(a => a.Id is "menu.tales" or "menu.save_text")) Check(keys.Contains(a.LocKey), "EN-2: en.csv lacks " + a.LocKey);
+        foreach (var k in new[] { "ep_save_text", "ep_saved_text", "ep_save_failed", "ep_tales_title", "ep_tales_btn", "ep_tales_empty", "ep_tales_help", "ep_tales_open", "ep_card_legends", "ep_card_legend", "ep_back", "ep_title", "ep_subtitle", "ep_chronicle" })
+            Check(keys.Contains(k), "EN-2: en.csv lacks " + k);
+        var paras = new List<UI.EpilogueScreen.Para> { new("First paragraph.", null), new("Second paragraph, with a comma.", null), new("Third.", null) };
+        var screen = new UI.EpilogueScreen(null!, "The tale of Aldric", "The crown, in year 31", paras, null, Ravensguard.Sim.Endings.EpilogueExport.FileName("westmarch", "Aldric Vane"));
+        var back = Ravensguard.Sim.Endings.EpilogueExport.ParagraphsOf(screen.ExportText());
+        Check(back.SequenceEqual(paras.Select(p => p.Text)), "EN-10: the text export is not the screen's paragraphs");
+        Check(screen.ExportText().StartsWith("The tale of Aldric\nThe crown, in year 31\n\n"), "EN-10: the export's head is not the screen's title and subtitle");
+        screen.Free();
+        Check(Ravensguard.Sim.Endings.EpilogueExport.FileName("westmarch", "Aldric Vane") == "westmarch-aldric-vane.txt", "EN-10: the export's file name");
+        Check(Ravensguard.Sim.Endings.PseudoLocale.Wrap("{person} left {n.plural|one:an heir|other:{n} heirs}.").Contains("{person}") && !Ravensguard.Sim.Endings.PseudoLocale.Wrap("Save as text").Any(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z'), "EN-9: the pseudo form");
     }
 
     /// <summary>

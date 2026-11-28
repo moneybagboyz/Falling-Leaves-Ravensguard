@@ -218,6 +218,8 @@ ACTION_MENU_PREVIOUS,Previous entry
 ACTION_MENU_FOLLOW_CAUSE,Follow cause
 ACTION_MENU_FOLLOW_EFFECT,Follow consequence
 ACTION_MENU_OPEN_HERE,Open selected
+ACTION_MENU_TALES,Tales
+ACTION_MENU_SAVE_TEXT,Save as text
 MENU_LEGENDS,Legends
 MENU_WORLDS,Worlds
 UI_CANCEL,Cancel
@@ -6972,6 +6974,16 @@ ep_end_merchant_prince_3,"The works, the office and the wealth: {person} had all
 ep_end_holy_life_1,"{person} led a holy life, keeping a true relic in a house of prayer, and was honoured in the year {year}."
 ep_end_holy_life_2,In the year {year} {person} held a church office and kept a true relic.
 ep_end_holy_life_3,"The house and the relic were {person.gen}, in the year {year}, and the faithful came to see them."
+ep_save_text,Save as text
+ep_saved_text,"Saved to {0}"
+ep_save_failed,"Could not save the text: {0}"
+ep_tales_title,"Tales of {0}"
+ep_tales_btn,Tales
+ep_tales_empty,No tale has ended in this world yet.
+ep_tales_help,"Pick a tale to read its epilogue. An ended run is read-only; the world stays in the library."
+ep_tales_open,Read the epilogue
+ep_card_legends,"Legends: {0}"
+ep_card_legend,"{0} ({1}, year {2})"
 ch_p8_ambition_chosen,"{person} set their heart on a great undertaking."
 ch_p8_ambition_done,"{person} fulfilled an ambition."
 ch_p8_great_ambition_done,"{person} fulfilled a great ambition."
