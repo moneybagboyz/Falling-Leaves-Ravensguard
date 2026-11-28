@@ -57,4 +57,6 @@ public sealed record RegionSettingsDef : ContentDef
     public int LandmarkPlacer { get; init; }
     /// <summary>Harbour placer version a world made from these defaults uses (P8-LW-5): 1 places a harbour in each coastal town; 0 places none.</summary>
     public int HarbourPlacer { get; init; }
+    /// <summary>Content version of the world outside the home region (P8-LM-4): 1 for new worlds.</summary>
+    public int OutsideContent { get; init; }
 }

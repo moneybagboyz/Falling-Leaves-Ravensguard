@@ -85,11 +85,12 @@ public sealed class SiteContent
     public SiteTemplateDef? TemplateFor(Site s) => TemplateFor(s.Kind.ToString(), s.MonsterLair ? "lair" : s.SubKind, s.Kind == SiteKind.Mine ? s.Mine.ToString().ToLowerInvariant() : null);
 
     /// <summary>The template for a kind and sub-kind; a monster lair first tries the template of its own kind of monster (<c>lair:bog_thing</c>: P8-LM-3), then plain <c>lair</c>.</summary>
-    public SiteTemplateDef? TemplateFor(string kind, string sub, string? mineState = null, string lairKind = "")
+    public SiteTemplateDef? TemplateFor(string kind, string sub, string? mineState = null, string lairKind = "", int version = 0)
     {
         string want = mineState ?? sub;
-        if (sub == "lair" && lairKind.Length > 0 && Templates.FirstOrDefault(t => t.Kind == kind && t.Sub == "lair:" + lairKind) is { } own) return own;
-        return Templates.FirstOrDefault(t => t.Kind == kind && t.Sub == want) ?? Templates.FirstOrDefault(t => t.Kind == kind && t.Sub == "*")
+        bool Ok(SiteTemplateDef t) => t.Since <= version;                                                            // P8-LM-4: a template newer than the world's content version is not offered
+        if (sub == "lair" && lairKind.Length > 0 && Templates.FirstOrDefault(t => t.Kind == kind && t.Sub == "lair:" + lairKind && Ok(t)) is { } own) return own;
+        return Templates.FirstOrDefault(t => t.Kind == kind && t.Sub == want && Ok(t)) ?? Templates.FirstOrDefault(t => t.Kind == kind && t.Sub == "*" && Ok(t))
             ?? (sub is "burned" or "flooded" or "plague" or "famine" or "collapse" ? Templates.FirstOrDefault(t => t.Kind == kind && t.Sub == "*") : null);
     }
 

@@ -18,6 +18,9 @@ public static class MineSites
 
     public static int LevelsFor(int depthM) => Math.Clamp((Math.Max(0, depthM) + LevelM - 1) / LevelM, 1, MaxLevels);
 
+    /// <summary>The depth in metres a prospected body of this many tonnes is worked to (P8-LM-4): 10 m, and 10 m more for each doubling of two bits of its tonnage, at most 80 m. Integer maths only.</summary>
+    public static int DepthFor(long tonnes) => Math.Clamp(10 + 10 * (System.Numerics.BitOperations.Log2((ulong)Math.Max(1, tonnes)) / 2), LevelM, 80);
+
     public static EntityId IdOf(int tileX, int tileY) => EntityId.Make(IdKind.Other, (1UL << 46) | ((ulong)(uint)tileY << 12) | (uint)tileX);
 
     /// <summary>Opens the deposit as a site (idempotent); returns the site, or null when the tile is off the region.</summary>

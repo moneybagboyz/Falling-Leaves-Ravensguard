@@ -94,5 +94,39 @@ Every monster is a body plan, materials, a brain profile and lair rules. No spec
 | P8-LM-1 landmarks | placer v2, 28 templates, lore variants | LM-1 to LM-4 | 0.8 |
 | P8-LM-2 unique NPCs | 22 NPCs, dialogue, placement, artefact names | LM-5 to LM-8 | 0.8 |
 | P8-LM-3 bestiary and sites | 4 monsters (6 kinds, D8), lairs, 8 templates, cellars, walkable mines, torches and daylight | LM-9 to LM-14 | 1.2 |
+| P8-LM-4 the world outside the home region | NPCs and lairs in later regions, the hold in the fight save, a mine from the prospecting desk, the troll's and lindworm's rooms, `mine.drowned` | LM4-1 to LM4-8 | 0.5 |
 
 Art for the monsters is P8-PP-1. Dialogue is drafted here and read by the user before the freeze (LC-1).
+
+## 7. P8-LM-4, the world outside the home region
+
+Today the unique NPCs are placed in the embark region only (`NewGameWorld.Create`) and the lairs are resolved for the home region's sites only (`SiteSystem`). Regions the seamless
+continent generates later (`RegionManager.Build`) get neither, and the four LM-3 leftovers wait. Rule: generation stays order-free. A region's content is a function of seed, content,
+history and the world's creation facts (hero origin, the characters the home region took), never of the order regions are visited.
+
+**Version.** New content version `RegionSettings.OutsideContent` (content `outside_content` in `region.jsonc`, 1; absent or 0 in a save is the old world and 0 is never written, as
+`LandmarkPlacer` is). Version 0 keeps home-only NPCs and lairs, and the old template choices.
+
+**Steps**
+- **LM4-1 Domain.** `UniqueNpcs.DomainOf(db, continent, seed, npc, home)`: the one region an NPC may live in outside the home region. Candidates are the regions that are not the home and
+  have at least a quarter land cells; the pick is the least stream 0x838 (`NpcDomain`) draw keyed on the seed, the NPC and the region id. Pure integer maths; no region is generated.
+- **LM4-2 Placement outside.** `UniqueNpcs.PlaceOutside` runs in `RegionManager.Build` (version 1) after `Populate`: for each NPC whose domain is this region and who is not in
+  `UniqueClaimed` (the ids the home region took, set at world start or load) it uses the same `Fit` and chance roll as the home placement. A region that does not fit the rule leaves the
+  NPC unplaced (the character is "elsewhere"). So each NPC exists at most once in the world, whichever order regions are built.
+- **LM4-3 Lairs outside.** `SiteBook.EnsureLairs` resolves per region, keeping what it has: a region built later gets its lairs (kind by the 0x830 rules, legend from the history) when it
+  is attached (`WorldRuntime` hooks `RegionManager.Attached`), at version 1. Resolution is a pure function of the region, so any order gives the same book.
+- **LM4-4 Hold in the fight save.** `FightRecord` gains optional key 26 `Monsters`: the holds (holder, victim, force, since, drag, aim, seconds under), the squeeze serial and the
+  frightened set. Null for a fight with no monsters, so every other fight keeps its bytes. A save mid-grip resumes the grip and its hash.
+- **LM4-5 Prospecting opens a mine.** The prospecting screen gains an "Open a mine" button on a finished deposit that sends the existing `ex:openmine` desk command (`MineSites.Open`);
+  the new site appears in the region and the crawl enters it as any other.
+- **LM4-6 Lair rooms.** Two site templates, `cave.troll_hall` (sub `lair:mountain_troll`, a troll's hall with a bone-heap) and `cave.worm_nest` (sub `lair:lindworm`, a three-level nest
+  in a flooded chamber), with their own rooms, `"since": 1`.
+- **LM4-7 Drowned mines.** An abandoned mine of three levels or more (the water table rose when the pumps stopped), or a collapsed one of four (the cave-in let the water into the lowest workings),
+  takes the `mine.drowned` template; version 1 only, never a mine the hero opened.
+- **LM4-8 Order-free.** Regions built in two different orders give the same hashes (region, landmarks, people with their authored rows, lairs).
+
+Tests (`Landmarks/OutsideRegionTests`, `Sites/BestiaryTests` additions): LM4-1 the domain is stable, never the home, in id order; LM4-2 two build orders give equal authored people and
+hashes, no NPC twice, version 0 places none outside; LM4-3 lairs of an outside region equal those of a fresh resolve, in either order; LM4-4 a fight saved mid-grip and loaded gives
+the same `FightHash` ten sim-seconds on, a fight with no monsters has no key 26; LM4-5 the desk command opens the mine and the opened site has the levels of its depth (the screen button
+is a Godot check); LM4-6 the two templates are chosen for their monsters at version 1 and not at 0; LM4-7 an abandoned mine of 3 levels is drowned at version 1, active ones never;
+LM4-8 as above, including lairs. Stream 0x838 is registered in `RngStreamsTests` and `Phase8PlumbingTests`.

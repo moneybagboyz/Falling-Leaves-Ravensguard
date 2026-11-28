@@ -16,11 +16,19 @@ public static class SiteWiring
     public static void Attach(RegionWorld home, WorldState state, ContentDatabase content, RegionWeather w)
     {
         var book = state.Sites ??= new SiteBook();
+        book.ContentVersion = state.RegionSettings.OutsideContent;
         home.Sim.Set(book);
         home.Sim.Set(ContentOf(content));
         home.Sim.Set(new SiteHistoryRef(state.History));
         int cell = (state.EmbarkCellY + 8) * Continent.Size + state.EmbarkCellX + 8;
         home.Sim.Set(new SiteWeather(h => w.AtLite(cell, h).State is WeatherState.HeavyRain or WeatherState.Thunderstorm));
+    }
+
+    /// <summary>A region built later gets its lairs resolved as it is attached (P8-LM-4): kind by the content's rules, legend from the history; a pure function of the region, so any order gives the same book.</summary>
+    public static void ResolveLairs(WorldState state, ContentDatabase content, Ravensguard.Sim.WorldGen.Region.Region region)
+    {
+        var book = state.Sites ??= new SiteBook();
+        book.EnsureLairs(region, ContentOf(content), state.Seed, state.History);
     }
 }
 

@@ -4032,6 +4032,9 @@ px_ui_licence_row,"Licensed: {0} at {1},{2}, royalty {3}%"
 px_ui_method_row,"{0} ({1} h) {2}"
 px_ui_methods,The ways to look
 px_ui_no_ore_here,No ore body known under this acre.
+px_ui_btn_openmine,Open a mine
+px_ui_openmine_row,"The {0} known under this acre can be opened as a mine to walk: {1} levels of workings."
+px_ui_mine_name,"The {0} workings"
 px_ui_nothing,nothing
 px_ui_pan_row,"Panned at {0},{1}: {2}"
 px_ui_petition_body,"The right to the ore here is {0}'s. A licence costs {1}, and {2}% of the value of what is mined goes to the right holder after. Mining without one is a crime."

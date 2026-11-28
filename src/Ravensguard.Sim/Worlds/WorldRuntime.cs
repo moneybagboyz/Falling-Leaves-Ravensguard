@@ -122,6 +122,10 @@ public sealed class WorldRuntime : IDisposable
             manager = new RegionManager(state.Continent, state.History, rs, content) { TrimTerrain = trimTerrain };
         }
         Manager = manager;
+        // P8-LM-4: what regions built later need to place the world's characters and lairs (content version 1 only)
+        Manager.Home = home; Manager.HeroOrigin = state.Hero?.Origin ?? "";
+        Manager.UniqueClaimed = Ravensguard.Sim.People.UniqueNpcs.Present(state.Population.People);
+        if (Manager.Settings.OutsideContent >= 1) Manager.Attached += g => Ravensguard.Sim.Sites.SiteWiring.ResolveLairs(state, content, g.Region);
         if (!Manager.IsReady(home)) Manager.Adopt(home, region, state.Population);
         Records = new RegionRecordSet(Services, Manager, state.Chunks, pager);
         var homeWorld = state.HomeRecords ?? RegionWorld.ForHome(Services, state);

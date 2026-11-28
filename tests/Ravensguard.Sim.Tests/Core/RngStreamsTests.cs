@@ -107,8 +107,8 @@ public class RngStreamsTests
     public void Phase8BestiaryStreams_AreRegistered()
     {
         var inBlock = All().Where(x => x.Value is >= 0x830u and <= 0x83Fu).Select(x => x.Value).Order().ToArray();
-        Assert.Equal(new[] { 0x830u, 0x831u, 0x832u }, inBlock);
-        Assert.Equal(0x830u, RngStreams.LairPlacement); Assert.Equal(0x831u, RngStreams.LairMonsterBehaviour); Assert.Equal(0x832u, RngStreams.TorchRainOut);
+        Assert.Equal(new[] { 0x830u, 0x831u, 0x832u, 0x838u }, inBlock);
+        Assert.Equal(0x830u, RngStreams.LairPlacement); Assert.Equal(0x831u, RngStreams.LairMonsterBehaviour); Assert.Equal(0x832u, RngStreams.TorchRainOut); Assert.Equal(0x838u, RngStreams.NpcDomain);   // P8-LM-4
     }
 
     [Fact]

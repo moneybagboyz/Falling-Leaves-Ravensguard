@@ -38,6 +38,10 @@ public sealed record SiteHistoryInfo
     public string LegendName { get; init; } = "";
     /// <summary>P8-LM-3: a mine the hero opened: it has a level for each 10 m of depth, whatever the template says.</summary>
     public bool Opened { get; init; }
+    /// <summary>P8-LM-4: the world's outside-content version; a template newer than it is not used.</summary>
+    public int ContentVersion { get; init; }
+    /// <summary>P8-LM-4: an abandoned mine of three levels or more, the pumps long stopped, or a collapsed one of four (content version 1): the deepest workings fill and it takes the <c>mine.drowned</c> template.</summary>
+    public bool Drowned { get; init; }
 
     /// <summary>The inputs of a Phase 1 site from the world history; <paramref name="gameYear"/> is the current game year (0 at the start of play).</summary>
     public static SiteHistoryInfo Of(Site s, WorldHistory? h, int gameYear, int culture = 0, SiteBook? book = null)
@@ -52,6 +56,7 @@ public sealed record SiteHistoryInfo
             SiteId = s.Id.Value, Kind = s.Kind, Sub = s.SubKind, Name = s.Name, Levels = s.Levels, PeakPop = peak > 0 ? peak : s.Kind == SiteKind.Ruin ? s.Dead : 0, SettlementName = sname,
             EventYear = s.Year, YearsSince = years, Dead = s.Dead, ArtefactName = art, MonsterLair = s.MonsterLair, LairKind = book?.LairOf(s.Id.Value)?.Kind is { Length: > 0 } lk ? lk : s.LairKind, Mine = s.Mine, Mineral = s.Mineral,
             Tonnage = s.Tonnage, Culture = culture, LegendName = "", Opened = s.HeroOpened,
+            ContentVersion = book?.ContentVersion ?? 0, Drowned = (book?.ContentVersion ?? 0) >= 1 && s.Kind == SiteKind.Mine && !s.HeroOpened && (s.Mine == MineState.Abandoned && s.Levels >= 3 || s.Mine == MineState.Collapsed && s.Levels >= 4),
         } with { SettlementName = sname.Length > 0 ? sname : s.Name.StartsWith("Ruins of ", StringComparison.Ordinal) ? s.Name[9..] : s.Name };
     }
 

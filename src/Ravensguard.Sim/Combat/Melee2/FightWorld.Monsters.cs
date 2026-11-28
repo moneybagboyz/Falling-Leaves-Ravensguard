@@ -40,6 +40,38 @@ public sealed partial class FightWorld
     /// <summary>A scripted scene (a captive bound hand and foot, a sleeper) where the held man cannot struggle; false in every fight the AI or a player runs.</summary>
     public bool NoStruggle { get; set; }
 
+    /// <summary>
+    /// The bestiary's live state for a save (P8-LM-4): [holds, then per hold holder, victim, force, since, drag, aimX, aimY, underS; the squeeze serial; the frightened count and ids]. Null when the fight
+    /// has no hold, no squeeze and no fright, so every other fight keeps its bytes. The victims' stopped breath is in their wound books; <see cref="Fighter.HeldBy"/> is rebuilt from the rows.
+    /// </summary>
+    public long[]? PackMonsters()
+    {
+        if (Holds.Count == 0 && _squeezeSerial == 0 && (_frightened == null || _frightened.Count == 0)) return null;
+        var t = new List<long> { Holds.Count };
+        foreach (var r in Holds) t.AddRange([r.Holder, r.Victim, r.ForceN, r.Since, r.Drag ? 1 : 0, r.AimX, r.AimY, r.UnderS]);
+        t.Add(_squeezeSerial);
+        var fr = _frightened == null ? [] : _frightened.OrderBy(x => x).ToArray();
+        t.Add(fr.Length); foreach (int id in fr) t.Add(id);
+        return [.. t];
+    }
+
+    /// <summary>Puts a saved hold state back (<see cref="PackMonsters"/>), after every fighter is back.</summary>
+    public void RestoreMonsters(long[]? s)
+    {
+        if (s == null || s.Length == 0) return;
+        int i = 0, n = (int)s[i++];
+        for (int k = 0; k < n && i + 7 < s.Length; k++)
+        {
+            var row = new HoldRow { Holder = (int)s[i++], Victim = (int)s[i++], ForceN = (int)s[i++], Since = (int)s[i++], Drag = s[i++] != 0, AimX = (int)s[i++], AimY = (int)s[i++], UnderS = (int)s[i++] };
+            if ((uint)row.Holder >= (uint)Fighters.Count || (uint)row.Victim >= (uint)Fighters.Count) continue;
+            Holds.Add(row); Fighters[row.Victim].HeldBy = row.Holder;
+        }
+        Holds.Sort((a, b) => a.Holder.CompareTo(b.Holder));
+        if (i < s.Length) _squeezeSerial = (uint)s[i++];
+        if (i < s.Length) { int m = (int)s[i++]; for (int k = 0; k < m && i < s.Length; k++) (_frightened ??= []).Add((int)s[i++]); }
+        _monsterPlans = true;
+    }
+
     private bool Night => NightNow?.Invoke() ?? false;
 
     /// <summary>The holder takes hold of the victim (the AI does it by a roll each sim-second; a test or a scripted scene may do it outright). False when it already holds, or the victim is held, dead or out of the fight.</summary>
