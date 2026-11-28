@@ -305,13 +305,14 @@ public class BestiaryTests(SiteFixture fx, Xunit.Abstractions.ITestOutputHelper 
     {
         var tw = TestWorld.Get(1);
         var book = new SiteBook();
+        var own = RegionGenerator.Generate(tw.Continent, tw.History, tw.Pick.CellX, tw.Pick.CellY, tw.RegionSettings);      // opening a mine adds a site: never to the shared region of the world
         Assert.Equal([1, 1, 1, 2, 3, 6, 8, 8], new[] { 0, 5, 10, 11, 25, 60, 80, 200 }.Select(MineSites.LevelsFor).ToArray());
-        int before = tw.Region.Sites.Count;
-        var s = MineSites.Open(book, tw.Region, 40, 41, MineralType.Iron, 900, 55, "Hero's iron mine", 3)!;
-        Assert.Equal(before + 1, tw.Region.Sites.Count);
+        int before = own.Sites.Count;
+        var s = MineSites.Open(book, own, 40, 41, MineralType.Iron, 900, 55, "Hero's iron mine", 3)!;
+        Assert.Equal(before + 1, own.Sites.Count);
         Assert.Equal(SiteKind.Mine, s.Kind); Assert.Equal(6, s.Levels); Assert.Equal(MineState.Active, s.Mine); Assert.True(s.HeroOpened);
-        Assert.Same(s, MineSites.Open(book, tw.Region, 40, 41, MineralType.Iron, 900, 55, "Hero's iron mine", 3));    // the same deposit is the same site
-        Assert.Equal(before + 1, tw.Region.Sites.Count);
+        Assert.Same(s, MineSites.Open(book, own, 40, 41, MineralType.Iron, 900, 55, "Hero's iron mine", 3));    // the same deposit is the same site
+        Assert.Equal(before + 1, own.Sites.Count);
         var info = SiteHistoryInfo.Of(s, tw.History, 3, 0, book);
         Assert.True(info.Opened);
         var map = SiteGen.Generate(fx.S, info, 5);
@@ -325,8 +326,9 @@ public class BestiaryTests(SiteFixture fx, Xunit.Abstractions.ITestOutputHelper 
         MineSites.Restore(back, fresh); MineSites.Restore(back, fresh);
         Assert.Equal(before + 1, fresh.Sites.Count);
         Assert.Equal(s.Id, fresh.Sites.Last().Id); Assert.Equal(6, fresh.Sites.Last().Levels);
-        // opening a mine never changes what region generation hashes
-        Assert.Equal(tw.Region.ComputeHash(), fresh.ComputeHash());
+        // the shared region stayed as generated, and the restored one is the one the mine was opened in
+        Assert.Equal(own.ComputeHash(), fresh.ComputeHash());
+        Assert.NotEqual(tw.Region.ComputeHash(), fresh.ComputeHash());
     }
 
     // ------------------------------------------------------------------ LM-14
