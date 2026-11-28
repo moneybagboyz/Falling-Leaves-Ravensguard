@@ -24,7 +24,7 @@ public static class AfterTheLegend
     /// is set to his row. Deterministic in the state, the record and the second (no draw but the origin's kin, stream 0x560, keyed on the new id).
     /// <paramref name="startSettlement"/> -1 takes the origin's own start. Call it at a barrier or before a runtime exists.
     /// </summary>
-    public static EntityId? Begin(WorldState st, ContentDatabase content, HeroRecord hero, long sec, int startSettlement = -1)
+    public static EntityId? Begin(WorldState st, ContentDatabase content, HeroRecord hero, long sec, int startSettlement = -1, Ravensguard.Sim.Abstract.SimWorld? sim = null)
     {
         if (!CanBegin(st)) return null;
         var econ = st.Economy!; var pop = st.Population; var pt = pop.People;
@@ -38,7 +38,7 @@ public static class AfterTheLegend
         // the new hero's row, household and kin (an origin's kin as at a new game)
         hero.EndedAt = null; hero.EndingOffers.Clear();
         var links = new List<HeroKinLink>();
-        hero.PersonIndex = HeroPerson.Insert(pop, econ, content, hero, heroId, st.Seed, day, startSettlement, links, st.HomeRecords?.Sim, st.Ids);
+        hero.PersonIndex = HeroPerson.Insert(pop, econ, content, hero, heroId, st.Seed, day, startSettlement, links, sim ?? st.HomeRecords?.Sim, st.Ids);
 
         // his purse (the origin's crowns, a seed as at a new game) and his kit as item rows in the world
         econ.SeedHero(st.Difficulty.ScaleOriginCoin(hero.Coin), heroId);
