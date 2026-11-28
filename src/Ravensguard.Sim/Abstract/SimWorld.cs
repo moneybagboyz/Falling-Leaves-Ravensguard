@@ -31,7 +31,7 @@ public sealed class SimWorld
     /// <summary>Diagnostics (never saved, never read by the sim): proposals the living gate of marriage stopped (P8-EA-1b).</summary>
     public long LivingBlocked;
     /// <summary>Diagnostics (never saved): what the famines the year saw were made of: events, hungry households landed and landless, their members, households in the settlement, events in towns, villages and farmsteads, the landless hungry households' coin (mites), single-person ones, and those with an idle adult.</summary>
-    public readonly long[] FamDiag = new long[16];
+    public readonly long[] FamDiag = new long[32];
     public Population Population { get; }
     public EconomyState Economy { get; }
     public Chronicle Chronicle { get; }
