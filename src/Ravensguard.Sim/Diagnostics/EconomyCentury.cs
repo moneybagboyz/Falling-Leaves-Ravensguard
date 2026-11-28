@@ -1,3 +1,4 @@
+using Ravensguard.Sim.Goods;
 using Ravensguard.Sim.Abstract;
 using Ravensguard.Sim.Economy;
 using Ravensguard.Sim.People;
@@ -26,6 +27,8 @@ public sealed class EconomyYearRow
     public long[] Fam = new long[32];
     /// <summary>P8-EA-1e: the landed households at the year's barrier (see <see cref="EconomyCentury.Sample"/>).</summary>
     public long[] Dg = new long[16];
+    /// <summary>P8-EA-1e: the grain flows so far, tonnes: created by harvest, import, other; destroyed eaten, spoiled, sown, consumed, lost, export, other.</summary>
+    public long[] Fl = new long[10];
     public long FieldAcres, DwellingsBuilt, AcresClearedTotal, StartsWaiting, StartsCrowded, LivingBlocked, StumpageMites;
     public long Wives, WivesFoodBraked, WivesFoodMultPm, WivesCrowded, Singles, SinglesWaiting, FreeDwellings, Births, Marriages, Immigrants, Emigrants;
 }
@@ -88,6 +91,14 @@ public static class EconomyCentury
                 if (e.FoodCoverDaysX10[h] < 30) { r.Dg[3]++; r.Dg[4] += hht.MemberCount[h]; r.Dg[5] += held[h]; r.Dg[6] += gr; r.Dg[7] += e.SeedReserveG[h] / 1000; }
             }
             r.Dg[10] = ew.Counters.FarmSoldG / 1000;
+        }
+        foreach (ushort g in e.Food.Staples)
+        {
+            if (!e.Food.IsGrain(g)) continue; var ms = e.Mass;
+            r.Fl[0] += ms.Created(g, CreateReason.Harvest) / 1_000_000; r.Fl[1] += ms.Created(g, CreateReason.Import) / 1_000_000; r.Fl[2] += (ms.TotalCreated(g) - ms.Created(g, CreateReason.Harvest) - ms.Created(g, CreateReason.Import)) / 1_000_000;
+            r.Fl[3] += ms.Destroyed(g, DestroyReason.Eaten) / 1_000_000; r.Fl[4] += ms.Destroyed(g, DestroyReason.Spoiled) / 1_000_000; r.Fl[5] += ms.Destroyed(g, DestroyReason.Sown) / 1_000_000;
+            r.Fl[6] += ms.Destroyed(g, DestroyReason.Consumed) / 1_000_000; r.Fl[7] += ms.Destroyed(g, DestroyReason.Lost) / 1_000_000; r.Fl[8] += ms.Destroyed(g, DestroyReason.Export) / 1_000_000;
+            r.Fl[9] += (ms.TotalDestroyed(g) - ms.Destroyed(g, DestroyReason.Eaten) - ms.Destroyed(g, DestroyReason.Spoiled) - ms.Destroyed(g, DestroyReason.Sown) - ms.Destroyed(g, DestroyReason.Consumed) - ms.Destroyed(g, DestroyReason.Lost) - ms.Destroyed(g, DestroyReason.Export)) / 1_000_000;
         }
         long food = 0;
         for (int h = 0; h < hht.Count; h++)
@@ -154,7 +165,7 @@ public static class EconomyCentury
     public static string Line(EconomyYearRow r) =>
         $"  {r.Year,4} {r.Alive,7} {r.Households,4} {r.Idle,5} {r.HungryHouseholds,8} {r.HungerDeaths,7} {r.FoodDaysX10PerHead / 10.0,7:0.0} {r.FertilityMeanX10 / 10.0,4:0.0} {r.FallowFields,6} {r.ClearedRows,7} {r.WoodStockT,6}/{r.WoodCapT,-6} {r.FishStockKg / 1000,6}/{r.FishCapKg / 1000,-4} {r.GameAnimals,5} " +
         $"{r.MinesOpen,6}/{r.MinesWorking}/{r.MinesWorkedOut}/{r.MinesClosed,-14} {r.OreLeftT,6}/{r.OreInitialT,-7} {r.MinedThisYearT,6} {r.Grain / 1000.0,6:0.00} {r.Timber / 1000.0,6:0.00} {r.Planks / 1000.0,6:0.00} {r.Charcoal / 1000.0,8:0.00} {r.Iron / 1000.0,6:0.00} {r.Cloth / 1000.0,7:0.00} {r.CoinInPurses / 1_000_000,6} {r.CoinCirculating / 1_000_000,6}  " +
-        $"{r.BusinessesOpen,5}/{r.BusinessesClosed}/{r.BusinessesEmpty}/{r.BusinessesFailing,-20} {r.WoodlotsOpen,7} {r.CharcoalOpen,8} {r.FisheriesOpen,7} | wives {r.Wives} foodBraked {r.WivesFoodBraked} mult {r.WivesFoodMultPm} crowded {r.WivesCrowded} singles {r.Singles} waiting {r.SinglesWaiting} freeDwellings {r.FreeDwellings} births {r.Births} marriages {r.Marriages} immig {r.Immigrants} emig {r.Emigrants} | fam ev {r.Fam[0]} landed {r.Fam[1]} landless {r.Fam[2]} members {r.Fam[4]} hhInSett {r.Fam[3]} town/vil/farm {r.Fam[5]}/{r.Fam[6]}/{r.Fam[7]} landlessMites {r.Fam[8]} single {r.Fam[9]} | fieldAcres {r.FieldAcres} built {r.DwellingsBuilt} cleared {r.AcresClearedTotal} startsW {r.StartsWaiting} startsC {r.StartsCrowded} noLiving {r.LivingBlocked} stump {r.StumpageMites} | famEntry fields {r.Fam[16]} grainKg {r.Fam[17]} seedKg {r.Fam[18]} tenantParcels {r.Fam[19]} doySum {r.Fam[20]}/{r.Fam[21]} purse {r.Fam[22]} | landed hh {r.Dg[0]} mem {r.Dg[1]} fields {r.Dg[2]} short {r.Dg[3]} mem {r.Dg[4]} fields {r.Dg[5]} grainKg {r.Dg[6]} seedKg {r.Dg[7]} | allLanded grainKg {r.Dg[8]} seedKg {r.Dg[9]} soldKg {r.Dg[10]} small {r.Dg[11]} smallFields {r.Dg[12]} | coinM minted {r.CoinMinted / 1_000_000} immig {r.CoinImmigrated / 1_000_000} emig {r.CoinEmigrated / 1_000_000} melted {r.CoinMelted / 1_000_000} hoards {r.CoinInHoards / 1_000_000}";
+        $"{r.BusinessesOpen,5}/{r.BusinessesClosed}/{r.BusinessesEmpty}/{r.BusinessesFailing,-20} {r.WoodlotsOpen,7} {r.CharcoalOpen,8} {r.FisheriesOpen,7} | wives {r.Wives} foodBraked {r.WivesFoodBraked} mult {r.WivesFoodMultPm} crowded {r.WivesCrowded} singles {r.Singles} waiting {r.SinglesWaiting} freeDwellings {r.FreeDwellings} births {r.Births} marriages {r.Marriages} immig {r.Immigrants} emig {r.Emigrants} | fam ev {r.Fam[0]} landed {r.Fam[1]} landless {r.Fam[2]} members {r.Fam[4]} hhInSett {r.Fam[3]} town/vil/farm {r.Fam[5]}/{r.Fam[6]}/{r.Fam[7]} landlessMites {r.Fam[8]} single {r.Fam[9]} | fieldAcres {r.FieldAcres} built {r.DwellingsBuilt} cleared {r.AcresClearedTotal} startsW {r.StartsWaiting} startsC {r.StartsCrowded} noLiving {r.LivingBlocked} stump {r.StumpageMites} | famEntry fields {r.Fam[16]} grainKg {r.Fam[17]} seedKg {r.Fam[18]} tenantParcels {r.Fam[19]} doySum {r.Fam[20]}/{r.Fam[21]} purse {r.Fam[22]} | landed hh {r.Dg[0]} mem {r.Dg[1]} fields {r.Dg[2]} short {r.Dg[3]} mem {r.Dg[4]} fields {r.Dg[5]} grainKg {r.Dg[6]} seedKg {r.Dg[7]} | allLanded grainKg {r.Dg[8]} seedKg {r.Dg[9]} soldKg {r.Dg[10]} small {r.Dg[11]} smallFields {r.Dg[12]} | grainT harvest {r.Fl[0]} import {r.Fl[1]} otherIn {r.Fl[2]} eaten {r.Fl[3]} spoiled {r.Fl[4]} sown {r.Fl[5]} consumed {r.Fl[6]} lost {r.Fl[7]} export {r.Fl[8]} otherOut {r.Fl[9]} | coinM minted {r.CoinMinted / 1_000_000} immig {r.CoinImmigrated / 1_000_000} emig {r.CoinEmigrated / 1_000_000} melted {r.CoinMelted / 1_000_000} hoards {r.CoinInHoards / 1_000_000}";
 
     /// <summary>Coin growth a year over a span, in basis points (a hundredth of a percent), compounded: the plan asks 100 to 200 (1 to 2 percent a year).</summary>
     public static long CoinGrowthBp(long from, long to, int years)
