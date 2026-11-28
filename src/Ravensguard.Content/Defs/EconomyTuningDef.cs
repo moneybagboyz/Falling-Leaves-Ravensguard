@@ -93,8 +93,6 @@ public sealed record EconomyTuningDef : ContentDef
     public int FarmSalesKeepMarginDays { get; init; } = 45;
     public int FarmSalesSpreadDays { get; init; } = 3;
     public int FarmSalesFloorPermille { get; init; } = 800;
-    /// <summary>P8-EA-1e: above this price ratio (permille of the book's reference) a farm's carry-over margin shrinks in proportion (a dear year's holders threshed and sold: the assizes of corn); 0 keeps the margin whatever the price.</summary>
-    public int FarmSalesDearAbovePermille { get; init; }
     /// <summary>A producer carts to the market town when it pays at least this many permille of the home book's mid.</summary>
     public int CartToTownPermille { get; init; } = 1150;
 }

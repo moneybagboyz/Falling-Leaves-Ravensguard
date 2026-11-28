@@ -55,14 +55,7 @@ public sealed class FarmSalesSystem : AbstractSystem
             long have = 0; foreach (ushort g in _grains) have += store.Qty(g);
             if (have <= 0) continue;
             var need = HouseholdNeeds.Basket(e, w.People, hht, hh, day, t);
-            int margin = tun.FarmSalesKeepMarginDays;
-            if (tun.FarmSalesDearAbovePermille > 0)
-            {
-                var home = ew.Markets.BookForSettlement(hht.Settlement[hh]); int dear = 0;
-                foreach (ushort g in _grains) dear = Math.Max(dear, home.MidRatioPermille(g));
-                if (dear > tun.FarmSalesDearAbovePermille) margin = (int)((long)margin * tun.FarmSalesDearAbovePermille / dear);
-            }
-            long keep = HouseholdNeeds.GrainEquivalentG(need.StapleX100 + need.RelishX100) * (toHarvest + margin) + e.SeedReserveG[hh];
+            long keep = HouseholdNeeds.GrainEquivalentG(need.StapleX100 + need.RelishX100) * (toHarvest + tun.FarmSalesKeepMarginDays) + e.SeedReserveG[hh];
             long surplus = have - keep;
             if (surplus <= 0) continue;
             long today = Math.Max(1, surplus / Math.Max(1, tun.FarmSalesSpreadDays));
