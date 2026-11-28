@@ -35,7 +35,7 @@ public static class WarScreens
         var sw = st.Soldiers != null && st.Economy != null ? SoldierWiring.For(st, content) : null;
         return ArmyTabView.Rows(new ArmyTabView.Sources
         {
-            Armies = st.Armies, Day = day, Supply = sim.Get<HostSupply>(), Soldiers = sw, WageOf = p => aw?.WageOf(p) ?? 0, FiefName = f => FiefName(st, f),
+            Armies = st.Armies, Day = day, HeroLord = SoldierDesk.HeroLordOf(st.HeroId), Supply = sim.Get<HostSupply>(), Soldiers = sw, WageOf = p => aw?.WageOf(p) ?? 0, FiefName = f => FiefName(st, f),
         });
     }
 
@@ -126,7 +126,7 @@ public static class WarScreens
         if (st.Economy == null || st.Soldiers == null) return null;
         var sw = SoldierWiring.For(st, content);
         var pt = st.Population.People;
-        var view = ArmouryView.Build(sw, armoury, sw.SoldiersOf(SoldierDesk.HeroLord), st.Economy.Items, p => { int r = pt.IndexOf(new EntityId(p)); return r >= 0 ? pt.FullName(r) : ""; });
+        var view = ArmouryView.Build(sw, armoury, sw.SoldiersOf(SoldierDesk.HeroLordOf(st.HeroId)), st.Economy.Items, p => { int r = pt.IndexOf(new EntityId(p)); return r >= 0 ? pt.FullName(r) : ""; });
         var arms = st.WarSupply?.Arms; ulong hero = st.Party?.Hero.Value ?? 0;
         if (arms == null) return view;
         var steward = arms.Stewards.GetValueOrDefault(hero);

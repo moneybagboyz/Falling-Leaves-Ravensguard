@@ -33,6 +33,8 @@ public static class ArmyTabView
         /// <summary>A man's wage a day (mites).</summary>
         public Func<ulong, long> WageOf { get; init; } = _ => 0;
         public Func<int, string> FiefName { get; init; } = f => "#" + f;
+        /// <summary>P8-HR-1: the hero as the lord who pays his retinue (the hero id value; 0 for the default hero).</summary>
+        public long HeroLord { get; init; }
     }
 
     public static List<ArmyRow> Rows(Sources s)
@@ -69,10 +71,10 @@ public static class ArmyTabView
         }
         if (s.Soldiers != null)
         {
-            var mine = s.Soldiers.Book.Rows.Values.Where(r => r.Lord == SoldierDesk.HeroLord).ToList();
+            var mine = s.Soldiers.Book.Rows.Values.Where(r => r.Lord == s.HeroLord).ToList();
             if (mine.Count > 0)
             {
-                var lines = WageRoll.Rows(s.Soldiers, SoldierDesk.HeroLord);
+                var lines = WageRoll.Rows(s.Soldiers, s.HeroLord);
                 long daily = lines.Sum(l => l.WageMites), arrears = lines.Sum(l => l.ArrearsMites);
                 var al = ArmyAlert.None; if (daily > 0 && arrears / daily > ArrearsAlertDays) al |= ArmyAlert.Arrears;
                 rows.Add(new ArmyRow(Retinue, 0, "", mine.Count, [.. mine.GroupBy(r => r.Role).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => (g.Key, g.Count()))], daily * TimeConst.DaysPerSeason, arrears, -1, -1, -1, "am_task_retinue", al));

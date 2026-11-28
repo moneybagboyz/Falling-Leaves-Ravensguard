@@ -204,6 +204,8 @@ public sealed class WorldState
     public Ravensguard.Sim.Naval.NavalBook? Naval { get; set; }
     /// <summary>The hero's side of the records (trade-inventory-character spec): worn slots and where each stack sits, the price notebook, the party, the people known (saved in the "party" section when present). The things themselves are item rows, the pack store and the purse in the <see cref="Economy"/>.</summary>
     public Ravensguard.Sim.Trade.HeroParty? Party { get; set; }
+    /// <summary>P8-HR-1: the run's hero id: the party's, else the default (<see cref="Ravensguard.Sim.Economy.EconomyState.HeroOwner"/>, Person 0). Systems read this, never the constant.</summary>
+    public Ravensguard.Sim.Core.EntityId HeroId => Party?.Hero ?? Ravensguard.Sim.Economy.EconomyState.HeroOwner;
     /// <summary>
     /// The hero's commands waiting for the barrier of their hour (review finding 6): read from a save into <see cref="HeroPending"/> for the desk to take up; while a desk runs, <see cref="HeroPendingSource"/>
     /// (the desk's own queue, read under its lock) is what a save writes. Saved in the "hero.pending" section when any wait.

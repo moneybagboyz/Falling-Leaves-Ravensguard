@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Ravensguard.Sim.People;
 using Ravensguard.Sim.Abstract;
 using Ravensguard.Sim.Armies;
 using Ravensguard.Sim.Core;
@@ -101,8 +102,8 @@ public sealed class HarbourOps
             int structure = rw.StructureAt(room.Origin.X, room.Origin.Y, room.Z);
             if (structure <= 0 || (Peek?.Harbours.Rows.Values.Any(r => r.Structure == structure) ?? false) || HarbourBook.WarehouseNear(rw, room) == null) continue;
             var first = room.Cells.OrderBy(c => c.Y).ThenBy(c => c.X).First();
-            var held = land?.Registry().HolderAt(first.X, first.Y);
-            if (held is { } hh && hh.Holder == EconomyState.HeroOwner) continue;
+            var held = land?.Registry().HolderAt(first.X, first.Y);   // P8-HR-1: a hero-held harbour is the hero's own, whichever id the run's hero has (the default id, or a person row of status Hero)
+            if (held is { } hh && (hh.Holder == EconomyState.HeroOwner || _w.Population.People.IndexOf(hh.Holder) is >= 0 and var hr && _w.Population.People.Status[hr] == PersonStatus.Hero)) continue;
             int near = 0; long bd = long.MaxValue;
             for (int s = 0; s < region.Settlements.Count; s++) { long dx = region.Settlements[s].CenterX - first.X, dy = region.Settlements[s].CenterY - first.Y, d = dx * dx + dy * dy; if (d < bd) { bd = d; near = s; } }
             if (bd > 2000L * 2000) near = -1;

@@ -24,7 +24,7 @@ public static class StartingEstate
     {
         if (origin.Inherits is not { } inh || st.Economy is not { } e || st.Production is not { } prod || st.Hero is not { } hero) return null;
         var pt = st.Population.People;
-        int row = HeroPerson.RowOf(pt, hero, EconomyState.HeroOwner);
+        int row = HeroPerson.RowOf(pt, hero, st.HeroId);
         if (row < 0) return new StartingEstateResult(default, default, 0, "no hero row");
         var kind = prod.Content.Kinds.FirstOrDefault(k => k.Id == inh.Business);
         if (kind == null) return new StartingEstateResult(default, default, 0, "no business kind " + inh.Business);
@@ -32,7 +32,7 @@ public static class StartingEstate
         if ((uint)settlement >= (uint)region.Settlements.Count) return null;
         int day = (int)(nowSec / 86400);
         var lw = LandWiring.For(st, db);
-        var heroId = EconomyState.HeroOwner;
+        var heroId = st.HeroId;
         EntityId Chron(GameTime when, string type, IReadOnlyList<EntityId> subjects, IReadOnlyList<Cause> causes, params (string Key, string Value)[] data)
         {
             var id = st.Ids.Allocate(IdKind.Event);

@@ -102,7 +102,7 @@ public static class Excommunication
     private static void Consequences(WorldState st, FaithOps.Pass p, PoliticsCtx pc, EntityId target, int religion, EntityId entry, int day, bool first)
     {
         var rb = pc.RB; var pb = pc.B; var s = p.S; ulong t = target.Value;
-        bool Rules(int realm) => t == 0 ? pc.HeroRules(realm) : pc.RulerOf(realm) == t;          // the hero's zero id also reads as 'no ruler' (S8)
+        bool Rules(int realm) => pc.Links.IsHero(t) ? pc.HeroRules(realm) : t != 0 && pc.RulerOf(realm) == t;          // the hero's zero id also reads as 'no ruler' (S8); P8-HR-1: the hero is whoever the links say
         if (first)
         {
             var seen = new SortedSet<ulong>();

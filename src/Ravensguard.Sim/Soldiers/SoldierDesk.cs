@@ -14,8 +14,10 @@ namespace Ravensguard.Sim.Soldiers;
 public static class SoldierDesk
 {
     public const string Prefix = "so:";
-    /// <summary>The hero as the lord who pays: person 0.</summary>
-    public const long HeroLord = 0;
+    /// <summary>The default hero as the lord who pays: person 0.</summary>
+    public const long DefaultHeroLord = 0;
+    /// <summary>P8-HR-1: the hero as the lord who pays: his person id value (0 for the default hero).</summary>
+    public static long HeroLordOf(EntityId hero) => (long)hero.Value;
 
     private static string Tag(params object[] parts) => Prefix + string.Join('|', parts.Select(p => Convert.ToString(p, CultureInfo.InvariantCulture)));
     private static HeroCommand Cmd(long sec, string tag) => new() { Kind = HeroCommandKind.Soldier, IssuedSec = sec, Tag = tag, Origin = CommandOrigin.Human };
@@ -51,7 +53,8 @@ public static class SoldierDesk
         string S(int i) => i < p.Length ? p[i] : "";
         var sw = SoldierWiring.For(ctx.State, ctx.Content);
         int day = (int)(c.IssuedSec / 86400);
-        SoldierRow? Mine(ulong person) => sw.Book.Of(person) is { } r && r.Lord == HeroLord ? r : null;
+        long heroLord = HeroLordOf(ctx.Party.Hero);
+        SoldierRow? Mine(ulong person) => sw.Book.Of(person) is { } r && r.Lord == heroLord ? r : null;
         (bool Ok, string Key, object[] Args) res;
         switch (p[0])
         {
@@ -62,34 +65,34 @@ public static class SoldierDesk
                 var pt = sw.People(); int row = pt?.IndexOf(new EntityId(who)) ?? -1;
                 if (row < 0 || !pt!.IsAlive(row) || pt.AgeYears(row, day) < 16) { res = (false, "so_no_such_person", []); break; }
                 if (sw.Book.Rows.ContainsKey(who)) { res = (false, "so_already_soldier", []); break; }
-                var cap = Retinues.CanEnlist(sw, HeroLord, who);
+                var cap = Retinues.CanEnlist(sw, heroLord, who);
                 if (!cap.Ok) { res = (false, "so_retinue_full", [cap.Holding, cap.Cap]); break; }
                 if (!sw.Roles.Meets(S(2), s => sw.SkillOf(who, s))) { res = (false, "so_not_qualified", [sw.Roles.Role(S(2))!.Name]); break; }
-                sw.Book.Rows[who] = new SoldierRow { Person = who, Role = S(2), Lord = HeroLord, PromotedDay = day };
+                sw.Book.Rows[who] = new SoldierRow { Person = who, Role = S(2), Lord = heroLord, PromotedDay = day };
                 res = (true, "so_enlisted", [sw.Roles.Role(S(2))!.Name]);
                 break;
             }
             case "fill" when p.Length >= 2 && N(1) != long.MinValue:
             {
-                var soldiers = sw.SoldiersOf(HeroLord);
+                var soldiers = sw.SoldiersOf(heroLord);
                 if (soldiers.Count == 0) { res = (false, "so_no_soldiers", []); break; }
-                var r = sw.FillFrom(N(1), soldiers, day, HeroLord);
+                var r = sw.FillFrom(N(1), soldiers, day, heroLord);
                 res = (true, "so_filled", [r.Issued, r.RefitsQueued, r.Required.Values.Sum()]);
                 break;
             }
             case "fillgaps" when p.Length >= 2 && N(1) != long.MinValue:
             {
-                var soldiers = sw.SoldiersOf(HeroLord);
+                var soldiers = sw.SoldiersOf(heroLord);
                 if (soldiers.Count == 0) { res = (false, "so_no_soldiers", []); break; }
                 var plan = sw.Plan(N(1), soldiers, gapsOnly: true);
-                var r = sw.Fill.Apply(N(1), plan, sw.Book, sw.Fit, day, HeroLord);
+                var r = sw.Fill.Apply(N(1), plan, sw.Book, sw.Fit, day, heroLord);
                 res = (true, "so_filled", [r.Issued, r.RefitsQueued, r.Required.Values.Sum()]);
                 break;
             }
             case "fill1" when p.Length >= 3 && N(2) != long.MinValue:
             {
                 if (Mine(U(1)) == null) { res = (false, "so_not_yours", []); break; }
-                var r = sw.FillFrom(N(2), sw.SoldiersOf(HeroLord, x => x.Person == U(1)), day, HeroLord);
+                var r = sw.FillFrom(N(2), sw.SoldiersOf(heroLord, x => x.Person == U(1)), day, heroLord);
                 res = (true, "so_filled", [r.Issued, r.RefitsQueued, r.Required.Values.Sum()]);
                 break;
             }
@@ -136,8 +139,8 @@ public static class SoldierDesk
             }
             case "pay":
             {
-                long paid = WageRoll.PayDay(sw, HeroLord, ctx.Purse, ctx.Econ.Ledger);
-                res = (true, "so_paid", [Ravensguard.Sim.Core.MoneyText.Format(paid), Ravensguard.Sim.Core.MoneyText.Format(WageRoll.Rows(sw, HeroLord).Sum(l => l.ArrearsMites))]);
+                long paid = WageRoll.PayDay(sw, heroLord, ctx.Purse, ctx.Econ.Ledger);
+                res = (true, "so_paid", [Ravensguard.Sim.Core.MoneyText.Format(paid), Ravensguard.Sim.Core.MoneyText.Format(WageRoll.Rows(sw, heroLord).Sum(l => l.ArrearsMites))]);
                 break;
             }
             case "steward" when p.Length >= 4 && N(1) != long.MinValue && N(3) > 0:

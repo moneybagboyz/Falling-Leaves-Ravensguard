@@ -61,6 +61,7 @@ public static class OwnershipWiring
         var book = state.Ownership ??= new OwnershipBook();
         var ow = new OwnershipWorld(book, prod, content, state.Seed, region, state.Ids)
         {
+            Hero = state.HeroId,
             HeroRow = () => state.Hero?.PersonIndex ?? -1,
             Naval = () => state.Naval ??= new Ravensguard.Sim.Naval.NavalBook(),
             Fairs = Ravensguard.Sim.Travel.FairBook.From(content),

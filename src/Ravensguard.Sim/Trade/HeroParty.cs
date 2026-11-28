@@ -25,8 +25,11 @@ public sealed class Acquaintance
 /// </summary>
 public sealed class HeroParty
 {
-    public EntityId Hero { get; init; } = EconomyState.HeroOwner;
-    public Carried Carried { get; init; } = new(EconomyState.HeroOwner);
+    /// <summary>The run's hero id (P8-HR-1): <see cref="EconomyState.HeroOwner"/> (Person 0) unless the run began after a legend, when it is a fresh Person id. Saved as <see cref="HeroPartySave.HeroId"/>.</summary>
+    public EntityId Hero { get; }
+    public Carried Carried { get; }
+    public HeroParty() : this(EconomyState.HeroOwner) { }
+    public HeroParty(EntityId hero) { Hero = hero; Carried = new Carried(hero); }
     public PriceNotebook Notebook { get; } = new();
     public Squad Squad { get; } = new();
     public SortedDictionary<EntityId, Acquaintance> Known { get; } = [];
@@ -53,9 +56,9 @@ public sealed class HeroParty
     /// condition, worn where they go; with <paramref name="dressAtSec"/> the clothes of their origin's class for that season are added and worn (<see cref="HeroOutfit"/>);
     /// a belt pouch and a satchel are added; nothing else changes.
     /// </summary>
-    public static HeroParty Create(EconomyState e, ContentDatabase db, IdAllocator ids, HeroRecord hero, long dressAtSec = -1)
+    public static HeroParty Create(EconomyState e, ContentDatabase db, IdAllocator ids, HeroRecord hero, long dressAtSec = -1, EntityId? heroId = null)
     {
-        var party = new HeroParty();
+        var party = new HeroParty(heroId ?? EconomyState.HeroOwner);
         var rules = new ContainerRules(db, e.Goods);
         var f = new ItemFactory(db, e.Goods);
         var c = party.Carried;
@@ -116,12 +119,15 @@ public sealed class HeroPartySave
     [Key(23)] public ushort[] Traded { get; set; } = [];
     [Key(24)] public int LastWalkVisitDay { get; set; }
     [Key(25)] public long LastSeq { get; set; }
+    /// <summary>P8-HR-1: the run's hero id; 0 (or absent, in an older save) is Person 0, <see cref="EconomyState.HeroOwner"/>.</summary>
+    [Key(26)] public ulong HeroId { get; set; }
 
     public static HeroPartySave Capture(HeroParty p)
     {
         var c = p.Carried; var notes = p.Notebook.Notes.ToArray();
         return new HeroPartySave
         {
+            HeroId = p.Hero == EconomyState.HeroOwner ? 0 : p.Hero.Value,
             EquipItem = [.. c.Equip.Keys.Select(k => k.Value)], EquipSlot = [.. c.Equip.Values.Select(v => (byte)v)],
             StackGood = [.. c.GoodIn.Keys], StackIn = [.. c.GoodIn.Values.Select(v => v.Value)], QuickBar = [.. c.QuickBar.Select(q => q.Value)],
             NoteBook = [.. notes.Select(n => n.Book)], NoteGood = [.. notes.Select(n => n.Good)], NoteAsk = [.. notes.Select(n => n.AskMicro)], NoteBid = [.. notes.Select(n => n.BidMicro)],
@@ -139,7 +145,7 @@ public sealed class HeroPartySave
         if (EquipItem.Length != EquipSlot.Length || StackGood.Length != StackIn.Length || QuickBar.Length > 8 || NoteBook.Length != NoteGood.Length || NoteBook.Length != NoteDay.Length
             || KnownId.Length != KnownTrust.Length || WorkedJob.Length != WorkedSec.Length || AttrMilli.Length > 5)
             throw new Save.SaveException("Corrupt 'party' section in save.");
-        var p = new HeroParty();
+        var p = new HeroParty(HeroId == 0 ? EconomyState.HeroOwner : new EntityId(HeroId));
         for (int i = 0; i < EquipItem.Length; i++) p.Carried.Equip[new EntityId(EquipItem[i])] = (EquipSlot)EquipSlot[i];
         for (int i = 0; i < StackGood.Length; i++) p.Carried.GoodIn[StackGood[i]] = new EntityId(StackIn[i]);
         for (int i = 0; i < QuickBar.Length; i++) p.Carried.QuickBar[i] = new EntityId(QuickBar[i]);
