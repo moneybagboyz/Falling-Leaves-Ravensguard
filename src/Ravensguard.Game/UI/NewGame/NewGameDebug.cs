@@ -324,9 +324,9 @@ public static class NewGameDebug
                         break;
                     }
                     var session = new CraftingSession(db, hero, 8 * 3600, true, ["hearth", "oven", "workbench"], 255);
-                    session.State.Book.Set(CraftingSession.HeroId, Ravensguard.Sim.People.Skill.Baking, 45_000_000);
-                    session.State.Book.Set(CraftingSession.HeroId, Ravensguard.Sim.People.Skill.Tailoring, 12_000_000);
-                    session.State.Book.Set(CraftingSession.HeroId, Ravensguard.Sim.People.Skill.Cooking, 18_000_000);
+                    session.State.Book.Set(session.HeroId, Ravensguard.Sim.People.Skill.Baking, 45_000_000);
+                    session.State.Book.Set(session.HeroId, Ravensguard.Sim.People.Skill.Tailoring, 12_000_000);
+                    session.State.Book.Set(session.HeroId, Ravensguard.Sim.People.Skill.Cooking, 18_000_000);
                     router.Push(new CraftingScreen(router, session) { StartRecipe = Arg("--ng-craft-recipe", "bake_loaf") });
                     await Frames(tree, 10);
                     break;

@@ -111,7 +111,7 @@ public partial class StreetView
 
     /// <summary>The crafting session: bound to the world's hero when there is one (the pack, the jobs and the clock are the world's), else the dev hamlet's own starter pack.</summary>
     CraftingSession NewCraftingSession(int light, Ravensguard.Sim.Crafting.ReachScan? reach)
-        => new(_source!.Content!, _hero!, _world.Clock.Now.Seconds, true, reach == null ? ["hearth", "workbench", "oven", "forge", "anvil"] : [], light, _heroLink, reach)
+        => new(_source!.Content!, _hero!, _world.Clock.Now.Seconds, true, reach == null ? ["hearth", "workbench", "oven", "forge", "anvil"] : [], light, _heroLink, reach, HeroId)
         {
             Settlement = HeroSettlement(),
             WorldNow = _heroLink == null ? null : HeroNow,

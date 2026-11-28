@@ -16,7 +16,7 @@ namespace Ravensguard.Game.UI.NewGame;
 /// </summary>
 public static class CraftShotScenes
 {
-    static readonly EntityId Hero = CraftingSession.HeroId;
+    static readonly EntityId Hero = EconomyState.HeroOwner;   // dev scenes: the default hero id
 
     public static (CraftingSession Session, string Recipe, bool Commission) Make(ContentDatabase db, HeroRecord hero, string scene)
     {
