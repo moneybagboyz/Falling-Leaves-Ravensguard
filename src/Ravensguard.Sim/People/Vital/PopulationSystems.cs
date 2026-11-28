@@ -193,8 +193,12 @@ public sealed class PopulationDailySystem : AbstractSystem
                   {
                       if (hht.MemberCount[h2] == 0 || hht.Settlement[h2] != s || e.FoodCoverDaysX10[h2] >= 30 || hht.ParcelCount[h2] == 0) continue;
                       long gr = 0; foreach (ushort g in e.Food.Staples) if (e.Food.IsGrain(g)) gr += e.HouseholdStore[h2].Qty(g);
-                      fd[17] += gr / 1000; fd[18] += e.SeedReserveG[h2] / 1000; fd[22] += e.Ledger.Balance(e.HouseholdPurse[h2]).Mites;
+                      fd[17] += gr / 1000; fd[18] += e.SeedReserveG[h2] / 1000; long pm = e.Ledger.Balance(e.HouseholdPurse[h2]).Mites; fd[22] += pm;
+                      if (pm < 2000) fd[23]++; else if (pm < 8000) fd[24]++;
                   }
+                  var bk = ewd.Markets.BookForSettlement(s); long bst = 0; int mr = 0;
+                  foreach (ushort g in e.Food.Staples) if (e.Food.IsGrain(g)) { bst += bk.Goods[g].StockUnits; mr = Math.Max(mr, bk.MidRatioPermille(g)); }
+                  fd[25] += bst / 1000; if (bst == 0) fd[26]++; fd[27] += mr;
               } }
             var id = ctx.Outbox.Chronicle(ctx.Time, "famine", [settlements[s].Id], [cause], ("settlement", settlements[s].Name), ("hungry_households", _hungry[s].ToString()),
                 ("households", _total[s].ToString()));
