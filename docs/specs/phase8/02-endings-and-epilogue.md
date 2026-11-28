@@ -101,10 +101,10 @@ Lifts the D11 ratchet (1) recorded under "Built (P8-EN-2)" in the Phase 8 overvi
 5. **The library** offers it: a world with legends starts its new character "after the legend" by default (the legend picked, the newest by default), with "from the first day" as the other choice (EN-8: the world as generated, unchanged). Without legends the start is as before.
 
 ### Saves
-Version stays 8. The party section gains an additive optional key `HeroId` (0 or absent = Person 0). A save of a default-id run writes 0; an older save has no key and reads 0. Nothing else is added.
+Version stays 8. The id is an additive optional section `hero.id`, written only when it is not Person 0. A default-id run writes no section (its bytes are as before); an older save has none and reads Person 0. Nothing else is added.
 
 ### Tests
 - EN-7 (full): an ended world, a new character after the legend: the old hero keeps id, row, deeds and chronicle; the new hero has a different non-zero id, a row with status Hero, a purse and a pack of his own; the world ticks a week with both; the state saves and loads with the same hero id; the old hero takes no second ending and the new one can be offered one.
 - HR-1 (default): a default party's hero is Person 0 and a save without the key restores to it.
-- HR-2: the hero id of a fresh-id run reaches every consumer that used the constant (purse reads, the wound prune, the contract and law purse lookups).
+- HR-2: the hero id of a fresh-id run reaches the consumers that used the constant: EN-7's week of ticking and save round trip run the wound prune, the purse, the crafting and law readers with the new id.
 - Golden hashes are unchanged (new games keep id 0).

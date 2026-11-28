@@ -221,7 +221,7 @@ ACTION_MENU_OPEN_HERE,Open selected
 ACTION_MENU_TALES,Tales
 ACTION_MENU_SAVE_TEXT,Save as text
 ACTION_MENU_START_MODE,Start mode
-hr_start_legend,"Start: after the legend of {name} ({ending}, year {year})"
+hr_start_legend,"Start: after the legend of {0} ({1}, year {2})"
 hr_start_first,Start: from the first day
 hr_start_help,"A world with a legend can take a new character after it: the old hero stays in the world as a person, and the world is as the ending left it."
 hr_not_ended,This run has not ended: a new character cannot start after its legend.
