@@ -38,17 +38,21 @@ public static class AfterTheLegend
         // the new hero's row, household and kin (an origin's kin as at a new game)
         hero.EndedAt = null; hero.EndingOffers.Clear();
         var links = new List<HeroKinLink>();
-        hero.PersonIndex = HeroPerson.Insert(pop, econ, content, hero, heroId, st.Seed, day, startSettlement, links, sim ?? st.HomeRecords?.Sim, st.Ids);
+        sim ??= st.HomeRecords?.Sim;
+        hero.PersonIndex = HeroPerson.Insert(pop, econ, content, hero, heroId, st.Seed, day, startSettlement, links, sim, st.Ids);
+        // before a runtime exists there is no sim to count the new children: the abstract state's living count is what the runtime is made from
+        if (sim == null && st.Abstract != null) st.Abstract.Vital.Alive += links.Count(l => l.Relation == KinRelation.Child);
 
         // his purse (the origin's crowns, a seed as at a new game) and his kit as item rows in the world
         econ.SeedHero(st.Difficulty.ScaleOriginCoin(hero.Coin), heroId);
         st.Party = HeroParty.Create(econ, content, st.Ids, hero, sec, heroId);
         st.Hero = hero;
 
-        // the run's own books: nobody waits on the old hero's orders, the ended section is the old run's, the clock goes on from the ending (the game starts the hero at his origin's place, not at the old hero's resume point: <c>WorldState.Live</c> is left for the caller to ignore)
+        // the run's own books: nobody waits on the old hero's orders, the ended section is the old run's, the clock goes on from the ending
         st.Ending = null;
         st.Onboarding = null;
         st.HeroPending = [];
+        st.Live = null;                                                  // the new hero stands at his origin's place, not where the old hero was last seen
         var book = st.Succession ??= new SuccessionBook();
         book.RunEnded = false; book.CurrentHero = heroId;
         book.Kin.Clear(); book.Kin.AddRange(links);

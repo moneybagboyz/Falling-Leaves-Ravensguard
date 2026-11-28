@@ -228,7 +228,7 @@ public sealed class WorldState
     public Ravensguard.Sim.Abstract.AbstractState? Abstract { get; set; }
     /// <summary>Live play state restored from a save made with <see cref="WorldSave.CaptureLive"/> (hero position, torch, explored tiles...), null for a save without it.
     /// <c>new LiveWorld(streamer, state.Live, ...)</c> resumes there; <see cref="Clock"/> already holds the saved live clock.</summary>
-    public LiveResume? Live { get; init; }
+    public LiveResume? Live { get; set; }
     public ulong Seed => ContinentSettings.Seed;
     /// <summary>
     /// The content id tables this world saves (the "tables" section, <see cref="IdTablesSave"/>) when <see cref="Content"/> is not set: a restored world gets the tables of the content it was

@@ -138,7 +138,7 @@ public partial class StreetView
                     var last = PlaceResult.No("cn_nothing_placed");
                     foreach (var (x, y) in spots.Take(40))
                     {
-                        last = cw.PlacePlan(EconomyState.HeroOwner, PurseKind.Person, -1, bp, x, y, 0, false, now);
+                        last = cw.PlacePlan(HeroId, PurseKind.Person, -1, bp, x, y, 0, false, now);
                         if (last.Ok) return last;
                     }
                     return last;
@@ -155,7 +155,7 @@ public partial class StreetView
             {
                 var id = Near(); if (id == default) return L.T("BUILD_NO_SITE");
                 int n = a.Length > 1 && int.TryParse(a[1], out var c) ? c : 4;
-                var r = At(() => cw.Hire(EconomyState.HeroOwner, -1, id, n, a.Length > 2 && a[2] == "skilled", now));
+                var r = At(() => cw.Hire(HeroId, -1, id, n, a.Length > 2 && a[2] == "skilled", now));
                 return L.F(r.Key, r.Args);
             }
             case "finish":
@@ -172,10 +172,10 @@ public partial class StreetView
                 for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) cells.Add(new PlaceCell(hx + 1 + x, hy + y, 1, "floor_plank"));
                 string res = At(() =>
                 {
-                    var p = Dev(cw, () => cw.Place(EconomyState.HeroOwner, PurseKind.Person, -1, cells, now));
+                    var p = Dev(cw, () => cw.Place(HeroId, PurseKind.Person, -1, cells, now));
                     if (!p.Ok) return L.F(p.Key, p.Args);
                     cw.DevStock(p.Site, now); cw.DevFinish(p.Site, 99, 0, 0, now);
-                    var d = cw.Destroy(hx + 2, hy + 1, 0, now, EconomyState.HeroOwner, "knocked out");
+                    var d = cw.Destroy(hx + 2, hy + 1, 0, now, HeroId, "knocked out");
                     return L.F(d.Key, d.Args);
                 });
                 return res;

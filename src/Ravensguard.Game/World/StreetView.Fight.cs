@@ -57,10 +57,10 @@ public partial class StreetView
         var rec = Runtime?.State.Hero ?? _hero;
         string name = _hero?.Name ?? rec?.Name ?? L.T("wm_hero_unnamed");
         if (rec == null)
-            return new FighterKit { Name = name, Person = EconomyState.HeroOwner.Value, Weapon = new WeaponInstance("dagger", "iron"), Worn = worn, Skill = 30 };
+            return new FighterKit { Name = name, Person = HeroId.Value, Weapon = new WeaponInstance("dagger", "iron"), Worn = worn, Skill = 30 };
         // P5-A4: the weapon is chosen from what the pack really holds (loot included, with its quality), not the record's starting kit
         var carried = _heroLink?.View is { } v ? Ravensguard.Sim.Inventory.HeroPack.Things(v.Items, v.Goods, id => fc.Ammo.ContainsKey(id) || id == "javelin") : null;
-        return FightSetup.HeroKit(fc, rec, worn, EconomyState.HeroOwner.Value, name, carried);
+        return FightSetup.HeroKit(fc, rec, worn, HeroId.Value, name, carried);
     }
 
     /// <summary>The hero's worn item rows in the order of the kit's worn pieces (empty for the stand-in shirt and tunic), with their condition before the fight.</summary>
@@ -119,8 +119,8 @@ public partial class StreetView
     /// <summary>The stance the hero chose in the HUD, kept for the next fight: a hero command applied at the barrier (recorded and saved).</summary>
     void KeepStance(WatchStance st)
     {
-        if (_heroLink == null) { _localWatch.Set(EconomyState.HeroOwner, st); return; }
-        _heroLink.Issue(new HeroCommand { Kind = HeroCommandKind.Watch, IssuedSec = _world.Clock.Now.Seconds, Tag = WatchDesk.StanceTag(EconomyState.HeroOwner, st), Origin = CommandOrigin.Human });
+        if (_heroLink == null) { _localWatch.Set(HeroId, st); return; }
+        _heroLink.Issue(new HeroCommand { Kind = HeroCommandKind.Watch, IssuedSec = _world.Clock.Now.Seconds, Tag = WatchDesk.StanceTag(HeroId, st), Origin = CommandOrigin.Human });
     }
 
     /// <summary>The setup of the encounter's fight (the panel rates it for its odds before anyone chooses).</summary>
@@ -129,7 +129,7 @@ public partial class StreetView
         var fc = FightContentOf(); if (fc == null) return null;
         var book = WatchBookOf();
         var setup = FightSetup.Encounter(fc, def, ev, HeroKit(fc), SlaveParty.Kits(SlaveStands(fc)), Runtime?.State.Seed ?? 1);       // P6-E3: the armed slaves of the party stand with him
-        return setup with { HeroStance = book.StanceOf(fc, EconomyState.HeroOwner, Runtime?.State.Autopilot), StartWatched = book.KeepWatching, Weather = _wx.State.ToString() };   // P4 close-out: the live weather's row
+        return setup with { HeroStance = book.StanceOf(fc, HeroId, Runtime?.State.Autopilot), StartWatched = book.KeepWatching, Weather = _wx.State.ToString() };   // P4 close-out: the live weather's row
     }
 
     /// <summary>The hero's slaves in the party as a fight sees them (P6-E3, overview 10a): armed ones fight, unarmed ones stand back, unchained ones under morale 40 bolt.</summary>
@@ -184,7 +184,7 @@ public partial class StreetView
             SetPaused = p => _rec.SetSpeed(p ? SimSpeed.Paused : SimSpeed.X1), Name = "FightView", StanceChanged = KeepStance,
             TakeBackOnInput = book.TakeBackOnInput && Settings.Data.WatchTakeBack, Bus = _travel?.Bus ?? new InterruptBus(), Bubble = bubble,
         };
-        if (Runtime?.State.Autopilot is { } ap && ap.States.TryGetValue(EconomyState.HeroOwner, out var row) && row.Enabled) { _fightView.Autopilot = row; _fightView.Router = ap.Router; }
+        if (Runtime?.State.Autopilot is { } ap && ap.States.TryGetValue(HeroId, out var row) && row.Enabled) { _fightView.Autopilot = row; _fightView.Router = ap.Router; }
         _fightLayer.AddChild(_fightView);
     }
 
@@ -350,7 +350,7 @@ public partial class StreetView
         if (b.Kind == FightKind.Practice && Runtime is { } rt && _heroLink != null)
         {
             _yardLastBout = now;
-            _ = Bar(rt, () => Ravensguard.Sim.Onboarding.PracticeYard.FinishBout(_heroLink.Context().Craft.State.Book, EconomyState.HeroOwner, now));
+            _ = Bar(rt, () => Ravensguard.Sim.Onboarding.PracticeYard.FinishBout(_heroLink.Context().Craft.State.Book, HeroId, now));
             _router?.ShowToast(L.T(won ? "YARD_SPAR_WON" : "YARD_SPAR_LOST"), 4f);
         }
         else if (b.Kind == FightKind.Tournament)

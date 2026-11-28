@@ -50,7 +50,7 @@ public partial class StreetView
             if (rt.State.Travel == null) rt.State.Travel = new TravelState(content, rt.State.ContinentSettings.Seed, econ.Goods, econ.Mass) { Hosted = true, OpenStore = id => econ.OpenStore(StoreKind.Open, id), GameStartSec = now };
             _travel = rt.State.Travel; _travel.Hosted = true;
             _travel.OpenStore ??= id => econ.OpenStore(StoreKind.Open, id);
-            _travel.PackStore = () => econ.OpenStore(StoreKind.House, EconomyState.HeroOwner, 0, 0, false);
+            _travel.PackStore = () => econ.OpenStore(StoreKind.House, HeroId, 0, 0, false);
         }
         else
         {
@@ -58,7 +58,7 @@ public partial class StreetView
             _travel = new TravelState(content, 1, goods, new MassLedger(goods.Count)) { GameStartSec = now };
             var pack = _travel.StoreOf(EntityId.Make(IdKind.Person, 0)); _travel.PackStore = () => pack;
         }
-        _travel.HeroId = EconomyState.HeroOwner;
+        _travel.HeroId = HeroId;
         _travel.LatitudeTenths = 480;
         if (Runtime is { } crt)
         {
@@ -291,7 +291,7 @@ public partial class StreetView
         var (ok, why) = t.CanMakeCamp(s, 5);
         if (!ok) { _router?.ShowToast(why); return; }
         if (t.Journey is { State: JourneyState.Travelling or JourneyState.Paused }) t.Cancel(now);
-        var members = new List<EntityId> { EconomyState.HeroOwner };
+        var members = new List<EntityId> { HeroId };
         var camp = t.MakeCamp(hx, hy, now, members);
         _rec.Action(Ravensguard.Sim.Diagnostics.HeroAction.CampMake, hx, hy);
         EnsureCompanions(t);
@@ -305,7 +305,7 @@ public partial class StreetView
 
     static void EnsureCompanions(TravelState t)
     {
-        if (t.Companions.All(m => m.Person != EconomyState.HeroOwner)) t.Companions.Add(new CampMember { Person = EconomyState.HeroOwner, Name = L.T("TRAVEL_CAMP_YOU"), Loyalty = 1000, Perception = 45 });
+        if (t.Companions.All(m => m.Person != t.HeroId)) t.Companions.Add(new CampMember { Person = t.HeroId, Name = L.T("TRAVEL_CAMP_YOU"), Loyalty = 1000, Perception = 45 });
     }
 
     bool CampKey(InputEvent e, TravelState t, Camp c)
@@ -314,7 +314,7 @@ public partial class StreetView
         if (t.CampJob != null) return Actions.Pressed(e, "world.act") ? true : false;
         int K = Actions.Pick(e, 9);
         if (Actions.Pressed(e, "world.back")) { _campOpen = false; return true; }
-        var comps = t.Companions.Where(m => m.Person != EconomyState.HeroOwner).ToList();
+        var comps = t.Companions.Where(m => m.Person != HeroId).ToList();
         switch (K)
         {
             case 0: FireAction(t, c, now); return true;
@@ -360,7 +360,7 @@ public partial class StreetView
         {
             case CampJobKind.Talk when t.Camp is { } c:
             {
-                var speaker = t.FireSpeaker(t.Companions, EconomyState.HeroOwner, ts);            // chosen before the talk marks the night, so the one with a story left sits down first
+                var speaker = t.FireSpeaker(t.Companions, HeroId, ts);            // chosen before the talk marks the night, so the one with a story left sits down first
                 var r = t.TalkAroundFire(c, t.Companions, ts, false); _campMsg = L.F("TRAVEL_CAMP_TALKED", r.Count(x => x.Gained)); _campMsgUntil = ts + 1800;
                 if (speaker != null) { _campOpen = false; OpenTalk(speaker.Person); }               // then the talk window opens with that companion (dialogue spec 4.3)
                 break;
@@ -388,7 +388,7 @@ public partial class StreetView
         t.AddFuel(c, Math.Min(15_000, stock.Qty(wood)));
         if (c.FireLit) { _campMsg = L.T("TRAVEL_CAMP_FUEL"); _campMsgUntil = now + 1200; return; }
         var wx = _wfeed.Sample(new GameTime(now), _world.WorldCell.X, _world.WorldCell.Y).State;
-        bool ok = t.TryLightFire(c, EconomyState.HeroOwner, 20, wx, dryTinder: true, now, attempt: (int)(now % 7));
+        bool ok = t.TryLightFire(c, HeroId, 20, wx, dryTinder: true, now, attempt: (int)(now % 7));
         _campMsg = ok ? L.T("TRAVEL_CAMP_LIT") : L.T("TRAVEL_CAMP_NOLIGHT"); _campMsgUntil = now + 1800;
     }
 
@@ -607,7 +607,7 @@ public partial class StreetView
         else if (what == "camp")
         {
             var (cx, cy) = _world.WorldMm;
-            _travel!.MakeCamp(cx, cy, _world.Clock.Now.Seconds, [EconomyState.HeroOwner]); _rec.Action(Ravensguard.Sim.Diagnostics.HeroAction.CampMake, cx, cy); _campOpen = true;
+            _travel!.MakeCamp(cx, cy, _world.Clock.Now.Seconds, [HeroId]); _rec.Action(Ravensguard.Sim.Diagnostics.HeroAction.CampMake, cx, cy); _campOpen = true;
             if (_travel.Camp is { } c)
             {
                 c.XMm += 2_500; c.YMm -= 600;

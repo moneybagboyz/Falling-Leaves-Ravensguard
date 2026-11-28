@@ -264,9 +264,9 @@ public partial class StreetView
         string Gain(SwingResult sw, bool boutDone)
         {
             long now = _world.Clock.Now.Seconds; var outcome = UseOutcome.NoSkill;
-            if (boutDone) { _yardLastBout = now; _ = Bar(rt, () => PracticeYard.FinishBout(_heroLink.Context().Craft.State.Book, EconomyState.HeroOwner, now)); return ""; }
+            if (boutDone) { _yardLastBout = now; _ = Bar(rt, () => PracticeYard.FinishBout(_heroLink.Context().Craft.State.Book, HeroId, now)); return ""; }
             if (sw == SwingResult.Good) outcome = Melee() >= cfg.YardCapLevel ? UseOutcome.AtCap : UseOutcome.Gained;
-            if (sw == SwingResult.Good) _ = Bar(rt, () => PracticeYard.HitDummy(_heroLink.Context().Craft.State.Book, EconomyState.HeroOwner, sw, now));
+            if (sw == SwingResult.Good) _ = Bar(rt, () => PracticeYard.HitDummy(_heroLink.Context().Craft.State.Book, HeroId, sw, now));
             Raise("skill_gained");
             var reason = PracticeYard.Reason(sw, outcome);
             return reason switch { "too early" => L.T("YARD_TOO_EARLY"), "too late" => L.T("YARD_TOO_LATE"), "outgrown" => L.T("YARD_OUTGROWN"), _ => L.T("YARD_GOOD") };

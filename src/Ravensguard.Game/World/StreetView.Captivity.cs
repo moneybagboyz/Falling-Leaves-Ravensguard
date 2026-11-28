@@ -214,7 +214,7 @@ public partial class StreetView
             _mcLayer!.AddChild(_defeatView);
             return _defeatView;
         }
-        var v = new CaptiveView(Ravensguard.Sim.Economy.EconomyState.HeroOwner, which == 2 ? CaptorKind.Gaol : CaptorKind.Army, which == 2 ? Restraint.Bound : Restraint.Caged, CaptiveState.Held, 2, 2, false, 1500, PayerKind.Household, 800, 6, 1, 40, true, true,
+        var v = new CaptiveView(HeroId, which == 2 ? CaptorKind.Gaol : CaptorKind.Army, which == 2 ? Restraint.Bound : Restraint.Caged, CaptiveState.Held, 2, 2, false, 1500, PayerKind.Household, 800, 6, 1, 40, true, true,
             500, 400, 250, false, 0, 1, "", null, 0, 0);
         Ravensguard.Sim.Law.CellView? cell = null;
         if (which == 2)

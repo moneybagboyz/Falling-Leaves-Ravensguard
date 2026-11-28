@@ -30,7 +30,7 @@ public partial class StreetView
         _contractAcc = 0;
         var (hx, hy) = HeroRegionMm();
         int x = (int)(hx / 1000), y = (int)(hy / 1000);
-        var hero = EconomyState.HeroOwner;
+        var hero = HeroId;
         var t = rt.AtBarrier(() => Board(cw, rt, hero, x, y)); t.Wait(500);
         if (t.IsCompletedSuccessfully) _contracts = t.Result;
         return _contracts;
@@ -139,15 +139,15 @@ public partial class StreetView
             {
                 return rt.AtBarrier(() =>
                 {
-                    var site = cw.Book.Sites.Values.Where(x => x.Open && x.Owner == EconomyState.HeroOwner && cw.ContractOf(x.Id) == null).OrderBy(x => Math.Abs(x.PileX - hx) + Math.Abs(x.PileY - hy)).FirstOrDefault();
+                    var site = cw.Book.Sites.Values.Where(x => x.Open && x.Owner == HeroId && cw.ContractOf(x.Id) == null).OrderBy(x => Math.Abs(x.PileX - hx) + Math.Abs(x.PileY - hy)).FirstOrDefault();
                     if (site == null) return L.T("BUILD_NO_SITE");
                     var bid = cw.Bids(site.Id).FirstOrDefault();
                     if (bid == null) return L.T("CONTRACT_NO_BUILDERS");
                     cw.DevStock(site.Id, now);                   // the stage's materials: the builder's cart would bring them in a few hours
                     // dev only: the stage's coin for the first third, minted into the hero's purse
-                    var led = cw.Econ.Ledger; var hp = led.Open(PurseKind.Person, EconomyState.HeroOwner);
+                    var led = cw.Econ.Ledger; var hp = led.Open(PurseKind.Person, HeroId);
                     if (led.Balance(hp).Mites < bid.TotalMites / 3) led.Mint(hp, new Coin(bid.TotalMites / 3 - led.Balance(hp).Mites + 100), SourceReason.Seed);
-                    var r = cw.Commission(EconomyState.HeroOwner, PurseKind.Person, site.Id, bid.Builder.Id, bid.Crew, now);
+                    var r = cw.Commission(HeroId, PurseKind.Person, site.Id, bid.Builder.Id, bid.Crew, now);
                     return L.F(r.Key, r.Args);
                 }).GetAwaiter().GetResult();
             }

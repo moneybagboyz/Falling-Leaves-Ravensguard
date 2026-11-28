@@ -332,7 +332,7 @@ public partial class StreetView
         {
             var st = rt.State; var ow = OwnOf(rt); var prod = st.Production; if (ow == null || prod == null || st.Hero == null) return -1;
             int town = s >= 0 ? s : 0; int day = (int)(now / 86400);
-            var e = st.Economy!; var hero = EconomyState.HeroOwner;
+            var e = st.Economy!; var hero = HeroId;
             var purse = e.Ledger.Open(PurseKind.Person, hero);
             e.Ledger.Mint(purse, Coin.FromCrowns(1000), SourceReason.Seed);                          // dev faucet (the shots only)
             var kind = prod.Content.Kind("smithy");

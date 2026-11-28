@@ -37,6 +37,8 @@ public sealed class NewGameDraft
     /// <summary>The chosen embark window; null means the Quick Start auto pick.</summary>
     public EmbarkScore? Embark;
     public bool ChooseRegion;
+    /// <summary>P8-HR-1: the run name of an ended run of the library world to start "after the legend" of (a new character in the ended world), or null for a start from the first day.</summary>
+    public string? AfterLegendRun;
 }
 
 /// <summary>Content, library and background-job plumbing shared by the new-game screens.</summary>

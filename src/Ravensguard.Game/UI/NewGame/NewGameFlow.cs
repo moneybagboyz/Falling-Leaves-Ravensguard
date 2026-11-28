@@ -10,6 +10,8 @@ public static class NewGameFlow
     /// <summary>Start button: use the cached or generated world, then embark (auto pick, or the embark map when "Choose region" was pressed).</summary>
     public static void Begin(ScreenRouter router, NewGameDraft d)
     {
+        // P8-HR-1: a new character after the legend of an ended run: that run's end state is loaded and the character joins it (no region to build)
+        if (d.LibraryWorldId is { } lid && d.AfterLegendRun is { } legend && RunLoadScreen.EndedEntry(lid, legend) is { } ended) { RunLoadScreen.OpenAfterLegend(router, ended, d); return; }
         if (d.LibraryWorldId is { } id && NewGameServices.Cached(id) is { } w) { AfterWorld(router, d, w, replace: false); return; }
         router.Push(new WorldCreationScreen(router, d, WorldPurpose.Play));
     }
