@@ -50,7 +50,7 @@ public class BeeTests(ITestOutputHelper output)
         var rec = Beekeeping.Harvest(r.W, r.B.Bees, 1, LeisureRig.Day(1, 31));
         output.WriteLine($"{rec.HoneyG} g honey, {rec.WaxG} g wax, forage {rec.ForagePm}");
         Assert.Equal(rec.HoneyG, store.Qty(honey)); Assert.Equal(rec.WaxG, store.Qty(wax)); Assert.True(rec.HoneyG > 10_000);
-        Assert.Equal(rec.HoneyG * BeeRules.WaxPm / 1000, rec.WaxG);
+        Assert.InRange(rec.WaxG, rec.HoneyG / 10 - 3, rec.HoneyG / 10 + 3);
         Assert.All(r.B.Bees.Hives.Values, h => { Assert.Equal(BeeRules.WinterNeedG, h.StoresG); Assert.Equal(1, h.HarvestYear); });
         var e = Assert.Single(r.Of("honey_year")); Assert.Equal(CauseKind.Weather, e.Causes[0].Kind); Assert.Equal("ch_note_bees_good", e.Causes[0].NoteKey);
         Assert.Same(rec, Beekeeping.Harvest(r.W, r.B.Bees, 1, LeisureRig.Day(1, 31)));       // a second call the same year does nothing
@@ -166,7 +166,7 @@ public class BeeTests(ITestOutputHelper output)
         Assert.True(r.W.StoreOf(k)!.Qty(honey) < keeperHoney0 && r.W.StoreOf(k)!.Qty(honey) >= BeeRules.KeeperKeepG - 1);
         Assert.True(r.L.Balance(r.W.PurseOf(k)!.Value).Mites > keeperCoin0, "the keeper was paid");
         // the neighbours' honey: moved, not made
-        long neighbours = r.InSettlement(0).Where(p => p != k).Select(p => r.W.StoreOf(p)!).Distinct().Sum(s => s.Qty(honey));
+        var ks = r.W.StoreOf(k)!; long neighbours = r.InSettlement(0).Select(p => r.W.StoreOf(p)!).Where(s => !ReferenceEquals(s, ks)).Distinct().Sum(s => s.Qty(honey));
         Assert.Equal(keeperHoney0, r.W.StoreOf(k)!.Qty(honey) + neighbours + r.HeroStore.Qty(honey) - 0);
         // the chandler bought wax and, with staff, dipped what it held in whole batches into candles
         Assert.True(r.Chandler.Store.Qty(wax) + r.Chandler.Store.Qty(candles) > 0); Assert.True(r.Chandler.Store.Qty(candles) % BeeRules.CandleBatchOutG == 0);

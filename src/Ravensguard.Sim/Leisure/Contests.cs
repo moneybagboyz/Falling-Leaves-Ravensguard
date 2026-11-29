@@ -81,7 +81,7 @@ public static class Contests
     {
         var made = new List<Contest>();
         if (w.NextFair?.Invoke(day % TimeConst.DaysPerYear + 1) is not { } next || next.DaysUntil != AnnounceDays || book.AnnouncedDay == day) return made;
-        book.AnnouncedDay = day; int fairDay = day + AnnounceDays;
+        int fairDay = day + AnnounceDays;
         foreach (var kind in new[] { ContestKind.Archery, ContestKind.Wrestling })
         {
             if (!next.Contests.Contains(KindName(kind))) continue;
@@ -94,7 +94,7 @@ public static class Contests
                 {
                     source = null; long best = 0;
                     foreach (var p in w.Adults(s))
-                        if (w.PurseOf(p) is { } pp && w.Ledger.Balance(pp).Mites is var bal && bal >= purse * PatronTimes && bal > best) { best = bal; source = pp; patron = p.Value; }
+                        if (p != w.HeroId && w.PurseOf(p) is { } pp && w.Ledger.Balance(pp).Mites is var bal && bal >= purse * PatronTimes && bal > best) { best = bal; source = pp; patron = p.Value; }
                 }
                 if (source is not { } from) continue;
                 int id = book.NextId++;
@@ -111,6 +111,7 @@ public static class Contests
                 made.Add(c);
             }
         }
+        if (made.Count > 0) book.AnnouncedDay = day;
         return made;
     }
 

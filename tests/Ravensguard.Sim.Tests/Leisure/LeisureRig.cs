@@ -30,6 +30,8 @@ public sealed class LeisureRig
     public HashSet<(int, int, int)> Skeps = [];
     public int TalesTold; public List<Contest> Opened = [], Settled = [];
     public long PursePerContest = 1_000;
+    /// <summary>A multiplier on the head count a place reports (the rig's 80 adults stand for a larger place when a test needs one).</summary>
+    public int PopScale = 1;
     public const int Settlements = 2;
 
     public LeisureRig(ulong seed = 11, long treasury = 200_000, long tavernCoin = 5_000, long chandlerCoin = 20_000)
@@ -39,11 +41,13 @@ public sealed class LeisureRig
         Treasury = L.Open(PurseKind.Treasury, EntityId.Make(IdKind.Faction, 900)); L.Mint(Treasury, new Coin(treasury), SourceReason.Seed);
         HeroPurse = L.Open(PurseKind.Person, EconomyState.HeroOwner); L.Mint(HeroPurse, new Coin(20_000), SourceReason.Seed);
         HeroStore = new Store(Cat, Ml, StoreKind.House, EconomyState.HeroOwner);
+        for (int i = 0; i < P.Count; i++) P.BirthDay[i] = -25 * TimeConst.DaysPerYear;              // twenty-five at the start, so a minstrel's years (16 to 45) last for twenty
         Hero = P.IdOf(2);
         var tp = L.Open(PurseKind.Business, EntityId.Make(IdKind.Other, 501)); L.Mint(tp, new Coin(tavernCoin), SourceReason.Seed);
         Tavern = new Shop(EntityId.Make(IdKind.Other, 501), tp, new Store(Cat, Ml, StoreKind.House, EntityId.Make(IdKind.Other, 501)), 2);
         var cp = L.Open(PurseKind.Business, EntityId.Make(IdKind.Other, 502)); L.Mint(cp, new Coin(chandlerCoin), SourceReason.Seed);
         Chandler = new Shop(EntityId.Make(IdKind.Other, 502), cp, new Store(Cat, Ml, StoreKind.House, EntityId.Make(IdKind.Other, 502)), 2);
+        for (int i = 0; i < P.Count; i++) HouseholdPurse(P.Household[i]);                          // every household's purse is opened and seeded now, so the coin total never moves by the rig
         Skills.Base = (p, s) => { int r = P.IndexOf(p); return r >= 0 ? P.SkillLevelOf(r, s) : 0; };
         W = Build();
     }
@@ -70,7 +74,7 @@ public sealed class LeisureRig
         PurseOf = p => p == Hero ? HeroPurse : P.IndexOf(p) is var r and >= 0 ? HouseholdPurse(P.Household[r]) : null,
         StoreOf = p => p == Hero ? HeroStore : P.IndexOf(p) is var r and >= 0 ? HouseholdStore(P.Household[r]) : null,
         TreasuryOf = _ => Treasury, FiefOf = _ => 0, FiefTreasury = f => f == 0 ? Treasury : null,
-        Adults = s => [.. InSettlement(s)], PopulationOf = s => InSettlement(s).Count(),
+        Adults = s => [.. InSettlement(s)], PopulationOf = s => InSettlement(s).Count() * PopScale,
         PlaceOf = p => p == Hero ? 0 : P.IndexOf(p) is var r and >= 0 ? P.HomeSettlement[r] : -1,
         AgeOf = (p, day) => P.IndexOf(p) is var r and >= 0 ? P.AgeYears(r, day) : 30,
         Chandlers = s => s == 0 ? [Chandler] : [], Taverns = s => s == 0 ? [Tavern] : [],

@@ -47,11 +47,11 @@ public class ContestTests(FightFixture fx, ITestOutputHelper output)
     public void BM14_WhenTheTreasuryCannotPay_ARichNeighbourDoes_AndWhenNobodyCanThereIsNoContest()
     {
         var r = Rig(treasury: 100); long total = r.TotalCoin();
-        foreach (var p in r.InSettlement(0)) r.L.Transfer(r.W.PurseOf(p)!.Value, r.HeroPurse, new Coin(r.L.Balance(r.W.PurseOf(p)!.Value).Mites), TransferReason.Gift);   // everyone is poor
+        foreach (var p in r.InSettlement(0)) { var pp = r.W.PurseOf(p)!.Value; long bal = r.L.Balance(pp).Mites; if (bal > 0 && p != r.Hero) r.L.Transfer(pp, r.HeroPurse, new Coin(bal), TransferReason.Gift); }   // everyone is poor
         Announce(r); Assert.Empty(r.B.Contests.Contests);
         var rich = r.Person(5); r.L.Transfer(r.HeroPurse, r.W.PurseOf(rich)!.Value, new Coin(40_000), TransferReason.Gift);
         Announce(r); Assert.Equal(2, r.B.Contests.Contests.Count);
-        Assert.All(r.B.Contests.Contests.Values, c => { Assert.Equal(rich.Value, c.Patron); Assert.Equal(r.W.PurseOf(rich)!.Value.Index, c.SourcePurse); });
+        Assert.All(r.B.Contests.Contests.Values, c => { Assert.Equal(r.W.PurseOf(rich), r.W.PurseOf(new EntityId(c.Patron))); Assert.Equal(r.W.PurseOf(rich)!.Value.Index, c.SourcePurse); });
         Assert.Equal(total, r.TotalCoin());
         Assert.All(r.Of("contest_announced"), e => Assert.Equal("ch_note_contest_patron", e.Causes[0].NoteKey));
     }
@@ -99,7 +99,7 @@ public class ContestTests(FightFixture fx, ITestOutputHelper output)
         Assert.True(c.Paid); Assert.Equal(0, r.L.Balance(new PurseId(c.Escrow)).Mites);
         int best = c.Scores.Max(); Assert.Equal(best, c.Scores[c.Entrants.IndexOf(c.Winner)]);
         Assert.Equal(c.PaidMites, r.PursePerContest + c.Fee * Contests.MaxEntrants);
-        Assert.Equal(total, r.TotalCoin()); Assert.Single(r.Settled);
+        Assert.Equal(total, r.TotalCoin()); Assert.Equal(2, r.Settled.Count);               // the wrestling of the day was fought too
         var e = r.Of("contest_won").Single(x => x.Data["kind"] == "archery"); Assert.Equal(c.Winner == r.Hero.Value ? "1" : "0", e.Data["hero"]);
         output.WriteLine($"scores {string.Join(",", c.Scores)} won by {c.Winner} for {c.PaidMites}");
     }

@@ -87,16 +87,16 @@ public class MinstrelTests(ITestOutputHelper output)
     [Fact]
     public void BM29_NpcMinstrelsTakeUpTheLute_AndPlayAtHome_OnACircuit_AndAtFairs()
     {
-        var r = new LeisureRig(3); int found = 0;
-        for (int y = 1; y <= 12; y++) { Minstrels.Recruit(r.W, r.B.Minstrels, y, LeisureRig.Day(y, 3)); found = r.B.Minstrels.Rows.Count; }
+        var r = new LeisureRig(3) { PopScale = 3 }; int found = 0;
+        for (int y = 1; y <= 19; y++) { Minstrels.Recruit(r.W, r.B.Minstrels, y, LeisureRig.Day(y, 3)); found = r.B.Minstrels.Rows.Count; }
         Assert.InRange(found, 1, 1);                                                          // one a place that has a tavern (only the first has)
         var m = r.B.Minstrels.Rows.Values.Single(); Assert.NotEqual(r.Hero.Value, m.Person); Assert.Contains(m.Instrument, Minstrels.Instruments);
         Assert.InRange(r.W.Level(new EntityId(m.Person), Skill.Minstrelsy), 20, 44);
         long total = r.TotalCoin();
-        for (int d = LeisureRig.Day(13, 4); d < LeisureRig.Day(13, 4) + 20; d++) Minstrels.OnDay(r.W, r.B.Minstrels, d);
+        for (int d = LeisureRig.Day(20, 4); d < LeisureRig.Day(20, 4) + 20; d++) Minstrels.OnDay(r.W, r.B.Minstrels, d);
         output.WriteLine($"played {m.Played} times, earned {m.EarnedMites}");
         Assert.InRange(m.Played, 3, 6); Assert.True(m.EarnedMites > 0); Assert.Equal(total, r.TotalCoin()); Assert.True(r.TalesTold >= m.Played);
-        r.Fair = new NextFairInfo("spring_fair", 0, ["archery"]); int played = m.Played; Minstrels.OnDay(r.W, r.B.Minstrels, LeisureRig.Day(14, 8));
+        r.Fair = new NextFairInfo("spring_fair", 0, ["archery"]); int played = m.Played; Minstrels.OnDay(r.W, r.B.Minstrels, LeisureRig.Day(21, 8));
         Assert.Equal(played + 1, m.Played);
         // the circuit: three nearest taverns, one a season; with one tavern in the world there is none and he stays home
         Assert.Equal(-1, Minstrels.CircuitStop(r.W, m, 5));
