@@ -100,7 +100,7 @@ public static class ViceEngine
             if (prod.ById(new EntityId(row.Business)) is not { State: BusinessState.Open } bz) continue;
             DayOfHouse(c, row, bz, seasonStart);
         }
-        if (seasonStart) { OpenHouses(c); HoldPits(c); }
+        if (seasonStart && b.Npc) { OpenHouses(c); HoldPits(c); }
         if (b.Pools.Count > 0) foreach (int id in b.Pools.Where(p => p.Value.Settled && p.Value.OpenedDay < day - 10).Select(p => p.Key).ToList()) b.Pools.Remove(id);
     }
 

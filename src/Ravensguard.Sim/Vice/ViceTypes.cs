@@ -84,6 +84,8 @@ public sealed class ViceBook
     public bool IsEmpty => Houses.Count == 0 && Stances.Count == 0 && Pools.Count == 0 && Pits.Count == 0 && NextPool == 1 && NextPit == 1 && HeroGames == 0 && HeroCheats == 0 && RakeTotal == 0 && LicenceTotal == 0;
 
     // ---- wired at attach time (never saved)
+    /// <summary>Whether the towns open houses and hold pits at a season's start (on in the game; a test rig whose numbers are pinned to a quiet town switches it off, as it does the prospectors).</summary>
+    public bool Npc = true;
     /// <summary>The chance (permille) of the flux for a patron of the baths, and with a physician in town: tuning a test may raise.</summary>
     public int IllPm = ViceEngine.IllPm, IllPhysicianPm = ViceEngine.IllPhysicianPm;
     /// <summary>The law of a vice by continent culture index (the culture row), and whether that culture's faith condemns it.</summary>
