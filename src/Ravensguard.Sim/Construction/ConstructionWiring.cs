@@ -95,21 +95,46 @@ public static class ConstructionWiring
             int tx = x < 0 ? -1 : x / Ravensguard.Sim.WorldGen.Region.Region.TileM, ty = y < 0 ? -1 : y / Ravensguard.Sim.WorldGen.Region.Region.TileM;
             return (uint)tx < Ravensguard.Sim.WorldGen.Region.Region.Size && (uint)ty < Ravensguard.Sim.WorldGen.Region.Region.Size && (region.Water[Ravensguard.Sim.WorldGen.Region.Region.Index(tx, ty)] & Ravensguard.Sim.WorldGen.Region.WaterFlags.Sea) != 0;
         };
+        // P8-MD-2 (modding 3.4): the fresh water near a point (river, stream or lake tiles of the region), for the plans that need it: squared metres, whole-tile rectangles, no square root
+        cw.WaterNear = (x, y, reachM) =>
+        {
+            const int T = Ravensguard.Sim.WorldGen.Region.Region.TileM, S = Ravensguard.Sim.WorldGen.Region.Region.Size;
+            const byte fresh = Ravensguard.Sim.WorldGen.Region.WaterFlags.Stream | Ravensguard.Sim.WorldGen.Region.WaterFlags.River | Ravensguard.Sim.WorldGen.Region.WaterFlags.Lake;
+            int r = reachM / T + 1, cx = Math.Clamp(x / T, 0, S - 1), cy = Math.Clamp(y / T, 0, S - 1);
+            long best = long.MaxValue, lim = (long)reachM * reachM;
+            for (int ty = Math.Max(0, cy - r); ty <= Math.Min(S - 1, cy + r); ty++)
+                for (int tx = Math.Max(0, cx - r); tx <= Math.Min(S - 1, cx + r); tx++)
+                {
+                    if ((region.Water[Ravensguard.Sim.WorldGen.Region.Region.Index(tx, ty)] & fresh) == 0) continue;
+                    int x0 = tx * T, x1 = x0 + T - 1, y0 = ty * T, y1 = y0 + T - 1;
+                    long dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0, d = dx * dx + dy * dy;
+                    if (d < best) best = d;
+                }
+            return best <= lim ? best : long.MaxValue;
+        };
         var pal = BuildingPalette(content); var lib = PieceCosts.Of(content).Library;
         var standingCache = new Dictionary<ChunkKey, (int Ops, Ravensguard.Sim.Save.ChunkContent? Content)>();
-        cw.Standing = (x, y, z) =>
+        int CodeAt(int x, int y, int z)
         {
             // a generated building in a visited chunk (what the chunk store holds; construction's own cells are the book's)
             int cx = ChunkStreamer.FloorDiv(x, ChunkContent.Size), cy = ChunkStreamer.FloorDiv(y, ChunkContent.Size);
-            if (state.Chunks.GetSnapshot(new ChunkKey(cx, cy, 0)) == null || z < ChunkKey.MinZ || z > ChunkKey.MaxZ) return false;
+            if (state.Chunks.GetSnapshot(new ChunkKey(cx, cy, 0)) == null || z < ChunkKey.MinZ || z > ChunkKey.MaxZ) return 0;
             var key = new ChunkKey(cx, cy, z);
             int ops = state.Chunks.DeltaOpCount(key);
             if (!standingCache.TryGetValue(key, out var hit) || hit.Ops != ops) standingCache[key] = hit = (ops, state.Chunks.Rebuild(key));
             if (standingCache.Count > 64) standingCache.Clear();
             var c = hit.Content;
-            if (c == null) return false;
-            int code = c.Tiles.GetValueOrDefault((y - cy * ChunkContent.Size) * ChunkContent.Size + x - cx * ChunkContent.Size);
-            return lib.Pieces.KindOf(pal.Id(TileCode.Structure(code))) is { } k && k != PieceKind.Ground;
+            if (c == null) return 0;
+            return c.Tiles.GetValueOrDefault((y - cy * ChunkContent.Size) * ChunkContent.Size + x - cx * ChunkContent.Size);
+        }
+        cw.Standing = (x, y, z) => lib.Pieces.KindOf(pal.Id(TileCode.Structure(CodeAt(x, y, z)))) is { } k && k != PieceKind.Ground;
+        // P8-MD-2 (modding 3.5): the pieces themselves, so the Deconstruct brush can take a generated building down
+        cw.StandingPieces = (x, y, z) =>
+        {
+            int code = CodeAt(x, y, z);
+            string? s = pal.Id(TileCode.Structure(code)), f = pal.Id(TileCode.Fixture(code));
+            if (lib.Pieces.KindOf(s) is not { } k || k == PieceKind.Ground) s = null;
+            return (s, f);
         };
         // P5-C: the trees and props on a cell of a visited chunk (build mode clears the natural ones; a well or a grave refuses the piece)
         cw.PropAt = (x, y, z) =>

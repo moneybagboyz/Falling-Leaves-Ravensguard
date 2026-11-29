@@ -307,6 +307,7 @@ public sealed partial class ConstructionWorld
             return why != null ? PlaceResult.No("cn_plan_broken", blueprint, why) : Plans().Get(blueprint) != null ? PlaceResult.No("cn_plan_broken", blueprint, ex.Message) : PlaceResult.No("cn_unknown_plan", blueprint);
         }
         if (WaterSideCheck(g, ox, oy) is { } dry) return PlaceResult.No(dry.Key, dry.Args);                  // P8-LW-5 (harbours 3.2): a plan with a water side wants water along it
+        if (PlanWaterOf(WaterNeedM(g, blueprint)) is { } need && PlanFitter.WaterRefusal(need, ox + g.Width / 2, oy + g.Height / 2) is { } far) return PlaceResult.No(far.Key, far.Args);      // P8-MD-2 (modding 3.4)
         var cells = Costs.PlanCells(g, g.OpenAir ? null : "roof_thatch").Select(c => new PlaceCell(ox + c.X, oy + c.Y, c.Z, c.Piece)).ToList();      // P8-LW-5: an open-air plan (a quay) has no roof
         return Place(owner, ownerKind, household, cells, nowSec, default, allOrNothing: true, blueprint, pile);
     }

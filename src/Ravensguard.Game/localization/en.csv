@@ -6362,6 +6362,8 @@ ct_btn_history,History
 bz_kind_saw_mill,saw mill
 cn_fit_power,"Not enough fall here: {0} W of {1} W."
 cn_fit_no_bank,A water wheel of this plan must stand on the bank of a stream or river.
+cn_fit_water,"This plan needs a river, stream or lake within {0} m; the nearest is {1} m away."
+cn_fit_no_water,"This plan needs a river, stream or lake within {0} m; none is near."
 cn_fit_no_wheel,This plan needs a water wheel and has none.
 lb_head_low,"The head here is {0} mm; this wheel needs {1} mm or more."
 lb_head_high,"The head here is {0} mm; this wheel works only up to {2} mm."

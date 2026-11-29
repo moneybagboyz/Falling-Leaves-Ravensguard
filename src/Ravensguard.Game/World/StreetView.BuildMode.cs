@@ -455,7 +455,7 @@ public partial class StreetView
         PlanFit? fit = null;
         if (lot != null)
         {
-            fit = cw.FitPlan(g, a.X, a.Y, a.Auto ? -1 : idx).Fit;
+            fit = cw.FitPlan(g, a.X, a.Y, a.Auto ? -1 : idx, 0, a.PlanId).Fit;
             if (fit.Ok) { ox = fit.X; oy = fit.Y; tg = fit.Grid!; idx = fit.Index; }
         }
         var cells = cw.PlanPlaceCells(tg, ox, oy);

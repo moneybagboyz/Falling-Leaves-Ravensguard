@@ -45,4 +45,6 @@ public sealed record BlueprintDef : ContentDef
     public bool OpenAir { get; init; }
     /// <summary>P8-LW-5 (harbours 3.1): the side of the plan the water lies beyond ("n", "e", "s" or "w"); null = none. The fitter refuses a site whose cells beyond that side are not all water.</summary>
     public string? WaterSide { get; init; }
+    /// <summary>P8-MD-2 (modding 3.4): the metres within which a river, stream or lake must lie for the plan to be placed (a tannery, a dye works, a well); null: from the pieces it holds (<c>construction_rules.water_need_m</c>), 0: no need.</summary>
+    public int? WaterM { get; init; }
 }

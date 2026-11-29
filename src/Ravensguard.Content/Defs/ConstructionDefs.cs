@@ -20,6 +20,8 @@ public sealed record ConstructionRulesDef : ContentDef
     public int MaxLevel { get; init; } = 3;
     /// <summary>P8-LM-3: the deepest cellar a library plan may dig under itself (levels below the ground floor).</summary>
     public int MaxCellarDepth { get; init; } = 2;
+    /// <summary>P8-MD-2 (modding 3.4): a plan that holds one of these pieces is placed only within this many metres of a river, stream or lake (a plan's own <c>water_m</c> overrides it).</summary>
+    public Dictionary<string, int> WaterNeedM { get; init; } = new() { ["well"] = 200, ["tanning_pit"] = 100, ["dye_vat"] = 100 };
     /// <summary>Ground floors are refused on ground steeper than this (permille).</summary>
     public int MaxSlopePm { get; init; } = 100;
     /// <summary>Unsupported cells groan this many game seconds before they fall (decided with the user: about 10).</summary>

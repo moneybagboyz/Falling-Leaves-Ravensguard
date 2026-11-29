@@ -73,7 +73,7 @@
     ] },
 
   // Tannery: pits and racks on an earth floor, a hide store, and a drying loft. Belongs downwind and downstream of the village.
-  { "type": "blueprint", "id": "tannery", "name": "Tannery", "wealth": "poor",
+  { "type": "blueprint", "id": "tannery", "name": "Tannery", "wealth": "poor", "water_m": 100,
     "legend": { "#": "$wall", "o": "window_shuttered", "+": "door_wood", "t": "floor_packed_earth", "v": "$floor", "d": "floor_plank", "D": "door_barn", "H": "ladder", "T": "trapdoor", "Q": "tanning_pit", "R": "tanning_rack" },
     "rooms": { "t": "work:tanning", "v": "storage" },
     "rows": [

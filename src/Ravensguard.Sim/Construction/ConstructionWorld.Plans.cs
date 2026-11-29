@@ -88,19 +88,43 @@ public sealed partial class ConstructionWorld
     public List<PlaceCell> PlanPlaceCells(BuildingGrid g, int ox, int oy) => [.. PlanLibrary.Cells(g, Costs).Select(c => new PlaceCell(ox + c.X, oy + c.Y, c.Z, c.Piece))];
 
     /// <summary>A plan from the library fitted to the lot under (x, y): the best of the eight transforms (spec 4.2), or the plan at the given transform (the player turned or mirrored it).</summary>
-    public (PlanFit Fit, FitLot? Lot) FitPlan(BuildingGrid g, int x, int y, int index = -1, int powerW = 0)
+    public (PlanFit Fit, FitLot? Lot) FitPlan(BuildingGrid g, int x, int y, int index = -1, int powerW = 0, string? blueprint = null)
     {
         var lot = LotAt?.Invoke(x, y);
         if (lot == null) return (PlanFit.No("cn_fit_no_lot"), null);
         var power = PlanPowerOf(powerW);
-        var fit = index < 0 ? PlanFitter.Fit(g, lot.Value, Costs.Library.Pieces, GroundTakes, power) : PlanFitter.FitAt(g, index, lot.Value, Costs.Library.Pieces, GroundTakes, power);
+        var water = PlanWaterOf(WaterNeedM(g, blueprint));
+        var fit = index < 0 ? PlanFitter.Fit(g, lot.Value, Costs.Library.Pieces, GroundTakes, power, water) : PlanFitter.FitAt(g, index, lot.Value, Costs.Library.Pieces, GroundTakes, power, water);
         if (fit.Ok && fit.Grid != null && WaterSideCheck(fit.Grid, fit.X, fit.Y) is { } dry) fit = PlanFit.No(dry.Key, dry.Args) with { Index = fit.Index, Turns = fit.Turns, Mirror = fit.Mirror };      // P8-LW-5: a harbour plan wants water along its side
         return (fit, lot);
     }
 
     /// <summary>A plan grid (already resolved at its culture and wealth, and turned) placed as ghosts in one command, all or nothing (P5-B's <see cref="PlacePlan"/> for any grid).</summary>
     public PlaceResult PlacePlanGrid(EntityId owner, PurseKind ownerKind, int household, BuildingGrid g, string blueprint, int ox, int oy, long nowSec, (int X, int Y)? pile = null)
-        => WaterSideCheck(g, ox, oy) is { } dry ? PlaceResult.No(dry.Key, dry.Args) : Place(owner, ownerKind, household, PlanPlaceCells(g, ox, oy), nowSec, default, allOrNothing: true, blueprint, pile);
+        => WaterSideCheck(g, ox, oy) is { } dry ? PlaceResult.No(dry.Key, dry.Args)
+         : PlanWaterOf(WaterNeedM(g, blueprint)) is { } need && PlanFitter.WaterRefusal(need, ox + g.Width / 2, oy + g.Height / 2) is { } far ? PlaceResult.No(far.Key, far.Args)        // P8-MD-2 (modding 3.4)
+         : Place(owner, ownerKind, household, PlanPlaceCells(g, ox, oy), nowSec, default, allOrNothing: true, blueprint, pile);
+
+    /// <summary>P8-MD-2 (modding 3.4): the squared metres from a point to the nearest river, stream or lake within a reach (<see cref="long.MaxValue"/>: none); null where no water is known (a test world), when the general water check is not made.</summary>
+    public Func<int, int, int, long>? WaterNear { get; set; }
+
+    /// <summary>
+    /// The metres of water a plan needs: its own <c>water_m</c> when it sets one (0: none), else the largest of the rules' <c>water_need_m</c> for the pieces it holds (a well, a tanning pit, a dye vat). 0 when it needs none.
+    /// </summary>
+    public int WaterNeedM(BuildingGrid g, string? blueprint)
+    {
+        if (blueprint != null && Plans().Get(blueprint)?.Entry.Def.WaterM is { } own) return Math.Max(0, own);
+        int need = 0;
+        foreach (var lv in g.Levels.Values)
+        {
+            foreach (var p in lv.Fixture) if (p != null && Rules.WaterNeedM.TryGetValue(p, out var m)) need = Math.Max(need, m);
+            foreach (var p in lv.Structure) if (p != null && Rules.WaterNeedM.TryGetValue(p, out var m)) need = Math.Max(need, m);
+        }
+        return need;
+    }
+
+    /// <summary>The fitter's water question for a need in metres; null when the plan needs none or no water is known here.</summary>
+    public PlanWaterNeed? PlanWaterOf(int needM) => needM > 0 && WaterNear is { } f ? new PlanWaterNeed(needM, f) : null;
 
     // ------------------------------------------------------------------ undo, the remove and take-down brushes
 
@@ -146,6 +170,7 @@ public sealed partial class ConstructionWorld
         int ax = Math.Min(x0, x1), bx = Math.Max(x0, x1), ay = Math.Min(y0, y1), by2 = Math.Max(y0, y1);
         if ((long)(bx - ax + 1) * (by2 - ay + 1) > 4096) return ConstructionResult.No("cn_brush_too_big");
         int n = 0; bool falls = false; ConstructionResult? last = null;
+        AdoptStanding(by, household, ax, ay, bx, by2, z, nowSec);           // P8-MD-2 (modding 3.5): a generated building's pieces come down the same way
         foreach (var b in Book.Built.Values.Where(b => b.Z == z && b.X >= ax && b.X <= bx && b.Y >= ay && b.Y <= by2).OrderBy(b => b.Slot == GhostSlot.Fixture ? 0 : 1).ThenBy(b => b.SlotKey).ToList())
         {
             if (_ghostAt.ContainsKey(b.SlotKey)) continue;
@@ -155,6 +180,40 @@ public sealed partial class ConstructionWorld
         }
         if (n == 0) return last ?? ConstructionResult.No("cn_nothing_built_here");
         return ConstructionResult.Yes(falls ? "cn_decon_many_will_fall" : "cn_decon_many", n);
+    }
+
+    /// <summary>P8-MD-2 (modding 3.5): the pieces a generated building holds at a cell, as the chunk store has them (structure and fixture piece ids); null: nothing stands anywhere (tests).</summary>
+    public Func<int, int, int, (string? Structure, string? Fixture)>? StandingPieces { get; set; }
+
+    /// <summary>
+    /// Taking down generated buildings (modding 3.5): every piece a generated building holds in the rectangle, that the person may clear (the land rule's Demolish), is written into the book as a built piece of no site, so the
+    /// Deconstruct brush marks it like any other and it comes down by labour: the salvage share of its materials to the pile, the rest to the rubble, mass exact. The materials are counted as made into the piece first (the
+    /// book's materialised ledger), so the take-down's dematerialised grams balance them. Returns how many pieces were taken into the book.
+    /// </summary>
+    public int AdoptStanding(EntityId by, int household, int x0, int y0, int x1, int y1, int z, long nowSec)
+    {
+        if (StandingPieces is not { } at) return 0;
+        int n = 0;
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++)
+            {
+                var (s, f) = at(x, y, z);
+                if ((s == null && f == null) || (BuiltAt(x, y, z) != null && BuiltAt(x, y, z, GhostSlot.Fixture) != null)) continue;
+                if (May != null && !May(by, household, LandAction.Demolish, x, y).Allowed) continue;
+                foreach (var (piece, slot) in new[] { (s, GhostSlot.Structure), (f, GhostSlot.Fixture) })
+                {
+                    if (piece == null || BuiltAt(x, y, z, slot) != null || Costs.Get(piece) is not { } cost) continue;
+                    AddBuilt(new BuiltCell { X = x, Y = y, Z = z, Slot = slot, Piece = piece, Hp = cost.Hp, BuiltSkill = 0, Site = default, BuiltSec = nowSec });
+                    foreach (var (good, grams) in cost.Materials)
+                    {
+                        var gid = Econ.Goods.IdOf(good);
+                        Book.MaterialisedG[gid] = Book.MaterialisedG.GetValueOrDefault(gid) + grams;
+                    }
+                    n++;
+                }
+            }
+        if (n > 0) _builtVersion++;
+        return n;
     }
 
     // ------------------------------------------------------------------ Roof over, the stair pair
