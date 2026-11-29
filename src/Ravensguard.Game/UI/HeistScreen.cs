@@ -37,10 +37,10 @@ public partial class HeistScreen : Control
         _map = new HeistMapControl { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(480, 300) };
         var mp = UiKit.Panel(_map, 0, 0); mp.SizeFlagsHorizontal = SizeFlags.ExpandFill; mp.SizeFlagsVertical = SizeFlags.ExpandFill; root.AddChild(mp);
         var right = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) }; right.AddThemeConstantOverride("separation", 3); root.AddChild(right);
-        _title = UiKit.Title(""); right.AddChild(_title);
+        _title = UiKit.Title("", true); right.AddChild(_title);
         _clock = UiKit.Hint("", true); right.AddChild(_clock);
-        _eye = new Label(); right.AddChild(_eye);
-        _ear = new Label(); right.AddChild(_ear);
+        _eye = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart }; right.AddChild(_eye);
+        _ear = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart }; right.AddChild(_ear);
         _info = UiKit.Body("", true); right.AddChild(_info);
         _busy = UiKit.Hint("", true); right.AddChild(_busy);
         _verbs = new GridContainer { Columns = 2 }; _verbs.AddThemeConstantOverride("h_separation", 4); _verbs.AddThemeConstantOverride("v_separation", 3); right.AddChild(_verbs);

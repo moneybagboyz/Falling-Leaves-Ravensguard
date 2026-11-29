@@ -188,6 +188,22 @@ public class StringAuditTests(ITestOutputHelper output)
         foreach (var k in BuiltInPieces.Keys) Assert.True(StringCorpus.En.ContainsKey(k), k + " is on the allowed list but is not a row");
     }
 
+    /// <summary>Keys the code builds from an enum member (prefix + the member's name): each member has its row. A member with no row shows the key itself on the screen.</summary>
+    [Theory]
+    [InlineData("CONTEXT_", "InputContext", "upper")]
+    [InlineData("SLOT_", "EquipSlot", "upper")]
+    [InlineData("SURFACE_", "Surface", "upper")]
+    [InlineData("SEASON_", "Season", "upper")]
+    [InlineData("wm_why_", "WatchReason", "snake")]
+    public void LC1_EveryMemberOfAnEnumTheCodeKeysHasARow(string prefix, string enumName, string style)
+    {
+        var m = StringCorpus.Code.Select(c => Regex.Match(c.Text, @"enum\s+" + enumName + @"\b[^{]*\{([^}]*)\}")).First(x => x.Success);
+        var members = Regex.Replace(m.Groups[1].Value, @"/\*.*?\*/", "", RegexOptions.Singleline).Split(',').Select(s => s.Trim().Split('=')[0].Trim()).Where(s => s.Length > 0 && !(prefix == "wm_why_" && s == "None")).ToList();       // the hud shows no why-line for None
+        Assert.True(members.Count > 3, enumName);
+        var missing = members.Select(s => prefix + (style == "upper" ? s.ToUpperInvariant() : Regex.Replace(s, "(?<=[a-z0-9])(?=[A-Z])", "_").ToLowerInvariant())).Where(k => !StringCorpus.En.ContainsKey(k)).ToList();
+        Assert.True(missing.Count == 0, enumName + " members with no row: " + string.Join(", ", missing));
+    }
+
     /// <summary>Where English may be written in a Game file: developer tools and fixtures, which a debug build alone reaches or which are not shown to a player.</summary>
     static bool DevOnly(string path) =>
         path.Contains("/Debug/") || path.Contains("/Spikes/") || path.Contains("/Tools/BlueprintEditor/") || path.EndsWith("Demo.cs", StringComparison.Ordinal) || path.EndsWith("CrowdBench.cs", StringComparison.Ordinal)

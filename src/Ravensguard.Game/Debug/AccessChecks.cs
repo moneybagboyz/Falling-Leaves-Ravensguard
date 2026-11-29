@@ -140,19 +140,19 @@ public static class AccessChecks
             router.AnchorRight = 0; router.AnchorBottom = 0; router.OffsetLeft = 0; router.OffsetTop = 0; router.OffsetRight = 960; router.OffsetBottom = 540;      // a headless window cannot be resized: the router is made 960 x 540 instead
             await Frames(tree, 2);
             Need(router.Size == new Vector2(960, 540), $"AX-3: the router is {router.Size}, not 960 x 540");
-            int controls = 0, pages = 0; var bad = new List<string>();
+            int controls = 0, pages = 0; var bad = new List<string>(); var english = new List<string>();
             var menu = new MainMenu(router); router.Push(menu); await Frames(tree, 3);
-            controls += Clipped(menu, new Vector2(960, 540), bad); pages++;
+            controls += Clipped(menu, new Vector2(960, 540), bad); PlainEnglish(menu, english); pages++;
             router.Pop(); await Frames(tree, 1);
             var settings = new SettingsScreen(router); router.Push(settings); await Frames(tree, 3);
             for (int t = 0; t < settings.Tabs.GetTabCount(); t++)
             {
                 settings.Tabs.CurrentTab = t; await Frames(tree, 3);
-                controls += Clipped(settings, new Vector2(960, 540), bad); pages++;
+                controls += Clipped(settings, new Vector2(960, 540), bad); PlainEnglish(settings, english); pages++;
             }
             router.Pop(); await Frames(tree, 1);
             ControlsOverlay.Open(router, "world"); await Frames(tree, 3);
-            controls += Clipped(router.Top!, new Vector2(960, 540), bad); pages++;
+            controls += Clipped(router.Top!, new Vector2(960, 540), bad); PlainEnglish(router.Top!, english); pages++;
             router.Pop(); await Frames(tree, 1);
             // P8-CX-2: the defeat screen with six links and the Journal's Ambitions tab, at the floor size with the largest text
             var links = Enumerable.Range(1, 6).Select(i => new Ravensguard.Sim.Onboarding.DefeatLink(new Ravensguard.Sim.Core.EntityId((ulong)i), "wounded", i % 2 == 0 ? Ravensguard.Sim.Core.CauseKind.Wound : Ravensguard.Sim.Core.CauseKind.Famine, i % 2 == 0 ? "lesson_wound" : "lesson_famine", i % 2 == 0 ? "man.bandages" : "man.famine")).ToList();
@@ -168,6 +168,7 @@ public static class AccessChecks
             router.Push(amb); await Frames(tree, 3);
             controls += Clipped(amb, new Vector2(960, 540), bad); pages++;
             router.Pop(); await Frames(tree, 1);
+            Need(english.Count == 0, "LC-3: English left in the pseudo-locale on the menu, the settings tabs or the controls overlay: " + string.Join(" | ", english.Take(8)));
             Need(bad.Count == 0, "AX-3: clipped labels at 960 x 540 with the largest text: " + string.Join(" | ", bad.Take(8)));
             GD.Print($"access smoke: ok (AX-2 live changes; AX-3 {controls} text controls on {pages} pages at 960x540, largest text, {bad.Count} clipped)");
         }
@@ -177,6 +178,31 @@ public static class AccessChecks
             Settings.Data = keep; win.Size = oldSize; Settings.Commit(win);
             DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(Settings.Path));
         }
+    }
+
+    /// <summary>Key names the engine writes in English (they are not rows of en.csv); a word of these is not English left in a translation.</summary>
+    static readonly Lazy<HashSet<string>> EngineKeyWords = new(() => [.. Enum.GetValues<Key>().SelectMany(k => System.Text.RegularExpressions.Regex.Matches(OS.GetKeycodeString(k), "[A-Za-z]{3,}").Select(m => m.Value))]);
+
+    /// <summary>
+    /// P8-LC-1 (LC-3): in the pseudo-locale every row has no ASCII letter left, so a text control that still shows a word of three letters or more is English that never went through the table (key names the engine writes are
+    /// allowed). Only the pages whose words are all rows (the menu, the settings, the controls overlay) are read: others show names and numbers from the world. Does nothing outside the pseudo-locale.
+    /// </summary>
+    static void PlainEnglish(Node root, List<string> found)
+    {
+        if (!PseudoTranslation.Active) return;
+        void Walk(Node n)
+        {
+            if (n is CanvasItem { Visible: false }) return;
+            string? text = n switch { Label l => l.Text, Button b => b.Text, RichTextLabel r => r.Text, LineEdit e => e.PlaceholderText, _ => null };
+            if (!string.IsNullOrEmpty(text))
+            {
+                string plain = System.Text.RegularExpressions.Regex.Replace(text, @"\[/?[a-z_]+(?:[= ][^\]]*)?\]", "");
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(plain, "[A-Za-z]{3,}"))
+                    if (!EngineKeyWords.Value.Contains(m.Value) && !(m.Value.Length == 3 && m.Value.StartsWith("F") && char.IsDigit(m.Value[1]))) { found.Add($"{n.GetType().Name} '{Trim(plain)}' ({m.Value})"); break; }
+            }
+            foreach (var child in n.GetChildren()) Walk(child);
+        }
+        Walk(root);
     }
 
     static void Need(bool ok, string what) { if (!ok) throw new Exception(what); }

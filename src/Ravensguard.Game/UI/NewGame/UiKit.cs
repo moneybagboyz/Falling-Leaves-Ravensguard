@@ -18,7 +18,7 @@ public static class UiKit
         return margin;
     }
 
-    public static Label Title(string text) => new() { Text = text, ThemeTypeVariation = "TitleLabel" };
+    public static Label Title(string text, bool wrap = false) => new() { Text = text, ThemeTypeVariation = "TitleLabel", AutowrapMode = wrap ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off };
     public static Label Hint(string text, bool wrap = false) => new() { Text = text, ThemeTypeVariation = "HintLabel", AutowrapMode = wrap ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off };
     public static Label Body(string text, bool wrap = true) => new() { Text = text, AutowrapMode = wrap ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off };
 

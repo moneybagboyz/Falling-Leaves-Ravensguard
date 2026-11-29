@@ -55,9 +55,37 @@ public static class Phase3Smoke
 
     static string Path(Node n) { var parts = new List<string>(); for (var p = n; p != null && parts.Count < 4; p = p.GetParent()) parts.Add(p.Name); return string.Join("<", parts); }
 
+    /// <summary>P8-LC-1 (LC-3): the screens that overflow 960 x 540 in the pseudo-locale (35% longer text), by name; the pass collects them and judges the list at its end.</summary>
+    public static readonly List<string> PseudoOverflow = [];
+
+    /// <summary>
+    /// The screens known to overflow 960 x 540 in the pseudo-locale at the freeze (P8-LC-1: deferred, see the localisation spec 7): a header or a button row built as one line. The list may only shrink: a screen
+    /// that overflows and is not here fails the pass, and a screen here that now fits fails it too (take it off the list).
+    /// </summary>
+    public static readonly string[] PseudoKnownOverflow = ["autopilot", "overlay", "heist", "bondage_bond", "the controls overlay", "the camp panel"];
+
+    /// <summary>The verdict of the pseudo-locale pass (null when it holds): new overflows, and listed ones that now fit.</summary>
+    public static string? JudgePseudo()
+    {
+        var seen = PseudoOverflow.Distinct().ToList();
+        var fresh = seen.Where(s => !PseudoKnownOverflow.Contains(s)).ToList();
+        var stale = PseudoKnownOverflow.Where(s => !seen.Contains(s)).ToList();
+        GD.Print($"[smoke] xx pass: {seen.Count} screens overflow 960x540 in the pseudo-locale, all on the known list: {fresh.Count == 0}; {stale.Count} on the list that now fit");
+        if (fresh.Count > 0) return "LC-3: these screens overflow 960x540 in the pseudo-locale (35% longer text): " + string.Join(", ", fresh);
+        if (stale.Count > 0) return "LC-3: these screens fit in the pseudo-locale now; take them off PseudoKnownOverflow: " + string.Join(", ", stale);
+        return null;
+    }
+
     public static void Fit(Control root, string what, Rect2 view)
     {
         var bad = Misfits(root, view);
+        if (bad.Count > 0 && PseudoTranslation.Active)
+        {
+            PseudoOverflow.Add(what);
+            var leaves = bad.Where(b => b.StartsWith("@Label") || b.StartsWith("@Button") || b.StartsWith("@Check") || b.StartsWith("@Option") || b.StartsWith("@Rich") || b.StartsWith("@Line") || b.StartsWith("Label") || b.StartsWith("Button")).Take(3).ToList();
+            GD.Print($"[smoke] xx overflow: {what} ({bad.Count}): {string.Join(" | ", leaves.Count > 0 ? leaves : bad.Take(2).ToList())}");
+            return;
+        }
         if (bad.Count > 0 && System.Environment.GetEnvironmentVariable("RG_SMOKE_DUMP") != null) Dump(root, 0);
         if (bad.Count > 0) throw new Exception($"{what} does not fit {view.Size.X}x{view.Size.Y}: " + string.Join(" | ", bad.GetRange(0, Math.Min(10, bad.Count))));
     }

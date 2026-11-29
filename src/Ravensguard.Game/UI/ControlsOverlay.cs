@@ -86,7 +86,7 @@ public partial class ControlsOverlay : Control
     {
         var margin = UiKit.Margin(this, 24);
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 8); margin.AddChild(root);
-        root.AddChild(UiKit.Title(L.F("OVERLAY_TITLE", L.T(_view.TitleKey))));
+        root.AddChild(UiKit.Title(L.F("OVERLAY_TITLE", L.T(_view.TitleKey)), true));
         var tabs = new HFlowContainer(); tabs.AddThemeConstantOverride("h_separation", 6); tabs.AddThemeConstantOverride("v_separation", 4); root.AddChild(tabs);   // P5-G, P5-F: the pages wrap at 960 px
         foreach (var v in Views())
         {

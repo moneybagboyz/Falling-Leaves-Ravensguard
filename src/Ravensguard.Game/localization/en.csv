@@ -7868,6 +7868,9 @@ lg_hb_customs,Harbour customs
 ch_hb_opened,"{lord} put the quay at {place} to work: {moorings} moorings, a warehouse and porters on wages."
 ch_note_hb_opened,"a quay with moorings and a warehouse earns its holder the customs of every ship that calls"
 CONTEXT_HELM,At the helm of a sea ship
+CONTEXT_TRADE,The trade screen
+CONTEXT_FACTION,The Faction screen
+CONTEXT_VEHICLEDESIGNER,The vehicle designer
 OVERLAY_HELM,Helm
 OVERLAY_HELM_LEAVE,Leave the helm (the usual act key)
 ACTION_HELM_PORT,Rudder to port

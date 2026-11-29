@@ -206,6 +206,7 @@ public partial class App : Node
             ((BugReportScreen)Router.Top!).Close(); await Frames(2);
             if (BugReportScreen.IsOpen) throw new Exception("the bug report window did not close");
             await UI.NewGame.NewGameDebug.Smoke(GetTree(), Router);
+            if (PseudoTranslation.Active && Debug.Phase3Smoke.JudgePseudo() is { } pseudoFail) throw new Exception(pseudoFail);      // P8-LC-1 (LC-3)
         }
         catch (Exception ex)
         {
