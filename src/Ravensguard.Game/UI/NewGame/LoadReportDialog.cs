@@ -11,7 +11,7 @@ public static class LoadReportDialog
     {
         bool chosen = false;
         void Once(System.Action a) { if (chosen) return; chosen = true; a(); }
-        string body = L.T("LOADREPORT_INTRO") + "\n\n" + report.ToText();
+        string body = L.T("LOADREPORT_INTRO") + "\n\n" + report.ToText(L.T);
         router.ShowReportModal(L.T(world ? "LOADREPORT_WORLD_TITLE" : "LOADREPORT_TITLE"), body,
             // Esc or any other close: the pressed button's own callback runs right after this one, so the answer is taken one frame later
             () => Callable.From(() => Once(onCancel)).CallDeferred(),

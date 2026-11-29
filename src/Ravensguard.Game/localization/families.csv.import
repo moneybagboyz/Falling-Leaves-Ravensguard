@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://v277bx2yy6j"
+
+[deps]
+
+files=["res://localization/families.kind.translation", "res://localization/families.max.translation", "res://localization/families.budget.translation", "res://localization/families.where.translation", "res://localization/families.reason.translation"]
+
+source_file="res://localization/families.csv"
+dest_files=["res://localization/families.kind.translation", "res://localization/families.max.translation", "res://localization/families.budget.translation", "res://localization/families.where.translation", "res://localization/families.reason.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -49,7 +49,7 @@ public partial class AutopilotPanel : Control
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 6); margin.AddChild(root);
         var head = new HBoxContainer(); head.AddThemeConstantOverride("separation", 12);
         head.AddChild(UiKit.Title(L.T("AP_TITLE")));
-        head.AddChild(new Label { Text = L.T("AP_SUB"), ThemeTypeVariation = "HintLabel", SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        head.AddChild(new Label { Text = L.T("AP_SUB"), ThemeTypeVariation = "HintLabel", SizeFlagsVertical = SizeFlags.ShrinkCenter, SizeFlagsHorizontal = SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         root.AddChild(head);
 
         // everything but the button bar scrolls: at 960x540 the three columns, the warning and the state do not fit one screen, and Back and Start must never be below the fold

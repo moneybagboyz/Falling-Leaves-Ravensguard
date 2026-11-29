@@ -105,7 +105,7 @@ public static class WatchDesk
             int settlement = q.Length > 1 && int.TryParse(q[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var si) ? si : -1;
             long want = q.Length > 2 && long.TryParse(q[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var m) ? m : 0;
             long paid = TournamentPurse.Pay(ctx.Econ.Ledger, TreasuryOf(ctx.State, settlement), ctx.Purse, want);
-            return new HeroResult(c.Seq, c.Kind, paid > 0 ? HeroResultCode.Ok : HeroResultCode.TheyCannotAfford, HeroText.Of(paid > 0 ? "wm_prize_paid" : "wm_prize_none", Quotes.Money(paid)), paid, 0, c.IssuedSec);
+            return new HeroResult(c.Seq, c.Kind, paid > 0 ? HeroResultCode.Ok : HeroResultCode.TheyCannotAfford, HeroText.Of(paid > 0 ? "YARD_PRIZE_PAID" : "YARD_PRIZE_NONE", Quotes.Money(paid)), paid, 0, c.IssuedSec);
         }
         var fc = c.Tag.StartsWith("wm:nolethal", StringComparison.Ordinal) ? new FightContent(new CombatTables(ctx.Content), ctx.Content) : null;
         bool ok = Apply(BookOf(ctx.State), c.Tag, fc, ctx.State.Autopilot);

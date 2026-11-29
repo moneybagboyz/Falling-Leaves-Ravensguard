@@ -49,6 +49,14 @@ public partial class App : Node
         }
         bool smoke = args.Contains("--smoke");
         if (smoke) _capture = ErrorCapture.Install();
+        int lc = System.Array.IndexOf(args, "--locale");
+        if (lc >= 0 && lc + 1 < args.Length && args[lc + 1] == PseudoTranslation.Locale)
+        {
+            // P8-LC-1 (LC-3): the pseudo-locale, built from the English table (accents, 35% longer, guillemets); with --smoke it is CI's pseudo-locale pass at 960 x 540
+            int rows = PseudoTranslation.Install();
+            if (rows < 0) GD.PrintErr("ERROR: the pseudo-locale could not be installed");
+            else GD.Print($"locale: xx (pseudo), {rows} rows");
+        }
 
         if (args.Contains("--fight-demo"))
         {
@@ -198,6 +206,7 @@ public partial class App : Node
             ((BugReportScreen)Router.Top!).Close(); await Frames(2);
             if (BugReportScreen.IsOpen) throw new Exception("the bug report window did not close");
             await UI.NewGame.NewGameDebug.Smoke(GetTree(), Router);
+            if (PseudoTranslation.Active && Debug.Phase3Smoke.JudgePseudo() is { } pseudoFail) throw new Exception(pseudoFail);      // P8-LC-1 (LC-3)
         }
         catch (Exception ex)
         {

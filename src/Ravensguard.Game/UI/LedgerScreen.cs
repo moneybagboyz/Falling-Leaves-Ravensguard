@@ -29,7 +29,7 @@ public partial class LedgerScreen : Control, IHandlesBack
     string _search = "";
     LineEdit? _searchBox;
     Label _status = null!, _money = null!, _keys = null!;
-    HBoxContainer _tabs = null!;
+    HFlowContainer _tabs = null!;
     VBoxContainer _table = null!;
     LedgerView? _shown;
     Ravensguard.Sim.Production.Industry.IndustryView? _shownInd;
@@ -58,17 +58,17 @@ public partial class LedgerScreen : Control, IHandlesBack
         var margin = UiKit.Margin(this, 12);
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 4); margin.AddChild(root);
         var head = new HBoxContainer(); head.AddThemeConstantOverride("separation", 8);
-        var title = UiKit.Title(L.T("lg_title")); title.SizeFlagsHorizontal = SizeFlags.ExpandFill; head.AddChild(title);
-        _money = UiKit.Hint(""); head.AddChild(_money);
+        var title = UiKit.Title(L.T("lg_ledger_title")); title.SizeFlagsHorizontal = SizeFlags.ExpandFill; head.AddChild(title);
+        _money = UiKit.Hint("", true); _money.SizeFlagsHorizontal = SizeFlags.ExpandFill; _money.SizeFlagsStretchRatio = 2; _money.HorizontalAlignment = HorizontalAlignment.Right; head.AddChild(_money);
         root.AddChild(head);
-        _tabs = new HBoxContainer(); _tabs.AddThemeConstantOverride("separation", 4); root.AddChild(_tabs);
+        _tabs = new HFlowContainer(); _tabs.AddThemeConstantOverride("h_separation", 4); _tabs.AddThemeConstantOverride("v_separation", 2); root.AddChild(_tabs);      // P8-LC-1: the tab buttons wrap to a second row in a longer language
         foreach (var t in Tabs())
         {
             var b = new Button { Text = L.T("lg_tab_" + t.ToString().ToLowerInvariant()), ToggleMode = true, CustomMinimumSize = new Vector2(0, 24), FocusMode = FocusModeEnum.None };
             var tt = t; b.Pressed += () => { _tab = tt; _row = 0; _first = 0; _col = 0; Build(); };
             _tabs.AddChild(b);
         }
-        _status = UiKit.Hint(""); root.AddChild(_status);
+        _status = UiKit.Hint("", true); root.AddChild(_status);
         _table = new VBoxContainer(); _table.AddThemeConstantOverride("separation", 1);
         var p = UiKit.Panel(_table, 0, 0); p.SizeFlagsVertical = SizeFlags.ExpandFill; root.AddChild(p);
         _keys = UiKit.Hint(L.F("lg_keys", InputBootstrap.Hint("ledger.sort"), InputBootstrap.Hint("ledger.search"), InputBootstrap.Hint("ledger.alerts"), InputBootstrap.Hint("ledger.open"), InputBootstrap.Hint("ledger.next_tab"), InputBootstrap.Hint("ledger.back")), true); root.AddChild(_keys);
@@ -174,7 +174,7 @@ public partial class LedgerScreen : Control, IHandlesBack
     void Search()
     {
         if (_searchBox != null) return;
-        _searchBox = new LineEdit { PlaceholderText = L.T("lg_search"), Text = _search, CustomMinimumSize = new Vector2(240, 26) };
+        _searchBox = new LineEdit { PlaceholderText = L.T("lg_ledger_search"), Text = _search, CustomMinimumSize = new Vector2(240, 26) };
         UiKit.CaptureKeys(_searchBox);
         _searchBox.TextSubmitted += t => { _search = t.Trim(); _searchBox?.QueueFree(); _searchBox = null; _row = 0; Build(); };
         _status.GetParent().AddChild(_searchBox);

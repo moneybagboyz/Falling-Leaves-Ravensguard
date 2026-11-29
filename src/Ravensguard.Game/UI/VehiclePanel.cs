@@ -28,12 +28,12 @@ public partial class VehiclePanel : Control
     {
         var margin = UiKit.Margin(this, 12);
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 6); margin.AddChild(root);
-        root.AddChild(UiKit.Title(_title));
-        root.AddChild(UiKit.Hint(_summary));
+        root.AddChild(UiKit.Title(_title, true));
+        root.AddChild(UiKit.Hint(_summary, true));
         var grid = new GridDraw(_cells) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         var p = UiKit.Panel(grid, 0, 0); p.SizeFlagsHorizontal = SizeFlags.ExpandFill; p.SizeFlagsVertical = SizeFlags.ExpandFill; root.AddChild(p);
-        root.AddChild(UiKit.Hint(L.T("pp_veh_legend")));
-        if (_wanted.Length > 0) root.AddChild(UiKit.Hint(_wanted));
+        root.AddChild(UiKit.Hint(L.T("pp_veh_legend"), true));
+        if (_wanted.Length > 0) root.AddChild(UiKit.Hint(_wanted, true));
         var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 8); root.AddChild(row);
         var back = UiKit.Key(L.T("UI_BACK"), "menu.back", 200); back.Pressed += _router.Pop; row.AddChild(back);
         if (_design != null) { var d = new Button { Text = L.T("vd_q_design_this"), CustomMinimumSize = new Vector2(200, 36) }; d.Pressed += () => { _router.Pop(); _design(); }; row.AddChild(d); }

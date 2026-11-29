@@ -200,7 +200,7 @@ public partial class FactionScreen : Control, IHandlesBack
     {
         if (_searchBox != null) return;
         _tab = Tab.Opinions; _row = 0;
-        _searchBox = new LineEdit { PlaceholderText = L.T("lg_search"), Text = _search, CustomMinimumSize = new Vector2(240, 26) };
+        _searchBox = new LineEdit { PlaceholderText = L.T("lg_ledger_search"), Text = _search, CustomMinimumSize = new Vector2(240, 26) };
         UiKit.CaptureKeys(_searchBox);
         _searchBox.TextSubmitted += t => { _search = t.Trim(); _searchBox?.QueueFree(); _searchBox = null; Build(); };
         _status.GetParent().AddChild(_searchBox);

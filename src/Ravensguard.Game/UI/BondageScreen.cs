@@ -55,7 +55,7 @@ public partial class BondageScreen : Control
         _tab = StartTab;
         var margin = UiKit.Margin(this, 12);
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 4); margin.AddChild(root);
-        root.AddChild(UiKit.Title(L.T("sl_title")));
+        root.AddChild(UiKit.Title(L.T("sl_title"), true));
         _tabs = new HBoxContainer(); _tabs.AddThemeConstantOverride("separation", 6); root.AddChild(_tabs);
         _head = UiKit.Hint("", true); root.AddChild(_head);
         var cols = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill }; cols.AddThemeConstantOverride("separation", 8); root.AddChild(cols);

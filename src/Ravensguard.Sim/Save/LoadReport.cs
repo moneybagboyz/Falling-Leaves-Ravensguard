@@ -60,23 +60,36 @@ public sealed class LoadReport
         return new LoadReport
         {
             ContentChanged = changed,
-            Changes = changed ? ["This world was made with other game content. Its land and history are made again from its settings and checked as it opens; it is refused, naming the cause, if they would differ."] : [],
+            Changes = changed ? [WorldChangedNotice] : [],
         };
     }
 
-    public string ToText()
+    /// <summary>The sentence of a world made with other content (a row in the game: <c>LOADREPORT_WORLD_CHANGED</c>).</summary>
+    public const string WorldChangedNotice = "This world was made with other game content. Its land and history are made again from its settings and checked as it opens; it is refused, naming the cause, if they would differ.";
+
+    /// <summary>
+    /// The report as text. With a table of rows (the game passes its own, P8-LC-1) each line is a row of <c>en.csv</c>; without one (tests, the command line) it is the English written here. A refusal's own cause comes from
+    /// the save layer that found it and is shown as it was written.
+    /// </summary>
+    public string ToText(Func<string, string>? tr = null)
     {
+        string T(string key, string english, params object[] a)
+        {
+            string s = tr?.Invoke(key) ?? "";
+            if (s.Length == 0 || s == key) s = english;
+            return a.Length == 0 ? s : string.Format(s, a);
+        }
         var sb = new StringBuilder();
-        foreach (var r in Refusals) sb.AppendLine("Cannot load: " + r);
-        if (NeedsMigration) sb.AppendLine("This save is from an older version and is upgraded as it loads.");
-        if (ContentChanged) sb.AppendLine("The game content changed since this was made.");
-        foreach (var m in MissingMods) sb.AppendLine($"Missing mod: {m.Id} (version {m.Version}). What it added is no longer in the game.");
-        foreach (var m in ChangedMods) sb.AppendLine($"Mod changed: {m.Id} (made with {m.SavedVersion}, installed {m.InstalledVersion}).");
-        foreach (var m in ExtraMods) sb.AppendLine($"New mod not in this save: {m.Id} ({m.Version}).");
-        foreach (var c in Changes) sb.AppendLine(c);
-        foreach (var n in Notices) sb.AppendLine(n);
-        if (CanLoad && LayersChecked) sb.AppendLine("The world, its history and its people still regenerate exactly as saved.");
-        if (sb.Length == 0) sb.AppendLine("Nothing changed.");
+        foreach (var r in Refusals) sb.AppendLine(T("LOADREPORT_CANNOT", "Cannot load: {0}", r));
+        if (NeedsMigration) sb.AppendLine(T("LOADREPORT_MIGRATE", "This save is from an older version and is upgraded as it loads."));
+        if (ContentChanged) sb.AppendLine(T("LOADREPORT_CONTENT", "The game content changed since this was made."));
+        foreach (var m in MissingMods) sb.AppendLine(T("LOADREPORT_MOD_MISSING", "Missing mod: {0} (version {1}). What it added is no longer in the game.", m.Id, m.Version));
+        foreach (var m in ChangedMods) sb.AppendLine(T("LOADREPORT_MOD_CHANGED", "Mod changed: {0} (made with {1}, installed {2}).", m.Id, m.SavedVersion, m.InstalledVersion));
+        foreach (var m in ExtraMods) sb.AppendLine(T("LOADREPORT_MOD_NEW", "New mod not in this save: {0} ({1}).", m.Id, m.Version));
+        foreach (var c in Changes) sb.AppendLine(c == WorldChangedNotice ? T("LOADREPORT_WORLD_CHANGED", c) : c);
+        foreach (var n in Notices) sb.AppendLine(n == CoinageNotice ? T("LOADREPORT_COINAGE", n) : n);
+        if (CanLoad && LayersChecked) sb.AppendLine(T("LOADREPORT_REGEN", "The world, its history and its people still regenerate exactly as saved."));
+        if (sb.Length == 0) sb.AppendLine(T("LOADREPORT_NOTHING", "Nothing changed."));
         return sb.ToString().TrimEnd();
     }
 }

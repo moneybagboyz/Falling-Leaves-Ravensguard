@@ -38,8 +38,8 @@ public partial class SaveBlueprintDialog : Control
         v.AddChild(_name);
         var note = UiKit.Hint(L.T("BUILD_SAVE_NOTE"), wrap: true); note.CustomMinimumSize = new Vector2(400, 0); v.AddChild(note);
         var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End }; row.AddThemeConstantOverride("separation", 8); v.AddChild(row);
-        var ok = new Button { Text = L.T("BUILD_SAVE_OK") + "  [Enter]", CustomMinimumSize = new Vector2(150, 30) }; ok.Pressed += Save; row.AddChild(ok);
-        var no = new Button { Text = L.T("UI_CANCEL") + "  [Esc]", CustomMinimumSize = new Vector2(150, 30) }; no.Pressed += Close; row.AddChild(no);
+        var ok = new Button { Text = L.T("BUILD_SAVE_OK") + "  [" + Inputs.Binding.K(Key.Enter).Describe() + "]", CustomMinimumSize = new Vector2(150, 30) }; ok.Pressed += Save; row.AddChild(ok);
+        var no = new Button { Text = L.T("UI_CANCEL") + "  [" + Inputs.Binding.K(Key.Escape).Describe() + "]", CustomMinimumSize = new Vector2(150, 30) }; no.Pressed += Close; row.AddChild(no);
         _name.CallDeferred(Control.MethodName.GrabFocus);
     }
 

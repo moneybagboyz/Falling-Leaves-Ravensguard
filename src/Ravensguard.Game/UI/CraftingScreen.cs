@@ -27,7 +27,7 @@ public partial class CraftingScreen : Control
     LineEdit _search = null!, _with = null!;
     ItemList _list = null!;
     RichTextLabel _detail = null!;
-    HBoxContainer _tabs = null!;
+    HFlowContainer _tabs = null!;
     VBoxContainer _work = null!;
     Button _craft = null!, _batchBtn = null!, _targetBtn = null!;
     CheckBox _canBox = null!, _skipTemper = null!, _bringMats = null!;
@@ -61,7 +61,7 @@ public partial class CraftingScreen : Control
         _stationLbl = new Label { Text = _s.StationLine(), VerticalAlignment = VerticalAlignment.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };
         _stationLbl.AddThemeColorOverride("font_color", new Color("c9b98f"));
         head.AddChild(_stationLbl);
-        _tabs = new HBoxContainer(); _tabs.AddThemeConstantOverride("separation", 3); root.AddChild(_tabs);
+        _tabs = new HFlowContainer(); _tabs.AddThemeConstantOverride("h_separation", 3); _tabs.AddThemeConstantOverride("v_separation", 2); root.AddChild(_tabs);      // P8-LC-1: wraps in a longer language
         foreach (var t in Tabs)
         {
             string tab = t; var b = new Button { Text = t is "build" or "repair" ? L.T("cf_ui_cat_" + t) : L.T("CRAFT_CAT_" + t.ToUpperInvariant()), ToggleMode = true, CustomMinimumSize = new Vector2(56, 26), ButtonPressed = t == _category };
@@ -71,12 +71,12 @@ public partial class CraftingScreen : Control
         var comm = new Button { Text = L.T("cf_ui_tab_commission"), ToggleMode = true, CustomMinimumSize = new Vector2(96, 26) };
         comm.Pressed += () => { _commission = true; _s.LookAround(); foreach (var c in _tabs.GetChildren().OfType<Button>()) c.ButtonPressed = c == comm; Rebuild(); };
         _tabs.AddChild(comm);
-        var filters = new HBoxContainer(); filters.AddThemeConstantOverride("separation", 8); root.AddChild(filters);
+        var filters = new HFlowContainer(); filters.AddThemeConstantOverride("h_separation", 8); filters.AddThemeConstantOverride("v_separation", 2); root.AddChild(filters);      // P8-LC-1: wraps in a longer language
         _search = new LineEdit { PlaceholderText = L.T("CRAFT_SEARCH"), CustomMinimumSize = new Vector2(220, 28) }; UiKit.CaptureKeys(_search); _search.TextChanged += _ => Rebuild(); filters.AddChild(_search);
         _with = new LineEdit { PlaceholderText = L.T("CRAFT_WITH"), CustomMinimumSize = new Vector2(220, 28) }; UiKit.CaptureKeys(_with); _with.TextChanged += _ => Rebuild(); filters.AddChild(_with);
         var can = _canBox = new CheckBox { Text = L.T("CRAFT_CAN_NOW") }; can.Toggled += on => { _canOnly = on; Rebuild(); }; filters.AddChild(can);
         var unk = new CheckBox { Text = L.T("CRAFT_UNKNOWN") }; unk.Toggled += on => { _showUnknown = on; Rebuild(); }; filters.AddChild(unk);
-        var keys = UiKit.Hint(L.T("CRAFT_KEYS")); keys.ClipText = true; keys.SizeFlagsHorizontal = SizeFlags.ExpandFill; keys.CustomMinimumSize = new Vector2(0, 0); filters.AddChild(keys);                // P5-E: in the filter row, so the action bar has room for the temper and target controls at 960 x 540
+        var keys = UiKit.Hint(L.T("CRAFT_KEYS"), true); root.AddChild(keys);                // P5-E: in the filter row, so the action bar has room for the temper and target controls at 960 x 540
 
         var cols = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill }; cols.AddThemeConstantOverride("separation", 10); root.AddChild(cols);
         _list = new ItemList { CustomMinimumSize = new Vector2(300, 0), SizeFlagsVertical = SizeFlags.ExpandFill };

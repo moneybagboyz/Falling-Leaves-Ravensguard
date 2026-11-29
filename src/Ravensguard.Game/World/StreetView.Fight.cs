@@ -307,7 +307,7 @@ public partial class StreetView
         var fc = FightContentOf();
         if (fc == null || _fightView != null || _yard == null) return false;
         var row = FightSetup.KitDef(fc, "soldier", "soldier");
-        var entrant = FightSetup.Roll(fc, row, Runtime?.State.Seed ?? 1, (ulong)(0x70E0 + _world.Clock.Now.Seconds / 86400), L.T("wm_entrant"), 1, 3000, 0, -FightMath.One, 0) with { Person = 0 };
+        var entrant = FightSetup.Roll(fc, row, Runtime?.State.Seed ?? 1, (ulong)(0x70E0 + _world.Clock.Now.Seconds / 86400), L.T("YARD_ENTRANT"), 1, 3000, 0, -FightMath.One, 0) with { Person = 0 };
         var setup = FightSetup.Tournament(fc, HeroKit(fc), entrant, Runtime?.State.Seed ?? 1, _world.Clock.Now.Seconds, (ulong)(_yard.Settlement + 1), (int)(_world.Clock.Now.Seconds / 600), NextBoutSerial());
         return StartBout(fc, setup, FightKind.Tournament, purseMites, _yard.Settlement);
     }
@@ -328,7 +328,7 @@ public partial class StreetView
         if (_fightView != null) _fightView.Log.Info(setup.PlayerIndex).Name = _hero?.Name ?? setup.Kits[0].Name;
         string cause = BoutCause(purse, settlement);                 // a mid-bout save keeps the purse and the town (review, game finding 2)
         if (rt != null) rt.State.FightSource = () => _world.Fight is { } f ? Ravensguard.Sim.Save.FightRecord.Capture(f, setup.KindName, cause) : null;
-        _router?.ShowToast(L.T(kind == FightKind.Practice ? "wm_bout_begin" : "wm_tourney_begin"), 3f);
+        _router?.ShowToast(L.T(kind == FightKind.Practice ? "YARD_BOUT_BEGIN" : "YARD_TOURNEY_BEGIN"), 3f);
         return true;
     }
 
@@ -365,7 +365,7 @@ public partial class StreetView
         {
             if (won && b.Purse > 0 && _heroLink != null)
                 _heroLink.Issue(new HeroCommand { Kind = HeroCommandKind.Watch, IssuedSec = now, Tag = WatchDesk.PrizeTag(b.Settlement, b.Purse), Origin = CommandOrigin.Human });
-            _router?.ShowToast(won ? L.F("wm_tourney_won", UiKit.Money(b.Purse)) : L.T("wm_tourney_lost"), 5f);
+            _router?.ShowToast(won ? L.F("YARD_TOURNEY_WON", UiKit.Money(b.Purse)) : L.T("YARD_TOURNEY_LOST"), 5f);
         }
         _fightView.FinishLog();
         CloseRoadFight();
