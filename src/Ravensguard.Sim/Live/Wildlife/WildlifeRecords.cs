@@ -133,7 +133,7 @@ public static class WildlifeRecordsDerive
                 if (stock >= 2_000_000 && DetRng.Range(rec.Seed, year, (ulong)cell, RngStreams.WildWolfPack, 0, 0, 6) == 0)
                 {
                     int n = DetRng.Range(rec.Seed, year, (ulong)cell, RngStreams.WildWolfPack, 1, 3, MaxPack + 1);
-                    res.Add(new HerdRecord(IdOf(rec.RegionId, HerdSource.Pack, cell), HerdSource.Pack, BeastKind.Wolf, "wolf", n, (rec.OriginXM + hx) * 1000, (rec.OriginYM + hy) * 1000, 250, cell, tile, rec.RegionId, rec.OriginXM, rec.OriginYM));
+                    res.Add(new HerdRecord(IdOf(rec.RegionId, HerdSource.Pack, cell), HerdSource.Pack, BeastKind.Wolf, "wolf", n, (rec.OriginXM + hx) * 1000, (rec.OriginYM + hy) * 1000, 90, cell, tile, rec.RegionId, rec.OriginXM, rec.OriginYM));
                 }
             }
             foreach (var s in rec.Settlements.OrderBy(s => s.Index))

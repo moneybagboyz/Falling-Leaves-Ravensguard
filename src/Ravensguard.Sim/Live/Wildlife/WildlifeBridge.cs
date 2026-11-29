@@ -18,7 +18,7 @@ public sealed class LiveBeast
     public int RangeM, HeadX = 1024, HeadY, Cell = -1, Tile = -1, RegionId;
     public long OriginXM, OriginYM;
     public BeastMode Mode;
-    public long OutsideSince = -1, FleeUntil = long.MinValue, KilledAtSec = long.MinValue, LastKillSec = long.MinValue;
+    public long OutsideSince = -1, FleeUntil = long.MinValue, KilledAtSec = long.MinValue, LastKillSec = -(1L << 40);
     /// <summary>The fight kit a fighting animal uses (the existing <c>wolf</c> and <c>bear</c> rows; a boar bites like a wolf) and the body plan of the kit; empty for the animals that only run.</summary>
     public string Kit = "";
     public string Plan = "quadruped";
@@ -49,8 +49,8 @@ public enum TakeResult : byte { Taken, Missed, TooFar, Fled, NotGame, NoStock }
 /// </summary>
 public sealed class WildlifeBridge
 {
-    public const int WaypointBlockSec = 600, WalkMmps = 1200, FleeMmps = 7000, HuntMmps = 6500, StalkMmps = 1800, FlyMmps = 3000;
-    public const int AlertM = 30, FleeSec = 25, WolfSightM = 140, WolfKillM = 3, StalkMinM = 25, StalkMaxM = 45, TakeBowM = 18, TakeMeleeM = 3, PredationCooldownSec = 6 * 3600;
+    public const int WaypointBlockSec = 600, WalkMmps = 1200, FleeMmps = 7000, HuntMmps = 8000, StalkMmps = 1800, FlyMmps = 3000;
+    public const int AlertM = 30, FleeSec = 25, WolfSightM = 140, WolfKillM = 6, StalkMinM = 25, StalkMaxM = 45, TakeBowM = 18, TakeMeleeM = 3, PredationCooldownSec = 6 * 3600;
 
     private readonly ContentDatabase _db;
     private readonly SortedDictionary<ulong, LiveBeast> _live = [];
@@ -333,6 +333,7 @@ public sealed class WildlifeBridge
         // the nearest prey animal within sight: a hunt, at the dawn, the dusk and the night (the pack lies up through the day)
         if (rhythm == BeastMode.Graze && sec - w.LastKillSec > PredationCooldownSec)
         {
+            if (w.Target != 0 && !w.StalkingPerson && _live.TryGetValue(w.Target, out var chased) && chased.StockBacked) return (BeastMode.Hunt, chased.X, chased.Y, HuntMmps);      // the chase holds on the one animal, running or not
             LiveBeast? tgt = null; long bd = long.MaxValue;
             foreach (var p in prey) { long dx = p.X - w.X, dy = p.Y - w.Y, d = dx * dx + dy * dy; if (d < bd) { bd = d; tgt = p; } }
             if (tgt != null && bd <= (long)WolfSightM * 1000 * WolfSightM * 1000) { w.Target = tgt.Id; return (BeastMode.Hunt, tgt.X, tgt.Y, HuntMmps); }
