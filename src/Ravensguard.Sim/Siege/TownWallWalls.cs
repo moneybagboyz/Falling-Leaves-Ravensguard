@@ -91,7 +91,7 @@ public static class TownWallTiers
 
 /// <summary>
 /// P8-TW-1 (town walls 7): the walls of a place from the generated circuit, so an AI host invests a real town. A place nobody has visited is read as it was generated (its history's ruins included) and its chunks are put in the store when a siege is
-/// laid (<see cref="Prepare"/>, as <see cref="SiegeTimber"/> does for the felled woods), so engines and the storm damage real cells through <see cref="WallWorld"/> and the chunk deltas. The camp stands 60 m off the north face and aims at its longest run.
+/// laid (<see cref="Prepare(int)"/>, as <see cref="SiegeTimber"/> does for the felled woods), so engines and the storm damage real cells through <see cref="WallWorld"/> and the chunk deltas. The camp stands 60 m off the north face and aims at its longest run.
 /// </summary>
 public sealed class TownWallWalls(WallWorld walls, RegionData region, ChunkGenerator gen)
 {
@@ -163,16 +163,19 @@ public sealed class TownWallWalls(WallWorld walls, RegionData region, ChunkGener
     }
 
     /// <summary>Puts the chunks of the north face in the chunk store (a visit nobody made), so damage can be written to them. A no-op for a place with no circuit or chunks already there.</summary>
-    public void Prepare(int place)
+    public void Prepare(int place) => Prepare(place, false);
+
+    /// <summary>As <see cref="Prepare(int)"/> for the north face, or for the whole ring (<paramref name="whole"/>): a lord who builds on the ring needs every chunk of it in the store.</summary>
+    public void Prepare(int place, bool whole)
     {
         var tw = Circuit(place); if (tw == null) return;
         int size = ChunkContent.Size, per = ChunkGenerator.ChunksPerSide;
-        int x0 = Math.Max(0, (tw.X0 - 17) / size), x1 = Math.Min(per - 1, (tw.X1 + 17) / size), y0 = Math.Max(0, (tw.Y0 - 17) / size), y1 = Math.Min(per - 1, (tw.Y0 + 8) / size);
+        int x0 = Math.Max(0, (tw.X0 - 17) / size), x1 = Math.Min(per - 1, (tw.X1 + 17) / size), y0 = Math.Max(0, (tw.Y0 - 17) / size), y1 = Math.Min(per - 1, (whole ? tw.Y1 + 17 : tw.Y0 + 8) / size);
         var store = walls.Store; bool wrote = false;
         for (int cy = y0; cy <= y1; cy++)
             for (int cx = x0; cx <= x1; cx++)
             {
-                if (store.GetSnapshot(new ChunkKey(cx, cy, 0)) != null) continue;
+                if (store.GetSnapshot(new ChunkKey(cx, cy, 0)) != null || (whole && cx * size >= tw.X0 + 9 && (cx + 1) * size <= tw.X1 - 9 && cy * size >= tw.Y0 + 9 && (cy + 1) * size <= tw.Y1 - 9)) continue;     // the lane and the houses inside the ring are not its cells
                 var gc = gen.GenerateLevels(cx, cy);
                 foreach (var (z, content) in gc.Levels) store.RecordFirstVisit(new ChunkKey(cx, cy, z), ChunkGenerator.Version, gc.ContentHash, content);
                 wrote = true;

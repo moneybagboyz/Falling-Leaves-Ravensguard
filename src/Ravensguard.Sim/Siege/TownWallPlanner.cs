@@ -42,6 +42,7 @@ public static class TownWallPlanner
     {
         var eco = w.Economy; var led = eco.Ledger; var purse = eco.HouseholdPurse[hh];
         var fund = led.Open(PurseKind.Settlement, w.Population.Region.Settlements[tw.Settlement].Id);
+        tww.Prepare(tw.Settlement, true);                                                         // the ring's chunks must be in the store before anything is placed on them
         int tier = tww.TierOf(tw.Settlement);
         var standing = tww.Standing(tw);
         // what to build: the generated units that no longer stand (mending), else the next tier's ring
