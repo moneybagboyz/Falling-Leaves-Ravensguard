@@ -292,7 +292,15 @@ public partial class StreetView
         if (_router == null || Catalog == null || _source?.Content is not { } db) return;
         IReadOnlyList<(string Id, string Text)> disk = [];                   // P8-MD-2: the folder is a mod, already in the content the library is built from
         var lot = _bAns?.Lot;
-        _router.Push(new PlanLibraryPanel(_router, Catalog, db, () => _bDesigns, disk, lot, _bCulture, PlanChosen) { Name = "PlanLibrary" });
+        _router.Push(new PlanLibraryPanel(_router, Catalog, db, () => _bDesigns, disk, lot, _bCulture, PlanChosen, SaveEditedPlan) { Name = "PlanLibrary" });
+    }
+
+    /// <summary>P8-MD-2: the player's blueprint editor saved a plan: into the player's mod on disk, and through the desk into the save's designs (the library and the next placement read it from there).</summary>
+    void SaveEditedPlan(string id, string text)
+    {
+        try { PlayerDesigns.Write(id, text); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("[build] blueprint not written to disk: " + ex.Message); }
+        IssueBuild(ConstructionDesk.ImportDesign(id, text, HeroNow()));
     }
 
     // ------------------------------------------------------------------ save as blueprint

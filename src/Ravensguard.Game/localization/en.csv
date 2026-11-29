@@ -3387,6 +3387,21 @@ BUILD_LIB_STATUS,"{0} of {1} plans. {2}"
 BUILD_LIB_LOT,"The lot under the cursor: {0} x {1} m."
 BUILD_LIB_NO_LOT,No lot under the cursor: a plan is placed where you point.
 BUILD_LIB_BROKEN,"{0} of your blueprints could not be read."
+BP_ED_OPEN,Edit as text
+BP_ED_TITLE,Blueprint: {0}
+BP_ED_HINT,"The blueprint as the text a mod is written in: rows, legend and levels. Each change is checked as you type; a problem is listed with its line and field, and a click on it takes you there."
+BP_ED_EMPTY,The blueprint text
+BP_ED_FILE,File: {0}
+BP_ED_SAVE,Save the blueprint
+BP_ED_ID,"The text names the blueprint {1}; it must stay {0}."
+BP_ED_ROW_ERR,"line {0}, {1}: {2}"
+BP_ED_ROW_WARN,"line {0}, {1} (warning): {2}"
+BP_ED_BAD,"{0} problem(s) stop this from reading as a building."
+BP_ED_WARN,"It reads as a building; {0} thing(s) to look at."
+BP_ED_OK,It reads as a building and the checks find nothing.
+BP_ED_SAVED,Saved.
+BP_ED_SAVED_TOAST,Blueprint {0} saved.
+BP_ED_NOFILE,The file of {0} could not be opened.
 BUILD_LIB_ANY_CULTURE,Any culture
 BUILD_LIB_ANY_WEALTH,Any wealth
 BUILD_WEALTH_POOR,Poor

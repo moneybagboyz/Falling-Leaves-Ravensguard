@@ -30,7 +30,7 @@ public static class UiKit
         return b;
     }
 
-    static readonly HashSet<LineEdit> _capturing = new();
+    static readonly HashSet<Control> _capturing = new();
 
     /// <summary>Keeps the keyboard shortcuts quiet while a text field has focus. The flag follows the set of focused fields, so it clears when the field loses focus, is hidden, is disabled or leaves the tree,
     /// and a field gaining focus before the previous one reports losing it cannot leave the shortcuts on or off by accident.</summary>
@@ -42,6 +42,16 @@ public static class UiKit
         e.TreeExiting += () => Set(false);
         e.VisibilityChanged += () => { if (!e.IsVisibleInTree()) Set(false); };
         e.TextSubmitted += _ => e.ReleaseFocus();
+    }
+
+    /// <summary>The same for a multi-line text field (P8-MD-2: the player's blueprint editor).</summary>
+    public static void CaptureKeys(TextEdit e)
+    {
+        void Set(bool on) { if (on) _capturing.Add(e); else _capturing.Remove(e); Actions.UiCaptured = _capturing.Count > 0; }
+        e.FocusEntered += () => Set(true);
+        e.FocusExited += () => Set(false);
+        e.TreeExiting += () => Set(false);
+        e.VisibilityChanged += () => { if (!e.IsVisibleInTree()) Set(false); };
     }
 
     /// <summary>A vertically scrolling body (no horizontal scroll: the content wraps or clips to the width), so a screen's Back bar can stay pinned under it at any window size.</summary>
