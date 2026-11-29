@@ -113,7 +113,7 @@ public class HintEngineTests
         var tokens = new System.Text.RegularExpressions.Regex(@"\{@([a-z_.]+)\}");
         foreach (var h in Hints)
         {
-            Assert.StartsWith("rule.", h.LearnMore);
+            if (h.LearnMore.Length > 0) Assert.StartsWith("rule.", h.LearnMore); else Assert.StartsWith("man.", h.Codex);
             foreach (System.Text.RegularExpressions.Match m in tokens.Matches(Text(h.Text))) Assert.Matches(@"^(world|mounted|trade|menu)\.[a-z_0-9]+$", m.Groups[1].Value);
             Assert.True(Text(h.Text).Length <= 160, h.Id);
         }

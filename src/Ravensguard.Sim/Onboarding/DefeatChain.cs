@@ -4,7 +4,7 @@ using Ravensguard.Sim.Core;
 namespace Ravensguard.Sim.Onboarding;
 
 /// <summary>One link of a defeat's chain: a chronicle entry, the kind of cause behind it, the lesson line for that kind and the manual page the line links to.</summary>
-public sealed record DefeatLink(EntityId Entry, string TypeId, CauseKind Cause, string LessonKey, string CodexId);
+public sealed record DefeatLink(EntityId Entry, string TypeId, CauseKind? Cause, string LessonKey, string CodexId);
 
 /// <summary>
 /// P8-CX-2 (codex spec 3.4, failure teaches v2): the cause chain a defeat screen shows. It starts at the newest chronicle entry that names the hero (or his household: <c>mine</c>), follows the first cause that
@@ -15,6 +15,8 @@ public sealed record DefeatLink(EntityId Entry, string TypeId, CauseKind Cause, 
 public static class DefeatChain
 {
     public const int MinLinks = 3, MaxLinks = 6;
+    /// <summary>The lesson row of a link whose entry has no cause, and of a cause kind a mod added with no row.</summary>
+    public const string GeneralLesson = "Unknown";
 
     /// <summary>The lesson rows of a content database, by cause-kind name.</summary>
     public static IReadOnlyDictionary<string, DefeatLessonDef> Lessons(ContentDatabase db) => db.All<DefeatLessonDef>().ToDictionary(l => l.Cause, StringComparer.Ordinal);
@@ -48,8 +50,8 @@ public static class DefeatChain
         for (int i = chain.Count - 1; i >= 0; i--)           // oldest first: the defeat is the last link
         {
             var e = chain[i];
-            var kind = e.Causes.Count > 0 ? e.Causes[0].Kind : CauseKind.Unknown;
-            var row = lessons.GetValueOrDefault(kind.ToString()) ?? lessons.GetValueOrDefault(nameof(CauseKind.Unknown));
+            CauseKind? kind = e.Causes.Count > 0 ? e.Causes[0].Kind : null;                      // an entry with no cause gets the general line (the row of the kind no one wrote)
+            var row = (kind is { } k ? lessons.GetValueOrDefault(k.ToString()) : null) ?? lessons.GetValueOrDefault(GeneralLesson);
             links.Add(new DefeatLink(e.Id, e.TypeId, kind, row?.TextKey() ?? "", row?.Codex ?? ""));
         }
         return links;
