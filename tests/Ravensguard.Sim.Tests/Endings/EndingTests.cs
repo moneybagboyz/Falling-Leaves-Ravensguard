@@ -163,7 +163,7 @@ public class EndingTests(ITestOutputHelper output)
         Assert.True(again.Sections[EndingSave.SectionName].Span.SequenceEqual(file.Sections[EndingSave.SectionName].Span));
         Assert.True(again.Sections[WorldSave.HeroSection].Span.SequenceEqual(file.Sections[WorldSave.HeroSection].Span));
         Assert.Null(EndingDesk.Take(w.State, "dynasty", w.Sec));                              // final: no second ending
-        Assert.Equal([EndingSave.SectionName, HeroIdSave.SectionName], Phase8Saves.SectionNames);   // the registry: the ending section P8-0A named, and P8-HR-1's hero id
+        Assert.Equal([EndingSave.SectionName, HeroIdSave.SectionName, Phase8Saves.ViceSection, Phase8Saves.LeisureSection], Phase8Saves.SectionNames);   // the registry: the ending section P8-0A named, P8-HR-1's hero id, P8-LV-3's vice and P8-LV-5's leisure
     }
 
     [Fact]
