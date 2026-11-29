@@ -117,6 +117,23 @@ public static class NewGameServices
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
     }
 
+    /// <summary>P8-RL-1: a build ships <c>content_cache/</c> next to the game (made by <c>WorldTool content-cache</c>); the first start copies what the user's cache lacks, so it does not validate the content again.</summary>
+    static void SeedContentCache(string userCache)
+    {
+        try
+        {
+            string seed = Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".", "content_cache");
+            if (!Directory.Exists(seed)) return;
+            Directory.CreateDirectory(userCache);
+            foreach (var f in Directory.GetFiles(seed, "*.cache"))
+            {
+                string dest = Path.Combine(userCache, Path.GetFileName(f));
+                if (!File.Exists(dest)) File.Copy(f, dest);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("[content] the shipped content cache was not copied: " + ex.Message); }
+    }
+
     public static ContentBundle Content()
     {
         if (_content != null) return _content;
@@ -129,6 +146,7 @@ public static class NewGameServices
             var full = Path.GetFullPath(dir);
             if (!Directory.Exists(full)) continue;
             var cache = ProjectSettings.GlobalizePath("user://content_cache");
+            SeedContentCache(cache);
             var r = new ModLoader(ContentTypeRegistry.Default, BaseVocabulary.Create()).Load([full], cache);
             if (!r.Success) throw new InvalidOperationException("content failed to load: " + r.Report);
             var db = r.Database; var mods = r.Manifests;

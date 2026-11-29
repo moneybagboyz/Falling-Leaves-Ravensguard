@@ -20,6 +20,7 @@ public static class DevContext
     /// <summary>The street view's travel (travel-encounters-camp spec): <c>camp</c>, <c>wood</c>, <c>encounter [id]</c>, <c>kill [species]</c>, <c>butcher</c>. Null when no street is running.</summary>
     public static Func<string, string[], string>? Travel { get; set; }
 
+#if DEBUG   // the console verbs are compiled out of a release build (P8-RL-1, RL-2): the delegates above stay, and nothing in a release build can call them
     public static void RegisterBuiltins(DevCommandRegistry r, Action clear)
     {
         r.Register("time", "Show the current game time", _ => Clock is { } c ? $"{c.Now} (speed {c.Speed})" : "no sim running");
@@ -46,4 +47,5 @@ public static class DevContext
         r.Register("build", "build plan [blueprint dx dy] | stock | crew [n] [skilled] | finish [n] | collapse - ghosts of a plan beside the hero, materials into the pile, hired hands, pieces done at once (dev), a floor knocked off its post (P5-B)", a => Build?.Invoke(a) ?? "no street running");
         r.Register("clear", "Clear the console log", _ => { clear(); return ""; });
     }
+#endif
 }

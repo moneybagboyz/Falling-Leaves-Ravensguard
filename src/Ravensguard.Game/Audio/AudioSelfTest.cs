@@ -57,10 +57,13 @@ public static class AudioSelfTest
         // every audio file on disk has a licence row
         string dir = ProjectSettings.GlobalizePath("res://assets/audio");
         string md = System.IO.Path.Combine(dir, "THIRD_PARTY_AUDIO.md");
+        // P8-RL-1: an export has no assets folder on disk; the build ships the table next to the game, and the rows are checked without the file list (the files are in the package)
+        bool exported = !System.IO.File.Exists(md);
+        if (exported) md = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".", "THIRD_PARTY_AUDIO.md");
         check(System.IO.File.Exists(md), "THIRD_PARTY_AUDIO.md missing");
         if (System.IO.File.Exists(md))
         {
-            var files = System.IO.Directory.GetFiles(dir, "*", System.IO.SearchOption.AllDirectories).Select(f => System.IO.Path.GetRelativePath(dir, f).Replace('\\', '/'));
+            var files = exported ? System.Linq.Enumerable.Empty<string>() : System.IO.Directory.GetFiles(dir, "*", System.IO.SearchOption.AllDirectories).Select(f => System.IO.Path.GetRelativePath(dir, f).Replace('\\', '/'));
             var problems = LicenceManifest.Validate(files, System.IO.File.ReadAllText(md));
             check(problems.Count == 0, "AU-8 licences: " + string.Join("; ", problems));
         }

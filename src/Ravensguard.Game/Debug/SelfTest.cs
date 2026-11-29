@@ -387,7 +387,17 @@ public static class SelfTest
 
     sealed class GuardReset : System.IDisposable { public void Dispose() => Diagnostics.GameDiagnostics.ResetCrashGuard(); }
 
-    static string ReadRes(string path) { try { return System.IO.File.ReadAllText(ProjectSettings.GlobalizePath(path)); } catch (System.Exception e) { GD.PrintErr("ERROR: selftest FAILED: cannot read " + path + ": " + e.Message); _fails++; return ""; } }
+    /// <summary>Reads a source file of the repository through its res:// path. In an export (P8-RL-1) those files are not in the package: the build ships <c>localization/en.csv</c> and <c>content/</c> next to the game, and the same path is read from there.</summary>
+    static string ReadRes(string path)
+    {
+        string full = ProjectSettings.GlobalizePath(path);
+        if (!System.IO.File.Exists(full))
+        {
+            string rel = path.StartsWith("res://../../") ? path[12..] : path.StartsWith("res://") ? path[6..] : path;
+            string beside = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".", rel);
+            if (System.IO.File.Exists(beside)) full = beside;
+        }
+        try { return System.IO.File.ReadAllText(full); } catch (System.Exception e) { GD.PrintErr("ERROR: selftest FAILED: cannot read " + path + ": " + e.Message); _fails++; return ""; } }
 }
 
 /// <summary>Sends a synthetic F8 press through the same exact-match query the game uses.</summary>
