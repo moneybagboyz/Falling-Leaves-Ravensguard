@@ -472,6 +472,34 @@ public sealed class ReleaseTests : IDisposable
     }
 
     [Fact]
+    public void RL2_No_Debug_hook_of_the_street_view_or_the_smoke_drivers_sits_outside_if_DEBUG()
+    {
+        // P8-CL-3: every Debug* member of StreetView (any partial) is inside #if DEBUG, so a release build carries none of the staged hooks.
+        var decl = new System.Text.RegularExpressions.Regex(@"^\s{4}(?:(?:public|internal|private|protected|static|async|override)\s+)*[\w<>\[\],?().\s]*?\bDebug\w*\s*(\(|=>|\{|$)");
+        var hits = new List<string>();
+        string dir = Path.Combine(Repo, "src", "Ravensguard.Game", "World");
+        foreach (var f in Directory.EnumerateFiles(dir, "StreetView*.cs"))
+        {
+            int depth = 0; int n = 0;
+            foreach (var raw in File.ReadLines(f))
+            {
+                n++; string line = raw.TrimStart();
+                if (line.StartsWith("#if", StringComparison.Ordinal)) depth++;
+                else if (line.StartsWith("#endif", StringComparison.Ordinal)) depth--;
+                else if (depth == 0 && raw.StartsWith("    ", StringComparison.Ordinal) && !raw.StartsWith("     ", StringComparison.Ordinal) && !line.StartsWith("//", StringComparison.Ordinal) && decl.IsMatch(raw))
+                    hits.Add($"{Path.GetFileName(f)}:{n}: {line}");
+            }
+        }
+        Assert.Empty(hits);
+        foreach (var f in new[] { "Debug/Phase3Smoke.cs", "Debug/PolishSmoke.cs", "Debug/BattleCommandSmoke.cs", "UI/NewGame/NewGameDebug.cs" })
+        {
+            string t = Read("src", "Ravensguard.Game", f).Replace("\r\n", "\n");
+            Assert.StartsWith("#if DEBUG", t);
+            Assert.EndsWith("#endif", t.TrimEnd());
+        }
+    }
+
+    [Fact]
     public void RL2_No_code_writes_the_dev_only_source_reason()
     {
         var hits = new List<string>();

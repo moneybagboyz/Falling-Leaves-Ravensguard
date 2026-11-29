@@ -61,6 +61,7 @@ public partial class StreetView
         foreach (var r in v.Results.Where(r => r.Kind == HeroCommandKind.Diplomacy && r.Seq > _factionSeen)) { _router?.ShowToast(r.Text, 5f); _factionSeen = r.Seq; }
     }
 
+#if DEBUG
     /// <summary>Dev (--ng-shot faction): the hero's home realm with a war on, a truce, the lords' opinions of him, a vacant fief and a record of service, then the Faction screen on the Actions tab.</summary>
     public void DebugFaction(FactionScreen.Tab tab = FactionScreen.Tab.Actions)
     {
@@ -87,4 +88,5 @@ public partial class StreetView
         }).GetAwaiter().GetResult();
         OpenFaction(tab);
     }
+#endif
 }

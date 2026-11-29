@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Linq;
 using Godot;
@@ -156,3 +157,4 @@ public partial class StreetView
         foreach (var n in new[] { "Ulenor Ravenmont", "Oseuna Barstan the Younger", "Wystan" }) _partyBar.AddChild(Portrait(n, L.T("ORDER_FOLLOW"), 600, PixelTheme.Body, -1));
     }
 }
+#endif

@@ -76,6 +76,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev (--ng-shot heist, smoke)
 
+#if DEBUG
     /// <summary>Dev: the heist panel over a castle's dungeon at night, the hero in the corridor before the cells, two guards on their round, one asleep with the keys.</summary>
     public void DebugHeist(string? shot = null)
     {
@@ -94,4 +95,5 @@ public partial class StreetView
         }
         _router.Push(new HeistScreen(_router, () => view, _ => { }, () => { }) { ShotPath = shot });
     }
+#endif
 }

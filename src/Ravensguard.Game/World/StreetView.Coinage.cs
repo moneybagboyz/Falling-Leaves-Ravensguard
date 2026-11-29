@@ -52,6 +52,7 @@ public partial class StreetView
         v.Add(new(L.T("co_q_changer"), () => OpenCoin(CoinCounter.Changer)));
     }
 
+#if DEBUG
     /// <summary>Dev: opens a coin panel over a made-up view with every row live (for the smoke's fit check and the shots).</summary>
     public void DebugCoin(string which)
     {
@@ -59,4 +60,5 @@ public partial class StreetView
         var view = new CoinView(0, 10, true, true, true, true, 20, 123_456, 7, 1_100, 2_600, 5_000, 5_238_000, 711_500, 1_200, 40_000, 55);
         _router.Push(new CoinPanel(_router, which == "changer" ? CoinCounter.Changer : CoinCounter.Mint, () => view, (_, _) => { }, (_, _) => { }));
     }
+#endif
 }

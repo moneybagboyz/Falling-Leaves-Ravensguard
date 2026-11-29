@@ -103,6 +103,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev (--panel contracts, smoke)
 
+#if DEBUG
     /// <summary>Dev: the contracts screen over a made-up board (on the Taken tab when asked).</summary>
     public void DebugWorkBoard(string? shot = null, bool mine = false)
     {
@@ -110,4 +111,5 @@ public partial class StreetView
         var view = ContractsScreen.Demo();
         _router.Push(new ContractsScreen(_router, () => view, new ContractActions(_ => { }, _ => { }, (_, _) => { }, _ => { }, _ => { }, _ => { }), () => (390_000, 290_000)) { StartMine = mine, ShotPath = shot });
     }
+#endif
 }

@@ -100,6 +100,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev shot (--ng-shot faith)
 
+#if DEBUG
     /// <summary>Dev: the hero gives three crowns in alms and takes a pilgrim's vow (applied at the barrier as the desk does), then the Faith panel opens over him.</summary>
     public void DebugFaith(string? shot = null)
     {
@@ -138,4 +139,5 @@ public partial class StreetView
         }).GetAwaiter().GetResult();
         OpenFaith();
     }
+#endif
 }

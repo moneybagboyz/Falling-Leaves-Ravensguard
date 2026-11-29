@@ -316,9 +316,12 @@ public partial class StreetView
         }
     }
 
+#if DEBUG
     /// <summary>Dev (--ng-shot business): sets up the holdings for the screenshots.</summary>
     public void DebugBusinessShot(string scene) { if (Runtime is { } rt) { int v = DevBusinesses(rt); if (scene == "licence" && v >= 0) _pxTileOverride = v; RefreshBusiness(); } }
+#endif
 
+#if DEBUG
     /// <summary>Dev: opens the screen of a scene once the views are in (a business's panel, the stall's, the prospecting panel with or without the licence petition, the Ledger).</summary>
     public void DebugBusinessOpen(string scene)
     {
@@ -332,6 +335,7 @@ public partial class StreetView
             default: OpenLedger(); break;
         }
     }
+#endif
 
     int DevBusinesses(WorldRuntime rt)
     {

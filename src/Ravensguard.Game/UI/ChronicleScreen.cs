@@ -106,7 +106,7 @@ public partial class ChronicleScreen : Control
         var v = _data();
         if (v == null || ReferenceEquals(v, _view)) { if (_view == null) { _count.Text = L.T("ch_ui_loading"); _list.Clear(); } return; }
         var old = _b; _view = v;
-        _b = new ChronicleBrowser(v, _types, e => ChronicleReader.Line(e, _types, v, L.T, x => x));
+        _b = new ChronicleBrowser(v, _types, e => Presentation.ChronicleLegacyText.Line(e, v, L.T) ?? ChronicleReader.Line(e, _types, v, L.T, x => x));
         if (old != null) { _b.SetScope(old.Scope); _b.SetFamily(old.Family); _b.SetSearch(old.Search); if (old.Current != null) _b.Select(old.Current.Id); }
         else
         {

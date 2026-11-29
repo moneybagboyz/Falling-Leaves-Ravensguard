@@ -35,8 +35,10 @@ public partial class StreetView
         _hwTask = Bar(rt, () => HoldingsOf(rt) is { } hw && LandOf(rt) is { } lw ? HoldingsDesk.View(hw, lw, hero, (int)(x / 1000), (int)(y / 1000), day) : null);
     }
 
+#if DEBUG
     /// <summary>Dev: opens the Q menu (the homestead shot).</summary>
     public void DebugQMenu() => OpenQMenu();
+#endif
 
     /// <summary>Per frame: the view is kept fresh, the hero's hands-on felling is credited, and the answers to holdings commands are toasted.</summary>
     void HoldingsTick(double delta)
@@ -105,6 +107,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev: --ng-shot homestead
 
+#if DEBUG
     /// <summary>
     /// Dev (the screenshot driver only): a claim staked beside the hero (a banner from the dev faucet), an acre cleared and sown through the sim's own calls, and the hero set down at its edge: the acre's
     /// field stands where the trees were. Returns what happened, for the log.
@@ -145,4 +148,5 @@ public partial class StreetView
         if (res is { } at) { DebugPlaceHero(at.Item1 - 45, at.Item2); _pan = new Vector2(24 * Tile, 0); return $"homestead acre at {at.Item1},{at.Item2}"; }
         return "no wild ground near";
     }
+#endif
 }

@@ -169,6 +169,7 @@ public partial class StreetView
         return !props || !m.Props.Any(p => p.Z == 0 && p.X >= ax - 1 && p.X <= ax + w && p.Y >= ay - 1 && p.Y <= ay + h);
     }
 
+#if DEBUG
     /// <summary>Screenshot driver hook (--ng-shot contracts): a growth cottage beside the hero (household or civic), a builder hired for the hero's cottage, or the board.</summary>
     public void DebugContracts(string scene)
     {
@@ -200,7 +201,10 @@ public partial class StreetView
         if (site != (0, 0)) _pan = new Vector2((site.X - s.OriginX - s.Hero.CellX) * Tile, (site.Y + 2 - s.OriginY - s.Hero.CellY) * Tile);
         GD.Print($"[contracts] site centre at {site.X},{site.Y}; hero at {s.OriginX + s.Hero.CellX},{s.OriginY + s.Hero.CellY}; pan {_pan}");
     }
+#endif
 
+#if DEBUG
     /// <summary>For the screenshot driver: the contract board opened.</summary>
     public void DebugOpenContracts() { _contractAcc = 99; OpenContracts(); }
+#endif
 }

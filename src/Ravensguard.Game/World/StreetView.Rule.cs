@@ -15,6 +15,7 @@ namespace Ravensguard.Game.World;
 /// </summary>
 public partial class StreetView
 {
+#if DEBUG
     /// <summary>Dev: makes the hero the holder of his fief with a thief for a bailiff, an overdue relief and an open loan, and opens the Ledger on the Fief tab.</summary>
     public void DebugRule()
     {
@@ -45,4 +46,5 @@ public partial class StreetView
         RefreshBusiness();
         OpenLedger(LedgerTab.Fief);
     }
+#endif
 }

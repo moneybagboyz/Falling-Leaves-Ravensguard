@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -746,3 +747,4 @@ public static class NewGameDebug
         tree.Quit(0);
     }
 }
+#endif

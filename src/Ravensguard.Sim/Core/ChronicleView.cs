@@ -115,7 +115,7 @@ public sealed class ChronicleView
                     if (n.Length == 0) n = st.History.Realms.FirstOrDefault(r => r.Id == id)?.Name ?? "";
                     break;
                 default:
-                    n = st.History.GetDynasty(id)?.Name ?? st.History.GetArtefact(id)?.Name ?? "";
+                    n = st.History.GetDynasty(id)?.Name ?? st.History.GetArtefact(id)?.Name ?? st.History.Realms.FirstOrDefault(r => r.Id == id)?.Name ?? "";
                     break;
             }
             if (n.Length > 0) names[v] = n;
@@ -142,6 +142,8 @@ public sealed class ChronicleView
             Ps(e.Params);
             foreach (var c in e.Causes) Ps(c.NoteParams);
         }
+        // the world's history (the Legends view): the names its subjects carry, so a legacy line is drawn from its template with them (P8-CL-3)
+        foreach (var e in st.History.Chronicle.All) foreach (var s in e.Subjects) Name(s.Value);
         return new ChronicleView
         {
             Entries = all, History = st.History.Chronicle, Names = names, Genders = genders, Goods = goods, Mine = mine, Here = here, Realm = realm, Hero = heroId,

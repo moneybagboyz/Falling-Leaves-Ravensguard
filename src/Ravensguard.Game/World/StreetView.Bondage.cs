@@ -67,6 +67,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev (--ng-shot bondage, smoke)
 
+#if DEBUG
     /// <summary>Dev: the bondage panel over a made-up pen, a hero with two slaves and (tab 2) a hero in chains.</summary>
     public void DebugBondage(string? shot = null, int tab = 0)
     {
@@ -77,4 +78,5 @@ public partial class StreetView
             View = () => view, Buy = _ => { }, Sell = _ => { }, Free = _ => { }, Treat = (_, _) => { }, Chain = (_, _) => { }, Work = (_, _) => { }, Escape = () => { }, Run = () => { }, SelfBuy = () => { },
         }) { ShotPath = shot, StartTab = tab });
     }
+#endif
 }

@@ -64,6 +64,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev shots (--ng-shot inheritance --ng-scene will | succession | ledger)
 
+#if DEBUG
     /// <summary>
     /// Dev: <c>will</c> opens the will panel witnessed by the place's priest (found at the barrier, not walked to), with the first person the hero knows down for everything; <c>succession</c> shows
     /// the succession screen with the estate summary the barrier computes for the first heir; <c>ledger</c> opens the Ledger on the Property tab (the inherited lease and tannery marked).
@@ -105,4 +106,5 @@ public partial class StreetView
                 break;
         }
     }
+#endif
 }

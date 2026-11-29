@@ -76,6 +76,7 @@ public partial class StreetView
 
     int _frames0;
 
+#if DEBUG
     /// <summary>
     /// Dev (the new-game screenshot shell): <c>panel</c> marries the hero with two children and a course under way at a barrier, then opens the Family panel; <c>talk</c> opens the talk window with someone the
     /// hero may court and presses the courting entry; <c>betrothed</c> marries nobody but opens the panel for a hero with no family at all.
@@ -110,4 +111,5 @@ public partial class StreetView
             }
         }
     }
+#endif
 }

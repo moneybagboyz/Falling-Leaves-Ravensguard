@@ -1630,8 +1630,10 @@ public partial class StreetView : Control, IHandlesBack
         RunLoadScreen.Open(_router, entry);
     }
 
+#if DEBUG
     /// <summary>Self-test hook: the F9 path without the key event.</summary>
     public void DebugQuickLoad() => QuickLoad();
+#endif
 
     /// <summary>The window is closing: write an autosave (Ironman: its slot) now, so the run is not lost. Waits for it, a second or two at most.</summary>
     public override void _Notification(int what)
@@ -1682,12 +1684,18 @@ public partial class StreetView : Control, IHandlesBack
         _router!.ReturnToMainMenu();
     }
 
+#if DEBUG
     /// <summary>Self-test hooks: the live world, and the way out of the run (to the main menu) without the dialogs.</summary>
     public LiveWorld DebugWorld => _world;
+#endif
+#if DEBUG
     public void DebugLeave() => LeaveToMenu();
+#endif
 
+#if DEBUG
     /// <summary>Self-test hook: press Esc as the player would. True when the pause menu is up and this view is still the top screen.</summary>
     public bool DebugEsc() { var k = new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true }; _UnhandledInput(k); return _router != null && _router.HasModal && _router.Top == this; }
+#endif
 
     void TogglePause()
     {
@@ -1733,6 +1741,7 @@ public partial class StreetView : Control, IHandlesBack
         return true;
     }
 
+#if DEBUG
     /// <summary>Self-test hook: click on screen the cells around the hero until one accepts a path. Returns (accepted, cell clicked, tick steps taken, cells moved).</summary>
     public (bool Accepted, Vector2I Clicked, int Moved) DebugClickAround(int steps = 40)
     {
@@ -1749,6 +1758,7 @@ public partial class StreetView : Control, IHandlesBack
         }
         return (false, new Vector2I(h0.CellX, h0.CellY), 0);
     }
+#endif
 
     // ------------------------------------------------------------------ shot / bench
 

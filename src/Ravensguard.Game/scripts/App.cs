@@ -153,7 +153,9 @@ public partial class App : Node
         GD.Print("Falling Leaves: Ravensguard — shell booted");
         if (smoke) RunSmoke();
         else if (OS.IsDebugBuild() && System.Array.IndexOf(args, "--bpedit-shot") >= 0) _ = Tools.BlueprintEditor.EditorShot.Run(GetTree(), Router, args);
+#if DEBUG   // the dev screenshot and smoke drivers are compiled out of a release build (P8-CL-3, RL-2)
         else if (System.Array.IndexOf(args, "--ng-shot") >= 0) _ = UI.NewGame.NewGameDebug.Shot(GetTree(), Router, args);
+#endif
     }
 
     async Task CrashCallbackProbe()
@@ -203,7 +205,9 @@ public partial class App : Node
             // the combat stance (P4-C): a duel on the shipped fight draws and steps for a few frames
             var fight = new World.Combat.FightDemo { Name = "SmokeFight" }; AddChild(fight); await Frames(6);
             fight.QueueFree(); await Frames(1);
+#if DEBUG
             await Debug.BattleCommandSmoke.Run(GetTree());           // P7-BB-D: the command UI on a battle of formations
+#endif
             var f8 = new InputEventKey { Keycode = Key.F8, PhysicalKeycode = Key.F8, Pressed = true };
             _Input(f8); await Frames(2); // F8 opens the report window; opening it twice does nothing
             if (!BugReportScreen.IsOpen) throw new Exception("F8 did not open the bug report window");
@@ -211,8 +215,10 @@ public partial class App : Node
             if (Router.Depth != depth) throw new Exception("F8 opened a second report window");
             ((BugReportScreen)Router.Top!).Close(); await Frames(2);
             if (BugReportScreen.IsOpen) throw new Exception("the bug report window did not close");
+#if DEBUG
             await UI.NewGame.NewGameDebug.Smoke(GetTree(), Router);
             if (PseudoTranslation.Active && Debug.Phase3Smoke.JudgePseudo() is { } pseudoFail) throw new Exception(pseudoFail);      // P8-LC-1 (LC-3)
+#endif
         }
         catch (Exception ex)
         {

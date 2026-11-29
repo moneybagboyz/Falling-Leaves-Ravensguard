@@ -528,15 +528,28 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev and smoke hooks
 
+#if DEBUG
     /// <summary>Smoke: open build mode as B does (true when it opened).</summary>
     public bool DebugBuildMode(bool on) { if (on) OpenBuildMode(); else CloseBuildMode(); return _bOn == on; }
+#endif
+#if DEBUG
     public Control? DebugBuildPalette => _bPal;
+#endif
+#if DEBUG
     public bool DebugOpenPlanLibrary() { OpenPlanLibrary(); return _router?.Top is PlanLibraryPanel; }
+#endif
+#if DEBUG
     public bool DebugOpenSitePanel() => OpenSitePanel();
+#endif
+#if DEBUG
     public SaveBlueprintDialog? DebugSaveRect(int x0, int y0, int x1, int y1) { _bTool = BTool.SaveRect; _bFrom = (x0, y0); _bCursor = (x1, y1); _bPinned = true; _bSaveRect = (x0, y0, x1, y1); OpenSaveBlueprint(); return _bSaveDialog; }
+#endif
 
+#if DEBUG
     /// <summary>Screenshot hook: the cursor on a region cell (the mouse is not moved; build mode reads this cell until the next motion).</summary>
     public void DebugBuildCursor(int x, int y, (int X, int Y)? dragFrom = null) { _bCursor = (x, y); _bFrom = dragFrom; _bRight = false; _bSent = ""; _bPinned = true; }
+#endif
+#if DEBUG
     public void DebugBuildPiece(string piece)
     {
         if (Catalog == null) return;
@@ -546,18 +559,32 @@ public partial class StreetView
             if (i >= 0) { _bCatIdx = c; _bPieceIdx = i; _bTool = BTool.Piece; RefreshPalette(); return; }
         }
     }
+#endif
+#if DEBUG
     public void DebugPlan(string id, int index = -1)
     {
         PlanChosen(id, Catalog?.Costs.Library.Blueprints.FirstOrDefault(b => b.Def.Id == id)?.Def.Name ?? id, _bCulture, null, null);
         if (index >= 0) { (_bTurns, _bMirror) = PlanFitter.Transform(index); _bAuto = false; }
     }
+#endif
+#if DEBUG
     public void DebugPlanPlace() => CommitPlan();
+#endif
+#if DEBUG
     /// <summary>Screenshot hook: the dev console's <c>build</c> verbs (stock, finish, crew) on the site nearest the hero.</summary>
     public string DebugDevBuild(params string[] args) => DevBuild(args);
+#endif
+#if DEBUG
     public BuildAnswer? DebugBuildAnswer => _bAns;
+#endif
+#if DEBUG
     public (int X, int Y) DebugHeroCell { get { var s = _world.Snapshot; return (s.OriginX + s.Hero.CellX, s.OriginY + s.Hero.CellY); } }
+#endif
+#if DEBUG
     public void DebugPanTo(int x, int y) { var s = _world.Snapshot; _pan = new Vector2((x - s.OriginX - s.Hero.CellX) * Tile, (y - s.OriginY - s.Hero.CellY) * Tile); ClampPan(); }
+#endif
 
+#if DEBUG
     /// <summary>
     /// Screenshot hook (dev only, a faucet): the empty plot for sale nearest the hero in his place (a new plot, no vacant house on it), the coin for it minted into his purse, and the purchase sent through his desk as play
     /// sends it. Returns the plot (region metres, its street side), or null when the place sells none.
@@ -579,14 +606,18 @@ public partial class StreetView
         _heroLink.Issue(Ravensguard.Sim.Land.LandDesk.Buy(pick, HeroNow()));
         return new FitLot(pick.Rect.X, pick.Rect.Y, pick.Rect.W, pick.Rect.H, pick.Facing & 3);
     }
+#endif
 
+#if DEBUG
     /// <summary>Screenshot hook: whether the land rule lets the hero build at a point now.</summary>
     public async Task<bool> DebugMayBuild(int x, int y)
     {
         if (Runtime is not { } rt || BuildWorld is not { } cw) return false;
         return await Bar(rt, () => cw.May == null || cw.May(rt.State.HeroId, ConstructionDesk.HouseholdOf(rt.State), Ravensguard.Sim.Land.LandAction.Build, x, y).Allowed);
     }
+#endif
 
+#if DEBUG
     /// <summary>Screenshot hook (dev only): the hero set down on a region cell (as auto-travel places him; the window follows).</summary>
     public void DebugPlaceHero(int x, int y)
     {
@@ -594,9 +625,12 @@ public partial class StreetView
         _rec.SetInput(new Ravensguard.Sim.Live.MoveInput(0, 0, false));
         _pan = Vector2.Zero;
     }
+#endif
 
+#if DEBUG
     /// <summary>Smoke and shots: how many ghosts the construction view holds.</summary>
     public int DebugGhostCount => Runtime?.State.Construction?.View?.Ghosts.Count ?? 0;
+#endif
 }
 
 /// <summary>

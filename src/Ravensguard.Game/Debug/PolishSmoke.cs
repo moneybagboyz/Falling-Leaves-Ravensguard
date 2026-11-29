@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -114,3 +115,4 @@ public static class PolishSmoke
 
     static void SmokeFit(Control c, string what, Rect2 view) => Phase3Smoke.Fit(c, what, view);
 }
+#endif

@@ -162,6 +162,8 @@ public partial class LegendsScreen : Control
         UpdateButtons();
     }
 
+    string NameOfId(EntityId id) => _h.GetNotable(id)?.Full ?? _h.GetSettlement(id)?.Name ?? _h.GetDynasty(id)?.Name ?? _h.GetArtefact(id)?.Name ?? (_h.Realms.FirstOrDefault(r => r.Id == id)?.Name ?? "");
+
     void Show(int idx, bool push)
     {
         if (push && _current >= 0 && _current != idx) _trail.Push(_current);
@@ -179,7 +181,7 @@ public partial class LegendsScreen : Control
         var sb = new StringBuilder();
         sb.Append($"[color=#{gold}]{_h.Title(e, L.T)}[/color]\n");
         sb.Append($"[color=#{dim}]{UiKit.SeasonName(e.When.Season)} {e.When.Year}  -  {TypeName(e.TypeId)}[/color]\n\n");
-        sb.Append(_h.Text(e)).Append("\n\n");
+        sb.Append(Presentation.ChronicleLegacyText.Line(e, id => NameOfId(new EntityId(id)), L.T) ?? _h.Text(e)).Append("\n\n");   // P8-CL-3: a legacy entry is drawn from its template row
         if (_subjects[idx].Length > 0) sb.Append($"[color=#{dim}]{L.T("LG_PEOPLE")}[/color] {_subjects[idx]}\n");
         if (_realms[idx].Length > 0) sb.Append($"[color=#{dim}]{L.T("LG_REALMS")}[/color] {string.Join(", ", _realms[idx].Select(r => _h.Realms[r].Name))}\n");
         sb.Append($"\n[color=#{dim}]{L.T("LG_WHY")}[/color]\n");

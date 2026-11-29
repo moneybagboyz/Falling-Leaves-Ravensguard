@@ -245,7 +245,7 @@ public partial class StreetView
         var types = _chTypes;
         RefreshManual();
         var codex = _world.Codex;
-        _router.Push(new DefeatScreen(_router, d.Links, id => d.View.Entries.FirstOrDefault(e => e.Id == id) is { } e ? ChronicleReader.Line(e, types, d.View, L.T, x => x) : "",
+        _router.Push(new DefeatScreen(_router, d.Links, id => d.View.Entries.FirstOrDefault(e => e.Id == id) is { } e ? (Presentation.ChronicleLegacyText.Line(e, d.View, L.T) ?? ChronicleReader.Line(e, types, d.View, L.T, x => x)) : "",
             page => codex?.Get(page)?.Title ?? page, OpenCodexRule, OpenChronicleLatest));
     }
 
@@ -426,6 +426,7 @@ public partial class StreetView
         return true;
     }
 
+#if DEBUG
     /// <summary>Dev (<c>--ng-shot onboarding</c>): the hero stands at the mentor, and the first screens of the first hour are staged for a picture.</summary>
     public void DebugOnboarding(string what)
     {
@@ -438,9 +439,12 @@ public partial class StreetView
             case "yard": TryPracticeYard(); break;
         }
     }
+#endif
 
+#if DEBUG
     /// <summary>The mentor of the run (name and person), for the dev driver.</summary>
     public string DebugMentorLine() => Ob is { } b && Runtime is { } rt ? $"{b.MentorId} {MentorName(rt)} settlement {b.MentorSettlement}" : "none";
+#endif
 }
 
 /// <summary>The yard on the ground: the fence, three dummy posts and a rack, drawn in world pixels (a stand-in until the blueprint is placed by settlement generation).</summary>

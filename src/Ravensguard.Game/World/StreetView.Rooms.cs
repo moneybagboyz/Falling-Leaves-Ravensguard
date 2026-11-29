@@ -73,8 +73,10 @@ public partial class StreetView
     }
     Ravensguard.Sim.Crafting.RecipeDb? _craftDb;
 
+#if DEBUG
     /// <summary>Smoke hook: rooms found around the hero (the overlay is left on).</summary>
     public int DebugRoomCount() => ShowRooms();
+#endif
 
     sealed partial class RoomsOverlay : Node2D
     {

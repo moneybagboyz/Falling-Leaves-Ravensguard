@@ -32,6 +32,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev shot (--ng-shot disease)
 
+#if DEBUG
     /// <summary>Dev: the hero falls ill of the ague (a party member sits with him), the plague is in the region and the wage term is up; the caller opens the Character screen once a barrier has built the hero's view.</summary>
     public void DebugDisease()
     {
@@ -50,4 +51,5 @@ public partial class StreetView
         }).GetAwaiter().GetResult();
         _ = _heroLink.Kick();                                           // a fresh hero view at the barrier (the clock is paused)
     }
+#endif
 }

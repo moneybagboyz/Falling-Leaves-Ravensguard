@@ -23,8 +23,10 @@ public partial class StreetView
     Ravensguard.Sim.Naval.HelmView? _helmView;
     public void SetHelm(Ravensguard.Sim.Naval.HelmView? v) => _helmView = v;
 
+#if DEBUG
     /// <summary>Dev: the helm HUD over a made-up view (no live ship has a helm yet).</summary>
     public void DebugHelm() => _helmView = new Ravensguard.Sim.Naval.HelmView(250, 9, 80, 3600, 60, 1100, Ravensguard.Sim.Naval.HelmView.SeaKeyOf(1100), 140, [Ravensguard.Sim.Naval.CrewOrder.Row, Ravensguard.Sim.Naval.CrewOrder.ReadyGrapples]);
+#endif
 
     ArmouryView? ArmouryData(long key)
     {

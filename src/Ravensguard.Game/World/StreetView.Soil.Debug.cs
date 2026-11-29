@@ -1,3 +1,4 @@
+#if DEBUG
 using Godot;
 using Ravensguard.Sim.Holdings;
 using Ravensguard.Sim.Worlds;
@@ -37,3 +38,4 @@ public partial class StreetView
         return "no field near";
     }
 }
+#endif

@@ -15,6 +15,7 @@ namespace Ravensguard.Game.World;
 /// </summary>
 public partial class StreetView
 {
+#if DEBUG
     /// <summary>Dev: stages a hero-owned iron works with a crew and a few days' books, then opens the Ledger on the Industry tab.</summary>
     public void DebugIndustry()
     {
@@ -58,4 +59,5 @@ public partial class StreetView
         RefreshBusiness();
         OpenLedger(Ravensguard.Sim.Production.LedgerTab.Industry);
     }
+#endif
 }

@@ -181,6 +181,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev (the smoke and the screenshot)
 
+#if DEBUG
     /// <summary>
     /// Dev: a wounded hero for the screenshot and the smoke: a cut vein of the left forearm, a broken right thigh, a deep cut across the chest and a bruised ribcage are put on the hero's book at a
     /// barrier, three bandages and a splint in his pack; then the screen opens on him.
@@ -212,4 +213,5 @@ public partial class StreetView
         }).GetAwaiter().GetResult();
         OpenTreatment(party.Hero.Value, 0, -1, shot);
     }
+#endif
 }

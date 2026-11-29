@@ -197,6 +197,7 @@ public partial class StreetView
         try { return f(); } finally { cw.May = may; }
     }
 
+#if DEBUG
     /// <summary>Screenshot driver hook (--ng-shot build): a cottage half built, scaffolding up close, or a floor groaning before it falls; the camera looks at the site.</summary>
     public void DebugBuild(string stage)
     {
@@ -225,6 +226,7 @@ public partial class StreetView
                 break;
         }
     }
+#endif
 
     /// <summary>Ghosts, scaffolding, crews, piles and groans over the street (presentation only; reads the construction view).</summary>
     sealed partial class GhostLayer : Node2D

@@ -41,6 +41,8 @@ public partial class StreetView
     /// <summary>The Chronicle at the latest entry that names the hero (a defeat's "why": the fight, then the chain behind it).</summary>
     void OpenChronicleLatest() => OpenChronicle(latestMine: true);
 
+#if DEBUG
     /// <summary>Dev (smoke, shots): the Chronicle opened on the entry with the longest chain of causes, in the view that holds it.</summary>
     public void DebugChronicle(string? scope = null) => OpenChronicle(scope: scope?.ToLowerInvariant() switch { "mylife" => ChronicleScope.MyLife, "here" => ChronicleScope.Here, "legends" => ChronicleScope.Legends, _ => ChronicleScope.Realm }, deepest: true);
+#endif
 }

@@ -119,6 +119,7 @@ public partial class StreetView
         _router?.ShowToast(r.Text, 6f);
     }
 
+#if DEBUG
     /// <summary>Smoke and shots: the succession screen over the street view with the given order.</summary>
     public Control DebugShowSuccession(List<SuccessionCandidate> heirs, bool ironman, EstateSummary? estate = null)
     {
@@ -127,9 +128,14 @@ public partial class StreetView
         _mcLayer!.AddChild(_successionView);
         return _successionView;
     }
+#endif
 
+#if DEBUG
     public void DebugCloseSuccession() { _successionView?.QueueFree(); _successionView = null; }
+#endif
+#if DEBUG
     public Control? DebugSuccessionView => _successionView;
+#endif
 
     bool SuccessionInput(InputEvent e) => (_successionView != null || _heirsTask != null) && e is InputEventKey && !Ravensguard.Game.Inputs.Actions.Pressed(e, "world.back");
 }

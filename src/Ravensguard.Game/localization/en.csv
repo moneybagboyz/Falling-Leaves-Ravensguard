@@ -8537,6 +8537,184 @@ cru_no,"No, keep reports here"
 cru_setting,"Send crash reports automatically (game log, last autosave, content and mod list, system information; no names or paths)"
 cru_setting_none,"This build has no upload address, so nothing can be sent."
 cru_setting_note,Only crash reports are sent. A report made with F8 stays on this computer.
+chl_realm_founded,{s3} rules the realm of {s1} from {s2}.
+chl_old_battle,"About {n1} years before the records begin, the host of {s1} met its rivals at {s2}; {n2} lie dead there."
+chl_bad_year,A bad year blights the fields; the crops fail.
+chl_bad_year_a,A bad year blights the lands of {s1}; the crops fail.
+chl_fire,Fire sweeps {s1}; {n1} souls are lost or driven out.
+chl_flood,The river rises and drowns the low streets of {s1}; {n1} are lost.
+chl_marriage,{s1} weds {s2}.
+chl_marriage_a,{s1} weds {s2}; {s3} and {s4} swear a peace.
+chl_famine,The harvest fails and some {n1} starve.
+chl_famine_a,The harvest fails across the lands of {s2}; some {n1} starve.
+chl_mine_collapse,The galleries above {s1} fall in; {n1} miners and their families are lost.
+chl_emigration,The people of {s1} drift away to better land.
+chl_settlement_abandoned,{s1} falls silent; its last families leave.
+chl_settlement_starved,Hunger empties {s1}; the survivors take to the roads.
+chl_outlaw_band,Hungry and landless men gather under {s1} in the hills above {s2}.
+chl_border_raid,Riders from {s1} burn the outskirts of {s3} in {s2}; {n1} are killed or carried off.
+chl_skirmish,A skirmish at {s3} between {s1} and {s2}; {n1} die.
+chl_heir_born,"{s2} has a child, {s1}, to secure the line of {s3}."
+chl_spring_failed,The wells and the stream at {s1} fail.
+chl_line_extinct,The lord of {s1} dies and no kin will hold it.
+chl_claim_pressed,{s1} presses a claim against {s2}.
+chl_insult,{s1} wounds the pride of {s2}.
+chl_bandit_raid,A band of outlaws plunders {s1} and carries off its stores.
+chl_outlaw_slain,{s1} is hunted down and hanged.
+chl_tithe_dispute,A bitter dispute over rents and tithes divides {s1}.
+chl_saint_rises,{s1} of {s2} is called holy by the people.
+chl_rebellion,{s1} raises the banner of revolt in {s2} against the rule of {s3}.
+chl_rebellion_crushed,The rebels led by {s1} are broken by the army of {s3}; {s2} is made to pay.
+chl_settlement_grew,{s1} in {s2} now counts {n1} souls.
+chl_war_declared,{s1} marches to take back lands from {s2}; {n1} levies muster against {n2}.
+chl_battle,{s1} defeats {s2} near {s5}; {n1} dead.
+chl_settlement_pillaged,Foragers from the army strip {s1} of grain and stock.
+chl_settlement_pillaged_a,Soldiers put {s1} to the torch; its {n1} people flee or die.
+chl_siege_begins,{s1} lays siege to {s3} ({n1} souls) in {s2}.
+chl_settlement_captured,{s1} takes {s3} from {s2}; some {n1} km2 of land change hands.
+chl_realm_split,{s3} breaks away from {s1} and founds the realm of {s2} around {s4} ({n1} km2).
+chl_ruler_died,{s1} of {s2} dies at {n1}; {s2} mourns.
+chl_succession,{s1} succeeds {s2} to the throne of {s3}.
+chl_succession_a,"{s1} succeeds {s2} to the throne of {s3} (a child of {n1}; a regent rules)."
+chl_peace_signed,The war ends: {s1} prevails over {s2}; tribute of {nl} is paid.
+chl_vassalage_sworn,The ruler of {s2} swears fealty to {s1} for a generation and sends the first fruits of the harvest.
+chl_coup,{s1} turns the guard against {s2} and takes the crown of {s3}.
+chl_realm_fell,The realm of {s1} passes from the world; its last lands are lost.
+chl_plague_begins,A sickness breaks out in {s1} and follows the trade roads.
+chl_plague_ends,The sickness burns itself out after reaching {n1} settlements; about {n2} dead.
+chl_saint_died,{s1} dies of old age; pilgrims carry the body to a shrine.
+chl_trade_route,Merchants link {s1} and {s2} by a road of {n1} leagues.
+chl_succession_crisis,A succession crisis in {s3} concerns {s1} and {s2}.
+chl_succession_crisis_a,{s1} leaves no heir; the widowed {s2} turns to {s4}.
+chl_master_crafter,"{s1}, a master craftsman of {s2}, gains renown across {s3}."
+chl_claimant_executed,The rising of {s1} for the throne of {s2} is crushed; the claimant is executed.
+chl_settlement_sacked,The army of {s1} storms {s3} in {s2}; {n1} are slain and the town is plundered.
+chl_artefact_forged,{s2} of {s3} forges {s1} for the court of {s4}.
+chl_outlaw_raid,The band of {s1} burns barns and carries off goods near {s2}; {n1} are killed or taken.
+chl_treaty_lapses,The oath of {s2} to {s1} runs out.
+chl_artefact_lost,{s1} is lost.
+chl_artefact_buried,{s1} is laid in the earth.
+chl_siege_lifted,Frost and hunger drive the army of {s1} from the walls of {s2}.
+chl_siege_lifted_a,The garrison of {s3} holds and {s1} withdraws.
+chl_artefact_stolen,The band of {s2} robs a keep and makes off with {s1}.
+chl_artefact_inherited,{s1} passes from {s2} to {s3}.
+chl_tribute_imposed,{s2} binds itself to pay {s1} a yearly tribute for {n1} years.
+chl_artefact_gifted,{s1} travels with {s2} as a dowry.
+chl_heir_died,"{s1}, heir of {s2}, dies at {n1}."
+chl_plague_spreads,The sickness reaches {s1}; {n1} die.
+chl_betrayal,{s1} abandons {s2} and takes service with {s3}.
+chl_usurpation,{s1} deposes {s2} and is crowned in {s3}.
+chl_realm_merged,{s1} annexes the remnants of {s2}.
+chl_realm_merged_a,The crowns of {s2} and {s1} are united; {n1} km2 pass under one rule.
+chl_artefact_captured,{s2}'s soldiers carry {s1} away.
+chl_artefact_captured_a,{s3} carries off {s1} from the field.
+chl_settlement_emptied,The sickness leaves {s1} with {n1} dead; the few who live flee and no one will return.
+chl_artefact_recovered,{s1} is taken from a hoard and returned.
+chl_saint_martyred,{s1} is put to death for the faith.
+chl_arrears_paid,{s1} pays {paid} of the {owed} owed to {s3}.
+chl_charter_granted,{s1} is granted a charter to settle {tiles} tiles; {households} households must settle it.
+chl_charter_fulfilled,{s1} settles {settled} households in time and the charter is fulfilled.
+chl_charter_lapsed,{s1}'s charter lapses with {settled} households settled of {needed} needed.
+chl_charter_settled,The {household} household settles on the charter of {s2}; {settled} have settled so far.
+chl_charter_village,The charter of {s1} becomes a village of {people} people.
+chl_claim_staked,{s1} stakes a claim of {tiles} tiles.
+chl_claim_deeded,"The claim of {s1}, {tiles} tiles, is deeded."
+chl_claim_improved,{s1} improves a claim of {tiles} tiles.
+chl_claim_lapsed,"The claim of {s1}, {tiles} tiles, lapses."
+chl_claim_licensed,{s1} buys a licence from {s2} for {licence}.
+chl_claim_pulled,{s1} pulls up the stakes of a claim.
+chl_house_leased,{s1} leases a house in {settlement} from {s3} for {rent}.
+chl_land_bought,{s1} buys land in {settlement} for {price}.
+chl_land_debt,{s1} owes {owed} to {s3} for {seasons} seasons.
+chl_land_evicted,{s1} is evicted by {s3} over {owed} owed.
+chl_land_leased,{s1} leases {fields} fields from {s3} for {rent}.
+chl_land_notice,{s3} gives {s1} notice over {owed} owed.
+chl_land_sold,{s1} sells land to {s2} for {price}.
+chl_lease_ended,The lease of {s1} from {s3} runs out.
+chl_plot_leased,{s1} leases a plot in {settlement} from {s3} for {rent}.
+chl_stall_rented,{s1} rents a stall in {settlement} for {rent}.
+chl_land_cleared,{s1} clears {acres} acres near {settlement}.
+chl_farm_cull,{culled} head of stock are culled in {settlement}.
+chl_farm_unharvested,{acres} acres go unharvested in {year}.
+chl_farm_yield_loss,{acres} acres lose part of the harvest of {year}.
+chl_builder_quit,{s1} quits the building site after {days} days without pay.
+chl_site_started,{s1} starts a building.
+chl_site_finished,The building of {s1} is finished with {pieces} pieces.
+chl_site_stopped,The building of {s1} stops for lack of wages.
+chl_contract_posted,{s1} posts building work with {wages} in wages.
+chl_contract_signed,{s1} hires builders for {total} with a crew of {crew}.
+chl_contract_taken,{s1} takes a building contract with {wages} in wages.
+chl_contract_done,{s2} hands the work over to {s1} and is paid {paid}.
+chl_contract_lapsed,The building contract of {s1} lapses.
+chl_contract_stopped,{s2} stops work for lack of payment from {s1}; {owed} is owed.
+chl_collapse,A building collapses: {cells} cells fall and {people} people are caught.
+chl_floor_groans,A floor groans: {cells} cells are about to fall.
+chl_cottage_built,{s1} builds a cottage in {settlement}.
+chl_business_founded,{s1} founds a business in {settlement}.
+chl_business_bought,{s1} buys a business in {settlement} for {price}.
+chl_business_opened,{s1} opens a business in {settlement}.
+chl_mining_licence,{s1} buys a mining licence from {grantor} for {fee}.
+chl_unlicensed_mine,{s1} opens a mine in {settlement} without a licence.
+chl_ore_strike,{s1} strikes ore near {settlement}: about {tonnes} tonnes.
+chl_mine_flooded,The mine {site} floods.
+chl_share_bought,{s1} buys {pm} parts in a thousand of a business for {price}.
+chl_share_sold,{s1} sells {pm} parts in a thousand of a business for {price}.
+chl_steward_hired,{s1} takes {s2} on as steward.
+chl_hired,{s1} hires {s2} at {wage} a day.
+chl_birth,{name} is born to {s2} in {settlement}.
+chl_birth_a,{name} is born to {s2} and {s3} in {settlement}.
+chl_death,{name} dies at {age}.
+chl_death_a,{name} dies at {age} in {settlement}.
+chl_escheat,The lord takes the holding of the {household} household in {settlement}; there is no heir.
+chl_guardianship,The {minors} children of the {household} household are taken in by {s2}.
+chl_immigration,The {household} household of {members} comes to {settlement}.
+chl_eviction,The {household} household is evicted from {s2} over {owed} owed to {creditor}.
+chl_outbreak,A sickness breaks out in {settlement} and lasts {days} days.
+chl_revolt_brewing,A revolt is brewing in {settlement}.
+chl_riot,{rioters} rioters rise in {settlement}.
+chl_tax_evasion,{households} households in {settlement} evade the tax.
+chl_caravan_lost,A caravan is lost near {settlement}.
+chl_caravan_raid,Raiders strike a caravan and take {lost_percent} percent of its load; {dead} die.
+chl_estate_settled,The estate of {s1} is settled.
+chl_estate_claimed,{s2} claims the estate of {s1} for debt.
+chl_will_made,{s1} makes a will before {s2}.
+chl_hero_line_ended,The line of {s1} ends.
+chl_hero_succession,{s2} takes up the line of {s1}.
+chl_squad_member_quit,{s1} quits the company of {s2}.
+chl_guild_offence,{s1} breaks the rules of the guild.
+chl_artefact_made,{maker} makes {name}.
+chl_loan_angry,The lender is angry about the loan.
+chl_loan_angry_a,{s1} is angry about the loan.
+chl_loan_lost,The borrowed animal is lost.
+chl_loan_lost_a,The animal borrowed from {s1} is lost.
+chl_loan_returned,The borrowed animal is returned.
+chl_loan_returned_a,The animal borrowed from {s1} is returned.
+chl_fight_death,{name} dies in a fight.
+chl_fight_death_a,{name} is killed by {attacker} in a fight.
+chl_fight_capture,{name} yields and is taken prisoner.
+chl_fight_capture_a,{name} yields and is taken prisoner by {other}.
+chl_fight_maiming,{name} is maimed: {part}.
+chl_fight_maiming_a,{name} loses a {part} to {attacker}.
+chl_fight_watched,{name} fights {n} (watched; stance {stance}).
+chl_monster_slain,{attacker} slays {name}.
+chl_site_monster_slain,{attacker} slays {name}.
+chl_site_reoccupied,A band of {band} takes {site} again.
+chl_lair_legend,Folk near {settlement} tell of something that walks in {site}.
+chl_taboo_robbed,A taboo grave is robbed of {dead}.
+chl_autopilot_start,The autopilot is switched on.
+chl_autopilot_start_a,The autopilot is switched on: {directive}.
+chl_autopilot_stop,The autopilot is switched off.
+chl_autopilot_job_paid,The autopilot is paid {pay} for {job}.
+chl_autopilot_deal,The autopilot strikes a deal worth {mites}.
+chl_word_reached,Word of {about} in {origin} reaches {place}.
+chl_v_about_famine,famine
+chl_v_about_a_failed_harvest,a failed harvest
+chl_v_about_grain_at_famine_prices,grain at famine prices
+chl_v_about_war,war
+chl_v_about_peace,peace
+chl_v_about_a_bandit_raid,a bandit raid
+chl_v_about_a_lost_caravan,a lost caravan
+chl_v_about_plague,plague
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

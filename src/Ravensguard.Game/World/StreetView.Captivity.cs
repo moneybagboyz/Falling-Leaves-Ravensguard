@@ -202,6 +202,7 @@ public partial class StreetView
         FinishEncounter(new EncounterOutcome(EncounterChoice.Fight, "aftermath", 0, EntityId.None, EntityId.None, EncounterOutcomes.FleeDelaySec, ""), now, false);
     }
 
+#if DEBUG
     /// <summary>Smoke: stages the defeat screen (0) or the captivity screen (1, an army cage) over the street view; <see cref="DebugCloseAftermath"/> takes it away.</summary>
     public Control DebugShowAftermath(int which)
     {
@@ -231,12 +232,15 @@ public partial class StreetView
         _mcLayer!.AddChild(_captivityView);
         return _captivityView;
     }
+#endif
 
+#if DEBUG
     public void DebugCloseAftermath()
     {
         _defeatView?.QueueFree(); _defeatView = null;
         _captivityView?.QueueFree(); _captivityView = null;
     }
+#endif
 
     /// <summary>The input guard while an aftermath screen is up, and the yield verb (Q in the combat stance). True when the event is taken.</summary>
     bool AftermathInput(InputEvent e)

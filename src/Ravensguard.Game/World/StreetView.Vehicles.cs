@@ -205,6 +205,7 @@ public partial class StreetView
         return "?";
     }
 
+#if DEBUG
     /// <summary>Screenshot hook (<c>--ng-shot vehicles --ng-scene designer | wagon | diagonal | stuck | site | boat</c>).</summary>
     public string DebugVehicles(string scene)
     {
@@ -261,4 +262,5 @@ public partial class StreetView
         }
         return "?";
     }
+#endif
 }

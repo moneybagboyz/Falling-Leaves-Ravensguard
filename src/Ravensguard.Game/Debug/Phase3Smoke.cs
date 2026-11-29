@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -368,6 +369,18 @@ public static class Phase3Smoke
             Fit(router.Top!, "the Chronicle, My life", view);
             for (int i = 0; i < 3; i++) { Key(Godot.Key.E); await Frames(tree, 3); Fit(router.Top!, "the Chronicle, view " + chron.Browser?.Scope, view); }
             if (chron.Browser is not { Scope: Ravensguard.Sim.Core.ChronicleScope.Legends } cb) throw new Exception("E did not turn the Chronicle to the Legends (browser " + (chron.Browser == null ? "none" : chron.Browser.Scope + ", " + chron.Browser.Rows.Count + " rows") + ")");
+            if (PseudoTranslation.Active)      // P8-CL-3 (LC-1): in the pseudo-locale every chronicle line is drawn from a row (the guillemet is in it), except the few legacy types that keep their stored sentence
+            {
+                var english = new List<string>(); int lines = 0;
+                foreach (var sc in Enum.GetValues<Ravensguard.Sim.Core.ChronicleScope>())
+                {
+                    cb.SetScope(sc);
+                    foreach (var r in cb.Rows) { lines++; if (!cb.Text(r).Contains(Ravensguard.Sim.Endings.PseudoLocale.Open) && !r.TypeId.StartsWith("autopilot_", StringComparison.Ordinal)) english.Add(r.TypeId + ": " + cb.Text(r)); }
+                }
+                cb.SetScope(Ravensguard.Sim.Core.ChronicleScope.Legends);
+                GD.Print($"[smoke] xx chronicle: {lines} lines over the four views, {english.Count} in English");
+                if (english.Count > 0) throw new Exception("LC-1: chronicle lines still in English in the pseudo-locale: " + string.Join(" | ", english.Distinct().Take(8)));
+            }
             var linked = cb.Rows.FirstOrDefault(r => cb.Why(r).Any(w => w.Entry != null)) ?? throw new Exception("the Legends hold no entry with a cause");
             cb.Open(linked.Id); chron.DebugRefresh(); await Frames(tree, 2);
             int d0 = cb.TrailDepth; Key(Godot.Key.F); await Frames(tree, 3);
@@ -386,3 +399,4 @@ public static class Phase3Smoke
         finally { win.Size = oldSize; await Frames(tree, 2); }
     }
 }
+#endif

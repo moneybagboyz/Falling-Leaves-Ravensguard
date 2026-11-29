@@ -154,6 +154,9 @@ public class StringAuditTests(ITestOutputHelper output)
     {
         ["ct_dir_north-east"] = "the compass word is built as \"north\" + \"-\" + \"east\"", ["ct_dir_north-west"] = "same", ["ct_dir_south-east"] = "same", ["ct_dir_south-west"] = "same",
         ["REPORT_CAT_I_DID_NOT_UNDERSTAND_WHY"] = "the category id \"I did not understand why\" is upper-cased with its spaces made underscores",
+        ["chl_v_about_a_failed_harvest"] = "the data word \"a failed harvest\" of a word_reached entry is made a row key by ChronicleLegacyText.Slug (spaces become underscores)",
+        ["chl_v_about_grain_at_famine_prices"] = "the data word \"grain at famine prices\" of a word_reached entry is made a row key by ChronicleLegacyText.Slug (spaces become underscores)",
+        ["chl_v_about_a_lost_caravan"] = "the data word \"a lost caravan\" of a word_reached entry is made a row key by ChronicleLegacyText.Slug (spaces become underscores)",
         ["ru_occasion_knighting"] = "one of the overlord's three occasions (RuleDues.CallAid); no screen offers it yet",
     };
 

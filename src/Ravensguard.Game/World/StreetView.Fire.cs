@@ -81,6 +81,7 @@ public partial class StreetView
         _fireLabel.Text = text; _fireLabel.Visible = true;
     }
 
+#if DEBUG
     /// <summary>Dev (--ng-shot fire): a street of thatched cottages in a row beside the hero, the first lit, a 5 m/s wind along the street, the fire stepped on 120 sim-seconds.</summary>
     public void DebugFire()
     {
@@ -110,6 +111,7 @@ public partial class StreetView
         _pan = new Vector2((mid.X - hx - 4) * Tile, (mid.Y - hy) * Tile);
         _world.SetSpeed(SimSpeed.Paused);
     }
+#endif
 
     /// <summary>Flames, smoke, glow and scars over the street (presentation only; reads the fire view).</summary>
     sealed partial class FireLayer : Node2D

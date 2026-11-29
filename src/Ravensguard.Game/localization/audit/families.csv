@@ -1,5 +1,6 @@
 prefix,kind,max_px,budget,where,reason
 ch_,template,560,1146,"Chronicle entries, rumours and journal lines written from the chronicle table (content/base/chronicle/types.jsonc); also the chronicle screen headings (ch_t_) and filters (ch_ui_)",
+chl_,template,560,178,Chronicle lines of the legacy chronicle types (the Chronicle screen and the Legends and the defeat screen why) drawn from the entry subjects and data and the numbers of its stored sentence; chl_v_ rows are words of that data,P8-CL-3: the 156 legacy types read from rows with no change to what the sim writes
 D_,template,560,1099,"Spoken lines of the dialogue content (content/base/dialogue), shown in the talk screen",
 fl_,template,560,843,"Fight flavour: the combat log, the after-fight report and the toast lines (content/base/combat flavour tables)",
 ACTION_,label,440,368,"Names of the rebindable input actions: settings, the controls overlay and the hint bar",

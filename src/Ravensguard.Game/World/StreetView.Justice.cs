@@ -112,6 +112,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev (--ng-shot court, smoke)
 
+#if DEBUG
     /// <summary>Dev: the Court panel over a made-up docket (a lord with three cases), or the gaol cell of a held hero.</summary>
     public void DebugCourt(string? shot = null)
     {
@@ -119,4 +120,5 @@ public partial class StreetView
         var view = CourtScreen.Demo();
         _router.Push(new CourtScreen(_router, () => view, (_, _) => { }, _ => { }, () => { }) { ShotPath = shot });
     }
+#endif
 }

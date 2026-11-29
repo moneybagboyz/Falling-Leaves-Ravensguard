@@ -138,6 +138,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ dev (--ng-shot, smoke)
 
+#if DEBUG
     /// <summary>Dev: the vice screen (<paramref name="tab"/>) over a made-up town; the demo's acts do nothing.</summary>
     public void DebugVice(int tab = 0, string? shot = null, bool lord = false)
     {
@@ -145,7 +146,9 @@ public partial class StreetView
         var view = ViceScreen.Demo(lord);
         _router.Push(new ViceScreen(_router, new ViceLink { View = () => view, Last = () => "", Play = (_, _, _, _) => { }, Bet = (_, _, _) => { }, SetLaw = (_, _) => { }, Licence = _ => { }, Visit = _ => { } }) { StartTab = tab, ShotPath = shot });
     }
+#endif
 
+#if DEBUG
     /// <summary>Dev: the leisure screen (<paramref name="tab"/>) over a made-up view.</summary>
     public void DebugLeisure(int tab = 0, string? shot = null)
     {
@@ -153,4 +156,5 @@ public partial class StreetView
         var view = LeisureScreen.Demo();
         _router.Push(new LeisureScreen(_router, new LeisureActions { View = () => view, Last = () => "", Catch = _ => { }, Buy = _ => { }, Enter = _ => { }, Shoot = _ => { }, PlayTavern = () => { }, PlayFair = () => { }, KeepHall = () => { } }) { StartTab = tab, ShotPath = shot });
     }
+#endif
 }
