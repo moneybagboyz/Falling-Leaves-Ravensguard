@@ -86,6 +86,7 @@ public static class LeisureWiring
             RainTenthsMm = d => weather == null ? 0 : (int)((long)weather.DailyRainMm(cell, d).Raw * 10 >> Fixed.FracBits),
             PieceAt = (x, y, z) => { if (construction == null) return null; foreach (var b in construction.Book.Built.Values) if (b.X == x && b.Y == y && b.Z == z) return b.Piece; return null; },
             PiecesNear = (x, y, z, piece, reach) => { int n = 0; if (construction != null) foreach (var b in construction.Book.Built.Values) if (b.Piece == piece && Math.Abs(b.X - x) <= reach && Math.Abs(b.Y - y) <= reach) n++; return n; },
+            SkepCells = () => construction == null ? [] : [.. construction.Book.Built.Values.Where(b => b.Piece == "skep").Select(b => (b.X, b.Y, b.Z)).OrderBy(c => c.Z).ThenBy(c => c.Y).ThenBy(c => c.X)],
             NextFair = doy => fairs?.Next(doy) is { } nx ? new NextFairInfo(nx.Fair.Id, nx.DaysUntil, nx.Fair.Contests) : null,
             HoldsFair = (id, s) =>
             {

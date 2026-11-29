@@ -66,6 +66,8 @@ public sealed class LeisureWorld
     public Func<int, int, int, string?> PieceAt { get; init; } = (_, _, _) => null;
     /// <summary>How many standing pieces of an id lie within a reach (in cells) of a cell.</summary>
     public Func<int, int, int, string, int, int> PiecesNear { get; init; } = (_, _, _, _, _) => 0;
+    /// <summary>The cells of the standing skeps (read only: the hero's screen offers a free one to a swarm he catches).</summary>
+    public Func<IReadOnlyList<(int X, int Y, int Z)>> SkepCells { get; init; } = () => [];
 
     // ---- fairs and contests
     /// <summary>The next fair on or after a day of the year (1..60), null when there is none.</summary>

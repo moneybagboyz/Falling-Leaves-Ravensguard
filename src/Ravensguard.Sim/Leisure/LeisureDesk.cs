@@ -19,6 +19,9 @@ public sealed class LeisureDesk(LeisureWorld w, LeisureBook book, int day)
     public LeisureBook Book { get; } = book;
     public int Day { get; } = day;
 
+    /// <summary>Read only: everything the leisure screens show, for the settlement the hero stands in (see <see cref="LeisureScreens"/>).</summary>
+    public LeisureScreenView Screen(int settlement, long coinMites) => LeisureScreens.Of(this, settlement, coinMites);
+
     // ---- bees
     public IReadOnlyList<HiveView> Hives() => [.. Book.Bees.Hives.Values.Where(h => h.Keeper == World.HeroId.Value).Select(h => new HiveView(h.Id, h.Place, h.StrengthPm, h.StoresG, h.HasCell, h.State, h.HarvestYear))];
     public IReadOnlyList<Swarm> SwarmsAt(int place) => [.. Book.Bees.Swarms.Values.Where(s => s.State == 0 && s.Place == place && Day <= s.LastDay)];
