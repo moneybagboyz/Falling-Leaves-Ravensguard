@@ -23,7 +23,7 @@ public static class ChronicleLegacyText
     /// <summary>The data keys that hold an amount in mites; they are written through the game's money words.</summary>
     public static readonly HashSet<string> MoneyKeys = new(StringComparer.Ordinal)
     {
-        "paid", "owed", "rent", "price", "licence", "fee", "wage", "wages", "total", "mites", "pay", "claimed", "distraint", "capital",
+        "paid", "owed", "rent", "price", "licence", "fee", "wage", "wages", "total", "mites", "pay", "claimed", "distraint", "capital",      // data keys, not shown text
     };
 
     static readonly string[] Variants = ["_a", "_b", "_c", "_d", ""];

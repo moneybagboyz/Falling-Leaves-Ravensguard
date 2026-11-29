@@ -8585,7 +8585,7 @@ chl_succession,{s1} succeeds {s2} to the throne of {s3}.
 chl_succession_a,"{s1} succeeds {s2} to the throne of {s3} (a child of {n1}; a regent rules)."
 chl_peace_signed,The war ends: {s1} prevails over {s2}; tribute of {nl} is paid.
 chl_vassalage_sworn,The ruler of {s2} swears fealty to {s1} for a generation and sends the first fruits of the harvest.
-chl_coup,{s1} turns the guard against {s2} and takes the crown of {s3}.
+chl_coup,{s1} turns the guard against {s2} and seizes the throne of {s3}.
 chl_realm_fell,The realm of {s1} passes from the world; its last lands are lost.
 chl_plague_begins,A sickness breaks out in {s1} and follows the trade roads.
 chl_plague_ends,The sickness burns itself out after reaching {n1} settlements; about {n2} dead.
@@ -8612,7 +8612,7 @@ chl_plague_spreads,The sickness reaches {s1}; {n1} die.
 chl_betrayal,{s1} abandons {s2} and takes service with {s3}.
 chl_usurpation,{s1} deposes {s2} and is crowned in {s3}.
 chl_realm_merged,{s1} annexes the remnants of {s2}.
-chl_realm_merged_a,The crowns of {s2} and {s1} are united; {n1} km2 pass under one rule.
+chl_realm_merged_a,The realms of {s2} and {s1} are united; {n1} km2 pass under one rule.
 chl_artefact_captured,{s2}'s soldiers carry {s1} away.
 chl_artefact_captured_a,{s3} carries off {s1} from the field.
 chl_settlement_emptied,The sickness leaves {s1} with {n1} dead; the few who live flee and no one will return.
