@@ -140,10 +140,10 @@ public static class SelfTest
         foreach (var k in new[] { "ep_save_text", "ep_saved_text", "ep_save_failed", "ep_tales_title", "ep_tales_btn", "ep_tales_empty", "ep_tales_help", "ep_tales_open", "ep_card_legends", "ep_card_legend", "ep_back", "ep_title", "ep_subtitle", "ep_chronicle" })
             Check(keys.Contains(k), "EN-2: en.csv lacks " + k);
         var paras = new List<UI.EpilogueScreen.Para> { new("First paragraph.", null), new("Second paragraph, with a comma.", null), new("Third.", null) };
-        var screen = new UI.EpilogueScreen(null!, "The tale of Aldric", "The crown, in year 31", paras, null, Ravensguard.Sim.Endings.EpilogueExport.FileName("westmarch", "Aldric Vane"));
+        var screen = new UI.EpilogueScreen(null!, "The tale of Aldric", "The throne, in year 31", paras, null, Ravensguard.Sim.Endings.EpilogueExport.FileName("westmarch", "Aldric Vane"));
         var back = Ravensguard.Sim.Endings.EpilogueExport.ParagraphsOf(screen.ExportText());
         Check(back.SequenceEqual(paras.Select(p => p.Text)), "EN-10: the text export is not the screen's paragraphs");
-        Check(screen.ExportText().StartsWith("The tale of Aldric\nThe crown, in year 31\n\n"), "EN-10: the export's head is not the screen's title and subtitle");
+        Check(screen.ExportText().StartsWith("The tale of Aldric\nThe throne, in year 31\n\n"), "EN-10: the export's head is not the screen's title and subtitle");
         screen.Free();
         Check(Ravensguard.Sim.Endings.EpilogueExport.FileName("westmarch", "Aldric Vane") == "westmarch-aldric-vane.txt", "EN-10: the export's file name");
         Check(Ravensguard.Sim.Endings.PseudoLocale.Wrap("{person} left {n.plural|one:an heir|other:{n} heirs}.").Contains("{person}") && !Ravensguard.Sim.Endings.PseudoLocale.Wrap("Save as text").Any(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z'), "EN-9: the pseudo form");

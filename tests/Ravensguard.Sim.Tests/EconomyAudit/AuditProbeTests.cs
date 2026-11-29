@@ -177,6 +177,7 @@ public class AuditProbeTests(ITestOutputHelper output)
         ("Sim/Economy/MintMath.cs", 1, "Mint: struck silver (no caller in the world yet, S-3; CN1 wires it from mined metal)"),
         ("Sim/Worlds/RegionTransfer.cs", 1, "CoinIn: a household crossing a region border; the other ledger's Sink(Emigrate) is the counterpart"),
         ("Sim/Caravans/CaravanStep.cs", 1, "Immigrate: the continent pays a caravan for exports, within the neighbour's season budget (PayBudgetMites); the Emigrate sinks on its costs and tolls are the other side"),
+        ("Sim/Economy/Markets/ContinentTrade.Sea.cs", 1, "Immigrate: a ship's coastal neighbour pays for the carts' goods it takes, within the same season budget (PayBudgetMites) as a caravan; the freight, duty and back-haul are the Emigrate side (P8-LW-5b)"),
         ("Sim/Caravans/ContinentDesk.cs", 1, "Immigrate: the border desk pays for a glut it carries off, within PayBudgetMites"),
         ("Sim/People/Vital/Demography.cs", 1, "Immigrate: an immigrant household's stake"),
         ("Sim/Diagnostics/Phase6Trail.cs", 1, "Seed: the Phase 6 trail's fixture"),

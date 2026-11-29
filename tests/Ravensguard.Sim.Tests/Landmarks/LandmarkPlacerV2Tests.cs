@@ -112,7 +112,9 @@ public class LandmarkPlacerV2Tests(ITestOutputHelper output)
         var oldRegion = RegionGenerator.Generate(w1.Continent, w1.History, w1.Pick.CellX, w1.Pick.CellY, old);
         Assert.Equal(0, oldRegion.PlacerVersion);
         Assert.Equal(pinned[1], LandmarkPlacer.ComputeHash(LandmarkPlacer.Place(oldRegion, w1.History, w1.Content)));
-        Assert.Equal(w1.Region.ComputeHash(), oldRegion.ComputeHash()); // the version never reaches the generated region
+        var v2Settings = RegionSettings.LoadDefaults(TestWorld.Content_.Dir); v2Settings.Seed = 1;
+        var freshV2 = RegionGenerator.Generate(w1.Continent, w1.History, w1.Pick.CellX, w1.Pick.CellY, v2Settings);
+        Assert.Equal(freshV2.ComputeHash(), oldRegion.ComputeHash()); // the version never reaches the generated region (compared with a fresh build: the shared TestWorld region is changed by other tests in a full run)
     }
 
     /// <summary>LM-4: 200 placements of the lore: every token resolves, no empty braces, no hole where an empty event text was.</summary>

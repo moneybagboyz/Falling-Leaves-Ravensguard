@@ -71,13 +71,14 @@ public class OutsideBestiaryTests(SiteFixture fx, Xunit.Abstractions.ITestOutput
         long prev = 0;
         foreach (long t in new long[] { 1, 4, 16, 64, 256, 1024, 100_000_000 }) { int d = MineSites.DepthFor(t); Assert.True(d >= prev && d is >= 10 and <= 80); prev = d; }
         Assert.True(MineSites.DepthFor(100_000_000) > MineSites.DepthFor(4));
-        var tw = TestWorld.Get(2);                                                              // not seed 1: the walkable-mine test of LM-3 opens a mine at the same tile of that region
+        var tw = TestWorld.Get(2);
+        var region = RegionGenerator.Generate(tw.Continent, tw.History, tw.Pick.CellX, tw.Pick.CellY, tw.RegionSettings);   // opening a mine adds a site: to a copy, never to the shared region
         var book = new SiteBook();
         var cmd = SiteDesk.OpenMineCommand(40, 41, (int)MineralType.Iron, 900, MineSites.DepthFor(900), "The iron workings", 100);
         Assert.StartsWith(SiteDesk.OpenMinePrefix, cmd.Tag);
-        var s = MineSites.Open(book, tw.Region, 40, 41, MineralType.Iron, 900, MineSites.DepthFor(900), "The iron workings", 3)!;
+        var s = MineSites.Open(book, region, 40, 41, MineralType.Iron, 900, MineSites.DepthFor(900), "The iron workings", 3)!;
         Assert.Equal(MineSites.LevelsFor(MineSites.DepthFor(900)), s.Levels);
-        Assert.Same(s, MineSites.Open(book, tw.Region, 40, 41, MineralType.Iron, 900, MineSites.DepthFor(900), "The iron workings", 3));
+        Assert.Same(s, MineSites.Open(book, region, 40, 41, MineralType.Iron, 900, MineSites.DepthFor(900), "The iron workings", 3));
     }
 
     [Fact]

@@ -14,7 +14,7 @@ public class VehicleDesignerTests(ITestOutputHelper output)
     internal const ulong Seed = 7;
 
     /// <summary>The nine sea parts of P7-SH-A (their art is a later part).</summary>
-    internal static readonly string[] SeaPartIds = ["hull_plank_sea", "hull_plank_long", "castle_fore", "castle_aft", "fighting_top", "stem_post", "boarding_plank", "ship_ladder", "sail_square_sea"];
+    internal static readonly string[] SeaPartIds = ["hull_plank_sea", "hull_plank_long", "castle_fore", "castle_aft", "fighting_top", "stem_post", "boarding_plank", "ship_ladder", "sail_square_sea", "anchor", "ballast", "bilge_pump", "oar_port"];      // P8-LW-4: the ship fittings join the sea parts whose art is a later part
 
     internal sealed class Rig
     {
@@ -53,7 +53,7 @@ public class VehicleDesignerTests(ITestOutputHelper output)
     {
         var r = new Rig(); var cat = r.Cat;
         Assert.Empty(cat.Errors);
-        Assert.Equal(71, cat.PartList.Count);                                                   // "about 40": the 19 of Phase 3, 22 new, the 9 sea parts of P7-SH-A the 16 siege parts of P7-SG-B and the 5 war parts of P7-SG-E
+        Assert.Equal(75, cat.PartList.Count);                                                   // P8-LW-4: + anchor, ballast, bilge pump, oar port; "about 40": the 19 of Phase 3, 22 new, the 9 sea parts of P7-SH-A the 16 siege parts of P7-SG-B and the 5 war parts of P7-SG-E
         Assert.Equal(22, cat.All.Count);                                                          // + longship, cog, war cog (P7-SH-A); mantlet, covered ram, siege tower, trebuchet, springald (P7-SG-B)
         var recipes = Ravensguard.Sim.Crafting.RecipeDb.Build(EconFixture.Content, r.Goods);
         foreach (var p in cat.PartList)
