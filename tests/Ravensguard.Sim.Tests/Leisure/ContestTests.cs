@@ -59,10 +59,12 @@ public class ContestTests(FightFixture fx, ITestOutputHelper output)
     [Fact]
     public void BM15_AContestWithFewerThanTwoEntrants_IsCalledOff_AndEverythingGoesBack()
     {
-        var r = new LeisureRig(11); r.Fair = new NextFairInfo("spring_fair", 7, ["archery"]); long total = r.TotalCoin(), t0 = r.L.Balance(r.Treasury).Mites;
+        var r = Rig(); r.Fair = new NextFairInfo("spring_fair", 7, ["archery"]); long total = r.TotalCoin(), t0 = r.L.Balance(r.Treasury).Mites;
         Contests.Announce(r.W, r.B.Contests, FairDay - 7); var c = r.B.Contests.Contests.Values.Single();
+        foreach (var p in r.InSettlement(0).Where(p => p != r.Hero)) { var pp = r.W.PurseOf(p)!.Value; long bal = r.L.Balance(pp).Mites; if (bal > 0) r.L.Transfer(pp, r.HeroPurse, new Coin(bal), TransferReason.Gift); }    // the place's archers are all broke on the day: none can pay the fee
+        t0 = r.L.Balance(r.Treasury).Mites + r.PursePerContest;
         Assert.True(Contests.Enter(r.W, r.B.Contests, c.Id, r.Hero, FairDay - 1)); long afterEntry = r.L.Balance(r.HeroPurse).Mites;
-        Contests.Draw(r.W, r.B.Contests, c.Id, FairDay);                                      // nobody in the place has any skill: a field of one
+        Contests.Draw(r.W, r.B.Contests, c.Id, FairDay);                                      // nobody can pay the fee: a field of one
         Assert.True(c.Cancelled); Assert.Equal(t0, r.L.Balance(r.Treasury).Mites); Assert.Equal(afterEntry + c.Fee, r.L.Balance(r.HeroPurse).Mites); Assert.Equal(0, r.L.Balance(new PurseId(c.Escrow)).Mites);
         Assert.Equal(total, r.TotalCoin());
     }

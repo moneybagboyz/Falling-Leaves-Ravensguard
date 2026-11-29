@@ -54,8 +54,8 @@ public static class Contests
     public const ulong NoOne = ulong.MaxValue;
     /// <summary>The entry fee is this share of the purse, per thousand; a patron must hold this many times the purse.</summary>
     public const int FeePm = 50, PatronTimes = 10;
-    /// <summary>A fighter's least skill to be asked to make up the field.</summary>
-    public const int FieldMinSkill = 20;
+    /// <summary>A fighter's least skill to be asked to make up the field; the least head count of a place that holds a contest; the treasury keeps this many times the purse in hand after paying it.</summary>
+    public const int FieldMinSkill = 20, MinPopulation = 80, TreasuryReserveTimes = 20;
 
     public static string KindName(ContestKind k) => k == ContestKind.Archery ? "archery" : "wrestling";
     private static Skill SkillOf(ContestKind k) => k == ContestKind.Archery ? Skill.Archery : Skill.Melee;
@@ -88,9 +88,11 @@ public static class Contests
             for (int s = 0; s < w.SettlementCount; s++)
             {
                 if (!w.HoldsFair(next.Fair, s) || book.Contests.Values.Any(c => c.Settlement == s && c.Kind == kind && c.FairDay == fairDay)) continue;
+                if (w.PopulationOf(s) < MinPopulation) continue;
                 long purse = w.PurseMites(s, fairDay, KindName(kind)); if (purse <= 0) continue;
+                if (Field(w, kind, s) < 2) continue;                                     // nobody to fill a bracket or a line at the butts: no contest is called
                 PurseId? source = w.TreasuryOf(s); ulong patron = NoOne;
-                if (source is not { } tp || w.Ledger.Balance(tp).Mites < purse)
+                if (source is not { } tp || w.Ledger.Balance(tp).Mites < purse * TreasuryReserveTimes)
                 {
                     source = null; long best = 0;
                     foreach (var p in w.Adults(s))
@@ -114,6 +116,9 @@ public static class Contests
         if (made.Count > 0) book.AnnouncedDay = day;
         return made;
     }
+
+    /// <summary>How many people of a settlement could make up the field of a contest (skill 20 and over).</summary>
+    public static int Field(LeisureWorld w, ContestKind kind, int settlement) => w.Adults(settlement).Count(p => p != w.HeroId && w.Level(p, SkillOf(kind)) >= FieldMinSkill);
 
     // ------------------------------------------------------------------ entering and drawing
 
