@@ -59,4 +59,6 @@ public sealed record RegionSettingsDef : ContentDef
     public int HarbourPlacer { get; init; }
     /// <summary>Content version of the world outside the home region (P8-LM-4): 1 for new worlds.</summary>
     public int OutsideContent { get; init; }
+    /// <summary>Town wall placer version a world made from these defaults uses (P8-TW-1): 1 gives every town a generated circuit; 0 none.</summary>
+    public int TownWalls { get; init; }
 }
