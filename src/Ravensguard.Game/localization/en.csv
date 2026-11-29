@@ -8212,6 +8212,16 @@ KEY_MOUSE_MIDDLE,Middle
 KEY_MOUSE_WHEEL_UP,Wheel Up
 KEY_MOUSE_WHEEL_DOWN,Wheel Down
 KEY_MOUSE_BUTTON,Button {0}
+LOADREPORT_CANNOT,Cannot load: {0}
+LOADREPORT_MIGRATE,This save is from an older version and is upgraded as it loads.
+LOADREPORT_CONTENT,The game content changed since this was made.
+LOADREPORT_MOD_MISSING,Missing mod: {0} (version {1}). What it added is no longer in the game.
+LOADREPORT_MOD_CHANGED,"Mod changed: {0} (made with {1}, installed {2})."
+LOADREPORT_MOD_NEW,New mod not in this save: {0} ({1}).
+LOADREPORT_REGEN,"The world, its history and its people still regenerate exactly as saved."
+LOADREPORT_NOTHING,Nothing changed.
+LOADREPORT_WORLD_CHANGED,"This world was made with other game content. Its land and history are made again from its settings and checked as it opens; it is refused, naming the cause, if they would differ."
+LOADREPORT_COINAGE,"Money is now shown as gold, silver and copper. One old crown is one silver piece (ten copper). Nothing in this save changed."
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."
