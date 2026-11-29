@@ -95,6 +95,7 @@ public static class LeisureWiring
             },
             PurseMites = (s, fairDay, kind) => fairs == null ? 0 : 100L * fairs.ContestPurse(st.Seed, (ulong)(s + 1), fairDay, (int)(fairDay % TimeConst.DaysPerYear) + 1, kind),
             Tell = (crew, settlement, hour) => Tell(st, db, crew, settlement, hour),
+            FightBout = db == null ? null : (a, b, day) => HeroBout(st, db, cs.Book, a, b, day),
         };
     }
 
@@ -102,7 +103,7 @@ public static class LeisureWiring
     private static int Tell(WorldState st, ContentDatabase? db, IReadOnlyList<EntityId> crew, int settlement, long hour)
     {
         if (st.Talk is not { } ts || db == null) return 0;
-        var tw = TalkWorld.From(st); var set = Ravensguard.Sim.Dialogue.LineBook.From(db).Settings;
+        var tw = TalkWorld.From(st); var set = db.TryGet<Ravensguard.Content.TalkSettingsDef>("default", out var ts0) ? ts0 : Ravensguard.Sim.Dialogue.LineBook.Default.Settings;
         var rows = crew.Select(c => tw.People.IndexOf(c)).Where(i => i >= 0).ToList();
         return rows.Count == 0 ? 0 : RumourCarriers.Deliver(tw, ts, tw, ts, rows, settlement, hour, set);
     }
@@ -119,6 +120,16 @@ public static class LeisureWiring
             return w.Fighters[win].Team == 0 ? a : b;
         };
 
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ContentDatabase, FightContent> Fights = new();
+
+    /// <summary>The hero's wrestling bout, fought through the fight resolver (bare hands, practice rules, both fighters under the fight's own brain): the winner by the fight's own count of clean falls, null when it ended in a draw.</summary>
+    private static EntityId? HeroBout(WorldState st, ContentDatabase db, SkillBook book, EntityId a, EntityId b, int day)
+    {
+        var fc = Fights.GetValue(db, d => new FightContent(new CombatTables(d), d));
+        FighterKit Kit(EntityId p) => new() { Name = p == st.Party?.Hero ? st.Hero?.Name ?? "Hero" : "Wrestler", Person = p.Value, Skill = Math.Max(10, book.Level(p, Skill.Melee)), Worn = [new WornItem("tunic", "linen")] };
+        return WrestlingFight(fc, Kit, st.Seed)(a, b, day);
+    }
+
     /// <summary>The hour (hour 0: the day's work of the bees and minstrels; every hour of a fair day: its contests).</summary>
     public static void OnHour(WorldState st, ContentDatabase? db, RegionWeather? weather, ConstructionWorld? construction, long hour)
     {
@@ -126,7 +137,6 @@ public static class LeisureWiring
         int hod = (int)(hour % 24), day = (int)(hour / 24);
         var book = st.Leisure;
         bool contestToday = book != null && book.Contests.Contests.Values.Any(c => !c.Paid && !c.Cancelled && c.FairDay == day);
-        bool announceDay = hod == 0 && db != null;
         if (hod != 0 && !contestToday) return;
         var w = From(st, db, weather, construction);
         book ??= new LeisureBook();

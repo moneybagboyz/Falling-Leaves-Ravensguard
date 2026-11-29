@@ -7996,7 +7996,7 @@ ch_p8_honey_year,"The bees gave {kg} kg of honey from {hives} hives: {year_kind}
 bees_year_poor,a poor year for honey
 bees_year_fair,a fair year for honey
 bees_year_good,a rich year for honey
-ch_note_bees_poor,The summer left the bees little to gather: too cold or wet to fly, or too dry to flower.
+ch_note_bees_poor,"The summer left the bees little to gather: too cold or wet to fly, or too dry to flower."
 ch_note_bees_fair,The summer was about as usual for the bees.
 ch_note_bees_good,A warm summer with flowers and fair flying days.
 ch_p8_hive_lost,{lost} hives did not see the spring.

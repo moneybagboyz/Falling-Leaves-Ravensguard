@@ -189,8 +189,11 @@ public class ContestTests(FightFixture fx, ITestOutputHelper output)
         // and a contest that has the hook uses it in place of the rating draw
         var r = Rig(); Announce(r); var c = r.B.Contests.Contests.Values.Single(x => x.Kind == ContestKind.Wrestling);
         int fought = 0; r.Fight = (x, y, d) => { fought++; return x; };
+        Contests.Enter(r.W, r.B.Contests, c.Id, r.Hero, FairDay);                               // up to the morning's draw
         Contests.OnHour(r.W, r.B.Contests, FairDay * 24L + 8); Contests.OnHour(r.W, r.B.Contests, FairDay * 24L + 12);
-        Assert.Equal(7, fought); Assert.True(c.Paid);
+        Assert.Equal(0, fought); Assert.False(c.Paid);                                          // the hero's bouts wait for him until the day's end
+        Contests.OnHour(r.W, r.B.Contests, FairDay * 24L + 20);
+        Assert.InRange(fought, 1, 3); Assert.True(c.Paid);                                      // only the hero's bouts are fought through the fight; the rest are the rating draw
     }
 
     [Fact]

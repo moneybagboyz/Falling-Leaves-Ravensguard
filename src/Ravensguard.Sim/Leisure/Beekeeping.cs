@@ -244,12 +244,12 @@ public static class Beekeeping
         if (book.YearOf(year) is { } done) return done;
         var rec = new HoneyYear { Year = year };
         var honey = w.GoodId("honey"); var wax = w.GoodId("beeswax");
-        int forageNoGarden = Forage(w, day, 0).ForagePm, forageSum = 0, counted = 0;
+        var (forageNoGarden, springFly, summerFly, summerRain) = Forage(w, day, 0); int forageSum = 0, counted = 0;
         var perKeeper = new SortedDictionary<ulong, (long Honey, long Wax)>();
         foreach (var h in book.Hives.Values)
         {
             if (h.State != HiveState.Active || h.HarvestYear >= year) continue;
-            int forage = Forage(w, day, GardensOf(w, h)).ForagePm; forageSum += forage; counted++;
+            int forage = BeeRules.ForagePm(springFly, summerFly, summerRain, GardensOf(w, h)); forageSum += forage; counted++;
             var keeper = new EntityId(h.Keeper);
             long yield = BeeRules.YieldG(forage, h.StrengthPm, w.Level(keeper, Skill.Beekeeping));
             h.StoresG += yield; h.HarvestYear = year; rec.Hives++;

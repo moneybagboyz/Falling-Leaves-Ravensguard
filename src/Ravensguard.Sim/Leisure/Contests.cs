@@ -125,7 +125,7 @@ public static class Contests
     /// <summary>A person enters: the fee moves from his purse into the contest's escrow (a transfer). False when the fair has begun, he is in already, the field is full or he cannot pay.</summary>
     public static bool Enter(LeisureWorld w, ContestBook book, int id, EntityId person, int day)
     {
-        if (!book.Contests.TryGetValue(id, out var c) || c.Drawn || c.Cancelled || day >= c.FairDay) return false;
+        if (!book.Contests.TryGetValue(id, out var c) || c.Drawn || c.Cancelled || day > c.FairDay) return false;          // up to the morning's draw
         return Admit(w, c, person);
     }
 
@@ -249,7 +249,7 @@ public static class Contests
                 if (w.BoutRecord?.Invoke(A, B, c.FairDay) is { } rec && (rec.Value == b.A || rec.Value == b.B)) { b.Winner = rec.Value; c.Bouts[k] = b; continue; }
                 bool heroIn = A == w.HeroId || B == w.HeroId;
                 if (heroIn && !forfeit) continue;                                       // the hero fights his own bouts; the sim waits for the record
-                if (w.FightBout?.Invoke(A, B, day) is { } fought && (fought.Value == b.A || fought.Value == b.B)) b.Winner = fought.Value;
+                if (heroIn && w.FightBout?.Invoke(A, B, day) is { } fought && (fought.Value == b.A || fought.Value == b.B)) b.Winner = fought.Value;     // the hero's bout is fought through the fight (practice rules); the rest by the rating draw
                 else
                 {
                     int ra = Math.Max(1, RatingOf(w, ContestKind.Wrestling, A)), rb = Math.Max(1, RatingOf(w, ContestKind.Wrestling, B));
