@@ -170,6 +170,13 @@ public partial class StreetView
         }
         if (_ride?.DrivenVehicle is { } cart) { if (cart.Stuck) Raise("cart_stuck"); else Raise("cart_ratio", "", _ride.View(clock).RatioPm); }
         if (_travel?.Camp == null && _hintHourOfDay >= 19) Raise("camp_possible");
+        // P8-CX-2: the events of the audit that nothing raised: a long journey, the dusk on the road, open ground to forage
+        if (_travel?.Journey is { State: Ravensguard.Sim.Travel.JourneyState.Travelling or Ravensguard.Sim.Travel.JourneyState.Paused } jr)
+        {
+            Raise("path_long", "", PathPlan.Dist(jr.DestXMm - jr.StartXMm, jr.DestYMm - jr.StartYMm) / 1000);
+            if (_hintHourOfDay >= 18) Raise("dusk_on_road", "", 60);
+        }
+        else if (_travel?.Camp == null && HeroSettlement() < 0) Raise("forage_ground");
         Raise("zoom_needed");
     }
 
