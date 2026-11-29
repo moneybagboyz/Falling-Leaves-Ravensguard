@@ -8441,6 +8441,87 @@ lvu_play_no_pay,The house could not pay you.
 lvu_play_no_purse,You have no purse to take gifts in.
 lvu_keep_ok,A hall will keep you.
 lvu_keep_fail,No hall will keep you yet.
+ach_first_step_t,A first step
+ach_first_step_d,Finish one step of an ambition.
+ach_five_steps_t,Five steps
+ach_five_steps_d,Finish five ambition steps in all.
+ach_twenty_steps_t,Twenty steps
+ach_twenty_steps_d,Finish twenty ambition steps in all.
+ach_first_ambition_t,An ambition kept
+ach_first_ambition_d,Finish an ambition.
+ach_three_ambitions_t,Three ambitions
+ach_three_ambitions_d,Finish three ambitions.
+ach_six_ambitions_t,Six ambitions
+ach_six_ambitions_d,Finish six ambitions.
+ach_great_ambition_t,A great ambition
+ach_great_ambition_d,Finish a great ambition.
+ach_honour_regained_t,Honour regained
+ach_honour_regained_d,Finish the ambition Regain your honour.
+ach_free_at_last_t,Free at last
+ach_free_at_last_d,Finish the ambition Be free.
+ach_fortune_made_t,A fortune made
+ach_fortune_made_d,Finish the ambition Make your fortune.
+ach_end_dynasty_t,A house that lasts
+ach_end_dynasty_d,End a run by founding a dynasty.
+ach_end_crown_t,A throne won
+ach_end_crown_d,End a run by taking a throne.
+ach_end_realm_t,A realm of your own
+ach_end_realm_d,End a run by founding a realm.
+ach_end_legend_t,A living legend
+ach_end_legend_d,End a run as a legend.
+ach_end_merchant_prince_t,Merchant prince
+ach_end_merchant_prince_d,End a run as a merchant prince.
+ach_end_holy_life_t,A holy life
+ach_end_holy_life_d,End a run in a holy life.
+ach_lair_one_t,Lair cleared
+ach_lair_one_d,Slay the monster of a lair.
+ach_lair_three_t,Three lairs cleared
+ach_lair_three_d,Slay the monsters of three lairs.
+ach_lair_six_t,Six lairs cleared
+ach_lair_six_d,Slay the monsters of six lairs.
+ach_slain_draugr_t,The dead stay down
+ach_slain_draugr_d,Slay a draugr in its barrow.
+ach_slain_lindworm_t,Worm-slayer
+ach_slain_lindworm_d,Slay a lindworm.
+ach_slain_troll_t,Troll-bane
+ach_slain_troll_d,Slay a mountain troll.
+ach_siege_held_t,The walls held
+ach_siege_held_d,See a siege lifted: the besiegers leave.
+ach_siege_held_five_t,Five sieges outlasted
+ach_siege_held_five_d,See five sieges lifted.
+ach_first_battle_t,First victory
+ach_first_battle_d,Win a battle.
+ach_battles_ten_t,Ten victories
+ach_battles_ten_d,Win ten battles.
+ach_hundred_gold_t,A hundred gold
+ach_hundred_gold_d,Be worth a hundred gold in all.
+ach_thousand_gold_t,A thousand gold
+ach_thousand_gold_d,Be worth a thousand gold in all.
+ach_guild_office_t,A guild chair
+ach_guild_office_d,Hold an office in a guild.
+ach_landholder_t,A landholder
+ach_landholder_d,Hold land of your own as a landholder.
+ach_ui_title,Achievements
+ach_ui_count,{0} of {1} earned
+ach_ui_locked,Not yet earned
+ach_ui_hidden_name,A secret
+ach_ui_hidden_text,Hidden until it is earned.
+ach_ui_earned,Earned on day {0}
+ach_ui_ironman,Earned in an Ironman run
+ach_ui_toast,Achievement earned: {0}
+ach_ui_note,Achievements are kept on this computer. When the game runs under Steam they are shared with it too.
+ach_cat_ambition,Ambitions
+ach_cat_ending,Endings
+ach_cat_legend,Legends
+ach_cat_war,War
+ach_cat_fortune,Fortune
+cru_title,Send crash reports automatically?
+cru_body,"If the game stops, it writes a report to your own disk. You can let the game send that report to the people who make it, so the fault can be found and fixed. Nothing is sent unless you say yes.\n\nThe report is one zip file. It holds the game log (the last 5,000 lines), your newest autosave, the list of game content and mods, and your computer's system information (system, processor, memory, graphics card and screen). Your name and every folder path are taken out first. A report you make yourself with F8 is never sent by the game.\n\nYou can change this at any time in Settings, under Privacy."
+cru_yes,"Yes, always send"
+cru_no,"No, keep reports here"
+cru_setting,"Send crash reports automatically (game log, last autosave, content and mod list, system information; no names or paths)"
+cru_setting_none,"This build has no upload address, so nothing can be sent."
+cru_setting_note,Only crash reports are sent. A report made with F8 stays on this computer.
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

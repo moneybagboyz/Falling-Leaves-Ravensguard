@@ -105,6 +105,9 @@ public partial class App : Node
         // the hero desk says its texts as keys (the sim makes no English); they are resolved here, through the translation server
         Ravensguard.Sim.Trade.HeroText.Resolver = (key, a) => { var t = L.T(key); return t == key ? null : L.Format(t, a); };
         GameDiagnostics.Init(GetTree(), args);
+        if (!Platform.PlatformHost.Init(args)) { GetTree().Quit(); return; }     // P8-RL-1: Steam asked for a restart through itself
+        Settings.CloudReconcile();                                               // the newer of the local and the cloud settings (settings only; saves stay local)
+        if (Platform.PlatformHost.Current.IsAvailable) Platform.AchievementService.SyncPlatform();
         if (args.Contains("--crash-test"))
         {
             // dev: proves the crash handler end to end. An unhandled exception on a worker thread writes the report (a zip with `--crash-test-consent`), then the process ends as in a real crash.
@@ -129,13 +132,15 @@ public partial class App : Node
         Router = new ScreenRouter { Name = "ScreenRouter" };
         AddChild(Router);
         Router.Push(new MainMenu(Router));
+        CrashUploadService.OnStart(Router);                                      // P8-RL-1 (D9 (c)): the one question after a crash; sends only with an address and a yes
         if (InputBootstrap.StartupNotices.Count > 0)
         {
             GD.PushWarning("input: " + string.Join("; ", InputBootstrap.StartupNotices));
             Router.ShowToast(L.T("CONTROLS_STARTUP_RESET"), 6f);
         }
         if (World.StreetOptions.Parse(args) is { } street) Router.Replace(new World.StreetView(Router, street)); // --shot-street <hour> --shot-out <png>, --street-bench <s>
-        // Dev console/inspector exist in debug builds only; --dev is ignored in release exports.
+        // Dev console/inspector exist in debug builds only (compiled out of a release export: P8-RL-1, RL-2); --dev is ignored in release exports.
+#if DEBUG
         if (OS.IsDebugBuild())
         {
             var inspector = new Debug.SimInspector { Name = "SimInspector" };
@@ -143,6 +148,7 @@ public partial class App : Node
             if (args.Contains("--inspector-demo")) inspector.Show(new Debug.DemoInspectable());
             AddChild(new DevConsole { Name = "DevConsole" });
         }
+#endif
 
         GD.Print("Falling Leaves: Ravensguard — shell booted");
         if (smoke) RunSmoke();
@@ -160,9 +166,9 @@ public partial class App : Node
     }
 
     /// <summary>The app is closing normally: the session log says so (a crash never gets here, so the next launch can offer a recovery report).</summary>
-    public override void _ExitTree() => GameDiagnostics.CleanExit();
+    public override void _ExitTree() { Platform.PlatformHost.Shutdown(); GameDiagnostics.CleanExit(); }
 
-    public override void _Process(double delta) => System.Threading.Interlocked.Increment(ref GameDiagnostics.Frames);
+    public override void _Process(double delta) { System.Threading.Interlocked.Increment(ref GameDiagnostics.Frames); Platform.PlatformHost.Pump(); }
 
     /// <summary>F8 works everywhere (menus, dialogues, Ironman): the picture is taken first, so the report window is not in it.</summary>
     public override void _Input(InputEvent e)

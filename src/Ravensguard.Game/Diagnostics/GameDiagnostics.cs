@@ -36,6 +36,9 @@ public static class GameDiagnostics
     public static ReportBuilder Reports => _reports ??= new ReportBuilder(Consent, _redactor, Path("reports"));
     public static Redactor Redactor => _redactor;
 
+    /// <summary>The store account's display name (and any other name the game learns) is taken out of every report like the user name is (release spec 3.3, RL-6). Call before the first report is made.</summary>
+    public static void AddRedactedNames(params string[] names) { _redactor = _redactor.WithNames(names); _reports = null; }
+
     /// <summary>The recorder of the live view being played (commands and record hashes since the last autosave); null outside a street view.</summary>
     public static SessionRecorder? Recorder { get; set; }
     /// <summary>Asks the active screen where the tester is (screen, entity, region ...). Set by the views.</summary>
@@ -60,7 +63,7 @@ public static class GameDiagnostics
         try
         {
             bool dev = OS.IsDebugBuild();
-            _redactor = new Redactor(OS.GetEnvironment(OS.GetName() == "Windows" ? "USERPROFILE" : "HOME"), OS.GetEnvironment(OS.GetName() == "Windows" ? "USERNAME" : "USER"));
+            _redactor = new Redactor(OS.GetEnvironment(OS.GetName() == "Windows" ? "USERPROFILE" : "HOME"), OS.GetEnvironment(OS.GetName() == "Windows" ? "USERNAME" : "USER"), ProjectSettings.GlobalizePath("user://"));
             var opt = new LogOptions
             {
                 Directory = Path("logs"), Redactor = _redactor,
@@ -113,13 +116,14 @@ public static class GameDiagnostics
 
     static string Safe(Func<string> f) { try { return f(); } catch (Exception) { return ""; } }
 
-    public const string BuildVersion = "0.4.0-dev";
+    public static string BuildVersion => BuildStamp.Version;
     public static BuildInfo BuildInfoNow() => new() { Version = BuildVersion, Git = Safe(() => ReadGit()), Flavour = OS.IsDebugBuild() ? "Dev" : "Release", ContentHash = ContentHashProvider?.Invoke() ?? "" };
     /// <summary>Set once the content is loaded (the hash of base content and mods).</summary>
     public static Func<string>? ContentHashProvider { get; set; }
 
     static string ReadGit()
     {
+        if (BuildStamp.Commit.Length > 0) return BuildStamp.Commit;        // an export has no .git: the stamp carries the commit
         try
         {
             string dir = ProjectSettings.GlobalizePath("res://");

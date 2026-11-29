@@ -6,6 +6,11 @@ config/name="Falling Leaves: Ravensguard"
 run/main_scene="res://scenes/App.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
+[ravensguard]
+
+crash_report_url=""
+steam_app_id=0
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

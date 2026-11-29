@@ -48,7 +48,7 @@ public partial class SettingsScreen : Control
         foreach (var (key, build) in new (string, System.Func<Control>)[]
         {
             ("SETTINGS_TAB_DISPLAY", BuildDisplayTab), ("ax_tab_text", BuildTextTab), ("ax_tab_motion", BuildMotionTab), ("ax_tab_audio", BuildAudioTab),
-            ("SETTINGS_TAB_CONTROLS", BuildControlsTab), ("ax_tab_assists", BuildAssistsTab), ("ax_tab_watch", BuildWatchTab), ("ax_tab_hints", BuildHintsTab), ("SETTINGS_TAB_PRIVACY", BuildPrivacyTab),
+            ("SETTINGS_TAB_CONTROLS", BuildControlsTab), ("ax_tab_assists", BuildAssistsTab), ("ax_tab_watch", BuildWatchTab), ("ax_tab_hints", BuildHintsTab), ("SETTINGS_TAB_PRIVACY", BuildPrivacyTab), ("ach_ui_title", AchievementsTab.Build),
         })
         {
             var tab = build();
@@ -479,6 +479,11 @@ public partial class SettingsScreen : Control
         var debug = new CheckBox { Text = L.T("PRIVACY_DEBUG"), ButtonPressed = Diagnostics.GameDiagnostics.Log?.MinLevel == Ravensguard.Sim.Diagnostics.LogLevel.Debug, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(160, 0) };
         debug.Toggled += on => { if (Diagnostics.GameDiagnostics.Log is { } log) log.MinLevel = on ? Ravensguard.Sim.Diagnostics.LogLevel.Debug : Ravensguard.Sim.Diagnostics.LogLevel.Info; };
         v.AddChild(debug);
+        // P8-RL-1 (D9 (c)): crash reports are sent only when an address is set and this is on; asked once, changeable here
+        var send = new CheckBox { Text = L.T("cru_setting"), ButtonPressed = Diagnostics.CrashUploadService.Choice.Current == Ravensguard.Sim.Diagnostics.UploadChoice.Always, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(160, 0), Disabled = Diagnostics.CrashUploadService.Endpoint == null };
+        send.Toggled += on => Diagnostics.CrashUploadService.SetAlways(on);
+        v.AddChild(send);
+        v.AddChild(Diagnostics.CrashUploadService.Endpoint == null ? NewGame.UiKit.Hint(L.T("cru_setting_none"), true) : NewGame.UiKit.Hint(L.T("cru_setting_note"), true));
         var logs = new Button { Text = L.T("PRIVACY_LOGS"), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
         logs.Pressed += () => OS.ShellOpen(ProjectSettings.GlobalizePath("user://logs"));
         v.AddChild(logs);
@@ -486,7 +491,7 @@ public partial class SettingsScreen : Control
         reports.Pressed += () => { var d = ProjectSettings.GlobalizePath("user://reports"); System.IO.Directory.CreateDirectory(d); OS.ShellOpen(d); };
         v.AddChild(reports);
         var del = new Button { Text = L.T("PRIVACY_DELETE"), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-        del.Pressed += () => { Diagnostics.GameDiagnostics.Consent.Withdraw(); consent.SetPressedNoSignal(false); status.Text = L.T("PRIVACY_DELETED"); };
+        del.Pressed += () => { Diagnostics.GameDiagnostics.Consent.Withdraw(); consent.SetPressedNoSignal(false); if (Diagnostics.CrashUploadService.Choice.Current == Ravensguard.Sim.Diagnostics.UploadChoice.Always) { Diagnostics.CrashUploadService.Choice.Set(Ravensguard.Sim.Diagnostics.UploadChoice.Never); send.SetPressedNoSignal(false); } status.Text = L.T("PRIVACY_DELETED"); };
         v.AddChild(del);
         v.AddChild(status);
         return Scrolled(v);

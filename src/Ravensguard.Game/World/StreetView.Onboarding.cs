@@ -117,6 +117,7 @@ public partial class StreetView
     void OnboardingTick(double delta)
     {
         ManualTick(delta);
+        AchievementTick(delta);
         if (_hints == null || _hintToast == null) return;
         _obReal += delta;
         long clock = _world.Clock.Now.Seconds; _hints.GameNow = clock;
