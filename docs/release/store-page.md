@@ -32,7 +32,7 @@ You begin as one of eight origins (a farmer's child, a merchant's heir, a soldie
 
 **A manual in the game.** The Codex explains the rules as you meet them, and mentors set out the first hour for each origin.
 
-**Made to be changed.** The game's content is data, with a modding guide and an example mod for players who want to add their own.
+**Made to be changed.** The game's content is data, with a modding guide and an example mod for players who want to add their own, and an in-game text editor for your own building plans.
 
 ## Mature content (shown on the page)
 
@@ -92,8 +92,9 @@ Held back: Controller, Steam Deck and Full Controller Support (after 1.0); Co-op
 | Six ambitions, six endings, epilogue, autopilot pursues an ambition | P8-AT-1, AT-2, EN-1, EN-2 |
 | Codex | P8-CX-1, CX-2 |
 | Modding guide and example mod | `docs/modding`, `mods/example_harvest_fair` |
+| Text editor for the player's own building plans | P8-MD-2 (`BlueprintEditorPanel`, the plan library's Edit as text) |
 | Slavery, harsh justice | Phase 6 law and bondage; P8-LV-3 vice law |
 
-Not claimed, because not built or not at 1.0: controller or Steam Deck, C# script mods, a blueprint editor for players (P8-MD-2 is unbuilt; add a line only when it is), other languages, final art and music (art waits on style sheet v2; audio on the library files of P8-AU-2), multiplayer, a demo.
+Not claimed, because not built or not at 1.0: controller or Steam Deck, C# script mods, other languages, final art and music (art waits on style sheet v2; audio on the library files of P8-AU-2), multiplayer, a demo.
 
 Re-check before final: "hundreds of live soldiers" against PF-1; the music line is left out on purpose (D4: sparse).
