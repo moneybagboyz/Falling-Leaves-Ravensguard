@@ -86,8 +86,19 @@ public sealed class SoilWorld
     public LandRulesDef Rules => Land.Rules;
     /// <summary>Whether a marl pit lies near a settlement (a clay pit within 3 km); the wiring reads the resource layer. Null: none does.</summary>
     public Func<int, bool>? HasMarlPit { get; set; }
-    /// <summary>The day of the last hour the world was stepped (a company's finish carries no day of its own).</summary>
-    public int LastDay { get; private set; }
+    /// <summary>The day of the last day's work (hour 9), which a company's finish carries since it has no day of its own. It is not saved: a resumed world derives it from the clock until its own first day's work, so a finish in the first hours after a resume is dated as the run that went on dates it (OV6's resume check found day 0 there).</summary>
+    public int LastDay
+    {
+        get
+        {
+            if (_lastDay >= 0) return _lastDay;
+            long h = St.HomeRecords?.Sim.State.HourDone ?? 0; if (h < 0) return 0;
+            int d = (int)(h / 24), hod = (int)(h % 24);
+            return Math.Max(0, hod >= 9 ? d : d - 1);
+        }
+        private set => _lastDay = value;
+    }
+    private int _lastDay = -1;
     public const int CrewIdBase = 0x4B00_0000;
 
     public SoilWorld(SoilBook book, LandWorld land, FarmingSystem farming, WorldState st)

@@ -147,11 +147,11 @@ public sealed class ParishRelief
 
     private List<int> _richest = []; private long _richestDay = -1;
 
-    /// <summary>The settlements whose granaries hold the most grain, richest first (at most eight), recomputed once a day.</summary>
+    /// <summary>The settlements whose granaries hold the most grain, richest first (at most eight), recomputed once an hour. A day's cache was not resume-safe: a save taken mid-day starts with no cache and rebuilt the list from the granaries as they stood then, where the run that went on held the morning's list (OV6's resume check, once P8-EA-1e's three-day dole drew enough to reorder them).</summary>
     private List<int> Richest()
     {
-        if (_richestDay == _w.State.HourDone / 24) return _richest;
-        _richestDay = _w.State.HourDone / 24; var e = _w.Economy; var list = new List<(long Mass, int S)>();
+        if (_richestDay == _w.State.HourDone) return _richest;
+        _richestDay = _w.State.HourDone; var e = _w.Economy; var list = new List<(long Mass, int S)>();
         for (int s = 0; s < _w.Population.Region.Settlements.Count; s++)
             if (e.OtherStores.TryGetValue(FarmIds.ParishGranary(s), out var g)) { long m = 0; foreach (ushort gr in _grains) m += g.Qty(gr); if (m > T.ChurchGranaryMinG) list.Add((m, s)); }
         _richest = [.. list.OrderByDescending(x => x.Mass).ThenBy(x => x.S).Take(T.ChurchRichestGranaries).Select(x => x.S)];
