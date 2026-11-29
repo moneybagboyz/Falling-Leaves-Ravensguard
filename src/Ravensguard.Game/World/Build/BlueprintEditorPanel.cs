@@ -63,8 +63,8 @@ public partial class BlueprintEditorPanel : Control, IHandlesBack
         right.AddChild(UiKit.Hint(L.F("BP_ED_FILE", _file), wrap: true));
 
         var bar = new HBoxContainer(); bar.AddThemeConstantOverride("separation", 10); root.AddChild(bar);
-        _saveBtn = new Button { Text = L.T("BP_ED_SAVE") + "  [Ctrl+S]", CustomMinimumSize = new Vector2(260, 32) }; _saveBtn.Pressed += Save; bar.AddChild(_saveBtn);
-        var back = new Button { Text = L.T("UI_BACK") + "  [Esc]", CustomMinimumSize = new Vector2(180, 32) }; back.Pressed += _router.Pop; bar.AddChild(back);
+        _saveBtn = new Button { Text = L.T("BP_ED_SAVE") + "  [" + Inputs.Binding.K(Key.S, Inputs.Mods.Ctrl).Describe() + "]", CustomMinimumSize = new Vector2(260, 32) }; _saveBtn.Pressed += Save; bar.AddChild(_saveBtn);
+        var back = new Button { Text = L.T("UI_BACK") + "  [" + Inputs.Binding.K(Key.Escape).Describe() + "]", CustomMinimumSize = new Vector2(180, 32) }; back.Pressed += _router.Pop; bar.AddChild(back);
         Recheck();
     }
 

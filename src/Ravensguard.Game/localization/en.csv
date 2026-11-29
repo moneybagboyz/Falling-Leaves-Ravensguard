@@ -4014,7 +4014,7 @@ lg_empty_shares,No shares: buy one from an owner (Q beside him).
 lg_empty_stewards,No stewards.
 lg_keys,"{0} sort, {1} search, {2} alerts only, {3} open, {4} next tab, {5} close"
 lg_money,"Purse {0}, chest {1}, boxes {2}, {3} alerts"
-lg_search,search the rows
+lg_ledger_search,search the rows
 lg_status,"{0} rows, by {1} {2} {3} {4} {5}"
 lg_tab_property,Property
 lg_tab_businesses,Businesses
@@ -4024,7 +4024,7 @@ lg_tab_stalls,Stalls
 lg_tab_vehicles,Vehicles
 lg_tab_shares,Shares
 lg_tab_stewards,Stewards
-lg_title,The Ledger
+lg_ledger_title,The Ledger
 lg_waiting,…
 px_q_head,Prospecting
 px_q_licence,Petition for a mining licence
@@ -6673,6 +6673,7 @@ ch_am_crossed,"A host of {men} men crossed the border at {place} after {days} da
 ch_am_camp_attacked,"{men} men of the camp by {place} were set upon in the night; the alarm ran through the tents and the last of them stirred {seconds} seconds after it was raised ({woken} woken)."
 ch_note_am_march,the host was sent along the road
 ch_note_am_march_own,the host marched on its own errand
+ch_note_am_retreat,the host fell back rather than meet a stronger enemy
 ch_note_am_crossed_out,the host marched out of the region
 ch_note_am_crossed_in,the host marched into the region
 ch_note_am_night_attack,an enemy came at the camp in the dark
@@ -8198,6 +8199,16 @@ OVERLAY_BLUEPRINTEDITOR,Plan editor
 OVERLAY_CHOICE,Choices
 ONB_SECOND_POSTED,{0} has a second contract for you. It leads on toward your ambition.
 ONB_SECOND_DONE,The second contract is done. Your ambition moves on: look in the Journal.
+KEY_MOD_CTRL,Ctrl
+KEY_MOD_SHIFT,Shift
+KEY_MOD_ALT,Alt
+KEY_MOUSE,Mouse {0}
+KEY_MOUSE_LEFT,Left
+KEY_MOUSE_RIGHT,Right
+KEY_MOUSE_MIDDLE,Middle
+KEY_MOUSE_WHEEL_UP,Wheel Up
+KEY_MOUSE_WHEEL_DOWN,Wheel Down
+KEY_MOUSE_BUTTON,Button {0}
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

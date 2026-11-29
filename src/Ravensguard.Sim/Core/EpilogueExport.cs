@@ -73,6 +73,12 @@ public static class PseudoLocale
         return sb.ToString();
     }
 
+    /// <summary>The placeholders, selects' category words, escapes and BBCode tags of a text, in order: what a language file must keep as it is.</summary>
+    public static List<string> Spans(string s) => [.. Protected.Matches(s).Select(m => m.Value)];
+
+    /// <summary>The text with those spans taken out: what a translator actually translates (and what is left to check for English).</summary>
+    public static string Visible(string s) => Protected.Replace(s, "");
+
     private static void Count(string s, int from, int to, ref int visible, ref int letters)
     {
         for (int i = from; i < to; i++) { visible++; if (From.Contains(s[i])) letters++; }

@@ -135,7 +135,7 @@ public static class AccessChecks
             router.Pop(); await Frames(tree, 1);
 
             // AX-3: 960 x 540, the largest text, smooth scaling off so the layout is 960 x 540 exactly
-            Settings.Data = new PlayerSettings { TextSize = 2, UiScale = 1 };
+            Settings.Data = new PlayerSettings { TextSize = PseudoTranslation.Active ? 0 : 2, UiScale = 1 };       // P8-LC-1: in the pseudo-locale pass the text is the normal size (the pseudo-locale is the stress, not the text step)
             Settings.Commit(win);
             router.AnchorRight = 0; router.AnchorBottom = 0; router.OffsetLeft = 0; router.OffsetTop = 0; router.OffsetRight = 960; router.OffsetBottom = 540;      // a headless window cannot be resized: the router is made 960 x 540 instead
             await Frames(tree, 2);

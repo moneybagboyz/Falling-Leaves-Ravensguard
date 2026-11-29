@@ -50,7 +50,8 @@ public readonly record struct Binding(BindingKind Kind, int Code, Mods Mods = Mo
     /// <summary>Human-readable text, e.g. "Ctrl+W", "Mouse Left". Uses the engine for key names.</summary>
     public string Describe()
     {
-        var prefix = (Mods.HasFlag(Mods.Ctrl) ? "Ctrl+" : "") + (Mods.HasFlag(Mods.Shift) ? "Shift+" : "") + (Mods.HasFlag(Mods.Alt) ? "Alt+" : "");
+        // P8-LC-1: the modifier and mouse-button words are rows of en.csv (KEY_*), like every other word the player reads
+        var prefix = (Mods.HasFlag(Mods.Ctrl) ? L.T("KEY_MOD_CTRL") + "+" : "") + (Mods.HasFlag(Mods.Shift) ? L.T("KEY_MOD_SHIFT") + "+" : "") + (Mods.HasFlag(Mods.Alt) ? L.T("KEY_MOD_ALT") + "+" : "");
         if (IsKeyboard)
         {
             if ((Key)Code == Key.Slash && Mods == Mods.Shift) return "?";
@@ -64,14 +65,14 @@ public readonly record struct Binding(BindingKind Kind, int Code, Mods Mods = Mo
         }
         var name = (MouseButton)Code switch
         {
-            MouseButton.Left => "Left",
-            MouseButton.Right => "Right",
-            MouseButton.Middle => "Middle",
-            MouseButton.WheelUp => "Wheel Up",
-            MouseButton.WheelDown => "Wheel Down",
-            var o => o.ToString(),
+            MouseButton.Left => L.T("KEY_MOUSE_LEFT"),
+            MouseButton.Right => L.T("KEY_MOUSE_RIGHT"),
+            MouseButton.Middle => L.T("KEY_MOUSE_MIDDLE"),
+            MouseButton.WheelUp => L.T("KEY_MOUSE_WHEEL_UP"),
+            MouseButton.WheelDown => L.T("KEY_MOUSE_WHEEL_DOWN"),
+            var o => L.F("KEY_MOUSE_BUTTON", (int)o),
         };
-        return prefix + "Mouse " + name;
+        return prefix + L.F("KEY_MOUSE", name);
     }
 }
 

@@ -58,7 +58,7 @@ public partial class LedgerScreen : Control, IHandlesBack
         var margin = UiKit.Margin(this, 12);
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 4); margin.AddChild(root);
         var head = new HBoxContainer(); head.AddThemeConstantOverride("separation", 8);
-        var title = UiKit.Title(L.T("lg_title")); title.SizeFlagsHorizontal = SizeFlags.ExpandFill; head.AddChild(title);
+        var title = UiKit.Title(L.T("lg_ledger_title")); title.SizeFlagsHorizontal = SizeFlags.ExpandFill; head.AddChild(title);
         _money = UiKit.Hint(""); head.AddChild(_money);
         root.AddChild(head);
         _tabs = new HBoxContainer(); _tabs.AddThemeConstantOverride("separation", 4); root.AddChild(_tabs);
@@ -174,7 +174,7 @@ public partial class LedgerScreen : Control, IHandlesBack
     void Search()
     {
         if (_searchBox != null) return;
-        _searchBox = new LineEdit { PlaceholderText = L.T("lg_search"), Text = _search, CustomMinimumSize = new Vector2(240, 26) };
+        _searchBox = new LineEdit { PlaceholderText = L.T("lg_ledger_search"), Text = _search, CustomMinimumSize = new Vector2(240, 26) };
         UiKit.CaptureKeys(_searchBox);
         _searchBox.TextSubmitted += t => { _search = t.Trim(); _searchBox?.QueueFree(); _searchBox = null; _row = 0; Build(); };
         _status.GetParent().AddChild(_searchBox);
