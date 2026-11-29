@@ -147,7 +147,7 @@ public sealed class HeroRecord
     /// it saved before they were appended; a load leaves an absent skill at 0.
     /// </summary>
     private IEnumerable<string> SavedSkillIds() => SkillIds.Where(id => Skill(id) != 0 || !PhaseSevenSkillIds.Contains(id));
-    private static readonly HashSet<string> PhaseSevenSkillIds = [SkillId(SkillEnum.Seamanship), SkillId(SkillEnum.Engineering)];
+    private static readonly HashSet<string> PhaseSevenSkillIds = [SkillId(SkillEnum.Seamanship), SkillId(SkillEnum.Engineering), SkillId(SkillEnum.Beekeeping), SkillId(SkillEnum.Minstrelsy)];      // P8-LV-5 joins them: left out of a save until trained
 
     public HeroSave ToSave() => new()
     {

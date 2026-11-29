@@ -42,6 +42,8 @@ public enum Skill : byte
     Prospecting,
     // Phase 7 (overview 8.1, append only): the sea, and engines (aiming, building); absent skills read 0
     Seamanship, Engineering,
+    // Phase 8 (P8-LV-5, append only): keeping bees and playing for a living; both train by use (SkillBook), absent skills read 0
+    Beekeeping, Minstrelsy,
 }
 
 /// <summary>A skill slot of a Person: which skill and its 0..100 level.</summary>

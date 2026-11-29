@@ -194,6 +194,8 @@ public sealed class WorldState
     public Ravensguard.Sim.Soldiers.SoldierBook? Soldiers { get; set; }
     /// <summary>P8-EN-1: the ended run (saved in the optional "ending" section once an ending is taken); a world with one is frozen.</summary>
     public Ravensguard.Sim.Endings.EndingBook? Ending { get; set; }
+    /// <summary>P8-LV-5: the bee yards, the fair's contests and the minstrels (bees-contests-minstrels 2 to 4), in the optional "leisure" section once any holds something (no format bump).</summary>
+    public Ravensguard.Sim.Leisure.LeisureBook? Leisure { get; set; }
     /// <summary>P7-SG-B: the siege engines (crew, aim, reload clock, what burns; sieges-and-engines 4.2, 7), in the optional "sieges" section once any exists (no format bump). Wall damage is in the chunks (SG-A), the engines' parts in the vehicle rows.</summary>
     public Ravensguard.Sim.Siege.EngineBook? Engines { get; set; }
     /// <summary>P7-AM-A: the standing warbands of the lords, the errands they escort, the bandit bands, the news of robberies and raids and the log of tasks (armies-on-the-map 3), in the optional "armies" section once any exists (no format bump).</summary>
@@ -564,6 +566,7 @@ public static partial class WorldSave
             Coinage = w.Coinage is { IsEmpty: false } coinb ? CoinageSave.Capture(coinb) : null,                                           // P7-CN1
             Industry = w.Industry is { IsEmpty: false } inb ? IndustrySave.Capture(inb) : null,                                        // P7-IN1
             Ending = w.Ending != null ? EndingSave.Capture(w.Ending) : null,                                                           // P8-EN-1
+            Leisure = w.Leisure is { IsEmpty: false } lsb ? LeisureSave.Capture(lsb) : null,                                           // P8-LV-5
             Soldiers = w.Soldiers is { IsEmpty: false } sob ? SoldierSave.Capture(sob) : null,                                          // P7-SC-A
             Sieges = SiegeSave.CaptureOrNull(w.Engines, w.AssaultSource != null ? w.AssaultSource() : w.Assault, w.Sieges),                       // P7-SG-B, P7-SG-C
             Naval = NavalSave.CaptureOrNull(w.Naval),                                                                                  // P7-SH-C
@@ -764,6 +767,7 @@ public static partial class WorldSave
             Coinage = file.Sections.ContainsKey(CoinageSave.SectionName) ? Decode<CoinageSave>(file, CoinageSave.SectionName, compressed: true).Restore() : null,          // P7-CN1
             Industry = file.Sections.ContainsKey(IndustrySave.SectionName) ? Decode<IndustrySave>(file, IndustrySave.SectionName, compressed: true).Restore() : null,      // P7-IN1
             Ending = file.Sections.ContainsKey(EndingSave.SectionName) ? Decode<EndingSave>(file, EndingSave.SectionName, compressed: true).Restore() : null,   // P8-EN-1
+            Leisure = file.Sections.ContainsKey(LeisureSave.SectionName) ? Decode<LeisureSave>(file, LeisureSave.SectionName, compressed: true).Restore() : null,   // P8-LV-5
             Soldiers = file.Sections.ContainsKey(SoldierSave.SectionName) ? Decode<SoldierSave>(file, SoldierSave.SectionName, compressed: true).Restore() : null,      // P7-SC-A
             Armies = file.Sections.ContainsKey(ArmySave.SectionName) ? Decode<ArmySave>(file, ArmySave.SectionName, compressed: true).Restore() : null,              // P7-AM-A
             Holdings = file.Sections.ContainsKey(HoldingsSave.SectionName) ? Decode<HoldingsSave>(file, HoldingsSave.SectionName, compressed: true).Restore() : null,          // P6-B6
@@ -1035,6 +1039,7 @@ public sealed class LiveCapture
     internal IndustrySave? Industry { get; init; }                                                                           // P7-IN1
     internal SoldierSave? Soldiers { get; init; }
     internal EndingSave? Ending { get; init; }                                                                               // P8-EN-1                                                                            // P7-SC-A
+    internal LeisureSave? Leisure { get; init; }                                                                             // P8-LV-5
     internal SiegeSave? Sieges { get; init; }                                                                                // P7-SG-B
     internal NavalSave? Naval { get; init; }                                                                                 // P7-SH-C
     internal ArmySave? Armies { get; init; }                                                                                 // P7-AM-A
@@ -1130,6 +1135,7 @@ public sealed class LiveCapture
         if (Coinage != null) sections.Add(new(CoinageSave.SectionName, SaveCodec.SerializeCompressed(Coinage)));            // P7-CN1 (optional, no bump)
         if (Industry != null) sections.Add(new(IndustrySave.SectionName, SaveCodec.SerializeCompressed(Industry)));         // P7-IN1 (optional, no bump)
         if (Ending != null) sections.Add(new(EndingSave.SectionName, SaveCodec.SerializeCompressed(Ending)));              // P8-EN-1 (optional, no bump)
+        if (Leisure != null) sections.Add(new(LeisureSave.SectionName, SaveCodec.SerializeCompressed(Leisure)));           // P8-LV-5 (optional, no bump)
         if (Soldiers != null) sections.Add(new(SoldierSave.SectionName, SaveCodec.SerializeCompressed(Soldiers)));          // P7-SC-A (optional, no bump)
         if (Sieges != null) sections.Add(new(SiegeSave.SectionName, SaveCodec.SerializeCompressed(Sieges)));                // P7-SG-B (optional, no bump)
         if (Naval != null) sections.Add(new(NavalSave.SectionName, SaveCodec.SerializeCompressed(Naval)));                  // P7-SH-C (optional, no bump)
