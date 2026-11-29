@@ -69,6 +69,12 @@ public sealed class RegionSettings
     /// <summary>Town wall placer version (P8-TW-1): 1 gives every town a generated circuit (walls from its history); 0 or absent is the older world and 0 is never written.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int TownWalls { get; set; }
+    /// <summary>Castle placer version (P8-LV-4): 1 gives each great lord's seat a castle; 0 or absent is the older world and 0 is never written.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int Castles { get; set; }
+    /// <summary>Barn scale (P8-LV-4): 1 stamps the 15 to 40 m barns and the tithe barn on barn lots; 0 or absent keeps the old 12 m barn and 0 is never written.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int BarnScale { get; set; }
 
     public static RegionSettings FromDef(RegionSettingsDef d) => new()
     {
@@ -84,7 +90,7 @@ public sealed class RegionSettings
         AcresPerPersonX10 = d.AcresPerPersonX10, MinFieldFertility = d.MinFieldFertility, MaxFieldSlopePermille = d.MaxFieldSlopePermille,
         ParcelMinTiles = d.ParcelMinTiles, ParcelMaxTiles = d.ParcelMaxTiles, DemesnePct = d.DemesnePct, GlebePct = d.GlebePct,
         FiefMaxVillages = d.FiefMaxVillages, CaveMin = d.CaveMin, CaveMax = d.CaveMax, BarrowMin = d.BarrowMin, BarrowMax = d.BarrowMax,
-        MineMin = d.MineMin, MineMax = d.MineMax, LairMin = d.LairMin, LairMax = d.LairMax, LandmarkPlacer = d.LandmarkPlacer, HarbourPlacer = d.HarbourPlacer, OutsideContent = d.OutsideContent, TownWalls = d.TownWalls, WarSafeKm = d.WarSafeKm, LairSafeKm = d.LairSafeKm,
+        MineMin = d.MineMin, MineMax = d.MineMax, LairMin = d.LairMin, LairMax = d.LairMax, LandmarkPlacer = d.LandmarkPlacer, HarbourPlacer = d.HarbourPlacer, OutsideContent = d.OutsideContent, TownWalls = d.TownWalls, Castles = d.Castles, BarnScale = d.BarnScale, WarSafeKm = d.WarSafeKm, LairSafeKm = d.LairSafeKm,
     };
 
     /// <summary>Loads defaults through the content pipeline (e.g. content/base); built-in defaults if absent.</summary>

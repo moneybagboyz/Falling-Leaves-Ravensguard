@@ -101,16 +101,32 @@ public sealed class TownWallWalls(WallWorld walls, RegionData region, ChunkGener
 
     public PlacedTownWall? Circuit(int place) => region.TownWalls?.FirstOrDefault(t => t.Settlement == place);
 
+    /// <summary>P8-LV-4: the curtain of the castle at a place (a seat's castle is a <see cref="PlacedTownWall"/> too: the units, the grids, the tiers and the battery read it as they read a town's).</summary>
+    public PlacedTownWall? CastleCurtain(int place) => region.Castles?.FirstOrDefault(c => c.Settlement == place)?.Curtain;
+
+    /// <summary>
+    /// The circuit a siege of a place meets: the town's own while any tier of it stands (the town wall is the first line); once it is down, or where the place is a castle seat with no town wall, the castle's curtain; else the town's (ruined) circuit.
+    /// </summary>
+    public PlacedTownWall? Defence(int place)
+    {
+        var town = Circuit(place);
+        if (town != null && TierOf(town) > 0) return town;
+        return CastleCurtain(place) ?? town;
+    }
+
     /// <summary>What stands at a ground cell of a circuit: the chunk store and the construction book where the place was visited, the generated map where nobody has been.</summary>
     public string? PieceAt(PlacedTownWall tw, int x, int y)
     {
         if (walls.Visited(x, y)) return walls.Construction?.BuiltAt(x, y, 0)?.Piece ?? walls.StructureAt(x, y, 0);
-        var gm = _generated.TryGetValue(tw.Settlement, out var m) ? m : _generated[tw.Settlement] = TownWallTiers.GeneratedMap(tw, region.Seed);
+        var gm = _generated.TryGetValue(tw.Index, out var m) ? m : _generated[tw.Index] = TownWallTiers.GeneratedMap(tw, region.Seed);
         return gm.GetValueOrDefault(TownWallTiers.Pack(x, y));
     }
 
     /// <summary>The tier standing at a place (0 when it has no circuit or none stands).</summary>
-    public int TierOf(int place) => Circuit(place) is { } tw ? TownWallTiers.Recognise(tw, (x, y) => PieceAt(tw, x, y)) : 0;
+    public int TierOf(int place) => Circuit(place) is { } tw ? TierOf(tw) : 0;
+
+    /// <summary>The tier standing of a circuit (a town's or a castle's curtain).</summary>
+    public int TierOf(PlacedTownWall tw) => TownWallTiers.Recognise(tw, (x, y) => PieceAt(tw, x, y));
 
     /// <summary>The units of a place's circuit that stand now (see <see cref="TownWallTiers.UnitsStanding"/>).</summary>
     public HashSet<int> Standing(PlacedTownWall tw) => TownWallTiers.UnitsStanding(tw, (x, y) => PieceAt(tw, x, y));
@@ -150,8 +166,8 @@ public sealed class TownWallWalls(WallWorld walls, RegionData region, ChunkGener
 
     private SiegeWalls? Make(int place)
     {
-        var tw = Circuit(place); if (tw == null) return null;
-        int tier = TierOf(place); if (tier == 0) return null;
+        var tw = Defence(place); if (tw == null) return null;
+        int tier = TierOf(tw); if (tier == 0) return null;
         // the longest run of the north side: the camp lays before it and the engines aim at it
         var runs = TownWallUnits.All(tw).Where(u => u.Side == WallSide.N && u.Kind == (tier >= 3 ? UnitKind.StoneRun : UnitKind.PalisadeRun)).OrderByDescending(u => u.A1 - u.A0).ThenBy(u => u.Index).ToList();
         int aimX = runs.Count > 0 ? runs[0].Mid : (tw.X0 + tw.X1) / 2, aimY = tw.Y0 - (tier >= 3 ? 3 : 0);
@@ -168,7 +184,7 @@ public sealed class TownWallWalls(WallWorld walls, RegionData region, ChunkGener
     /// <summary>As <see cref="Prepare(int)"/> for the north face, or for the whole ring (<paramref name="whole"/>): a lord who builds on the ring needs every chunk of it in the store.</summary>
     public void Prepare(int place, bool whole)
     {
-        var tw = Circuit(place); if (tw == null) return;
+        var tw = Defence(place); if (tw == null) return;
         int size = ChunkContent.Size, per = ChunkGenerator.ChunksPerSide;
         int x0 = Math.Max(0, (tw.X0 - 17) / size), x1 = Math.Min(per - 1, (tw.X1 + 17) / size), y0 = Math.Max(0, (tw.Y0 - 17) / size), y1 = Math.Min(per - 1, (whole ? tw.Y1 + 17 : tw.Y0 + 8) / size);
         var store = walls.Store; bool wrote = false;

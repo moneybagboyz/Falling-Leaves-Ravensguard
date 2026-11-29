@@ -53,6 +53,9 @@
     // P8-LM-4: new worlds put unique NPCs and lairs into regions generated later (a save without the key stays on the home-only world)
     "outside_content": 1,
     // P8-TW-1: new worlds give every town a generated wall circuit (placer v1, walls from the history); a save without the key has none
-    "town_walls": 1
+    "town_walls": 1,
+    // P8-LV-4: new worlds give each great lord's seat a castle (placer v1) and stamp the 15 to 40 m barns and the tithe barn; a save without the keys has neither
+    "castles": 1,
+    "barn_scale": 1
   }
 ]

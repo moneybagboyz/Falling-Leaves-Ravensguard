@@ -61,4 +61,8 @@ public sealed record RegionSettingsDef : ContentDef
     public int OutsideContent { get; init; }
     /// <summary>Town wall placer version a world made from these defaults uses (P8-TW-1): 1 gives every town a generated circuit; 0 none.</summary>
     public int TownWalls { get; init; }
+    /// <summary>Castle placer version a world made from these defaults uses (P8-LV-4): 1 gives each great lord's seat a castle; 0 none.</summary>
+    public int Castles { get; init; }
+    /// <summary>Barn scale a world made from these defaults uses (P8-LV-4): 1 stamps the 15 to 40 m barns and the tithe barn; 0 the old 12 m barn.</summary>
+    public int BarnScale { get; init; }
 }

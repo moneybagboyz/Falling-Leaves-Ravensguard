@@ -49,7 +49,7 @@ public sealed partial class SiegeWorld
         if (TownWalls != null)                                                                       // P8-TW-1: the garrison's engines on the towers loose their hour (counter-battery first, else the camp)
             foreach (var s in book.Sieges.Values)
             {
-                if (!s.Open || s.State == SiegeState.Assault || TownWalls.Circuit(s.Place) is not { } tw) continue;
+                if (!s.Open || s.State == SiegeState.Assault || TownWalls.Defence(s.Place) is not { } tw) continue;
                 var kit = KitOf?.Invoke(s); var walls = WallsOf?.Invoke(s.Place); if (kit == null || walls == null) continue;
                 WallBattery.Hour(tw, kit, walls.World, () => Garrison(s.Place).Count, e.Hour, s.CampXMm, s.CampYMm, new EntityId(s.Entry));
             }

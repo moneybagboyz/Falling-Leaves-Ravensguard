@@ -80,7 +80,7 @@ public static class SiegeWiring
         {
             var walls = new WallWorld(state.Chunks, content, state.Seed) { Construction = cw, Chronicle = sw.Writer };
             sw.WallsOf = new BuiltWalls(sw, cw, walls).Of;                                                                     // the hero's built wall pieces
-            if (state.Population is { } wpop && wpop.Region.TownWallVersion >= 1 && wpop.Region.TownWalls is { Count: > 0 })   // P8-TW-1: a new world's towns have generated circuits (older worlds have none)
+            if (state.Population is { } wpop && ((wpop.Region.TownWallVersion >= 1 && wpop.Region.TownWalls is { Count: > 0 }) || (wpop.Region.CastleVersion >= 1 && wpop.Region.Castles is { Count: > 0 })))   // P8-TW-1: a new world's towns have generated circuits (older worlds have none)
             {
                 var generated = new TownWallWalls(walls, wpop.Region, Ravensguard.Sim.WorldGen.Chunks.ChunkGenerator.For(wpop.Region, wpop, content));
                 var builtOnly = sw.WallsOf;
@@ -88,7 +88,7 @@ public static class SiegeWiring
                 sw.PrepareWalls = generated.Prepare;
                 sw.TownWalls = generated;
                 if (home.Economy is { } mew && state.Economy is { } mecon)                                                        // murage: each walled town's market takes the toll while its wall needs mending or building (a pure function of the walls)
-                    foreach (var tw in wpop.Region.TownWalls)
+                    foreach (var tw in wpop.Region.TownWalls ?? [])
                     {
                         var book = mew.Markets.BookForSettlement(tw.Settlement); var fund = mecon.Ledger.Open(Ravensguard.Sim.Economy.PurseKind.Settlement, wpop.Region.Settlements[tw.Settlement].Id); int place = tw.Settlement;
                         book.Murage = () => (generated.MurageOf(place, cw), fund);

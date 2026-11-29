@@ -356,7 +356,7 @@ Phase 8 uses **0x800..0x8FF**, 16 a spec:
 | 0x850..0x86F | live war | ladder pushes (0x850), captain approach (0x858), boarding jumps (0x859) |
 | 0x880..0x88F | war's toll | flight choice (0x880), return (0x881) |
 | 0x8A0..0x8AF | economy and growth audit (P8-EA-1) | a prospector's find of a new ore body (0x8A0), keyed on the game year and the mineral |
-| 0x8B0..0x8BF | town walls (P8-TW-1) | a generated wall unit's ruin and breach draws from its town's history (0x8B0), keyed on the settlement and the unit; spec `18-town-walls.md` |
+| 0x8B0..0x8BF | town walls (P8-TW-1), castles (P8-LV-4) | a generated wall unit's ruin and breach draws from its town's history (0x8B0), keyed on the settlement and the unit; spec `18-town-walls.md`. A castle curtain unit's ruin (0x8B1, same key) and a castle's bailey length (0x8B2, keyed on the seat and the castle's index); spec `23-scale-audit-and-castles.md` |
 | 0x8E0..0x8E4 | bees, contests and minstrels (P8-LV-5) | winter, swarming and catching (0x8E0), who takes up bees (0x8E1), who takes up the lute (0x8E2), an arrow's miss at the butts (0x8E3), the wrestling bracket and its rating draws (0x8E4) |
 | 0x8F0..0x8FF | reserve | - |
 

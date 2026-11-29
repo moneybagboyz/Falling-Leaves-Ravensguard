@@ -573,6 +573,10 @@ public static class RngStreams
     public const uint ProspectFind = 0x8A0;
     /// <summary>P8-TW-1: town walls: a generated wall unit's state from the town's history (key the settlement id, the unit index; draws from 100).</summary>
     public const uint TownWallState = 0x8B0;
+    /// <summary>P8-LV-4: castles: a castle curtain unit's state from its seat's history (key the settlement id, the unit index; draws from 100); a town circuit keeps 0x8B0.</summary>
+    public const uint CastleState = 0x8B1;
+    /// <summary>P8-LV-4: castles: a castle's bailey length (key the seat settlement and the castle's index; draw 0).</summary>
+    public const uint CastleSite = 0x8B2;
     /// <summary>P8-LV-1: living wildlife: a game cell's herd species (key the cell and the year-season).</summary>
     public const uint WildHerdSpecies = 0x8C0;
     /// <summary>P8-LV-1: living wildlife: whether a cell holds a wolf pack, and its size (key the cell and the year).</summary>

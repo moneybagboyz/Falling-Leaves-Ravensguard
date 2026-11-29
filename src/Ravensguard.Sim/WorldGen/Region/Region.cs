@@ -78,6 +78,12 @@ public sealed class Region
     public IReadOnlyList<PlacedTownWall>? TownWalls { get; set; }
     /// <summary>The town wall placer version this region's world uses (<see cref="RegionSettings.TownWalls"/>); not part of <see cref="ComputeHash"/>.</summary>
     public int TownWallVersion { get; init; }
+    /// <summary>P8-LV-4: the castles placed by <see cref="CastlePlacer"/> at the end of the build (null at version 0). Not part of <see cref="ComputeHash"/>; see <see cref="CastlePlacer.ComputeHash"/>.</summary>
+    public IReadOnlyList<PlacedCastle>? Castles { get; set; }
+    /// <summary>The castle placer version this region's world uses (<see cref="RegionSettings.Castles"/>); not part of <see cref="ComputeHash"/>.</summary>
+    public int CastleVersion { get; init; }
+    /// <summary>The barn scale this region's world uses (<see cref="RegionSettings.BarnScale"/>); not part of <see cref="ComputeHash"/>.</summary>
+    public int BarnVersion { get; init; }
 
     /// <summary>
     /// What the region looked like when background growth first changed it (cottages added to plans, fields and parcels appended): the lot count of every plan, the parcel count of every
