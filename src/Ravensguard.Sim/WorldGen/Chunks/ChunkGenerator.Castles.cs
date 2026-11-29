@@ -53,9 +53,6 @@ public sealed partial class ChunkGenerator
         return any;
     }
 
-    /// <summary>The castle plans' cells, for tests: (x, y, w, h, level to piece-id arrays) of each stamp.</summary>
-    internal IReadOnlyList<(int X, int Y, int W, int H)> CastleStampBoxes() => [.. CastleStamps().Select(c => (c.X0, c.Y0, c.W, c.H))];
-
     /// <summary>The bailey ground (packed earth, kept as a yard: no field, tree or prop on it), then the curtain, the towers, the gate and the buildings.</summary>
     private void PlaceCastles(Buf b)
     {

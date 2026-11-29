@@ -144,10 +144,10 @@ public class CastleTests(ITestOutputHelper output)
         }
     }
 
-    [Fact]
-    public void LV4_5_TheBarnAtBarnScaleOneIsOneOfTheLargerPlans_AndAtZeroTheOldBarn()
+    [Theory, InlineData(1UL), InlineData(1234UL)]
+    public void LV4_5_TheBarnAtBarnScaleOneIsOneOfTheLargerPlans_AndAtZeroTheOldBarn(ulong seed)
     {
-        var w = TestWorld.Get(1);
+        var w = TestWorld.Get(seed);
         var pop = Populator.Populate(w.Region, w.History, w.Content);
         var gen = ChunkGenerator.For(w.Region, pop, w.Content);
         var old = Copy(w, rs => rs.BarnScale = 0); var oldGen = ChunkGenerator.For(old, Populator.Populate(old, w.History, w.Content), w.Content);
@@ -162,6 +162,7 @@ public class CastleTests(ITestOutputHelper output)
                 Assert.Equal(gen.BarnPlan(s), st!.Blueprint);
                 Assert.True(Math.Max(st.W, st.H) >= 15 && Math.Max(st.W, st.H) <= 40, $"{st.Blueprint} is {st.W} x {st.H}");
                 Assert.True(Math.Max(st.W, st.H) > Math.Max(os.W, os.H));
+                Assert.True(st.Fits, $"{st.Blueprint} does not fit its lot at {w.Region.Settlements[s].Name}");
                 output.WriteLine($"{w.Region.Settlements[s].Name} ({w.Region.Settlements[s].Class}, pop {w.Region.Settlements[s].TargetPop}): {st.Blueprint} {st.W} x {st.H} fits {st.Fits}, was {os.W} x {os.H}");
                 seen++;
             }
