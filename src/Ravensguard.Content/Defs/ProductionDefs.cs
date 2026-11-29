@@ -96,6 +96,8 @@ public sealed record BusinessDef : ContentDef
     public bool Late { get; init; }
     /// <summary>P8-LW-5 (harbours 3.3): a kind founded on a recognised room of this type instead of stations (null = none).</summary>
     public string? Room { get; init; }
+    /// <summary>P8-LV-3 (gambling and the stews): the vice a house of this kind keeps, <c>gaming</c> or <c>stews</c>; null for every other kind. Founded in any building the hero may use where the law allows it.</summary>
+    public string? Vice { get; init; }
 }
 
 /// <summary>

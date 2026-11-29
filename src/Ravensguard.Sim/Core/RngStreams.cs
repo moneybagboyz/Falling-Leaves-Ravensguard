@@ -571,6 +571,23 @@ public static class RngStreams
     public const uint WarReturn = 0x881;
     /// <summary>P8-EA-1: the economy and growth audit: a prospector's find of a new ore body (key the game year and the mineral; draw 0 the find, 1 the settlement, 2 the tonnage, 8 and up the tiles).</summary>
     public const uint ProspectFind = 0x8A0;
+    // P8-LV-3 (gambling and the stews, docs/specs/phase8/20-gambling-and-stews.md): block 0x8D0..0x8D7
+    /// <summary>P8-LV-3: a lord's stance on a vice (key the fief and the vice).</summary>
+    public const uint ViceStance = 0x8D0;
+    /// <summary>P8-LV-3: whether a cheat at the table is seen (key the day, the cheat and the opponent).</summary>
+    public const uint CheatSeen = 0x8D1;
+    /// <summary>P8-LV-3: a game's roll and a gaming house's patrons (key the day and the house or the player; draw 0 the roll, 8 and up the patrons).</summary>
+    public const uint GameRoll = 0x8D2;
+    /// <summary>P8-LV-3: the townsfolk's stakes in a betting pool (key the pool).</summary>
+    public const uint PoolStakes = 0x8D3;
+    /// <summary>P8-LV-3: a raid on a house the law does not allow (key the day and the house).</summary>
+    public const uint ViceRaid = 0x8D4;
+    /// <summary>P8-LV-3: a patron of the baths falls ill (key the day, the house and the household).</summary>
+    public const uint StewsIllness = 0x8D5;
+    /// <summary>P8-LV-3: a cockfight: whether a pit is held, the birds and the winner (key the season and the settlement or the pit).</summary>
+    public const uint Cockfight = 0x8D6;
+    /// <summary>P8-LV-3: an NPC opens a gaming house or the baths (key the season, the settlement and the vice).</summary>
+    public const uint ViceOpening = 0x8D7;
     // 0x8F0..0x8FF is the Phase 8 reserve (overview 6): nothing is assigned there.
 
     /// <summary>Stream ids that two named uses share on purpose, with why their draws never meet.</summary>

@@ -22,5 +22,9 @@
   {"type": "crime", "id": "slaving",           "cry": false, "bounty_flat": 800},
   {"type": "crime", "id": "runaway",          "cry": false, "bounty_flat": 400},
   {"type": "crime", "id": "jailbreak",         "cry": true,  "bounty_flat": 600},
-  {"type": "crime", "id": "squatting",         "cry": false, "civil": true, "bounty": false}
+  {"type": "crime", "id": "squatting",         "cry": false, "civil": true, "bounty": false},
+  // P8-LV-3 (gambling and the stews): loaded dice or a palmed piece at the table (the table's cry is raised), and a house kept against the law of the place (the guards' raid)
+  {"type": "crime", "id": "cheating",          "cry": true,  "bounty_flat": 150},
+  {"type": "crime", "id": "unlicensed_gaming", "cry": false, "bounty_flat": 200},
+  {"type": "crime", "id": "unlicensed_stews",  "cry": false, "bounty_flat": 300}
 ]
