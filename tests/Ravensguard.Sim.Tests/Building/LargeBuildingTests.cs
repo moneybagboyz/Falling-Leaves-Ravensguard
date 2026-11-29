@@ -56,7 +56,9 @@ public class LargeBuildingTests(ITestOutputHelper output)
         var late = new[] { "armoury", "fulling_mill", "furnace_house", "granary_depot", "hammer_mill", "harbour", "ropewalk", "stamp_mill", "warehouse" };      // P8-LW-5: the harbour kind is a late kind too
         int first = Array.FindIndex(prod.Kinds, k => k.Id == late[0]);
         Assert.Equal(late, prod.Kinds.Skip(first).Take(late.Length).Select(k => k.Id).ToArray());          // right after the ordinary kinds, before the stage kinds
-        Assert.True(prod.Kinds.Take(first).All(k => k.Stage == null) && prod.Kinds.Skip(first + late.Length).All(k => k.Stage != null));
+        string[] last = ["gambling_den", "bathhouse"];                                            // P8-LV-3: the vice kinds are loaded after the stage kinds, so no earlier index moved
+        Assert.Equal(last.Order(StringComparer.Ordinal), prod.Kinds.TakeLast(last.Length).Select(k => k.Id).Order(StringComparer.Ordinal));
+        Assert.True(prod.Kinds.Take(first).All(k => k.Stage == null) && prod.Kinds.Skip(first + late.Length).SkipLast(last.Length).All(k => k.Stage != null));
         Assert.Equal(375, prod.Kind("hammer_mill").PoweredLabourPm); Assert.Equal(500, prod.Kind("furnace_house").PoweredLabourPm);
         Assert.Equal(125, prod.Kind("fulling_mill").PoweredLabourPm); Assert.Equal(100, prod.Kind("stamp_mill").PoweredLabourPm);
         Assert.True(prod.Kind("armoury").Salaried && prod.Kind("granary_depot").Salaried && prod.Kind("warehouse").Salaried);
