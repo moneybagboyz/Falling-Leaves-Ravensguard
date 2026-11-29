@@ -137,7 +137,7 @@ public static class Minstrels
     {
         if (!book.Rows.TryGetValue(person.Value, out var row) || w.FiefTreasury(fief) == null || w.Level(person, Skill.Minstrelsy) < HallMinSkill || row.KeptBy >= 0) return false;
         row.KeptBy = fief; row.KeptSinceDay = day;
-        w.Note(day * 86_400L + 20 * 3600, "minstrel_kept", "ch_p8_minstrel_kept", "ch_note_minstrel_hall", CauseKind.Other, [person],
+        w.Note(day * 86_400L + 20 * 3600, "minstrel_kept", "ch_p8_minstrel_kept", "ch_note_minstrel_hall", CauseKind.Trade, [person],
             new Dictionary<string, string> { ["person"] = N((long)person.Value), ["fief"] = N(fief), ["hero"] = person == w.HeroId ? "1" : "0" }, [ChronParam.Person("person", person)]);
         return true;
     }

@@ -193,7 +193,7 @@ public static class Beekeeping
         s.State = 1;
         var h = AddHive(book, keeper.Value, s.Place, year, s.StrengthPm, how, cell);
         w.Use(keeper, Skill.Beekeeping, 40, (int)Sec(day));
-        w.Note(Sec(day, 9), "swarm_taken", "ch_p8_swarm_taken", "ch_note_bees_swarm", CauseKind.Other, [keeper], new Dictionary<string, string> { ["hive"] = N(h.Id), ["settlement"] = w.PlaceName(s.Place), ["hero"] = keeper == w.HeroId ? "1" : "0" },
+        w.Note(Sec(day, 9), "swarm_taken", "ch_p8_swarm_taken", "ch_note_bees_swarm", CauseKind.Weather, [keeper], new Dictionary<string, string> { ["hive"] = N(h.Id), ["settlement"] = w.PlaceName(s.Place), ["hero"] = keeper == w.HeroId ? "1" : "0" },
             [ChronParam.Person("person", keeper), ChronParam.Place("place", w.PlaceId(s.Place))]);
         return h;
     }
