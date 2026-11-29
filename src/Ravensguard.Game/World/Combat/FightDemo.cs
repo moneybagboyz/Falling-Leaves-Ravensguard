@@ -27,7 +27,7 @@ public partial class FightDemo : Node2D
     public static FightContent Content()
     {
         if (_content != null) return _content;
-        var root = System.IO.Path.GetFullPath(ProjectSettings.GlobalizePath("res://") + "../../content/base");
+        var root = Ravensguard.Game.World.StreetView.ContentDir();      // P8-RL-1: res://../../content/base in the repository, <exe>/content/base in a build
         var r = new ModLoader(ContentTypeRegistry.Default).Load(new[] { root });
         if (!r.Success) throw new InvalidOperationException(r.Report.ToString());
         return _content = new FightContent(new CombatTables(r.Database), r.Database);

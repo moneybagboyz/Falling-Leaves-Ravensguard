@@ -107,6 +107,7 @@ public static class SelfTest
         var probeConsent = new Ravensguard.Sim.Diagnostics.ConsentStore(ProjectSettings.GlobalizePath("user://selftest_profile"));
         Check(!probeConsent.IsGranted, "report consent is on by default");
 
+        ReleaseChecks();    // P8-RL-1: RL-3 the null platform, the achievements as content, no upload address
         Tools.BlueprintEditor.EditorSelfTest.Run(Check);
         World.Combat.CrowdSelfTest.Run(Check); // P7-BB-E: BB-3 camera independence, BB-18 art coverage
         Audio.AudioSelfTest.Run(Check); // P8-AU-1: the audio engine
@@ -387,7 +388,31 @@ public static class SelfTest
 
     sealed class GuardReset : System.IDisposable { public void Dispose() => Diagnostics.GameDiagnostics.ResetCrashGuard(); }
 
-    static string ReadRes(string path) { try { return System.IO.File.ReadAllText(ProjectSettings.GlobalizePath(path)); } catch (System.Exception e) { GD.PrintErr("ERROR: selftest FAILED: cannot read " + path + ": " + e.Message); _fails++; return ""; } }
+    /// <summary>P8-RL-1: the game runs on the null platform here, every achievement has its words, and a crash report has nowhere to go.</summary>
+    static void ReleaseChecks()
+    {
+        Check(Platform.PlatformHost.Current is { IsAvailable: false, Name: "none" }, "RL-3: the self-test does not run on a store backend");
+        var defs = Platform.AchievementService.Defs;
+        Check(defs.Count >= 28, "RL-4: the achievements did not load (" + defs.Count + ")");
+        var missing = defs.Where(d => L.T(d.NameKey()) == d.NameKey() || L.T(d.TextKey()) == d.TextKey()).Select(d => d.Id).ToList();
+        Check(missing.Count == 0, "RL-4: achievements with no words: " + string.Join(", ", missing));
+        Check(Diagnostics.CrashUploadService.Endpoint == null, "D9: this build has an upload address (it must be empty in the repository)");
+        Check(!Diagnostics.CrashUploadService.ShouldAskNow, "D9: the crash question is asked with no upload address");
+        var settings = new Ravensguard.Sim.Access.PlayerSettings { VolMusic = 42 };
+        Check(Ravensguard.Sim.Platform.SettingsCloud.Reconcile(Platform.PlatformHost.Current, settings, 1).Settings == settings, "RL-3: settings changed with no platform");
+    }
+
+    /// <summary>Reads a source file of the repository through its res:// path. In an export (P8-RL-1) those files are not in the package: the build ships <c>localization/en.csv</c> and <c>content/</c> next to the game, and the same path is read from there.</summary>
+    static string ReadRes(string path)
+    {
+        string full = ProjectSettings.GlobalizePath(path);
+        if (!System.IO.File.Exists(full))
+        {
+            string rel = path.StartsWith("res://../../") ? path[12..] : path.StartsWith("res://") ? path[6..] : path;
+            string beside = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".", rel);
+            if (System.IO.File.Exists(beside)) full = beside;
+        }
+        try { return System.IO.File.ReadAllText(full); } catch (System.Exception e) { GD.PrintErr("ERROR: selftest FAILED: cannot read " + path + ": " + e.Message); _fails++; return ""; } }
 }
 
 /// <summary>Sends a synthetic F8 press through the same exact-match query the game uses.</summary>

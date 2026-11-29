@@ -12,7 +12,7 @@ public sealed record ConsentState(int Version, string AcceptedAt, bool IncludeSa
 /// <summary>The consent text. Bump <see cref="Version"/> whenever the list below changes: the consent screen then asks again.</summary>
 public static class ConsentText
 {
-    public const int Version = 1;
+    public const int Version = 2;     // 2: P8-RL-1 (D9): a crash report may be sent when the player chose "always send"
 
     /// <summary>The exact list shown on the consent screen: what a report zip contains.</summary>
     public static readonly string[] Contents =
@@ -27,7 +27,7 @@ public static class ConsentText
         "crash.txt: the error and its stack trace (crash reports only)",
     ];
 
-    public const string Statement = "Reports are written to your own disk only. The game never uploads or sends anything. You decide who receives a report. Home folder and user names are replaced by ~.";
+    public const string Statement = "Reports are written to your own disk. The game sends one only if this build has an upload address and you chose to send crash reports automatically (Settings, Privacy); a report you make yourself with F8 is never sent by the game. Home folder and user names are replaced by ~, and so is any other folder path.";
 }
 
 /// <summary>

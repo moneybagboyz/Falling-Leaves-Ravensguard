@@ -14,3 +14,5 @@ Thumbs.db
 
 # Claude Code helper worktrees (temporary)
 .claude/worktrees/
+/build/
+src/Ravensguard.Game/build_info.json

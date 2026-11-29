@@ -12,7 +12,7 @@ Everything in this guide is checked against the real loader. The examples are re
 | [2. The mod folder](02-mod-folder.md) | `mod.json`, content files, JSON with comments, ids |
 | [3. Load order and overrides](03-load-order-and-overrides.md) | Which mod wins, the conflict report, the cache |
 | [4. Patches and migrations](04-patches-and-migrations.md) | Change one value; rename an id without breaking saves |
-| [5. Content types](05-content-types.md) | All 168 types, with one real example of the commonest |
+| [5. Content types](05-content-types.md) | All 169 types, with one real example of the commonest |
 | [6. The Phase 8 systems](06-phase8-systems.md) | What a mod can add for wildlife, fishing, gambling, bees, contests, minstrels, town walls, castles and harbours |
 | [7. Conditions and effects](07-conditions-and-effects.md) | The closed vocabulary, generated from the game |
 | [8. Blueprints](08-blueprints.md) | Buildings as text, and the player blueprint mod |

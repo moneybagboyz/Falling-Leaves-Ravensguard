@@ -1,0 +1,109 @@
+name: Release build
+
+# P8-RL-1 (release spec 3.1): Windows and Linux exports of the game from a tag (v1.0.0), each smoke-booted. The result is a workflow artifact kept for 14 days: nothing is published
+# anywhere (no public build before 1.0, a locked decision). A run by hand (Actions, Run workflow) builds the same thing from a branch with the version given.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to stamp (1.0.0, or 1.0.0-rc.1); empty uses the VERSION file"
+        required: false
+        default: ""
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  GODOT_VERSION: "4.7.2"
+  GODOT_ZIP_SHA256: "129f82db7bafd54ae14bb5bb284041c73860e8c7a009a3a026ca5e946cbff247"        # Godot_v4.7.2-stable_mono_linux_x86_64.zip; update with GODOT_VERSION
+  GODOT_TEMPLATES_SHA256: "92f8681e349ef1f90891b792da95e3b2b0bd1ed610b78018c58feb2d87e15a9d"    # Godot_v4.7.2-stable_mono_export_templates.tpz; update with GODOT_VERSION
+
+jobs:
+  linux:
+    name: Export Linux, smoke it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Download Godot ${{ env.GODOT_VERSION }} (.NET) and its export templates
+        run: |
+          curl -fsSL --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
+          echo "${GODOT_ZIP_SHA256}  godot.zip" | sha256sum -c -
+          unzip -q godot.zip -d "$HOME/godot"
+          curl -fsSL --retry 3 -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
+          echo "${GODOT_TEMPLATES_SHA256}  templates.tpz" | sha256sum -c -
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono" tpl
+          unzip -q templates.tpz -d tpl
+          cp -r tpl/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono/"
+          echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Version
+        id: v
+        run: |
+          v="${{ github.event.inputs.version }}"
+          if [ -z "$v" ] && [ "${{ github.ref_type }}" = "tag" ]; then v="${{ github.ref_name }}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Export Linux (stamped), boot it with --smoke and --selftest
+        run: tools/release/build.sh --godot "$GODOT" --target linux --out build ${{ steps.v.outputs.version != '' && format('--version {0}', steps.v.outputs.version) || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ravensguard-linux
+          path: |
+            build/linux
+            build/smoke-linux.log
+            build/selftest-linux.log
+          retention-days: 14
+
+  windows:
+    name: Export Windows, smoke it
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Download Godot ${{ env.GODOT_VERSION }} (.NET) and its export templates
+        run: |
+          curl -fsSL --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_win64.zip"
+          7z x -y godot.zip -o"$HOME/godot" > /dev/null
+          curl -fsSL --retry 3 -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
+          echo "${GODOT_TEMPLATES_SHA256}  templates.tpz" | sha256sum -c -
+          tdir="$APPDATA/Godot/export_templates/${GODOT_VERSION}.stable.mono"
+          mkdir -p "$tdir" tpl
+          7z x -y templates.tpz -otpl > /dev/null
+          cp -r tpl/templates/* "$tdir/"
+          echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_win64/Godot_v${GODOT_VERSION}-stable_mono_win64_console.exe" >> "$GITHUB_ENV"
+      - name: Version
+        id: v
+        run: |
+          v="${{ github.event.inputs.version }}"
+          if [ -z "$v" ] && [ "${{ github.ref_type }}" = "tag" ]; then v="${{ github.ref_name }}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Export Windows (stamped)
+        run: tools/release/build.sh --godot "$GODOT" --target windows --out build --no-smoke ${{ steps.v.outputs.version != '' && format('--version {0}', steps.v.outputs.version) || '' }}
+      - name: Boot the Windows export with --smoke and --selftest
+        working-directory: build/windows
+        run: |
+          set +e
+          for mode in --smoke --selftest; do
+            ./Ravensguard.console.exe --headless -- $mode 2>&1 | tee "../${mode#--}-windows.log"
+            code=${PIPESTATUS[0]}
+            if [ "$code" != "0" ] || grep -E "SCRIPT ERROR|Unhandled exception|FAILED|^ERROR" "../${mode#--}-windows.log"; then echo "::error::$mode failed on the Windows export"; exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ravensguard-windows
+          path: |
+            build/windows
+            build/smoke-windows.log
+            build/selftest-windows.log
+          retention-days: 14

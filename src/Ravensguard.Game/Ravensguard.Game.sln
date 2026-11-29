@@ -1,0 +1,21 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2012
+# The solution file the Godot .NET export needs (it runs `dotnet publish` on it with the ExportDebug and ExportRelease configurations). The game's own projects are built from ../../Ravensguard.slnx.
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ravensguard.Game", "Ravensguard.Game.csproj", "{6F1D3B7A-5C42-4E8B-9A10-2D7E4C9B8A51}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		ExportDebug|Any CPU = ExportDebug|Any CPU
+		ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6F1D3B7A-5C42-4E8B-9A10-2D7E4C9B8A51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6F1D3B7A-5C42-4E8B-9A10-2D7E4C9B8A51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6F1D3B7A-5C42-4E8B-9A10-2D7E4C9B8A51}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{6F1D3B7A-5C42-4E8B-9A10-2D7E4C9B8A51}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{6F1D3B7A-5C42-4E8B-9A10-2D7E4C9B8A51}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{6F1D3B7A-5C42-4E8B-9A10-2D7E4C9B8A51}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+	EndGlobalSection
+EndGlobal

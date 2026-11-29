@@ -1,3 +1,4 @@
+#if DEBUG
 using System.Collections.Generic;
 using Godot;
 using Ravensguard.Game.Inputs;
@@ -89,3 +90,5 @@ public sealed class DemoInspectable : IInspectable
         yield return InspectSection.Of("Needs", ("hunger", "0.62"), ("rest", "0.88"), ("warmth", "0.40"));
     }
 }
+
+#endif

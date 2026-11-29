@@ -152,3 +152,5 @@ lm_,button,220,1,Landmark event lines,
 DEV_,line,800,4,"Debug-build tool messages (the build mode's dev plan commands), shown as a toast",P8-PF-3: the dev plan-size error (G4) is shown and no longer swallowed
 vcu_,wrap,560,85,"The vice screen: tables, bets, the law of the place and the houses and baths (P8-LV-UI)",
 lvu_,wrap,560,103,"The leisure screen: the hives and the harvest, the fair's contests and the minstrel (P8-LV-UI)",
+ach_,wrap,560,74,"Achievements: the name and text of each (content/base/achievements) and the list in Settings (P8-RL-1)",
+cru_,wrap,560,7,"Crash reports: the one-time question about sending them and the Settings line (P8-RL-1)",

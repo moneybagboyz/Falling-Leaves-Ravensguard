@@ -55,7 +55,34 @@ public static class Settings
         Changed?.Invoke();
     }
 
+    /// <summary>Saves the file, stamps the change and, when a store with its cloud on is running, puts the portable settings there (settings only: release spec 3.2, D10).</summary>
     public static void Save()
+    {
+        WriteFile();
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        WriteStamp(now);
+        if (Platform.PlatformHost.Current.IsAvailable) Ravensguard.Sim.Platform.SettingsCloud.Push(Platform.PlatformHost.Current, Data, now);
+    }
+
+    static string StampPath => ProjectSettings.GlobalizePath("user://profile/settings_stamp.txt");
+    static long ReadStamp() { try { return System.IO.File.Exists(StampPath) && long.TryParse(System.IO.File.ReadAllText(StampPath).Trim(), out var n) ? n : 0; } catch (System.IO.IOException) { return 0; } }
+    static void WriteStamp(long n) { try { System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(StampPath)!); System.IO.File.WriteAllText(StampPath, n.ToString(System.Globalization.CultureInfo.InvariantCulture)); } catch (System.IO.IOException) { } }
+
+    /// <summary>
+    /// At start, after the platform is chosen: the newer of the local and the cloud settings wins (the display section never travels). With no store or its cloud off this does nothing.
+    /// A first start with settings that were never stamped counts the file's own age.
+    /// </summary>
+    public static void CloudReconcile()
+    {
+        var p = Platform.PlatformHost.Current;
+        if (!p.IsAvailable) return;
+        long local = ReadStamp();
+        var r = Ravensguard.Sim.Platform.SettingsCloud.Reconcile(p, Data, local);
+        if (r.Pulled) { Data = r.Settings; WriteFile(); WriteStamp(r.Stamp); Changed?.Invoke(); GD.Print("[platform] settings taken from the cloud"); }
+        else if (local == 0) WriteStamp(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+    }
+
+    static void WriteFile()
     {
         var cfg = new ConfigFile();
         foreach (var (key, value) in Data.ToPairs())

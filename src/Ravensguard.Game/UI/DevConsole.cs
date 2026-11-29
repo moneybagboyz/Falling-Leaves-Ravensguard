@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -92,3 +93,5 @@ public partial class DevConsole : CanvasLayer
         if (_root.Visible && e is InputEventKey or InputEventMouseButton) GetViewport().SetInputAsHandled();
     }
 }
+
+#endif

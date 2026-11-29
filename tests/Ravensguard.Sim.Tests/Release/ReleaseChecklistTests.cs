@@ -11,7 +11,6 @@ public class ReleaseChecklistTests
     /// <summary>Documents the RL-1 helper or the PF-1 run write; the checklist may name them before they exist. Empty this at the 1.0 tag.</summary>
     private static readonly HashSet<string> NotYetWritten = new(StringComparer.Ordinal)
     {
-        "docs/release/builds.md",      // P8-RL-1
         "docs/perf/reference-pc.md",   // P8-PF-1, on the user's machine
     };
 
