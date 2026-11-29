@@ -13,7 +13,7 @@ using RegionData = Ravensguard.Sim.WorldGen.Region.Region;
 namespace Ravensguard.Game.World;
 
 /// <summary>
-/// P8-LV-2, fishing by hand (docs/specs/phase8/22-fishing-by-hand.md section 6). The fish key (Shift and the semicolon, Q > Fish) does one of three things: with a built fish trap, eel trap or fish weir within 4 m
+/// P8-LV-2, fishing by hand (docs/specs/phase8/22-fishing-by-hand.md section 6). The fish key (Insert, Q > Fish) does one of three things: with a built fish trap, eel trap or fish weir within 4 m
 /// it empties it; with water within a tile it begins an hour at the water's edge, as a camp job like the hour's hunt (the best gear in the pack, or the hero's own boat when he drives one afloat); with no water it
 /// says so. The hour's catch comes off the tile's fish stock at the end of the hour (<see cref="TravelState.Fish"/>), and Fishing grows by use. The sim's work runs at the barrier (the pack, the stock, the boat's
 /// well and the hero's skill book are its); this file asks for it and shows the answer.

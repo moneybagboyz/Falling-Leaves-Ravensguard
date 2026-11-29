@@ -34,7 +34,7 @@ Fresh fish rots by the existing `fish_fresh` class (300,000 ppm a day in a house
 
 ## 6. In the street view
 
-The fish key (Shift and `;`) and Q > Fish here: an hour at the water's edge with the best gear in the pack (net, rod, else hand line), or the hero's boat when he is driving one afloat, as a camp job like the hour's hunt; with a trap or the weir within 4 m the key empties it instead. Toasts say what came in, the water's state and the skill.
+The fish key (Insert) and Q > Fish here: an hour at the water's edge with the best gear in the pack (net, rod, else hand line), or the hero's boat when he is driving one afloat, as a camp job like the hour's hunt; with a trap or the weir within 4 m the key empties it instead. Toasts say what came in, the water's state and the skill.
 
 ## 7. Streams, saves, cut
 
