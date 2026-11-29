@@ -14,7 +14,7 @@ namespace Ravensguard.Sim.Tests.Diagnostics;
 /// </summary>
 public class Phase7TrailTests(ITestOutputHelper output)
 {
-    private static Phase7TrailReport Run()
+    private static Phase7TrailReport Run(bool saveMidBattle = false)
     {
         var w = SeamWorld.Get(1234);
         var home = w.BlockOrigin.Offset(1, 1);
@@ -24,7 +24,7 @@ public class Phase7TrailTests(ITestOutputHelper output)
         var region = RegionGenerator.Generate(w.Continent, w.History, home, w.Settings);
         LandmarkPlacer.Place(region, w.History, w.Content);
         var pop = Populator.Populate(region, w.History, w.Content);
-        return Phase7Trail.Run(w.Content, w.Continent, w.History, cs, hs, w.Settings, home.CellX, home.CellY, pop);
+        return Phase7Trail.Run(w.Content, w.Continent, w.History, cs, hs, w.Settings, home.CellX, home.CellY, pop, saveMidBattle);
     }
 
     [Fact]
@@ -45,6 +45,29 @@ public class Phase7TrailTests(ITestOutputHelper output)
         var b = Run();
         Assert.Equal(a.Hash, b.Hash);
         Assert.Equal(a.Parts, b.Parts);
+        Assert.Equal(Phase8Trail.Hash(a.State!), Phase8Trail.Hash(b.State!));
+    }
+
+    /// <summary>P8-CL-4 (the OV-9 war scenes): the trail holds a mercenary contract (hired, escrowed, paid, settled), a night attack (a battle that opens after dusk by the sim's light model) and, in the second run, a save made in the middle of that battle.</summary>
+    [Fact]
+    public void CL4_TheTrailHoldsAMercenaryContract_ANightAttack_AndASaveInTheMiddleOfTheBattleThatResumesToTheSameHash()
+    {
+        var a = Run();
+        foreach (var l in a.Scenes) output.WriteLine(l);
+        Assert.Contains(a.Scenes, l => l.StartsWith("mercenary: Hired "));
+        Assert.Contains(a.Scenes, l => l.StartsWith("night attack: hour 22, light Night"));
+        Assert.Contains(a.Scenes, l => l.StartsWith("night battle: ") && l.Contains("raiders"));
+        Assert.Contains(a.Scenes, l => l.StartsWith("night battle ended: "));
+        // the contract was settled: done, its escrow empty, the service kept once, and the coin conserved
+        var settled = Assert.Single(a.Scenes, l => l.StartsWith("mercenary settled: "));
+        Assert.Contains("contract Done", settled); Assert.Contains("escrow 0", settled); Assert.Contains("hired False", settled); Assert.Contains("kept 1", settled); Assert.EndsWith("conserved True", settled);
+        Assert.Contains(a.Parts, p => p.Name == "WarScenes");
+
+        var b = Run(saveMidBattle: true);                                            // saved with the battle 300 steps in, loaded into a fresh runtime, the battle and the twenty days carried on from the loaded copy
+        foreach (var l in b.Scenes) output.WriteLine("saved: " + l);
+        Assert.Equal(a.Scenes, b.Scenes);
+        Assert.Equal(a.Parts, b.Parts);
+        Assert.Equal(a.Hash, b.Hash);
         Assert.Equal(Phase8Trail.Hash(a.State!), Phase8Trail.Hash(b.State!));
     }
 }
