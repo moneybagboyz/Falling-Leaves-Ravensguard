@@ -141,7 +141,7 @@ public static class IndustryDesk
         iw.Build ??= cw;
         cw.Designs = st.Designs ??= new DesignBook();
         var g = cw.Plans().Grid(next.Plan);
-        if (g == null) return OwnResult.No("cn_unknown_plan", next.Plan);
+        if (g == null) return cw.Plans().WhyNot(next.Plan) is { } why ? OwnResult.No("cn_plan_broken", next.Plan, why) : OwnResult.No("cn_unknown_plan", next.Plan);      // P8-MD-2 (S10)
         var turned = g.Transform(Math.Clamp(turns, 0, 3), false);
         int hh = ConstructionDesk.HouseholdOf(ctx);
         var pr = cw.PlacePlanGrid(ctx.Party.Hero, PurseKind.Person, hh, turned, next.Plan, x, y, sec);

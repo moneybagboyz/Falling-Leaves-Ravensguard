@@ -290,9 +290,17 @@ public partial class StreetView
     void OpenPlanLibrary()
     {
         if (_router == null || Catalog == null || _source?.Content is not { } db) return;
-        var disk = PlayerDesigns.ReadDisk();
+        IReadOnlyList<(string Id, string Text)> disk = [];                   // P8-MD-2: the folder is a mod, already in the content the library is built from
         var lot = _bAns?.Lot;
-        _router.Push(new PlanLibraryPanel(_router, Catalog, db, () => _bDesigns, disk, lot, _bCulture, PlanChosen) { Name = "PlanLibrary" });
+        _router.Push(new PlanLibraryPanel(_router, Catalog, db, () => _bDesigns, disk, lot, _bCulture, PlanChosen, SaveEditedPlan) { Name = "PlanLibrary" });
+    }
+
+    /// <summary>P8-MD-2: the player's blueprint editor saved a plan: into the player's mod on disk, and through the desk into the save's designs (the library and the next placement read it from there).</summary>
+    void SaveEditedPlan(string id, string text)
+    {
+        try { PlayerDesigns.Write(id, text); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("[build] blueprint not written to disk: " + ex.Message); }
+        IssueBuild(ConstructionDesk.ImportDesign(id, text, HeroNow()));
     }
 
     // ------------------------------------------------------------------ save as blueprint
@@ -448,14 +456,14 @@ public partial class StreetView
         if (!a.Plan) return new BuildAnswer(a, cw.Preview(hero, PurseKind.Person, hh, a.Cells), lot, null, 0, 0, 0, a.Cells);
         var lib = cw.Plans(a.Extra is { } e ? [e] : null);
         var g = lib.GridWithCellar(a.PlanId, a.Culture, a.Wealth);      // P8-LM-3: the cellar under the plan is part of what is placed
-        if (g == null) return new BuildAnswer(a, BuildPreview.Empty, lot, null, 0, 0, 0, [], HeroText.Of("cn_unknown_plan", a.PlanId));
+        if (g == null) return new BuildAnswer(a, BuildPreview.Empty, lot, null, 0, 0, 0, [], lib.WhyNot(a.PlanId) is { } why ? HeroText.Of("cn_plan_broken", a.PlanId, why) : HeroText.Of("cn_unknown_plan", a.PlanId));      // P8-MD-2 (S10)
         int idx = PlanFitter.IndexOf(a.Turns, a.Mirror);
         var tg = g.Transform(a.Turns, a.Mirror);
         int ox = a.X - tg.Width / 2, oy = a.Y - tg.Height / 2;
         PlanFit? fit = null;
         if (lot != null)
         {
-            fit = cw.FitPlan(g, a.X, a.Y, a.Auto ? -1 : idx).Fit;
+            fit = cw.FitPlan(g, a.X, a.Y, a.Auto ? -1 : idx, 0, a.PlanId).Fit;
             if (fit.Ok) { ox = fit.X; oy = fit.Y; tg = fit.Grid!; idx = fit.Index; }
         }
         var cells = cw.PlanPlaceCells(tg, ox, oy);
@@ -590,30 +598,26 @@ public partial class StreetView
     public int DebugGhostCount => Runtime?.State.Construction?.View?.Ghosts.Count ?? 0;
 }
 
-/// <summary>The player's own blueprints on disk (build-mode-and-construction 4.8): <c>user://blueprints/player/&lt;id&gt;.jsonc</c>, a mod folder (<c>mod.json</c>, id <c>player</c>) read through the mod loader.</summary>
+/// <summary>
+/// The player's own blueprints on disk (build-mode-and-construction 4.8; modding 3.2): the mod <c>player_blueprints</c> in <c>user://mods/player_blueprints/</c>, one file per plan, with a generated <c>mod.json</c>.
+/// Saving writes a file here (<see cref="PlayerBlueprintMod"/>); reading is the mod loader's (<c>NewGameServices.Content</c> loads the folder after the base game and the other mods), never a direct read of the files.
+/// </summary>
 public static class PlayerDesigns
 {
-    public static string Dir => Path.GetFullPath(ProjectSettings.GlobalizePath("user://blueprints/player"));
+    public static string Dir => Path.GetFullPath(ProjectSettings.GlobalizePath("user://mods/" + PlayerBlueprintMod.ModId));
+    static string LegacyDir => Path.GetFullPath(ProjectSettings.GlobalizePath("user://blueprints/player"));
 
     public static void Write(string id, string text)
     {
-        Directory.CreateDirectory(Dir);
-        string manifest = Path.Combine(Dir, "mod.json");
-        if (!File.Exists(manifest)) File.WriteAllText(manifest, "{ \"id\": \"player\", \"name\": \"The player's blueprints\", \"version\": \"0.1.0\" }\n");
-        File.WriteAllText(Path.Combine(Dir, id + ".jsonc"), text);
-        GD.Print($"[build] blueprint {id} written to {Path.Combine(Dir, id + ".jsonc")}");
+        string file = PlayerBlueprintMod.Write(Dir, id, text);
+        Ravensguard.Game.UI.NewGame.NewGameServices.InvalidateContent();                       // the next use loads the folder again, the new plan with it
+        GD.Print($"[build] blueprint {id} written to {file}");
     }
 
-    /// <summary>Every design file on disk as (id, text), by id; the id is the file's name.</summary>
-    public static List<(string Id, string Text)> ReadDisk()
+    /// <summary>The first-version folder (<c>user://blueprints/player</c>) copied into the mod folder, once; its files are left where they were.</summary>
+    public static void MigrateLegacy()
     {
-        var l = new List<(string, string)>();
-        try
-        {
-            if (!Directory.Exists(Dir)) return l;
-            foreach (var f in Directory.GetFiles(Dir, "player.*.jsonc").OrderBy(f => f, StringComparer.Ordinal)) l.Add((Path.GetFileNameWithoutExtension(f), File.ReadAllText(f)));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("[build] blueprints on disk not read: " + ex.Message); }
-        return l;
+        int n = PlayerBlueprintMod.MigrateLegacy(LegacyDir, Dir);
+        if (n > 0) GD.Print($"[build] {n} blueprint(s) moved into the player_blueprints mod");
     }
 }

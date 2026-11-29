@@ -36,12 +36,14 @@ public partial class PlanLibraryPanel : Control
     Button _place = null!;
     List<PlanEntry> _shown = [];
     PlanEntry? _sel;
-    int _savedCount = -1;
+    int _savedSig = int.MinValue;
+    readonly Action<string, string>? _editSave;
+    Button _edit = null!;
 
     public PlanLibraryPanel(ScreenRouter router, BuildCatalog cat, ContentDatabase db, Func<IReadOnlyList<(string Id, string Text)>> saved, IReadOnlyList<(string Id, string Text)> disk, FitLot? lot, string? culture,
-        Action<string, string, string?, Wealth?, (string Id, string Text)?> chosen)
+        Action<string, string, string?, Wealth?, (string Id, string Text)?> chosen, Action<string, string>? editSave = null)
     {
-        _router = router; _cat = cat; _db = db; _saved = saved; _disk = disk; _lot = lot; _culture = culture; _chosen = chosen;
+        _router = router; _cat = cat; _db = db; _saved = saved; _disk = disk; _lot = lot; _culture = culture; _chosen = chosen; _editSave = editSave;
         _cultures = [.. db.All<CultureDef>().OrderBy(c => c.Id, StringComparer.Ordinal)];
         _fitsOnly = false;
     }
@@ -86,13 +88,31 @@ public partial class PlanLibraryPanel : Control
 
         var bar = new HBoxContainer(); bar.AddThemeConstantOverride("separation", 10); root.AddChild(bar);
         _place = UiKit.Key(L.T("BUILD_LIB_PLACE"), "menu.accept", 260, 32); _place.Pressed += Place; bar.AddChild(_place);
+        _edit = new Button { Text = L.T("BP_ED_OPEN"), CustomMinimumSize = new Vector2(200, 32), Visible = _editSave != null }; _edit.Pressed += Edit; bar.AddChild(_edit);   // P8-MD-2: the player's blueprint editor
         var back = UiKit.Key(L.T("UI_BACK"), "menu.back", 180, 32); back.Pressed += _router.Pop; bar.AddChild(back);
         Rebuild();
     }
 
+    /// <summary>A cheap signature of the save's designs (UI only): it changes when one arrives or is edited.</summary>
+    int SavedSig() { var h = new HashCode(); foreach (var (id, t) in _saved()) { h.Add(id); h.Add(t); } return h.ToHashCode(); }
+
+    /// <summary>Opens the selected plan of the player's as text in the editor (the save's own copy, else the file the mod loader read it from).</summary>
+    void Edit()
+    {
+        if (_sel is not { Player: true } p || _editSave == null) return;
+        string file = p.Entry.Location?.File ?? p.Id + ".jsonc";
+        string? text = Designs().Where(d => d.Id == p.Id).Select(d => d.Text).FirstOrDefault();
+        if (text == null)
+        {
+            try { text = System.IO.File.ReadAllText(file); }                                   // the plan's file, to edit it (the load went through the mod loader)
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { _router.ShowToast(L.F("BP_ED_NOFILE", p.Id), 3f); return; }
+        }
+        _router.Push(new BlueprintEditorPanel(_router, _lib.Library, p.Id, file, text, _editSave) { Name = "BlueprintEditor" });
+    }
+
     public override void _Process(double delta)
     {
-        if (_saved().Count != _savedCount) Rebuild();             // the save's designs arrived from the barrier
+        if (SavedSig() != _savedSig) Rebuild();                   // the save's designs arrived from the barrier, or one was edited
     }
 
     IEnumerable<(string Id, string Text)> Designs()
@@ -105,7 +125,7 @@ public partial class PlanLibraryPanel : Control
 
     void Rebuild()
     {
-        _savedCount = _saved().Count;
+        _savedSig = SavedSig();
         _lib = PlanLibrary.For(_db, null, Designs());
         string? keep = _sel?.Id;
         _shown = [.. _lib.Filter(_culture, _wealth, _purpose)];
@@ -130,6 +150,7 @@ public partial class PlanLibraryPanel : Control
     {
         foreach (var c in _detail.GetChildren()) { _detail.RemoveChild(c); c.QueueFree(); }
         _place.Disabled = p == null;
+        if (_edit != null) _edit.Disabled = p is not { Player: true };
         _picture.Show(null, null);
         if (p == null) { _detail.AddChild(Small(UiKit.Hint(L.T("BUILD_LIB_NONE")))); return; }
         var issues = new List<BlueprintIssue>();
@@ -186,7 +207,7 @@ public partial class PlanLibraryPanel : Control
     }
 
     /// <summary>The plan's ground floor as a little map: walls dark, floors by material, doors and windows marked, fixtures dotted; the upper levels' outline over it.</summary>
-    sealed partial class PlanPicture : Control
+    internal sealed partial class PlanPicture : Control
     {
         BuildingGrid? _g; PieceCatalog? _p;
         public void Show(BuildingGrid? g, PieceCatalog? p) { _g = g; _p = p; QueueRedraw(); }

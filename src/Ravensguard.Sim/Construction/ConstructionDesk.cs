@@ -125,7 +125,7 @@ public static class ConstructionDesk
                 Wealth? wl = S(9) switch { "poor" => Wealth.Poor, "middling" => Wealth.Middling, "rich" => Wealth.Rich, _ => null };
                 cw.Designs = st.Designs ??= new DesignBook();
                 var g = cw.Plans().GridWithCellar(S(1), S(8).Length > 0 ? S(8) : null, wl);
-                if (g == null) { res = ConstructionResult.No("cn_unknown_plan", S(1)); break; }
+                if (g == null) { res = cw.Plans().WhyNot(S(1)) is { } why ? ConstructionResult.No("cn_plan_broken", S(1), why) : ConstructionResult.No("cn_unknown_plan", S(1)); break; }      // P8-MD-2 (S10): a plan that does not read names its cause
                 var turned = g.Transform(I(4), N(5) != 0);
                 // P7-LB1 (large-buildings 4.6): a powered plan is placed only where its wheel's water gives what it needs in autumn
                 int needW = cw.Plans().Get(S(1))?.Entry.Def.PowerW ?? 0;

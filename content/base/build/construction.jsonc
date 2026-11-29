@@ -12,5 +12,7 @@
     // crews and wages (4.6): production's classes, 150 and 350 a day; skilled above Carpentry or Masonry 30; three short days and a hand quits
     "crew_max": 8, "wage_labourer_mites_per_day": 150, "wage_skilled_mites_per_day": 350, "skilled_above_skill": 30, "quit_after_short_days": 3, "hire_radius_m": 6000,
     // materials on site (4.3): unload within 3 m; a haul job is one carrier's load at full speed (half of a strength-50 carrier's 140 kg)
-    "pile_reach_m": 3, "haul_load_pm": 500, "haul_carrier_strength": 50, "haul_deadline_hours": 48 }
+    "pile_reach_m": 3, "haul_load_pm": 500, "haul_carrier_strength": 50, "haul_deadline_hours": 48,
+    // water (P8-MD-2): a plan with a well, a tanning pit or a dye vat stands within this many metres of a river, stream or lake (a plan may set its own water_m)
+    "water_need_m": { "well": 200, "tanning_pit": 100, "dye_vat": 100 } }
 ]

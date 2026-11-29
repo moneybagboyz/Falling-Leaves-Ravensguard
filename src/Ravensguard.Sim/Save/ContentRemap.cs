@@ -98,7 +98,7 @@ public static partial class ContentRemap
         var sections = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
         foreach (var (name, bytes) in file.Sections) sections[name] = rw.Section(name, bytes);
         sections[IdTablesSave.SectionName] = SaveCodec.Serialize(keep.ToSave());
-        return new RemapResult(new SaveFile(file.Header, sections), rw.Notes(), keep);
+        return new RemapResult(new SaveFile(file.Header, sections), [.. rw.Notes(), .. ct.Failures], keep);       // P8-MD-2 (S10): a table the content could not build names its cause here
     }
 
     internal static T Decode<T>(ReadOnlyMemory<byte> b, string name, bool compressed = true)

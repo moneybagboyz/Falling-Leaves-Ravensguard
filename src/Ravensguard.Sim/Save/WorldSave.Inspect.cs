@@ -38,6 +38,17 @@ public static partial class WorldSave
                 catch (SaveException e) { refusals.Add(e.Message); }
             }
         }
+        if (compat.FormatSupported && compat.MissingMods.Any(m => m.Id == Ravensguard.Sim.Construction.PlayerBlueprintMod.ModId))
+        {
+            // P8-MD-2 (modding 3.2, MD-7): the player's own blueprints are a mod; the save holds the text of every design it uses, so it loads without the folder
+            int held = 0;
+            try { if (file.Sections.ContainsKey(DesignsSave.SectionName)) held = Decode<DesignsSave>(file, DesignsSave.SectionName, compressed: true).Ids.Length; }
+            catch (Exception e) when (e is InvalidDataException or SaveException) { }
+            string mod = Ravensguard.Sim.Construction.PlayerBlueprintMod.ModId;
+            changes = [.. changes, held > 0
+                ? $"Your own blueprints folder ({mod}) is not on this computer. The {held} plans this save carries load from the save; plans that were only in that folder are not offered, and buildings already raised stay as they are."
+                : $"Your own blueprints folder ({mod}) is not on this computer. Plans that were only in that folder are not offered; buildings already raised stay as they are."];
+        }
         return new LoadReport
         {
             ContentChanged = !compat.ContentHashMatches, NeedsMigration = compat.NeedsMigration && compat.FormatSupported,

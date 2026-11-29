@@ -120,6 +120,7 @@ public static class SelfTest
         OnboardingChecks();
         CommandKeyChecks(); // P7-BB-D: BB-17
         EpilogueChecks();   // P8-EN-2: EN-9, EN-10
+        PlayerBlueprintChecks(); // P8-MD-2: MD-5, MD-6 against the real content folder
         AccessChecks.SelfTest(Check); // P8-AX-1: AX-1, AX-2 and AX-10, engine side
 
         GD.Print($"selftest: {(_fails == 0 ? "ok" : _fails + " failure(s)")}");
@@ -130,6 +131,29 @@ public static class SelfTest
     /// P8-EN-2 (endings spec 5, 7): the epilogue screen and the library's tales. Its keys are in the map and the text table, the export is the screen's paragraphs through the sim's one writer (EN-10),
     /// and the pseudo-locale form of the screen's own strings keeps every placeholder (EN-9).
     /// </summary>
+    /// <summary>P8-MD-2 (MD-5, MD-6): a plan written to a player mod folder is loaded by the mod loader over the real base content and a broken one is named with its line and field.</summary>
+    static void PlayerBlueprintChecks()
+    {
+        string dir = System.IO.Path.GetFullPath(ProjectSettings.GlobalizePath("user://selftest_player_mod"));
+        try
+        {
+            if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            const string hut = "[ { \"type\": \"blueprint\", \"id\": \"player.selftest\", \"name\": \"Hut\", \"wealth\": \"poor\", \"cultures\": [\"any\"],\n  \"legend\": { \"#\": \"wall_wattle\", \"+\": \"door_wood\", \"k\": \"floor_packed_earth\" }, \"rooms\": { \"k\": \"hearth\" },\n  \"rows\": [ \"#####\", \"#kkk#\", \"#kkk#\", \"##+##\" ] } ]";
+            Ravensguard.Sim.Construction.PlayerBlueprintMod.Write(dir, "player.selftest", hut);
+            Ravensguard.Sim.Construction.PlayerBlueprintMod.Write(dir, "player.selftest_bad", hut.Replace("player.selftest", "player.selftest_bad").Replace("wall_wattle", "wall_nowhere"));
+            var load = Ravensguard.Sim.Construction.PlayerBlueprintMod.Load(Tools.BlueprintEditor.EditorLibrary.BaseDir, dir);
+            Check(load.Success && load.Loaded.SequenceEqual(["player.selftest"]), "player blueprint mod: " + string.Join("; ", load.Loaded) + " " + load.Result.Report);
+            Check(load.Database.GetEntry("blueprint", "player.selftest")?.Mod == Ravensguard.Sim.Construction.PlayerBlueprintMod.ModId, "player blueprint came through the mod loader as a mod entry");
+            var bad = load.Problems.FirstOrDefault(p => p.Code == "legend.unknown_piece");
+            Check(bad is { Fatal: true, Line: 2, Field: "legend" } && bad.Message.Contains("wall_nowhere"), "player blueprint problem names file, line, field and cause: " + bad);
+            var lib = Ravensguard.Sim.Building.BuildingLibrary.FromDatabase(load.Database);
+            var c = Ravensguard.Sim.Construction.BlueprintEditorChecks.Check(hut, "player.selftest.jsonc", lib);
+            Check(c.Ok && c.Problems.Count == 0 && c.Grid != null, "blueprint editor check of a clean plan: " + string.Join("; ", c.Problems));
+        }
+        catch (System.Exception ex) { Check(false, "player blueprint selftest threw: " + ex.Message); }
+        finally { try { if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
+    }
+
     static void EpilogueChecks()
     {
         var map = KeyMap.CreateDefault();

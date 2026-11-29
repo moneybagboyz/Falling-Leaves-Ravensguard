@@ -20,6 +20,9 @@ public sealed class ModLoader(ContentTypeRegistry? registry = null, ContentVocab
 {
     private readonly ContentTypeRegistry _registry = registry ?? ContentTypeRegistry.Default;
 
+    /// <summary>P8-MD-2: full paths of content files to leave out of a load (a player's blueprint file that the loader already named as broken); null: none.</summary>
+    public ISet<string>? SkipFiles { get; init; }
+
     public static IEnumerable<string> EnumerateFiles(string folder) =>
         Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .Where(f => f.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".jsonc", StringComparison.OrdinalIgnoreCase))
@@ -148,6 +151,7 @@ public sealed class ModLoader(ContentTypeRegistry? registry = null, ContentVocab
         {
             if (rel.Equals("mod.json", StringComparison.OrdinalIgnoreCase)) continue;
             var full = Path.Combine(mod.Folder, rel);
+            if (SkipFiles != null && SkipFiles.Contains(Path.GetFullPath(full))) continue;
             foreach (var raw in ContentFileParser.Parse(File.ReadAllBytes(full), full, report))
             {
                 var loc = raw.Location;

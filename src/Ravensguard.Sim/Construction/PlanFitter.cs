@@ -17,6 +17,12 @@ public readonly record struct FitLot(int X, int Y, int W, int H, int Street = -1
 /// <summary>P7-LB1 (large-buildings 4.6): a powered plan's water check: the watts the plan needs at its wheel, and the check that answers for a placed grid (ok, watts at autumn flow, en.csv key when refused).</summary>
 public sealed record PlanPower(int NeedW, Func<BuildingGrid, int, int, (bool Ok, int HaveW, string Key)> Check);
 
+/// <summary>
+/// P8-MD-2 (modding 3.4): a plan's water need: the metres within which a river, stream or lake must lie, and the question that answers it for a point (squared metres to the nearest water within
+/// the given reach, <see cref="long.MaxValue"/> when none is). Squared metres in <c>long</c>: no square root in the check.
+/// </summary>
+public sealed record PlanWaterNeed(int WaterM, Func<int, int, int, long> NearestSq);
+
 /// <summary>A plan fitted to a lot (spec 4.2): the transform (index = mirror x 4 + quarter turns), the corner in region metres and the transformed grid; or why it does not fit.</summary>
 public sealed record PlanFit(bool Ok, int Index, int Turns, bool Mirror, int X, int Y, int W, int H, BuildingGrid? Grid, bool DoorToStreet, string Key, object[] Args)
 {
@@ -38,13 +44,13 @@ public static class PlanFitter
     public static int IndexOf(int turns, bool mirror) => (((turns % 4) + 4) % 4) + (mirror ? 4 : 0);
 
     /// <summary>The best of the eight transforms on the lot, or the reason none fits (the first that applies: too wide, too deep, the ground, no door).</summary>
-    public static PlanFit Fit(BuildingGrid g, FitLot lot, PieceCatalog pieces, Func<int, int, bool>? groundOk = null, PlanPower? power = null)
+    public static PlanFit Fit(BuildingGrid g, FitLot lot, PieceCatalog pieces, Func<int, int, bool>? groundOk = null, PlanPower? power = null, PlanWaterNeed? water = null)
     {
         PlanFit? best = null, firstNo = null;
         int narrowest = int.MaxValue, shallowest = int.MaxValue;
         for (int i = 0; i < 8; i++)
         {
-            var f = FitAt(g, i, lot, pieces, groundOk, power);
+            var f = FitAt(g, i, lot, pieces, groundOk, power, water);
             if (f.Ok)
             {
                 if (best == null || (f.DoorToStreet && !best.DoorToStreet)) best = f;
@@ -70,7 +76,7 @@ public static class PlanFitter
     private static int UsableDeep(FitLot lot) => lot.Depth - (lot.Street < 0 ? 2 : 1) * SideSetback;
 
     /// <summary>One transform on the lot with the fit check (the player's own rotation and mirror, spec 4.1: Z / X rotate, M mirrors).</summary>
-    public static PlanFit FitAt(BuildingGrid g, int index, FitLot lot, PieceCatalog pieces, Func<int, int, bool>? groundOk = null, PlanPower? power = null)
+    public static PlanFit FitAt(BuildingGrid g, int index, FitLot lot, PieceCatalog pieces, Func<int, int, bool>? groundOk = null, PlanPower? power = null, PlanWaterNeed? water = null)
     {
         var (turns, mirror) = Transform(index);
         var t = g.Transform(turns, mirror);
@@ -115,6 +121,26 @@ public static class PlanFitter
             var (ok, have, key) = power.Check(t, x, y);
             if (!ok) return PlanFit.No(key, have, power.NeedW) with { Index = index, Turns = turns, Mirror = mirror };
         }
+        // P8-MD-2 (modding 3.4): a plan with a well, a tanning pit or a dye vat (or its own water_m) stands only within reach of a river, stream or lake
+        if (water is { WaterM: > 0 } && WaterRefusal(water, x + w / 2, y + h / 2) is { } dry) return dry with { Index = index, Turns = turns, Mirror = mirror };
         return new PlanFit(true, index, turns, mirror, x, y, w, h, t, streetDoor || lot.Street < 0, "cn_fit_ok", []);
+    }
+
+    /// <summary>The refusal of a plan whose centre (region metres) is farther from water than it needs, with the reason (<c>cn_fit_water</c>: needed metres, nearest metres; <c>cn_fit_no_water</c>: none within reach), or null when water is near enough.</summary>
+    public static PlanFit? WaterRefusal(PlanWaterNeed water, int cx, int cy)
+    {
+        long d2 = water.NearestSq(cx, cy, water.WaterM * 4), need2 = (long)water.WaterM * water.WaterM;
+        if (d2 <= need2) return null;
+        return d2 == long.MaxValue ? PlanFit.No("cn_fit_no_water", water.WaterM) : PlanFit.No("cn_fit_water", water.WaterM, ISqrt(d2));
+    }
+
+    /// <summary>The integer square root, rounded down (squared metres to whole metres: no floating point in the simulation).</summary>
+    public static int ISqrt(long v)
+    {
+        if (v <= 0) return 0;
+        long r = 0, bit = 1L << 62;
+        while (bit > v) bit >>= 2;
+        while (bit != 0) { if (v >= r + bit) { v -= r + bit; r = (r >> 1) + bit; } else r >>= 1; bit >>= 2; }
+        return (int)Math.Min(r, int.MaxValue);
     }
 }

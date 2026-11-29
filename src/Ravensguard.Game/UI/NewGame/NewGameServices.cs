@@ -14,8 +14,10 @@ using Ravensguard.Sim.Worlds;
 namespace Ravensguard.Game.UI.NewGame;
 
 /// <summary>Loaded base content plus its hash (the world library records the hash a world was made with).</summary>
-public sealed record ContentBundle(ContentDatabase Db, string Hash, string Dir, IReadOnlyList<Ravensguard.Sim.Save.ModEntry>? Mods = null)
+public sealed record ContentBundle(ContentDatabase Db, string Hash, string Dir, IReadOnlyList<Ravensguard.Sim.Save.ModEntry>? Mods = null, IReadOnlyList<Ravensguard.Sim.Construction.BlueprintProblem>? Problems = null)
 {
+    /// <summary>P8-MD-2: the player's blueprint files the loader left out or warned about (file, line, field, cause).</summary>
+    public IReadOnlyList<Ravensguard.Sim.Construction.BlueprintProblem> BlueprintProblems => Problems ?? [];
     /// <summary>The mods really loaded (id and version, load order): what saves record and the load report compares (P5-I).</summary>
     public IReadOnlyList<Ravensguard.Sim.Save.ModEntry> Installed => Mods ?? [];
 }
@@ -102,14 +104,20 @@ public static class NewGameServices
             var r = new ModLoader(ContentTypeRegistry.Default, BaseVocabulary.Create()).Load([full], cache);
             if (!r.Success) throw new InvalidOperationException("content failed to load: " + r.Report);
             var db = r.Database; var mods = r.Manifests;
-            // the user blueprint mod (saved by the blueprint editor) is part of what regions are generated from; the hash stays the base content's, so library worlds keep loading
+            // the user blueprint mod (saved by the dev blueprint editor) and the player's own blueprints (P8-MD-2: a mod, loaded after the base game and the others) are part of what regions are generated from;
+            // the hash stays the base content's, so library worlds keep loading
             var userMod = Tools.BlueprintEditor.EditorLibrary.UserModDir;
-            if (File.Exists(Path.Combine(userMod, "mod.json")))
+            var problems = new List<Ravensguard.Sim.Construction.BlueprintProblem>();
+            try { Ravensguard.Game.World.PlayerDesigns.MigrateLegacy(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("player blueprints not moved: " + ex.Message); }
+            bool hasUser = File.Exists(Path.Combine(userMod, "mod.json"));
+            if (hasUser || Ravensguard.Sim.Construction.PlayerBlueprintMod.Exists(Ravensguard.Game.World.PlayerDesigns.Dir))
             {
-                var all = new ModLoader(ContentTypeRegistry.Default, BaseVocabulary.Create()).Load([full, userMod]);
-                if (all.Success) { db = all.Database; mods = all.Manifests; } else GD.PushWarning("user blueprints not loaded: " + all.Report);
+                var all = Ravensguard.Sim.Construction.PlayerBlueprintMod.Load(full, Ravensguard.Game.World.PlayerDesigns.Dir, hasUser ? [userMod] : null, BaseVocabulary.Create());
+                if (all.Success) { db = all.Database; mods = all.Result.Manifests; problems.AddRange(all.Problems); }
+                else GD.PushWarning("user blueprints not loaded: " + all.Result.Report);
+                foreach (var p in problems) GD.PushWarning("[blueprints] " + p);
             }
-            return _content = new ContentBundle(db, r.Hash ?? "", full, [.. mods.Select(m => new Ravensguard.Sim.Save.ModEntry(m.Id, m.Version))]);
+            return _content = new ContentBundle(db, r.Hash ?? "", full, [.. mods.Select(m => new Ravensguard.Sim.Save.ModEntry(m.Id, m.Version))], problems);
         }
         throw new InvalidOperationException("content/base not found");
     }

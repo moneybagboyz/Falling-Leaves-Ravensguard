@@ -111,6 +111,27 @@ public sealed class PlanLibrary
 
     public PlanEntry? Get(string id) => _by.GetValueOrDefault(id);
 
+    /// <summary>
+    /// P8-MD-2 (S10, modding 3.3): why a plan that is in the library cannot be turned into a grid, as the file, line, field and cause of the first problem ("blueprints/player.hut.jsonc:2: legend: ..."), or an exception's message.
+    /// Null when the plan is not in the library at all (an unknown plan) or reads fine.
+    /// </summary>
+    public string? WhyNot(string id)
+    {
+        if (Get(id) is not { } p) return null;
+        var issues = new List<BlueprintIssue>();
+        try
+        {
+            if (GridWithCellar(id, null, null, issues) != null) return null;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or KeyNotFoundException or InvalidDataException)
+        {
+            return $"{p.Entry.Location?.ToString() ?? id}: {ex.Message}";
+        }
+        var first = issues.FirstOrDefault();
+        if (first == null) return $"{p.Entry.Location?.ToString() ?? id}: the plan does not parse into a building";
+        return $"{(first.Location ?? p.Entry.Location)?.ToString() ?? id}: {PlayerBlueprintMod.FieldOfCode(first.Code, p.Entry, first.Location)}: {first.Message}";
+    }
+
     /// <summary>The plans for a culture (null: every culture), of a wealth (null: any) and purpose, world generation's first, then the player's, each by id.</summary>
     public IEnumerable<PlanEntry> Filter(string? culture, Wealth? wealth, PlanPurpose purpose) =>
         _all.Where(p => p.ForCulture(culture) && (wealth == null || p.Wealth == wealth) && (purpose == PlanPurpose.Any || p.Kinds.Contains(purpose)));
