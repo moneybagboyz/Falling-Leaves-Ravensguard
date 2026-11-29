@@ -60,7 +60,6 @@ public class Phase8PlumbingTests
         Assert.Equal(["ending", "hero.id", "vice", "leisure"], Phase8Saves.SectionNames);           // P8-HR-1 hero.id, P8-LV-3 vice, P8-LV-5 leisure
         Assert.Equal(10, Phase8Saves.AdditiveKeys.Length);
         Assert.True(Phase8Saves.HasAnySection(["meta", "ending"])); Assert.True(Phase8Saves.HasAnySection(["meta", "hero.id"])); Assert.False(Phase8Saves.HasAnySection(["meta"]));
-        Assert.Equal("", Ravensguard.Sim.Diagnostics.Phase8Trail.Hash(1));
-        Assert.Empty(Ravensguard.Sim.Diagnostics.Phase8Trail.Parts(1234));
+        Assert.Empty(Ravensguard.Sim.Diagnostics.Phase8Trail.Parts(Ravensguard.Sim.Tests.Economy.EconFixture.WorldWith(null)));      // P8-PF-3: a world with no lairs has no part (Phase7TrailTests runs the filled trail)
     }
 }
