@@ -29,7 +29,6 @@ public partial class StreetView
         if (Runtime is not { } rt || _source?.Content == null || rt.State.Hero == null) return;
         _heroLink = HeroLink.Attach(rt, _source.Content);
         if (_heroLink != null) _heroLink.Desk.CraftViewWanted = () => Volatile.Read(ref _craftWanted);   // read on the worker: the barrier copies the crafting state only for an open crafting screen (or when it changed)
-        _rec.Worker.Attach(rt);                                          // P8-PF-3: the tick worker's vehicle sites, commissions and voyages, an hour at a time, for the report's replay
         if (_heroLink != null) _heroLink.Issued += c => _rec.Hero(c); // trade, crafting, talk and hire go into the replay trace (Phase 3 cleanup)
     }
 

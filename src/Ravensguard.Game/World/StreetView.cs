@@ -168,6 +168,7 @@ public partial class StreetView : Control, IHandlesBack
         if (_world.Clock.Speed == SimSpeed.Paused) _world.SetSpeed(SimSpeed.X1); // saved from the pause menu: play on
         _rec = new Ravensguard.Sim.Diagnostics.SessionRecorder(_world); // player commands and record hashes for deterministic replay of a bug report (testers spec 3.6)
         Diagnostics.GameDiagnostics.Recorder = _rec;
+        if (Runtime is { } wrt0) _rec.Worker.Attach(wrt0);      // P8-PF-3: the tick worker's vehicle sites, commissions and voyages, an hour at a time, for the report's replay
         Diagnostics.GameDiagnostics.NoteSessionStart(Run?.LastPath);
         Diagnostics.GameDiagnostics.WhereProvider = WhereForReport;
         _zoom = _opt.Zoom;
