@@ -2102,6 +2102,7 @@ ACTION_WORLD_CAMP,Make camp (or open the camp panel)
 ACTION_WORLD_FORAGE,Forage the ground
 ACTION_WORLD_HUNT,Hunt game
 ACTION_WORLD_SNARE,Set or take up a snare
+ACTION_WORLD_FISH,Fish here or empty a trap
 Q_TITLE,What do you do?
 Q_HEAD_HERE,Here
 Q_HEAD_AUTO,Let the autopilot
@@ -2111,6 +2112,7 @@ Q_FORAGE,Forage for food
 Q_HUNT,Hunt game (an hour)
 Q_SNARE_SET,Set a snare here
 Q_SNARE_TAKE,Take up the snare
+Q_FISH,Fish here (an hour) or empty the trap beside you
 Q_AUTO_STOP,Take over again (stop the autopilot)
 Q_AUTO_OFF,it is not on
 Q_AUTO_PANEL,Open the autopilot panel
@@ -2132,6 +2134,29 @@ SNARE_MAX,You are watching as many snares as you can.
 SNARE_GOT,"The snare held a {0}: {1}."
 SNARE_SPOILED,The catch has spoiled.
 SNARE_EMPTY,The snare is empty. You take it up.
+FISH_NONE,There is nothing to fish with here.
+FISH_BUSY,You are busy with something else.
+FISH_JOB,Fishing
+FISH_NO_WATER,There is no water to fish within reach.
+FISH_BEGIN,"You settle at the water's edge with {0}."
+FISH_GOT,"You land {0} kg of fresh fish from the {1}. The water holds about {2} kg more. It will not keep: salt it, smoke it or sell it within the days."
+FISH_WEATHER,The weather is too foul to fish.
+FISH_EMPTY,The water is fished out for now; it fills again with the seasons.
+FISH_FULL,You have no room to carry any fish.
+FISH_G_HANDLINE,a hand line
+FISH_G_ROD,rod and line
+FISH_G_NET,a net
+FISH_G_BOAT,your boat
+FISH_G_TRAP,a fish trap
+FISH_G_EEL,an eel trap
+FISH_G_WEIR,the weir
+FISH_W_LAKE,lake
+FISH_W_RIVER,river
+FISH_W_SEA,sea
+FISH_PIECE_GOT,"You empty {0}: {1} kg of fresh fish."
+FISH_PIECE_WAIT,It has not had an hour to fill since you last emptied it.
+FISH_PIECE_DRY,There is no water within reach of it: nothing swims in.
+FISH_PIECE_EMPTY,It holds nothing: the water about it is thin of fish.
 SQUAD_AUTO,Let them:
 SQUAD_AUTO_WORK,Work for pay
 SQUAD_AUTO_GUARD,Guard the town

@@ -127,6 +127,35 @@ public sealed record TravelSettingsDef : ContentDef
     /// <summary>A kill weighs the species mass times <c>[min, max]</c> permille, uniform (90 to 110 percent).</summary>
     public int KillMassMinPm { get; init; } = 900;
     public int KillMassMaxPm { get; init; } = 1100;
+    // ---- fishing by hand (P8-LV-2, docs/specs/phase8/22-fishing-by-hand.md section 2 and 3): the shore rate and the stock are the fisheries' own (extraction "fishing_shore"); these are only the hero's gear and pieces
+    /// <summary>The extraction row whose rate, season row, floor and weather block the hero's catch reads.</summary>
+    public string FishExtraction { get; init; } = "fishing_shore";
+    public int FishWorkdayHours { get; init; } = 8;
+    /// <summary>Permille of the shore rate an hour gives: a hand line, a rod and line, a net.</summary>
+    public int FishHandLinePm { get; init; } = 600;
+    public int FishRodPm { get; init; } = 1000;
+    public int FishNetPm { get; init; } = 1800;
+    /// <summary>Grams a day a fish trap, an eel trap and the weir take at full stock in a good season.</summary>
+    public int FishTrapGPerDay { get; init; } = 1500;
+    public int FishEelGPerDay { get; init; } = 1000;
+    public int FishWeirGPerDay { get; init; } = 6000;
+    /// <summary>The hours a piece holds its catch before the fish leave it (they are never taken off the stock then).</summary>
+    public int FishTrapHoldHours { get; init; } = 48;
+    public int FishWeirHoldHours { get; init; } = 72;
+    public int FishEelAutumnPm { get; init; } = 1500;
+    public int FishEelWinterPm { get; init; } = 200;
+    public int FishLuckMinPm { get; init; } = 850;
+    public int FishLuckMaxPm { get; init; } = 1150;
+    public int FishRainPm { get; init; } = 700;
+    /// <summary>The water's factor by its kind (lake, river, sea), permille, for a line or net, a fish trap, an eel trap and the weir.</summary>
+    public List<int> FishWaterLinePm { get; init; } = [1000, 900, 1100];
+    public List<int> FishWaterTrapPm { get; init; } = [1000, 1100, 700];
+    public List<int> FishWaterEelPm { get; init; } = [1000, 1100, 500];
+    public List<int> FishWaterWeirPm { get; init; } = [500, 1100, 800];
+    /// <summary>The use that trains Fishing: difficulty x100 and the level it stops at; the task difficulties by gear (hand line, rod, net, boat, trap, weir).</summary>
+    public int FishUseDx100 { get; init; } = 60;
+    public int FishUseCap { get; init; } = 80;
+    public List<int> FishTaskDifficulty { get; init; } = [15, 25, 35, 40, 20, 30];
     // ---- butchery (clothing spec 4.8)
     public int ButcherFreshHours { get; init; } = 24;
     public int ButcherMaxHours { get; init; } = 72;

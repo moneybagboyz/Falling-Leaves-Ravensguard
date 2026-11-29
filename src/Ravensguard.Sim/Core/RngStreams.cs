@@ -585,6 +585,10 @@ public static class RngStreams
     public const uint WildShot = 0x8C4;
     /// <summary>P8-LV-1: living wildlife: a wolf pack's kill (key the pack id and the six-hour block).</summary>
     public const uint WildPredation = 0x8C5;
+    /// <summary>P8-LV-2: fishing by hand: the luck of an hour's cast (key the tile and the game hour; draw the gear).</summary>
+    public const uint FishCast = 0x8C6;
+    /// <summary>P8-LV-2: fishing by hand: the luck of emptying a trap or the weir (key the cell key and the game hour; draw the gear).</summary>
+    public const uint FishTrapLuck = 0x8C7;
     // 0x8B0..0x8DF belong to other Phase 8 parts. P8-LV-5 (bees, contests and minstrels) takes 0x8E0 upward.
     /// <summary>P8-LV-5: bees: swarming, catching and the winter (key the year and the hive or swarm; draw 1 the swarm, 2 the winter, 100 and up a neighbour's catch, 1000 and up the hero's).</summary>
     public const uint BeeWinter = 0x8E0;

@@ -68,6 +68,7 @@ public static class InputDefs
         A(W, "camp", K(Key.Comma));      // travel spec 6: make camp, or open the camp panel (Q > Make camp once the Q menu exists)
         A(W, "forage", K(Key.Period));   // travel spec 4.4: forage the tile (Q > Forage)
         A(W, "hunt", K(Key.Semicolon));  // travel spec 4.5: an hour's hunt for game on this tile (Q > Hunt)
+        A(W, "fish", K(Key.Insert)); // P8-LV-2: an hour fished at the water here (the hero's boat when he drives one afloat), or empty the trap or weir beside you (Q > Fish)
         A(W, "snare", K(Key.Apostrophe)); // travel spec 4.5: set a snare here, or take up the one beside you (Q > Snare)
         A(W, "autopilot", K(Key.Y)); // the autopilot panel (autopilot-v1 spec 6; overview 5A: Y is free in World)
         A(W, "make", K(Key.N)); // crafting screen (basic-crafting spec 4.7); N is free in World, CombatStance, CalledShot and Build

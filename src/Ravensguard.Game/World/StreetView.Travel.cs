@@ -209,6 +209,7 @@ public partial class StreetView
             if (_campOpen && t.Camp is { } c && CampKey(e, t, c)) return true;
             if (Actions.Pressed(e, "world.camp")) { ToggleCamp(); return true; }
             if (Actions.Pressed(e, "world.forage")) { Forage(); return true; }
+            if (Actions.Pressed(e, "world.fish")) { FishVerb(); return true; }
             if (Actions.Pressed(e, "world.hunt")) { HuntGame(); return true; }
             if (Actions.Pressed(e, "world.snare")) { SnareVerb(); return true; }
         }
@@ -351,7 +352,7 @@ public partial class StreetView
     /// <summary>The sim keeps the job and when it ends (<see cref="TravelState.CampJob"/>, saved); the view records it and says what it is.</summary>
     void StartCampJob(TravelState t, CampJobKind kind, long secs) { long now = _world.Clock.Now.Seconds; t.StartCampJob(kind, secs, now); _rec.Action(Ravensguard.Sim.Diagnostics.HeroAction.CampJob, secs, now); _rec.SetSpeed(SimSpeed.X8); }
 
-    static string CampJobName(CampJobKind k) => L.T(k switch { CampJobKind.Talk => "TRAVEL_CAMP_TALKING", CampJobKind.Sleep => "TRAVEL_CAMP_SLEEPING", CampJobKind.Gather => "TRAVEL_CAMP_GATHER", CampJobKind.Forage => "TRAVEL_FORAGING", CampJobKind.Hunt => "HUNT_JOB", CampJobKind.Search => "ex_job_search", CampJobKind.Dig => "ex_job_dig", _ => "TRAVEL_CAMP_BREAKING" });
+    static string CampJobName(CampJobKind k) => L.T(k switch { CampJobKind.Talk => "TRAVEL_CAMP_TALKING", CampJobKind.Sleep => "TRAVEL_CAMP_SLEEPING", CampJobKind.Gather => "TRAVEL_CAMP_GATHER", CampJobKind.Forage => "TRAVEL_FORAGING", CampJobKind.Hunt => "HUNT_JOB", CampJobKind.Fish => "FISH_JOB", CampJobKind.Search => "ex_job_search", CampJobKind.Dig => "ex_job_dig", _ => "TRAVEL_CAMP_BREAKING" });
 
     /// <summary>What a camp job that has come due does (its time was the sim's; this is the toast, the talk window and the sim calls the effect needs).</summary>
     void CampJobDone(TravelState t, CampJobKind kind)
@@ -369,6 +370,7 @@ public partial class StreetView
             case CampJobKind.Gather: GatherDone(t); break;
             case CampJobKind.Forage: ForageDone(t); break;
             case CampJobKind.Hunt: HuntDone(t); break;
+            case CampJobKind.Fish: FishDone(t); break;
             case CampJobKind.Search or CampJobKind.Dig: SiteJobDone(kind); break;   // P4 close-out: the find is rolled at the barrier (StreetView.Crawl.cs)
             case CampJobKind.Sleep: _campMsg = L.T("TRAVEL_CAMP_DAWN"); _campMsgUntil = ts + 1800; break;
             case CampJobKind.Break:
@@ -458,6 +460,7 @@ public partial class StreetView
         SyncCastSprites(now);
         SyncCampSprite();
         SyncSnareSprites();
+        PollFish();
     }
 
     double _trAcc; string _trKey = "";
