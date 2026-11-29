@@ -78,7 +78,7 @@ public static class TownWallTiers
 /// P8-TW-1 (town walls 7): the walls of a place from the generated circuit, so an AI host invests a real town. A place nobody has visited is read as it was generated (its history's ruins included) and its chunks are put in the store when a siege is
 /// laid (<see cref="Prepare"/>, as <see cref="SiegeTimber"/> does for the felled woods), so engines and the storm damage real cells through <see cref="WallWorld"/> and the chunk deltas. The camp stands 60 m off the north face and aims at its longest run.
 /// </summary>
-public sealed class TownWallWalls(SiegeWorld sw, WallWorld walls, RegionData region, ChunkGenerator gen)
+public sealed class TownWallWalls(WallWorld walls, RegionData region, ChunkGenerator gen)
 {
     private int _version = -1, _built = -1;
     private readonly Dictionary<int, SiegeWalls?> _cache = [];

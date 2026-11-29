@@ -46,6 +46,13 @@ public sealed partial class SiegeWorld
             kit.World.Walls = walls.World; kit.World.Cause = new EntityId(s.Entry);
             foreach (ulong vid in s.Engines) if (kit.Book.Find(new EntityId(vid)) is { } eng) kit.Book.Advance(eng, (e.Hour + 1) * 3600, kit.World, daylightOnly: true);
         }
+        if (TownWalls != null)                                                                       // P8-TW-1: the garrison's engines on the towers loose their hour (counter-battery first, else the camp)
+            foreach (var s in book.Sieges.Values)
+            {
+                if (!s.Open || s.State == SiegeState.Assault || TownWalls.Circuit(s.Place) is not { } tw) continue;
+                var kit = KitOf?.Invoke(s); var walls = WallsOf?.Invoke(s.Place); if (kit == null || walls == null) continue;
+                WallBattery.Hour(tw, kit, walls.World, () => Garrison(s.Place).Count, e.Hour, s.CampXMm, s.CampYMm, new EntityId(s.Entry));
+            }
         foreach (var s in book.Sieges.Values)
         {
             if (!s.Open || s.BreachDay >= 0) continue;

@@ -13,6 +13,6 @@
 
   // P8-TW-1 (town walls 9): the engines mounted on towers and wall platforms. The traction trebuchet (the perrier or mangonel) is crewed by pullers on the ropes: lighter stones (20 kg at 40 m/s: 800 kg m/s on the wall rule, against the counterweight trebuchet's 4,500), quicker (one in 900 s against 2,400)
   // and a shorter throw; the great crossbow is a springald on a stand (a smaller bolt, a quicker reload). Neither rolls: they stand on the wall.
-  { "type": "engine_stat", "id": "traction_trebuchet", "kind": "trebuchet", "crew": 6, "ammo": "stone_raw", "shot_g": 20000, "shot_mmps": 40000, "sigma_mdeg": 2000, "range_err_pm": 60, "min_range_m": 20, "max_range_m": 220, "reload_s": 900 },
-  { "type": "engine_stat", "id": "great_crossbow", "kind": "springald", "crew": 2, "carry": 4, "base_cmps": 0, "shot_g": 600, "shot_mmps": 55000, "sigma_mdeg": 1000, "range_err_pm": 30, "min_range_m": 10, "max_range_m": 200, "reload_s": 360 }
+  { "type": "engine_stat", "id": "traction_trebuchet", "kind": "trebuchet", "mounted": true, "crew": 6, "ammo": "stone_raw", "shot_g": 20000, "shot_mmps": 40000, "sigma_mdeg": 2000, "range_err_pm": 60, "min_range_m": 20, "max_range_m": 220, "reload_s": 900 },
+  { "type": "engine_stat", "id": "great_crossbow", "kind": "springald", "mounted": true, "crew": 2, "carry": 4, "base_cmps": 0, "shot_g": 600, "shot_mmps": 55000, "sigma_mdeg": 1000, "range_err_pm": 30, "min_range_m": 10, "max_range_m": 200, "reload_s": 360 }
 ]

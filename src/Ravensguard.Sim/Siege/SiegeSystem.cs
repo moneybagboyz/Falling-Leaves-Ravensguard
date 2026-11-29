@@ -82,7 +82,7 @@ public static class SiegeWiring
             sw.WallsOf = new BuiltWalls(sw, cw, walls).Of;                                                                     // the hero's built wall pieces
             if (state.Population is { } wpop && wpop.Region.TownWallVersion >= 1 && wpop.Region.TownWalls is { Count: > 0 })   // P8-TW-1: a new world's towns have generated circuits (older worlds have none)
             {
-                var generated = new TownWallWalls(sw, walls, wpop.Region, Ravensguard.Sim.WorldGen.Chunks.ChunkGenerator.For(wpop.Region, wpop, content));
+                var generated = new TownWallWalls(walls, wpop.Region, Ravensguard.Sim.WorldGen.Chunks.ChunkGenerator.For(wpop.Region, wpop, content));
                 var builtOnly = sw.WallsOf;
                 sw.WallsOf = place => generated.Of(place) ?? builtOnly(place);
                 sw.PrepareWalls = generated.Prepare;
