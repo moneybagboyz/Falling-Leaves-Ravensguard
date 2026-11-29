@@ -8166,7 +8166,7 @@ HINT_HELM,You have the helm. The movement keys now steer and trim the ship; the 
 HINT_AMBITIONS_TAB,The Ambitions tab of the Journal shows your goal and which step you are on.
 HINT_EPILOGUE,This is how your story ends. Read it through; the world can be left or begun again.
 HINT_WILDLIFE,Wild animals are near. Deer bolt early: go slowly and keep downwind.
-HINT_HAND_FISHING,You are at the water. Fish by hand from the context menu; a rod or net brings in more.
+HINT_HAND_FISHING,"A rod or a net brings in more than a hand line, and the water holds only so many fish."
 HINT_GAMING,There is play in this town. Dice are luck and tables are skill; loaded dice are a crime.
 HINT_STEWS,The baths here are licensed or hidden. The law of the lord decides which.
 HINT_BEES,"Bees are kept here. Honey and wax sell well, and the summer's weather decides the crop."
@@ -8246,6 +8246,19 @@ amb_cond_owns_relic,a relic you do not own
 amb_cond_wealth_at_least,wealth not yet great enough
 amb_cond_leads_men_at_least,too few men under your command
 amb_cond_won_battles,too few battles won
+defeat_title,What led to this
+defeat_intro,Each line is something that happened and the line after is what could have helped. The last one is where it ended.
+defeat_none,Nothing in the chronicle names you yet.
+defeat_helped,What could have helped: {0}
+defeat_codex_btn,Read: {0}
+defeat_chronicle_btn,Open the Chronicle
+OVERLAY_GLOBAL,Everywhere
+OVERLAY_COMBATSTANCE,Fighting
+OVERLAY_MENU,Menus
+OVERLAY_BLUEPRINTEDITOR,Plan editor
+OVERLAY_CHOICE,Choices
+ONB_SECOND_POSTED,{0} has a second contract for you. It leads on toward your ambition.
+ONB_SECOND_DONE,The second contract is done. Your ambition moves on: look in the Journal.
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

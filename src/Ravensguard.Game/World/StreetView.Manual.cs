@@ -43,7 +43,11 @@ public partial class StreetView
         if (_manualLook is { IsCompleted: true } done)
         {
             _manualLook = null;
-            if (done.IsCompletedSuccessfully) ManualOpened(ManualWatch.Apply(done.Result, codex));
+            if (done.IsCompletedSuccessfully)
+            {
+                ManualOpened(ManualWatch.Apply(done.Result, codex));
+                foreach (var ev in done.Result.Events) _hints?.Raise(ev, "", 0, _obReal);              // P8-CX-2: what the world shows is also a hint's event (the pages are open already)
+            }
         }
         if ((_manualClock += delta) < 5 || _manualLook != null || Runtime is not { } rt) return;
         _manualClock = 0;

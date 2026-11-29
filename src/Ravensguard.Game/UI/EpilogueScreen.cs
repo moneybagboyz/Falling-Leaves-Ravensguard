@@ -94,6 +94,7 @@ public partial class EpilogueScreen : Control
 
     public override void _Ready()
     {
+        Ravensguard.Game.Onboarding.HintRelay.Raise("epilogue_shown");
         var margin = UiKit.Margin(this, 20);
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 8); margin.AddChild(root);
         root.AddChild(UiKit.Title(_title));

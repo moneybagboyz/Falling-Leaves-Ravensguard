@@ -26,6 +26,8 @@ public partial class JournalScreen : Control
     public Func<string?>? PinMentor { get; init; }
     /// <summary>P6-C2: opens the Contracts tab (the notice board and what you have taken).</summary>
     public Action? OpenContracts { get; init; }
+    /// <summary>P8-CX-2: opens the Ambitions tab.</summary>
+    public Action? OpenAmbitions { get; init; }
     /// <summary>P8-EN-1: the endings on offer (a great ambition's, kept by "Carry on") and the way to take one ("End here").</summary>
     public Func<IReadOnlyList<string>>? EndingOffers { get; init; }
     public Action<string>? TakeEnding { get; init; }
@@ -44,6 +46,7 @@ public partial class JournalScreen : Control
         var tabs = new HBoxContainer(); tabs.AddThemeConstantOverride("separation", 8); root.AddChild(tabs);
         tabs.AddChild(UiKit.Title(L.T("JOURNAL_TITLE")));
         tabs.AddChild(new Button { Text = L.T("JOURNAL_TAB_RUMOURS"), ToggleMode = true, ButtonPressed = true, CustomMinimumSize = new Vector2(120, 28) });
+        if (OpenAmbitions != null) { var am = new Button { Text = L.T("JOURNAL_TAB_AMBITIONS"), CustomMinimumSize = new Vector2(120, 28) }; am.Pressed += () => { _router.Pop(); OpenAmbitions(); }; tabs.AddChild(am); }
         var work = new Button { Text = L.T("JOURNAL_TAB_WORK"), CustomMinimumSize = new Vector2(120, 28) };
         work.Pressed += () => { _router.Pop(); _openWork(); };
         tabs.AddChild(work);

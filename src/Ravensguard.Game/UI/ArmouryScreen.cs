@@ -48,6 +48,7 @@ public partial class ArmouryScreen : Control, IHandlesBack
 
     public override void _Ready()
     {
+        Ravensguard.Game.Onboarding.HintRelay.Raise("armoury_opened");
         ActiveContexts.Enter(InputContext.Armoury);
         var margin = UiKit.Margin(this, 12);
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 4); margin.AddChild(root);

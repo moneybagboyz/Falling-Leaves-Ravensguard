@@ -44,6 +44,12 @@ public partial class ControlsOverlay : Control
         new("orderwheel", [.. Of(InputContext.OrderWheel)], [], InputContext.OrderWheel),               // P7-BB-D
         new("armoury", [.. Of(InputContext.Armoury)], [], InputContext.Armoury),                         // P8-WS-1
         new("helm", [.. Of(InputContext.Helm)], [("E", "OVERLAY_HELM_LEAVE")], InputContext.Helm),                  // P8-LW-5
+        // P8-CX-2 (codex spec 3.2, CX-12): a page for every context of InputDefs, so none is left with no page
+        new("combatstance", [.. Of(InputContext.CombatStance)], [], InputContext.CombatStance),
+        new("choice", [.. Of(InputContext.Choice)], [], InputContext.Choice),
+        new("menu", [.. Of(InputContext.Menu)], [], InputContext.Menu),
+        new("blueprinteditor", [.. Of(InputContext.BlueprintEditor)], [], InputContext.BlueprintEditor),
+        new("global", [.. Of(InputContext.Global)], [], InputContext.Global),
     ];
 
     public static OverlayView View(string id) => Views().First(v => v.Id == id);

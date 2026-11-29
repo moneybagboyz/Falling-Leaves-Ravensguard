@@ -210,6 +210,7 @@ public partial class StreetView : Control, IHandlesBack
 
     public override void _ExitTree()
     {
+        if (Ravensguard.Game.Onboarding.HintRelay.Sink == _hintSink) Ravensguard.Game.Onboarding.HintRelay.Sink = null;
         // the run's own save (if any) was already queued behind whatever the worker was doing; leaving waits for it, a moment at most
         try { Runtime?.Dispose(); } catch (Exception ex) { GD.PushWarning("runtime shutdown: " + ex.Message); }
         if (Runtime != null) { try { System.Runtime.GCSettings.LatencyMode = _gcMode; } catch (InvalidOperationException) { } }

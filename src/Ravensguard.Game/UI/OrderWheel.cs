@@ -35,6 +35,7 @@ public partial class OrderWheel : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
+        Ravensguard.Game.Onboarding.HintRelay.Raise("orderwheel_opened");
         ActiveContexts.Enter(InputContext.OrderWheel);
     }
 
