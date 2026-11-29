@@ -149,3 +149,4 @@ TASK_,button,220,1,The task line of the hud,
 TICK_,label,440,1,The tick fault notice,
 fr_,label,440,1,The fight result line,
 lm_,button,220,1,Landmark event lines,
+DEV_,line,800,4,"Debug-build tool messages (the build mode's dev plan commands), shown as a toast",P8-PF-3: the dev plan-size error (G4) is shown and no longer swallowed
