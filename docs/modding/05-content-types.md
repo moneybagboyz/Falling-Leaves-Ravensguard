@@ -1,6 +1,6 @@
 # 5. Content types
 
-A definition's `"type"` says what kind of thing it is. The game has 168 types; each is a record in the game's code (`src/Ravensguard.Content/Defs/`), and the JSON Schemas the tool exports (`export-schemas`) are made from those records, so the schema of a type is always exactly what the loader accepts: its property names, their types, which are required, and the enumerated values. Open `types/<type>.schema.json` in an editor with the schema configured and it will complete and check as you type; or read the record in the source, whose comments say what each property means and in what unit.
+A definition's `"type"` says what kind of thing it is. The game has 169 types; each is a record in the game's code (`src/Ravensguard.Content/Defs/`), and the JSON Schemas the tool exports (`export-schemas`) are made from those records, so the schema of a type is always exactly what the loader accepts: its property names, their types, which are required, and the enumerated values. Open `types/<type>.schema.json` in an editor with the schema configured and it will complete and check as you type; or read the record in the source, whose comments say what each property means and in what unit.
 
 Two kinds of type:
 
@@ -312,6 +312,7 @@ The table is the loader's own list. A test checks it against the game's type reg
 | `contract_kind` | A kind of work contract | 44 | `content/base/contracts/kinds.jsonc` |
 | `contract_settings` | Contract numbers (settings row) | 1 | `content/base/contracts/kinds.jsonc` |
 | `ambition` | A goal with milestones | 30 | `content/base/ambitions/ambitions.jsonc` |
+| `achievement` | An achievement, earned from the world's own record (P8-RL-1) | 30 | `content/base/achievements/achievements.jsonc` |
 | `autopilot_settings` | Autopilot numbers (settings row) | 1 | `content/base/autopilot/settings.jsonc` |
 | `activity` | How the autopilot trains a skill | 4 | `content/base/autopilot/activities.jsonc` |
 | `means` | A means the autopilot may use | 29 | `content/base/autopilot/means.jsonc` |
