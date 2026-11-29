@@ -469,6 +469,9 @@ public static partial class WorldSave
         return any ? LandWorksSave.Capture(streets ?? [], w.Soil is { IsEmpty: false } ? w.Soil : null) : null;
     }
 
+    /// <summary>P8-PF-3 (G7): the live-tier sections of a save (wounds, fight, fight log, sites, battle), taken together.</summary>
+    public readonly record struct LiveTier(WoundSave? Wounds, FightRecord? Fight, FightLogSave? FightLog, SiteSave? Sites, BattleRecord? Battle);
+
     public const string MetaSection = "meta", PeopleSection = "people", LotsSection = "region.lots", ChunksSection = ChunkStore.SectionName, ChronicleSection = "chronicle", HeroSection = "hero", CodexSection = "codex", LiveSection = "live", EconomySection = "economy", AbstractSection = "abstract", FarmingSection = "farming", ProductionSection = ProductionSave.SectionName, ContinentSection = "continent", GrowthSection = "growth", JobsSection = "jobs", CraftingSection = "crafting", PartySection = "party", MarketsSection = MarketsSave.SectionName, RegionSectionName = "region.";
     public static string RegionSection(int id) => RegionSectionName + id.ToString("D3");
 
@@ -494,8 +497,8 @@ public static partial class WorldSave
         => Snapshot(world, live.CaptureResume(), contentHash, gameVersion, mods, ironman);
 
     /// <summary>The same with a live state taken earlier (on the main thread), so the copy of the world itself can run on the tick worker at a barrier (<see cref="WorldRuntime.AtBarrier{T}"/>).</summary>
-    public static LiveCapture SnapshotLive(WorldState world, LiveResume resume, string contentHash = "", string gameVersion = "0.1", IReadOnlyList<ModEntry>? mods = null, bool ironman = false)
-        => Snapshot(world, resume, contentHash, gameVersion, mods, ironman);
+    public static LiveCapture SnapshotLive(WorldState world, LiveResume resume, string contentHash = "", string gameVersion = "0.1", IReadOnlyList<ModEntry>? mods = null, bool ironman = false, LiveTier? tier = null)
+        => Snapshot(world, resume, contentHash, gameVersion, mods, ironman, tier);
 
     /// <summary><see cref="SnapshotLive"/> now, encoding on the thread pool: only the snapshot costs the caller.</summary>
     public static Task<SaveFile> CaptureLiveAsync(WorldState world, LiveWorld live, string contentHash = "", string gameVersion = "0.1", IReadOnlyList<ModEntry>? mods = null, bool ironman = false)
@@ -504,7 +507,7 @@ public static partial class WorldSave
         return Task.Run(snap.Encode);
     }
 
-    internal static LiveCapture Snapshot(WorldState w, LiveResume? live, string contentHash, string gameVersion, IReadOnlyList<ModEntry>? mods, bool ironman)
+    internal static LiveCapture Snapshot(WorldState w, LiveResume? live, string contentHash, string gameVersion, IReadOnlyList<ModEntry>? mods, bool ironman, LiveTier? tier = null)
     {
         (GameTime Time, long MsRemainder, SimSpeed Speed) clock = live != null ? (live.Time, live.MsRemainder, live.Speed) : (w.Clock.Now, w.Clock.GameMsRemainder, w.Clock.Speed);
         var meta = new WorldMeta
@@ -524,7 +527,7 @@ public static partial class WorldSave
         var codex = live?.Codex ?? w.Codex;
         // one consistent view of the other regions (resident, paged, which chunk entries are whose); see RegionRecordSet.CaptureView
         var view = w.Regions?.CaptureView();
-        var liveTier = CaptureLiveTier(w);
+        var liveTier = tier ?? CaptureLiveTier(w);                     // P8-PF-3 (G7): a save taken with the clock on the main thread brings its live sections from that same moment
         var rides = CaptureRides(w);
         return new LiveCapture
         {
@@ -619,7 +622,7 @@ public static partial class WorldSave
     /// tick worker while the main thread goes on stepping, so they are read together under the sites book's lock and then the ledger's (the order the crawl's step takes them), which the
     /// live step holds (<see cref="Ravensguard.Sim.Combat.Melee2.FightWorld.StepShared"/>): the four sections show one and the same tick (review finding 1).
     /// </summary>
-    public static (WoundSave? Wounds, FightRecord? Fight, FightLogSave? FightLog, SiteSave? Sites, BattleRecord? Battle) CaptureLiveTier(WorldState w)
+    public static LiveTier CaptureLiveTier(WorldState w)
     {
         object? siteLock = w.Sites?.Sync, woundLock = w.Wounds?.Sync;
         bool siteTaken = false, woundTaken = false;
@@ -632,7 +635,7 @@ public static partial class WorldSave
             var log = w.FightLogSource != null ? w.FightLogSource() : w.FightLog;
             var sites = w.SiteSource != null ? w.SiteSource() : w.Sites is { IsEmpty: false } sbk ? SiteSave.Capture(sbk) : null;
             var battle = w.BattleSource != null ? w.BattleSource() : w.Battle;
-            return (wounds, fight, log, sites, battle);
+            return new LiveTier(wounds, fight, log, sites, battle);
         }
         finally
         {

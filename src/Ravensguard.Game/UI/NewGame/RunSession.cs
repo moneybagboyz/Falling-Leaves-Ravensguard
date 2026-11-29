@@ -59,8 +59,9 @@ public sealed class RunSession
     public Task<LiveCapture> SnapshotAsync(LiveWorld world)
     {
         var resume = world.CaptureResume();
-        return Runtime != null ? Runtime.AtBarrier(() => WorldSave.SnapshotLive(State, resume, _contentHash, Ravensguard.Game.Diagnostics.GameDiagnostics.BuildVersion, _mods, Ironman))
-            : Task.FromResult(WorldSave.SnapshotLive(State, resume, _contentHash, Ravensguard.Game.Diagnostics.GameDiagnostics.BuildVersion, _mods, Ironman));
+        var tier = WorldSave.CaptureLiveTier(State);          // P8-PF-3 (G7): the fight, wounds, sites and battle at the same moment as the clock, on the thread that steps them
+        return Runtime != null ? Runtime.AtBarrier(() => WorldSave.SnapshotLive(State, resume, _contentHash, Ravensguard.Game.Diagnostics.GameDiagnostics.BuildVersion, _mods, Ironman, tier))
+            : Task.FromResult(WorldSave.SnapshotLive(State, resume, _contentHash, Ravensguard.Game.Diagnostics.GameDiagnostics.BuildVersion, _mods, Ironman, tier));
     }
 
     /// <summary>Worker thread: encodes the snapshot and writes it (Ironman: the Ironman slot with its backups; else the run's manual slot, or the rotating autosaves). Resolves to the file written.</summary>

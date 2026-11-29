@@ -195,6 +195,13 @@ public sealed record FightSetup(FightKind Kind, IReadOnlyList<FighterKit> Kits, 
 
     // ------------------------------------------------------------------ the other kinds (overview 3)
 
+    /// <summary>
+    /// P8-PF-3 (PF-9, phase-4 S10): a bout's fight id. The old id was the yard and the five-minute slot of the clock, so two bouts in one slot shared an id (and so their RNG draws, wound books and bands).
+    /// With a saved <paramref name="serial"/> (the game takes one from <see cref="FightSerials.Next"/>) the id is that serial in the high bits and the legacy slot's low 12 bits below, so no two bouts of one game share an id and a replay
+    /// of each rebuilds it from the id it was fought with. A serial of 0 keeps the legacy id (tests and tools that have no world).
+    /// </summary>
+    public static ulong BoutId(ulong serial, ulong legacy) => serial == 0 ? legacy : (serial << 12) | (legacy & 0xFFF);
+
     /// <summary>The practice weapon of a weapon family: a staff for hafted and bare hands, a spear for polearms, else a sword (the yard's rack, onboarding 3.4).</summary>
     public static string PracticeShape(string family) => family switch { "polearms" => "practice_spear", "hafted" or "melee" => "practice_staff", _ => "practice_sword" };
 
@@ -202,7 +209,7 @@ public sealed record FightSetup(FightKind Kind, IReadOnlyList<FighterKit> Kits, 
     /// A practice bout in the yard (onboarding 3.4 on the real fight): the hero against the trainer 2 m apart, both with the rack's blunted practice weapons (x0.5 momentum, edges
     /// counted as blunt), no shields or armour beyond what is worn; first to three clean hits (<see cref="FightRules.For"/>), and a fighter who reaches the pain knock-out yields.
     /// </summary>
-    public static FightSetup Practice(FightContent c, FighterKit hero, FighterKit trainer, ulong seed, long gameSec, ulong yardId)
+    public static FightSetup Practice(FightContent c, FighterKit hero, FighterKit trainer, ulong seed, long gameSec, ulong yardId, ulong boutSerial = 0)
     {
         string fam(FighterKit k) => k.Weapon == null ? "melee" : FightWorld.FamilyOf(c.T.Weapon(k.Weapon.ShapeId, k.Weapon.MaterialId).Shape);
         FighterKit Blunt(FighterKit k, int team, int x, int faceX) => k with
@@ -211,7 +218,7 @@ public sealed record FightSetup(FightKind Kind, IReadOnlyList<FighterKit> Kits, 
             Improvised = null, Blunted = true, Stance = "balanced",
         };
         var kits = new List<FighterKit> { Blunt(hero, 0, 0, FightMath.One), Blunt(trainer, 1, 2000, -FightMath.One) };
-        return new FightSetup(FightKind.Practice, kits, seed ^ 0x9A4C_0000UL, yardId * 4096 + (ulong)(gameSec / 300 & 4095), gameSec, "yard", PlayerIndex: 0);
+        return new FightSetup(FightKind.Practice, kits, seed ^ 0x9A4C_0000UL, BoutId(boutSerial, yardId * 4096 + (ulong)(gameSec / 300 & 4095)), gameSec, "yard", PlayerIndex: 0);
     }
 
     /// <summary>
@@ -234,14 +241,14 @@ public sealed record FightSetup(FightKind Kind, IReadOnlyList<FighterKit> Kits, 
     /// A tournament bout (plan 4A.3): the hero against an entrant 3 m apart, both with their own weapons blunted (x0.5 momentum, edges and points count as blunt), yielding at the pain
     /// knock-out. The purse is paid from the town treasury by <see cref="TournamentPurse.Pay"/> (coin moves, none is made).
     /// </summary>
-    public static FightSetup Tournament(FightContent c, FighterKit hero, FighterKit entrant, ulong seed, long gameSec, ulong settlementId, int bout)
+    public static FightSetup Tournament(FightContent c, FighterKit hero, FighterKit entrant, ulong seed, long gameSec, ulong settlementId, int bout, ulong boutSerial = 0)
     {
         var kits = new List<FighterKit>
         {
             hero with { Team = 0, X = 0, Y = 0, FaceX = FightMath.One, FaceY = 0, Blunted = true, Launcher = null, Ammo = null, AmmoCount = 0, Throwables = [] },
             entrant with { Team = 1, X = 3000, Y = 0, FaceX = -FightMath.One, FaceY = 0, Blunted = true, Launcher = null, Ammo = null, AmmoCount = 0, Throwables = [] },
         };
-        return new FightSetup(FightKind.Tournament, kits, seed ^ 0x7E11_0000UL, settlementId * 1024 + (ulong)(bout & 1023) + ((ulong)(gameSec / 86400) << 32), gameSec, "tournament", PlayerIndex: 0);
+        return new FightSetup(FightKind.Tournament, kits, seed ^ 0x7E11_0000UL, BoutId(boutSerial, settlementId * 1024 + (ulong)(bout & 1023) + ((ulong)(gameSec / 86400) << 32)), gameSec, "tournament", PlayerIndex: 0);
     }
 
     /// <summary>

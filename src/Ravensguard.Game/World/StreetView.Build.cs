@@ -187,7 +187,7 @@ public partial class StreetView
 
     (int W, int H) PlanSize(string bp)
     {
-        try { var g = PieceCosts.Of(_source!.Content!).Library.Grid(bp); return (g.Width, g.Height); } catch { return (8, 8); }
+        try { var g = PieceCosts.Of(_source!.Content!).Library.Grid(bp); return (g.Width, g.Height); } catch (Exception ex) { Godot.GD.PrintErr($"[dev] plan size of '{bp}': {ex.Message}"); _router?.ShowToast(L.F("DEV_PLAN_SIZE_ERROR", bp), 3f); return (8, 8); }
     }
 
     /// <summary>The dev console builds wherever the hero stands: the land rule is lifted for the one call (build mode, P5-C, places through the hero's desk under the land rule).</summary>
