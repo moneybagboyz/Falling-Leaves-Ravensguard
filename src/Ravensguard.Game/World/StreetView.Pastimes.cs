@@ -70,6 +70,7 @@ public partial class StreetView
         PlayTavern = () => { int s = HeroSettlement(); LzAct(d => PlaySay(d.PlayTavern(s))); },
         PlayFair = () => { int s = HeroSettlement(); LzAct(d => PlaySay(d.PlayFair(s))); },
         KeepHall = () => { int s = HeroSettlement(); LzAct(d => d.KeepInHall(d.World.FiefOf(s)) ? Say("lvu_keep_ok") : Say("lvu_keep_fail")); },
+        Bet = (pool, side, stake) => _heroLink?.Issue(ViceDesk.Bet(pool, side, stake, HeroNow())),                // P8-CL-2: a bet on a contest is the vice desk's recorded command
         Refresh = RefreshLeisure,
     };
 
@@ -111,7 +112,8 @@ public partial class StreetView
             foreach (var r in v.Results.Where(r => r.Kind == HeroCommandKind.Vice && r.Seq > _viceSeen))
             {
                 _viceSeen = r.Seq; _viceLast = r.Text;
-                if (_router?.Top is not ViceScreen) _router?.ShowToast(r.Text, 5f);
+                if (_router?.Top is LeisureScreen) { _lzLast = r.Text; _lzTask = null; RefreshLeisure(); }
+                else if (_router?.Top is not ViceScreen) _router?.ShowToast(r.Text, 5f);
             }
         if (_lzAct is { IsCompleted: true } a)
         {

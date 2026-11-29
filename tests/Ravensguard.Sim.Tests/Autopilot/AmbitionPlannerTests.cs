@@ -360,6 +360,23 @@ public class AmbitionPlannerTests(ITestOutputHelper output)
         Assert.Equal(0, w.Book.Log.Violations);
     }
 
+    [Fact]
+    public void TheHeroTakesAnOfferedAmbition_ByTheTab_OnlyOneThatIsOnOffer_AndTheChronicleSaysSo()
+    {
+        using var w = ApWorld.Soak(heroCrowns: 50);                                         // P8-CL-2: the Journal's tab chooses, as the AI's own rule does
+        var first = Amb("test_manual", Cond("has_coin_at_least", ("pence", "10")));
+        var next = Amb("test_after", Cond("has_coin_at_least", ("pence", "100000"))); var other = Amb("test_other", Cond("has_coin_at_least", ("pence", "100000")));
+        w.Ap.Tree = new AmbitionTree([first with { Opens = ["test_after", "test_other"] }, next, other]);
+        w.State.Hero!.AmbitionId = "test_manual"; w.State.Hero.Milestone = 0;
+        w.RunHours(3);
+        var h = w.State.Hero; Assert.Equal(new[] { "test_after", "test_other" }, h.Offered);
+        Assert.False(w.Ap.ChooseAmbitionById("test_manual", 1000), "an ambition not on offer is refused");
+        Assert.True(w.Ap.ChooseAmbitionById("test_other", 1000));
+        Assert.Equal("test_other", h.AmbitionId); Assert.Equal(0, h.Milestone); Assert.Empty(h.Offered);
+        Assert.Contains(w.State.Chronicle.All, e => e.TypeId == "ambition_chosen" && e.Data["ambition"] == "test_other");
+        Assert.False(w.Ap.ChooseAmbitionById("test_after", 1001), "the offer is cleared once one is taken");
+    }
+
     public static IEnumerable<object[]> Kinds() => new[]
     {
         new object[] { "knows_person", "person_talk" }, new object[] { "has_item", "item_buy" }, new object[] { "has_item", "item_craft" }, new object[] { "has_reputation_at_least", "rep_contract" },

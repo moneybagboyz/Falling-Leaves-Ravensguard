@@ -114,6 +114,7 @@ public partial class ViceScreen : Control
         _pick.Text = L.F("vcu_pick_hint", InputBootstrap.Hint("vice.up"), InputBootstrap.Hint("vice.down"));
         if (v == null) { _head.Text = L.T("vcu_none"); return; }
         _head.Text = L.F("vcu_head", v.Place.Length > 0 ? v.Place : L.T("vcu_nowhere"), Money(v.CoinMites));
+        Meet(v);
         switch (_tab)
         {
             case 0: BuildTables(v); break;
@@ -125,6 +126,17 @@ public partial class ViceScreen : Control
     }
 
     void SetTab(int t) { _tab = (t % 4 + 4) % 4; _sel = 0; Build(); }
+
+    /// <summary>
+    /// P8-CL-2: the hero meets a vice (the hints on gambling and the stews wait for this, not for the world to hold one): the tables of a place where gaming is not banned, or a gaming house in the place, are gaming
+    /// met; a bathhouse in the place, once the houses tab is open, is the stews met.
+    /// </summary>
+    void Meet(ViceScreenView v)
+    {
+        if (v.Place.Length == 0) return;
+        if (v.Gaming != ViceStance.Banned || v.Houses.Any(h => h.Kind == ViceKind.Gaming && h.Place == v.Place)) Ravensguard.Game.Onboarding.HintRelay.Raise("gaming_seen");
+        if (_tab == 3 && v.Houses.Any(h => h.Kind == ViceKind.Stews && h.Place == v.Place)) Ravensguard.Game.Onboarding.HintRelay.Raise("stews_seen");
+    }
 
     void StakeAct()
     {

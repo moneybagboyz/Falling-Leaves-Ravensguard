@@ -64,7 +64,7 @@ public static class Contests
     public static int RatingOf(LeisureWorld w, ContestKind k, EntityId p)
         => k == ContestKind.Archery ? 10 + w.Level(p, Skill.Archery) : 20 + w.Level(p, Skill.Melee) + w.Level(p, Skill.Athletics) / 2;
 
-    /// <summary>The chance of each entrant to win, permille by rating over the field's: what a bet's odds are read from (P8-LV-3's hook; nothing here takes a bet).</summary>
+    /// <summary>The chance of each entrant to win, permille by rating over the field's: what a bet's odds are read from (the betting pool's price, P8-CL-2).</summary>
     public static IReadOnlyList<(ulong Person, int Pm)> OddsPm(LeisureWorld w, Contest c)
     {
         long total = 0; foreach (ulong p in c.Entrants) total += Math.Max(1, RatingOf(w, c.Kind, new EntityId(p)));
@@ -149,7 +149,7 @@ public static class Contests
             Admit(w, c, p);
         }
         if (c.Entrants.Count < 2) { Cancel(w, c, day); return; }
-        if (c.Kind == ContestKind.Archery) { foreach (var _ in c.Entrants) c.Scores.Add(-1); c.Drawn = true; return; }
+        if (c.Kind == ContestKind.Archery) { foreach (var _ in c.Entrants) c.Scores.Add(-1); c.Drawn = true; w.ContestDrawn?.Invoke(c); return; }
         var order = c.Entrants.ToList();
         for (int i = order.Count - 1; i > 0; i--)
         {
@@ -160,6 +160,7 @@ public static class Contests
         while (order.Count < size) order.Add(NoOne);
         for (int i = 0; i < size; i += 2) c.Bouts.Add(Bout(0, i / 2, order[i], order[i + 1]));
         c.Drawn = true;
+        w.ContestDrawn?.Invoke(c);
     }
 
     private static ContestBout Bout(int round, int slot, ulong a, ulong b)
@@ -176,6 +177,7 @@ public static class Contests
         long left = w.Ledger.Balance(esc).Mites;
         if (left > 0) w.Ledger.Transfer(esc, new PurseId(c.SourcePurse), new Coin(left), TransferReason.ContractRefund);
         c.Cancelled = true;
+        w.ContestCancelled?.Invoke(c);
     }
 
     // ------------------------------------------------------------------ the day

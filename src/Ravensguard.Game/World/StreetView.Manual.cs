@@ -46,7 +46,7 @@ public partial class StreetView
             if (done.IsCompletedSuccessfully)
             {
                 ManualOpened(ManualWatch.Apply(done.Result, codex));
-                foreach (var ev in done.Result.Events) _hints?.Raise(ev, "", 0, _obReal);              // P8-CX-2: what the world shows is also a hint's event (the pages are open already)
+                foreach (var ev in done.Result.Events) if (ev is not ("gaming_seen" or "stews_seen")) _hints?.Raise(ev, "", 0, _obReal);   // P8-CX-2: what the world shows is also a hint's event (the pages are open already); P8-CL-2: not the vices, whose hints wait for the hero to meet one (the vice screen raises them)
             }
         }
         if ((_manualClock += delta) < 5 || _manualLook != null || Runtime is not { } rt) return;

@@ -7,3 +7,7 @@ lvu_,be1cb69f6aab96fd,a new family: the leisure screen (bees and contests and th
 vcu_,284ec5795e9c2395,a new family: the vice screen (tables and bets and the law and the houses),P8-LV-UI
 ach_,7f3224eb41e7fb23,a new family: the names and texts of the 30 achievements and the settings list (D10),P8-RL-1
 cru_,6a6e00ac9795d6bb,a new family: the one question about sending crash reports and its Settings line (D9 (c)),P8-RL-1
+ACTION_,b516ec6de27b80d1,four new rows: the leisure screen's keys to choose a runner and stake and back him,P8-CL-2
+amb_,31f8819257b9b9e6,two new rows: the button and the toast of choosing among the offered ambitions,P8-CL-2
+lvu_,edb5add049cebb8b,eight new rows: the book on a contest (the runners and the odds and the quote and when it is shut),P8-CL-2
+vc_,fd2380ec335c342f,one new row: bets on a contest close when the play begins,P8-CL-2

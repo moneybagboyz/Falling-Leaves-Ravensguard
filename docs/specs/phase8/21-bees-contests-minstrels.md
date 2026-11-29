@@ -33,7 +33,7 @@ New content: goods `honey`, `beeswax`, `yeast`, `mead`, `wax_candles`, `fiddle`,
 - **Wrestling.** An 8-place bracket drawn on stream 0x8E4. A bout between two NPCs is fought by the rating draw (as the tournament's), with the rating from the Melee skill; a bout with the hero is fought through the fight resolver (`FightSetup.Wrestling`, practice rules: blunted, three clean falls, yield at pain), and its result is taken only from that fight's record (`ReportBout`).
 - **The purse** is paid from the escrow to the winner as the records name him (`ContractPay`); a chronicle entry `contest_won` carries a rumour and, when the hero wins, a deed (renown).
 - **Training.** Every arrow shot and bout fought uses the skill (`SkillBook.Use`).
-- **Betting hook.** P8-LV-3 owns betting. `LeisureWorld.ContestOpened` and `ContestSettled` are the two hooks; a contest exposes its entrants and each entrant's odds (`Contests.OddsPm`). Nothing here takes a bet.
+- **Betting hook.** P8-LV-3 owns betting. `LeisureWorld.ContestOpened` and `ContestSettled` are the two hooks; a contest exposes its entrants and each entrant's odds (`Contests.OddsPm`). Nothing here takes a bet. (P8-CL-2 wired them: `Vice/ContestBets.cs` opens a pool at the announcement, fixes the odds at the draw through the new `ContestDrawn` hook, pays at `ContestSettled` and gives the stakes back at `ContestCancelled`; see `20-gambling-and-stews.md`.)
 
 ## 4. Minstrels (BM-19 to BM-26)
 

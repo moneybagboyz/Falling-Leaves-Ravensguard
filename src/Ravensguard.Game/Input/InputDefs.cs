@@ -294,6 +294,10 @@ public static class InputDefs
         A(Ls, "play_tavern", K(Key.P));
         A(Ls, "play_fair", K(Key.F));
         A(Ls, "keep_hall", K(Key.K));
+        A(Ls, "runner", K(Key.R));
+        A(Ls, "less", K(Key.Left));
+        A(Ls, "more", K(Key.Right));
+        A(Ls, "bet", K(Key.G));
 
         // The treatment screen (P6-B1, medicine 4.1, overview 6): a modal screen alone with Global; the paper-doll's parts, the verbs of a part, the patients in reach.
         A(Tr, "up", K(Key.Up));

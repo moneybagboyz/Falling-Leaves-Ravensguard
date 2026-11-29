@@ -62,7 +62,7 @@ public static class Phase3Smoke
     /// The screens known to overflow 960 x 540 in the pseudo-locale at the freeze (P8-LC-1: deferred, see the localisation spec 7): a header or a button row built as one line. The list may only shrink: a screen
     /// that overflows and is not here fails the pass, and a screen here that now fits fails it too (take it off the list).
     /// </summary>
-    public static readonly string[] PseudoKnownOverflow = ["autopilot", "overlay", "heist", "bondage_bond", "the controls overlay", "the camp panel"];
+    public static readonly string[] PseudoKnownOverflow = [];
 
     /// <summary>The verdict of the pseudo-locale pass (null when it holds): new overflows, and listed ones that now fit.</summary>
     public static string? JudgePseudo()

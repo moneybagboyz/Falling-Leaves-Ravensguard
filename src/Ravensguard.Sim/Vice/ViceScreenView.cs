@@ -76,7 +76,7 @@ public static class ViceScreenBuilder
         var pools = new List<PoolRow>();
         foreach (var p in b.Pools.Values)
         {
-            if (p.Settled) continue;
+            if (p.Settled || p.Kind == PoolKind.Contest) continue;                                 // a contest's book has a runner for each entrant: the leisure screen takes its bets (P8-CL-2)
             long a = 0, bb = 0, ha = 0, hb = 0;
             foreach (var s in p.Stakes)
             {

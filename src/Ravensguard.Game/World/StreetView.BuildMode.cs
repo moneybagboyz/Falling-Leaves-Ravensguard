@@ -399,6 +399,7 @@ public partial class StreetView
                 _bSeen = r.Seq;
                 if (r.Message.Key is "cn_design_saved" or "cn_design_saved_warn" && r.Message.Args.Count > 1) WriteDesignToDisk(r.Message.Args[1]?.ToString() ?? "");
                 if (r.Ok && r.Message.Key is "cn_worked" or "cn_built_pieces" or "cn_design_imported" or "cn_unloaded") continue;
+                if (!r.Ok && r.Message.Key == "cn_too_dark") Raise("interrupt", "too_dark");                  // P8-CL-2
                 if (!r.Ok && _handWork && r.Message.Key is "cn_too_far" or "cn_too_dark" or "cn_rain" or "cn_no_materials" or "cn_no_support_yet" or "cn_no_ghost") _handWork = false;
                 if (r.Text.Length > 0) _router?.ShowToast(r.Text, 3.5f);
             }

@@ -172,6 +172,19 @@ public sealed partial class AutopilotWorld
         return true;
     }
 
+    /// <summary>
+    /// The player's answer to <c>AmbitionChoice</c> (P8-CL-2, the Journal's Ambitions tab): the offered ambition <paramref name="id"/> is taken (a current unfinished one is dropped, as <see cref="HeroRecord.ChooseAmbition"/> does) and the
+    /// choice is written to the chronicle and the autopilot's log like the AI's. False when it is not on offer.
+    /// </summary>
+    public bool ChooseAmbitionById(string id, long at)
+    {
+        var h = Ctx.Hero; if (h == null || !h.Offered.Contains(id) || Tree.Get(id) is not { } amb) return false;
+        h.ChooseAmbition(id);
+        AmbitionEntry("ambition_chosen", at, id);
+        Book.Log.Add(at, HeroId, LogCode.Note, $"Chose the ambition {amb.Name}");
+        return true;
+    }
+
     private int BestScore(AutopilotState st, AmbitionStepDef step, AmbitionFacts facts, long at)
     {
         var cond = AmbitionPlanner.Limiting(step, facts); if (cond == null) return 1000;

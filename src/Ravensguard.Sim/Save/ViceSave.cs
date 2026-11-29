@@ -16,7 +16,7 @@ public sealed class ViceSave
     [Key(0)] public long[][] Houses { get; set; } = [];
     /// <summary>Per order: fief, kind, stance.</summary>
     [Key(1)] public long[][] Stances { get; set; } = [];
-    /// <summary>Per pool: id, kind, ref, round, slot, settlement, side a, side b, rating a, rating b, purse, opened day, settled.</summary>
+    /// <summary>Per pool: id, kind, ref, round, slot, settlement, side a, side b, rating a, rating b, purse, opened day, settled, then (a contest's pool only) each entrant's odds in permille.</summary>
     [Key(2)] public long[][] Pools { get; set; } = [];
     /// <summary>Per stake: pool, purse kind, bettor, side, mites.</summary>
     [Key(3)] public long[][] Stakes { get; set; } = [];
@@ -29,7 +29,7 @@ public sealed class ViceSave
     {
         Houses = [.. b.Houses.Values.Select(h => new long[] { (long)h.Business, (long)h.Kind, h.Settlement, h.LicenceSeason, h.Raids, h.Sick, h.SickSince, h.TakingsSeason, h.TakingsTotal, h.OpenedDay, h.Hero ? 1 : 0 })],
         Stances = [.. b.Stances.Select(kv => new long[] { kv.Key.Fief, kv.Key.Kind, kv.Value })],
-        Pools = [.. b.Pools.Values.Select(p => new long[] { p.Id, (long)p.Kind, p.Ref, p.Round, p.Slot, p.Settlement, (long)p.SideA, (long)p.SideB, p.RatingA, p.RatingB, p.PurseIndex, p.OpenedDay, p.Settled ? 1 : 0 })],
+        Pools = [.. b.Pools.Values.Select(p => (long[])[p.Id, (long)p.Kind, p.Ref, p.Round, p.Slot, p.Settlement, (long)p.SideA, (long)p.SideB, p.RatingA, p.RatingB, p.PurseIndex, p.OpenedDay, p.Settled ? 1 : 0, .. p.Odds.Select(o => (long)o)])],
         Stakes = [.. b.Pools.Values.SelectMany(p => p.Stakes.Select(s => new long[] { p.Id, s.PurseKind, (long)s.Bettor, s.Side, s.Mites }))],
         Pits = [.. b.Pits.Values.Select(p => new long[] { p.Id, p.Settlement, p.Day, p.PoolId, p.StrengthA, p.StrengthB, p.Done ? 1 : 0, p.Winner })],
         Counters = [b.NextPool, b.NextPit, b.HeroGames, b.HeroCheats, b.HeroCaught, b.HeroWon, b.HeroLost, b.RakeTotal, b.LicenceTotal, b.LastDay],
@@ -48,7 +48,7 @@ public sealed class ViceSave
         foreach (var v in Pools)
         {
             if (v.Length < 13) throw new SaveException("Corrupt pool in save.");
-            b.Pools[(int)v[0]] = new Pool { Id = (int)v[0], Kind = (PoolKind)v[1], Ref = (int)v[2], Round = (int)v[3], Slot = (int)v[4], Settlement = (int)v[5], SideA = (ulong)v[6], SideB = (ulong)v[7], RatingA = (int)v[8], RatingB = (int)v[9], PurseIndex = (int)v[10], OpenedDay = (int)v[11], Settled = v[12] != 0 };
+            b.Pools[(int)v[0]] = new Pool { Id = (int)v[0], Kind = (PoolKind)v[1], Ref = (int)v[2], Round = (int)v[3], Slot = (int)v[4], Settlement = (int)v[5], SideA = (ulong)v[6], SideB = (ulong)v[7], RatingA = (int)v[8], RatingB = (int)v[9], PurseIndex = (int)v[10], OpenedDay = (int)v[11], Settled = v[12] != 0, Odds = [.. v.Skip(13).Select(o => (int)o)] };
         }
         foreach (var v in Stakes)
         {

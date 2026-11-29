@@ -55,7 +55,8 @@ public static class LeisureWiring
             foreach (var b in prod.Businesses) if (b.State == BusinessState.Open && b.Settlement == s && b.Store != null && pick(prod.KindOf(b))) list.Add(new Shop(b.Id, b.Purse, b.Store, b.Staff.Count));
             return list;
         }
-        return new LeisureWorld
+        LeisureWorld? self = null;
+        self = new LeisureWorld
         {
             Chronicle = st.Chronicle, Ids = st.Ids, Ledger = e.Ledger, People = people, Goods = e.Goods, Skills = cs.Book, Seed = st.Seed, HeroId = hero,
             SettlementNames = [.. region.Settlements.Select(s => s.Name)], SettlementIds = [.. region.Settlements.Select(s => s.Id)],
@@ -97,7 +98,14 @@ public static class LeisureWiring
             PurseMites = (s, fairDay, kind) => fairs == null ? 0 : 100L * fairs.ContestPurse(st.Seed, (ulong)(s + 1), fairDay, (int)(fairDay % TimeConst.DaysPerYear) + 1, kind),
             Tell = (crew, settlement, hour) => Tell(st, db, crew, settlement, hour),
             FightBout = db == null ? null : (a, b, day) => HeroBout(st, db, cs.Book, a, b, day),
+            // P8-CL-2: the fair's contests and the vice book's betting pools (nothing happens in a world with no vice book)
+            ContestOpened = c => Vice.ContestBets.Opened(st, c, nowDay),
+            ContestDrawn = c => Vice.ContestBets.Drawn(st, c, Contests.OddsPm(self!, c), nowDay),
+            ContestSettled = c => Vice.ContestBets.Settled(st, c, nowDay),
+            ContestCancelled = c => Vice.ContestBets.Cancelled(st, c, nowDay),
+            BetOf = id => Vice.ContestBets.Info(st, id),
         };
+        return self;
     }
 
     /// <summary>The minstrel tells what he holds to the hearers of the place (the rumour carriers' call, in the home region): the people of the place, innkeepers and merchants first.</summary>

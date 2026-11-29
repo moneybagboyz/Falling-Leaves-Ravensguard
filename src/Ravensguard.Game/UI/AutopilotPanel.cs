@@ -55,15 +55,15 @@ public partial class AutopilotPanel : Control
         // everything but the button bar scrolls: at 960x540 the three columns, the warning and the state do not fit one screen, and Back and Start must never be below the fold
         var body = new VBoxContainer(); body.AddThemeConstantOverride("separation", 6);
         root.AddChild(UiKit.Scroll(body));
-        var cols = new HBoxContainer(); cols.AddThemeConstantOverride("separation", 8); body.AddChild(cols);
+        var cols = new HFlowContainer(); cols.AddThemeConstantOverride("h_separation", 8); cols.AddThemeConstantOverride("v_separation", 8); body.AddChild(cols);        // P8-CL-2: the three columns stack when the text is longer
         _queueBox = new VBoxContainer(); _queueBox.AddThemeConstantOverride("separation", 3);
         _midBox = new VBoxContainer(); _midBox.AddThemeConstantOverride("separation", 4);
         _limitBox = new VBoxContainer(); _limitBox.AddThemeConstantOverride("separation", 3);
         _tableBox = new VBoxContainer(); _tableBox.AddThemeConstantOverride("separation", 1);
-        cols.AddChild(Column(L.T("AP_QUEUE"), _queueBox, 240, 4));
-        cols.AddChild(Column(L.T("AP_DIRECTIVE"), _midBox, 200, 3));
+        cols.AddChild(Column(L.T("AP_QUEUE"), _queueBox, 290, 4));
+        cols.AddChild(Column(L.T("AP_DIRECTIVE"), _midBox, 250, 3));
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 4 }; right.AddThemeConstantOverride("separation", 6);
-        right.CustomMinimumSize = new Vector2(240, 0);
+        right.CustomMinimumSize = new Vector2(330, 0);
         right.AddChild(UiKit.Hint(L.T("AP_LIMITS"))); right.AddChild(UiKit.Panel(_limitBox));
         right.AddChild(UiKit.Hint(L.T("AP_INTERRUPTS")));
         _tableBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -73,13 +73,12 @@ public partial class AutopilotPanel : Control
         _warn = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, ThemeTypeVariation = "HintLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill }; body.AddChild(_warn);
         _statusBox = new VBoxContainer(); _statusBox.AddThemeConstantOverride("separation", 0); body.AddChild(UiKit.Panel(_statusBox));
 
-        var bottom = new HBoxContainer(); bottom.AddThemeConstantOverride("separation", 6); root.AddChild(bottom);
+        var bottom = new HFlowContainer(); bottom.AddThemeConstantOverride("h_separation", 6); bottom.AddThemeConstantOverride("v_separation", 4); root.AddChild(bottom);        // P8-CL-2: wraps in the pseudo-locale
         foreach (var (id, key) in new[] { ("cautious", "AP_PRESET_CAUTIOUS"), ("worker", "AP_PRESET_WORKER"), ("watch", "AP_PRESET_WATCH") })
         {
             var pb = new Button { Text = L.T(key), CustomMinimumSize = new Vector2(100, 30) };
             var capture = id; pb.Pressed += () => { _h.Preset(capture, _draft); BuildAll(); }; bottom.AddChild(pb);
         }
-        bottom.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         var start = new Button { Text = L.T("AP_START"), CustomMinimumSize = new Vector2(110, 30) }; start.Pressed += () => { _h.Start(_draft); _router.ShowToast(L.T("AP_STARTED")); BuildStatus(); }; bottom.AddChild(start);
         var pause = new Button { Text = L.T("AP_PAUSE"), CustomMinimumSize = new Vector2(110, 30) }; pause.Pressed += () => { _h.PauseResume(); }; bottom.AddChild(pause);
         var stop = new Button { Text = L.T("AP_STOP"), CustomMinimumSize = new Vector2(90, 30) }; stop.Pressed += () => { _h.Stop(); }; bottom.AddChild(stop);

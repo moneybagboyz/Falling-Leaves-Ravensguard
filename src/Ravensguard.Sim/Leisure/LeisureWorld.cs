@@ -84,6 +84,11 @@ public sealed class LeisureWorld
     /// <summary>Betting's hook (P8-LV-3 owns bets): told when a contest is announced, with its entrants still open, and when it is settled, with the winner named. Nothing here takes a bet.</summary>
     public Action<Contest>? ContestOpened { get; init; }
     public Action<Contest>? ContestSettled { get; init; }
+    /// <summary>P8-CL-2: told when the field is drawn (the entrants are fixed and the odds can be read) and when a contest is called off (every stake goes back). The vice book's betting pool hears all four (<see cref="Vice.ContestBets"/>).</summary>
+    public Action<Contest>? ContestDrawn { get; init; }
+    public Action<Contest>? ContestCancelled { get; init; }
+    /// <summary>The betting pool of a contest as the screens read it (null: none); supplied by the world's wiring when the vice book is installed.</summary>
+    public Func<int, ContestPoolInfo?>? BetOf { get; init; }
 
     // ---- tales (spec 4): the minstrels tell what they hold to the hearers; returns the hearings made
     public Func<IReadOnlyList<EntityId>, int, long, int>? Tell { get; init; }

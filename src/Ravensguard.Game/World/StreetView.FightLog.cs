@@ -66,6 +66,7 @@ public partial class StreetView
     void OpenReportFor(AfterFightReport rep, int ground, int arrows)
     {
         if (_router == null || _reportScreen != null && IsInstanceValid(_reportScreen)) return;
+        if (ground > 0) Raise("item_acquired", "ground");                                       // P8-CL-2: what the fight left on the ground is there to pick up
         var panel = new AfterFightPanel(rep, ground, arrows) { Bleeding = HeroBleedingWounds(), Treat = () => Callable.From(OpenTreatmentSelf).CallDeferred(), Why = () => Callable.From(OpenDefeatChain).CallDeferred(), Loot = () => Callable.From(OpenInventory).CallDeferred(), Prisoners = () => Callable.From(OpenSquad).CallDeferred() };    // P6-B1; P8-PP-2: the next steps: the call to action opens the treatment screen
         panel.Closed = () => { _router.Pop(); _reportScreen = null; };
         _reportScreen = panel;

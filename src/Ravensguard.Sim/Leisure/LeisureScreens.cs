@@ -39,9 +39,13 @@ public static class LeisureScreens
             bool can = !done && !c.Drawn && day <= c.FairDay && !entered && c.Entrants.Count < Contests.MaxEntrants && coinMites >= c.Fee;
             bool shoot = c.Kind == ContestKind.Archery && c.Drawn && !done && day == c.FairDay && entered && hi < c.Scores.Count && c.Scores[hi] < 0;
             var bouts = c.Bouts.Select(b => new BoutRow(b.Round, b.Slot, Name(b.A), Name(b.B), b.Winner == Contests.NoOne ? "" : b.Winner == hero.Value ? "*" : Name(b.Winner))).ToList();
+            ContestBetRow? bet = null;
+            if (w.BetOf?.Invoke(c.Id) is { } info && info.Odds.Count == c.Entrants.Count)
+                bet = new ContestBetRow(info.Pool, info.Open && !done && day <= c.FairDay, info.Staked.Sum(),
+                    [.. c.Entrants.Select((p, i) => new RunnerRow(i, Name(p), p == hero.Value, info.Odds[i], info.Staked[i], info.HeroStaked[i], info.Weight[i]))]);
             string winner = c.Winner == Contests.NoOne ? "" : c.Winner == hero.Value ? "*" : Name(c.Winner);
             contests.Add(new ContestRow(c.Id, c.Kind, c.Settlement, w.PlaceName(c.Settlement), c.FairDay, Math.Max(0, c.FairDay - day), c.PurseMites, c.Fee, ents, entered, can, shoot, entered && hi < c.Scores.Count ? c.Scores[hi] : -1,
-                c.Drawn, c.Paid, c.Cancelled, winner, c.PaidMites, c.Patron != 0, bouts, Contests.RatingOf(w, c.Kind, hero)));
+                c.Drawn, c.Paid, c.Cancelled, winner, c.PaidMites, c.Patron != 0, bouts, Contests.RatingOf(w, c.Kind, hero), bet));
         }
 
         // the minstrel

@@ -15,6 +15,10 @@ public partial class AmbitionsScreen : Control
     readonly ScreenRouter _router; readonly Func<AmbitionTabView?> _data; readonly Action _refresh; readonly Action _openRumours, _openWork;
     VBoxContainer _body = null!; AmbitionTabView? _shown; double _clock;
     public string? ShotPath { get; init; }
+    /// <summary>The player's choice among the offered ambitions (P8-CL-2): told the id; the street view takes it at a barrier. Null: the offers are only listed.</summary>
+    public Action<string>? Choose { get; init; }
+    /// <summary>The choose buttons of the shown offers by ambition id (the smoke presses them).</summary>
+    public System.Collections.Generic.Dictionary<string, Button> ChooseButtons { get; } = [];
     int _shotWait;
 
     public AmbitionsScreen(ScreenRouter router, Func<AmbitionTabView?> data, Action refresh, Action openRumours, Action openWork)
@@ -72,7 +76,16 @@ public partial class AmbitionsScreen : Control
         _body.AddChild(new HSeparator());
         _body.AddChild(UiKit.Title(L.T("amb_tab_offered")));
         if (v.Offered.Count == 0) _body.AddChild(UiKit.Hint(L.T("amb_tab_nothing_offered"), true));
-        foreach (var (_, name) in v.Offered) _body.AddChild(UiKit.Body("- " + name));
+        ChooseButtons.Clear();
+        foreach (var (id, name) in v.Offered)
+        {
+            _body.AddChild(UiKit.Body("- " + name));
+            if (v.OfferedText != null && v.OfferedText.TryGetValue(id, out var d) && d.Length > 0) _body.AddChild(UiKit.Hint(d, true));
+            if (Choose == null) continue;
+            var pick = id; var b = new Button { Text = L.F("amb_tab_choose", name), CustomMinimumSize = new Vector2(0, 28), ClipText = true, SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+            b.Pressed += () => { Choose(pick); _refresh(); Fill(); };
+            _body.AddChild(b); ChooseButtons[id] = b;
+        }
         if (v.Done.Count > 0)
         {
             _body.AddChild(UiKit.Title(L.T("amb_tab_done")));

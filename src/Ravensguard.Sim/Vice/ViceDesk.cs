@@ -121,7 +121,15 @@ public static class ViceDesk
     {
         var led = ctx.Econ.Ledger;
         if (!book.Pools.TryGetValue(poolId, out var p) || p.Settled) return R(c, HeroResultCode.Refused, "vc_no_pool");
-        if (side is not (0 or 1) || stake < 1 || stake > MaxStake) return R(c, HeroResultCode.Invalid, "vc_bad_stake", 0, MaxStake);
+        if (stake < 1 || stake > MaxStake) return R(c, HeroResultCode.Invalid, "vc_bad_stake", 0, MaxStake);
+        if (p.Kind == PoolKind.Contest)
+        {
+            // a contest's pool takes bets from the draw (the odds are fixed) to the hour the play begins; a side is an entrant's index
+            if (p.Odds.Count == 0 || ctx.State.Leisure?.Contests.Contests.GetValueOrDefault(p.Ref) is not { Drawn: true, Paid: false, Cancelled: false } k
+                || c.IssuedSec >= (k.FairDay * 24L + ContestBets.CloseHour) * 3600) return R(c, HeroResultCode.Refused, "vc_contest_closed");
+            if (side < 0 || side >= p.Odds.Count) return R(c, HeroResultCode.Invalid, "HERO_MAKES_NO_SENSE");
+        }
+        else if (side is not (0 or 1)) return R(c, HeroResultCode.Invalid, "vc_bad_stake", 0, MaxStake);
         if (p.Kind == PoolKind.Bout && book.Contracts()?.Tournaments.GetValueOrDefault(p.Ref) is { } t && t.Bouts.FirstOrDefault(x => x.Round == p.Round && x.Slot == p.Slot) is { } bout && bout.Winner != 0) return R(c, HeroResultCode.Refused, "vc_pool_closed");
         if (p.Kind == PoolKind.Pit && book.Pits.GetValueOrDefault(p.Ref) is { Done: true }) return R(c, HeroResultCode.Refused, "vc_pool_closed");
         if (led.Balance(ctx.Purse).Mites < stake) return R(c, HeroResultCode.CannotAfford, "vc_cannot_afford", stake);
@@ -196,6 +204,7 @@ public static class ViceDesk
         foreach (var p in book.Pools.Values)
         {
             long a = 0, b = 0, ha = 0, hb = 0;
+            if (p.Kind == PoolKind.Contest) continue;                                                    // a contest's book has a runner for each entrant: the leisure screen shows it
             foreach (var s in p.Stakes) { if (s.Side == 0) { a += s.Mites; if (s.PurseKind == (byte)PurseKind.Person && s.Bettor == hero.Value) ha += s.Mites; } else { b += s.Mites; if (s.PurseKind == (byte)PurseKind.Person && s.Bettor == hero.Value) hb += s.Mites; } }
             pools.Add(new PoolView(p.Id, p.Kind, p.Settlement, p.Round, p.Slot, p.SideA, p.SideB, p.RatingA, p.RatingB, a, b, ha, hb, p.Settled));
         }

@@ -85,7 +85,11 @@ public partial class StreetView
         if (_travel == null || _source?.Region is not { } rg) return null;
         var (hx, hy) = HeroWorld();
         var path = RouteFinder.Plan(new RegionRouteGrid(rg, FordClosed), (long)(hx * 1000), (long)(hy * 1000), (long)(xM * 1000), (long)(yM * 1000));
-        if (path == null) return null;
+        if (path == null)
+        {
+            if (RouteFinder.Plan(new RegionRouteGrid(rg, null), (long)(hx * 1000), (long)(hy * 1000), (long)(xM * 1000), (long)(yM * 1000)) != null) Raise("interrupt", "ford_closed");   // P8-CL-2: the way is there but for a river in spate
+            return null;
+        }
         int cmps = HeroSpeedCmps();
         var eta = Eta.Of(path.LengthMm / 1000, cmps);
         double kgDay = 1.1;                                                   // a person-day of staples: 1.1 kg grain-equivalent

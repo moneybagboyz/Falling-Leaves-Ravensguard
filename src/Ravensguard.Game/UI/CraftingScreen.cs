@@ -222,6 +222,7 @@ public partial class CraftingScreen : Control
             }
             if (r.Workstation != null) sb.Append("  ").Append(_s.Site.Stations.Contains(r.Workstation) ? C("8fd16b", _s.Db.Stations[r.Workstation].Name) : C("d86a5a", _s.Db.Stations[r.Workstation].Name)).Append('\n');
         }
+        if (p.Light == LightState.TooDark) Ravensguard.Game.Onboarding.HintRelay.Raise("interrupt", "too_dark");      // P8-CL-2: the recipe the hero looks at cannot be worked in this light
         if (r.MinLight > 0)
             sb.Append("  ").Append(p.Light == LightState.TooDark ? C("d86a5a", L.F("CRAFT_LIGHT_DARK", r.MinLight, _s.Site.Light)) : p.Light == LightState.Dim ? C("e0a84a", L.F("CRAFT_LIGHT_DIM", r.MinLight, _s.Site.Light)) : C("8fd16b", L.F("CRAFT_LIGHT_OK", r.MinLight, _s.Site.Light))).Append('\n');
         // skill and proficiency

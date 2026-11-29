@@ -37,7 +37,7 @@ public partial class BondageScreen : Control
     readonly BondageLink _link;
     VBoxContainer _list = null!, _detail = null!;
     Label _head = null!;
-    HBoxContainer _tabs = null!;
+    HFlowContainer _tabs = null!;
     BondView? _shown;
     int _tab;
     ulong _sel;
@@ -56,14 +56,14 @@ public partial class BondageScreen : Control
         var margin = UiKit.Margin(this, 12);
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 4); margin.AddChild(root);
         root.AddChild(UiKit.Title(L.T("sl_title"), true));
-        _tabs = new HBoxContainer(); _tabs.AddThemeConstantOverride("separation", 6); root.AddChild(_tabs);
+        _tabs = new HFlowContainer(); _tabs.AddThemeConstantOverride("h_separation", 6); _tabs.AddThemeConstantOverride("v_separation", 4); root.AddChild(_tabs);        // P8-CL-2: wraps in the pseudo-locale
         _head = UiKit.Hint("", true); root.AddChild(_head);
         var cols = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill }; cols.AddThemeConstantOverride("separation", 8); root.AddChild(cols);
         _list = new VBoxContainer(); _list.AddThemeConstantOverride("separation", 2);
         var lp = UiKit.Panel(UiKit.Scroll(_list), 0, 0); lp.SizeFlagsHorizontal = SizeFlags.ExpandFill; lp.SizeFlagsVertical = SizeFlags.ExpandFill; cols.AddChild(lp);
         _detail = new VBoxContainer(); _detail.AddThemeConstantOverride("separation", 3);
         var rp = UiKit.Panel(UiKit.Scroll(_detail), 0, 0); rp.SizeFlagsHorizontal = SizeFlags.ExpandFill; rp.SizeFlagsVertical = SizeFlags.ExpandFill; rp.SizeFlagsStretchRatio = 0.9f; cols.AddChild(rp);
-        var bottom = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End }; bottom.AddThemeConstantOverride("separation", 8);
+        var bottom = new HFlowContainer { Alignment = FlowContainer.AlignmentMode.End }; bottom.AddThemeConstantOverride("h_separation", 8); bottom.AddThemeConstantOverride("v_separation", 4);
         var back = UiKit.Key(L.T("UI_BACK"), "menu.back", 120, 32); back.Pressed += _router.Pop; bottom.AddChild(back);
         root.AddChild(bottom);
         Build();
@@ -198,8 +198,8 @@ public partial class BondageScreen : Control
         _list.AddChild(UiKit.Body(L.F("sl_bond_owner", h.OwnerName, r.PlaceName)));
         _list.AddChild(UiKit.Body(L.F("sl_d_kept", L.T("sl_work_" + r.Work.ToString().ToLowerInvariant()), L.T("sl_treat_" + r.Treatment.ToString().ToLowerInvariant()), L.T("sl_chain_" + r.Chain.ToString().ToLowerInvariant()))));
         _list.AddChild(UiKit.Body(L.F("sl_bond_peculium", Money(h.PeculiumMites), Money(h.PriceMites))));
-        _list.AddChild(UiKit.Hint(L.F("sl_b_morale", r.Morale)));
-        _detail.AddChild(UiKit.Title(L.T("sl_ways")));
+        _list.AddChild(UiKit.Hint(L.F("sl_b_morale", r.Morale), true));
+        _detail.AddChild(UiKit.Title(L.T("sl_ways"), true));
         _detail.AddChild(UiKit.Body(L.F("sl_way_escape", h.LockPm, L.T(h.Night ? "sl_night" : "sl_day")), true));
         _detail.AddChild(UiKit.Body(L.T("sl_way_run"), true));
         _detail.AddChild(UiKit.Body(L.F("sl_way_selfbuy", Money(h.PriceMites)), true));

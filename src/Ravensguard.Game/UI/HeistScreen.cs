@@ -36,7 +36,9 @@ public partial class HeistScreen : Control
         var root = new HBoxContainer(); root.AddThemeConstantOverride("separation", 8); margin.AddChild(root);
         _map = new HeistMapControl { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(480, 300) };
         var mp = UiKit.Panel(_map, 0, 0); mp.SizeFlagsHorizontal = SizeFlags.ExpandFill; mp.SizeFlagsVertical = SizeFlags.ExpandFill; root.AddChild(mp);
-        var right = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) }; right.AddThemeConstantOverride("separation", 3); root.AddChild(right);
+        var rightOuter = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) }; rightOuter.AddThemeConstantOverride("separation", 3); root.AddChild(rightOuter);        // P8-CL-2: the side column scrolls above its two buttons, so longer text never pushes them off the window
+        var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill }; right.AddThemeConstantOverride("separation", 3);
+        var rightScroll = UiKit.Scroll(right); rightScroll.SizeFlagsVertical = SizeFlags.ExpandFill; rightOuter.AddChild(rightScroll);
         _title = UiKit.Title("", true); right.AddChild(_title);
         _clock = UiKit.Hint("", true); right.AddChild(_clock);
         _eye = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart }; right.AddChild(_eye);
@@ -46,7 +48,7 @@ public partial class HeistScreen : Control
         _verbs = new GridContainer { Columns = 2 }; _verbs.AddThemeConstantOverride("h_separation", 4); _verbs.AddThemeConstantOverride("v_separation", 3); right.AddChild(_verbs);
         var spacer = new Control { SizeFlagsVertical = SizeFlags.ExpandFill }; right.AddChild(spacer);
         _help = UiKit.Hint(L.T("hj_help"), true); right.AddChild(_help);
-        var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 4); right.AddChild(foot);
+        var foot = new HFlowContainer(); foot.AddThemeConstantOverride("h_separation", 4); foot.AddThemeConstantOverride("v_separation", 3); rightOuter.AddChild(foot);        // P8-CL-2: wraps in the pseudo-locale
         var give = new Button { Text = L.T("hj_give_up"), CustomMinimumSize = new Vector2(120, 28) }; give.Pressed += () => { _giveUp(); }; foot.AddChild(give);
         var back = UiKit.Key(L.T("UI_BACK"), "menu.back", 100, 28); back.Pressed += _router.Pop; foot.AddChild(back);
         Build();

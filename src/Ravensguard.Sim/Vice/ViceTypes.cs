@@ -51,6 +51,13 @@ public sealed class Pool
     public int OpenedDay;
     public bool Settled;
     public List<Stake> Stakes = [];
+    /// <summary>
+    /// A contest pool only (P8-CL-2): each entrant's chance in permille as <see cref="Leisure.Contests.OddsPm"/> read it when the field was drawn, in the order of the contest's entrants (a stake's <c>Side</c> is the index). Empty
+    /// while the pool is not open for bets, and always for a bout or a pit.
+    /// </summary>
+    public List<int> Odds = [];
+    /// <summary>What a stake weighs in the share of the winners: its size, or for a contest pool its size over its entrant's chance (a long shot that wins pays more for the mite than a favourite does).</summary>
+    public long WeightOf(Stake s) => Odds.Count > s.Side && Odds[s.Side] > 0 ? s.Mites * 1_000_000 / Odds[s.Side] : s.Mites;
     public long Total() { long t = 0; foreach (var s in Stakes) t += s.Mites; return t; }
 }
 
@@ -112,7 +119,7 @@ public sealed class ViceBook
         void M(ulong v) { h = (h ^ v) * 0x100000001B3UL; }
         foreach (var (id, r) in Houses) { M(id); M((ulong)r.Kind); M((ulong)(uint)r.Settlement); M((ulong)(uint)r.LicenceSeason); M((ulong)(uint)r.Raids); M((ulong)(uint)r.Sick); M((ulong)r.TakingsTotal); M(r.Hero ? 1UL : 0); }
         foreach (var ((f, k), v) in Stances) { M((ulong)(uint)f); M(k); M(v); }
-        foreach (var p in Pools.Values) { M((ulong)(uint)p.Id); M((ulong)p.Kind); M(p.SideA); M(p.SideB); M(p.Settled ? 1UL : 0); foreach (var s in p.Stakes) { M(s.Bettor); M((ulong)s.Mites); M(s.Side); } }
+        foreach (var p in Pools.Values) { M((ulong)(uint)p.Id); M((ulong)p.Kind); M(p.SideA); M(p.SideB); M(p.Settled ? 1UL : 0); foreach (var s in p.Stakes) { M(s.Bettor); M((ulong)s.Mites); M(s.Side); } foreach (int o in p.Odds) M((ulong)(uint)o); }
         foreach (var p in Pits.Values) { M((ulong)(uint)p.Id); M((ulong)(uint)p.StrengthA); M((ulong)(uint)p.StrengthB); M(p.Done ? 1UL : 0); }
         M((ulong)(uint)HeroGames); M((ulong)HeroWon); M((ulong)HeroLost); M((ulong)RakeTotal); M((ulong)LicenceTotal);
         return h;

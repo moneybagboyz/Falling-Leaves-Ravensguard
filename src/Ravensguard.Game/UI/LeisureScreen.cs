@@ -21,6 +21,8 @@ public sealed class LeisureActions
     public required Action PlayTavern { get; init; }
     public required Action PlayFair { get; init; }
     public required Action KeepHall { get; init; }
+    /// <summary>A bet on a contest (P8-CL-2): the pool, the entrant's side, the stake in mites; a recorded vice command through the street view.</summary>
+    public Action<int, int, long> Bet { get; init; } = (_, _, _) => { };
     public Action Refresh { get; init; } = () => { };
 }
 
@@ -38,7 +40,8 @@ public partial class LeisureScreen : Control
     HFlowContainer _acts = null!, _tabs = null!;
     Label _head = null!, _status = null!, _pick = null!;
     LeisureScreenView? _shown;
-    int _tab, _sel, _shotWait;
+    int _tab, _sel, _shotWait, _runner;
+    long _stake = 50;
     double _clock;
     readonly Dictionary<string, (Action Run, string? Why)> _keyed = [];
     public Dictionary<string, Button> ActButtons { get; } = [];
@@ -72,6 +75,8 @@ public partial class LeisureScreen : Control
     static string Money(long mites) => UiKit.Money(mites);
     /// <summary>Grams as kilograms with one decimal ("4.2"), the digits not the unit.</summary>
     static string Kg(long g) => (g / 1000).ToString(CultureInfo.InvariantCulture) + "." + (Math.Abs(g) % 1000 / 100).ToString(CultureInfo.InvariantCulture);
+    public const int StakeStep = 10, StakeMin = 10, StakeMax = 500;
+    static int ViceDuty => Ravensguard.Sim.Vice.ViceScreenView.DutyPct;
     static string KindName(ContestKind k) => L.T(k == ContestKind.Archery ? "lvu_kind_archery" : "lvu_kind_wrestling");
 
     Button Act(string text, string action, Action run, string? why = null, int w = 190)
@@ -180,12 +185,40 @@ public partial class LeisureScreen : Control
                 foreach (var b in c.Bouts) _detail.AddChild(UiKit.Body(L.F("lvu_bout_row", b.Round + 1, b.A.Length == 0 ? L.T("lvu_you") : b.A, b.B.Length == 0 ? L.T("lvu_bye") : b.B, b.Winner.Length == 0 ? L.T("lvu_pending") : b.Winner == "*" ? L.T("lvu_you") : b.Winner)));
             }
         }
+        ContestBetRow? book = sel?.Bet;
+        if (sel != null) { _runner = book == null ? 0 : Math.Clamp(_runner, 0, Math.Max(0, book.Runners.Count - 1)); BuildBook(sel, book); }
+        string? bwhy = sel == null ? L.T("lvu_contest_none") : book is not { Open: true } ? L.T("lvu_why_book_shut") : v.CoinMites < _stake ? L.T("vcu_why_poor") : null;
         string? ewhy = sel == null ? L.T("lvu_contest_none") : sel.Cancelled || sel.Paid ? L.T("lvu_why_done") : sel.HeroEntered ? L.T("lvu_why_in") : sel.Drawn ? L.T("lvu_why_late")
             : sel.Entrants.Count >= Contests.MaxEntrants ? L.T("lvu_why_full") : !sel.CanEnter ? L.T("lvu_why_poor") : null;
         string? swhy = sel == null ? L.T("lvu_contest_none") : sel.Kind != ContestKind.Archery ? L.T("lvu_why_not_archery") : !sel.CanShoot ? L.T("lvu_why_not_now") : null;
         var s2 = sel;
         Act(sel == null ? L.T("lvu_btn_enter") : L.F("lvu_btn_enter_fee", Money(sel.Fee)), "leisure.enter", () => { if (s2 != null) { _link.Enter(s2.Id); _link.Refresh(); } }, ewhy, 240);
         Act(L.T("lvu_btn_shoot"), "leisure.shoot", () => { if (s2 != null) { _link.Shoot(s2.Id); _link.Refresh(); } }, swhy, 190);
+        string? rwhy = book == null || book.Runners.Count < 2 ? L.T("lvu_why_book_shut") : null;
+        Act(L.T("lvu_btn_runner"), "leisure.runner", () => { _runner++; Build(); }, rwhy, 190);
+        Act(L.T("vcu_stake_less"), "leisure.less", () => { _stake = Math.Max(StakeMin, _stake - StakeStep); Build(); }, _stake <= StakeMin ? L.T("vcu_why_min") : null, 150);
+        Act(L.T("vcu_stake_more"), "leisure.more", () => { _stake = Math.Min(StakeMax, _stake + StakeStep); Build(); }, _stake >= StakeMax ? L.T("vcu_why_max") : null, 150);
+        string runnerName = book == null || book.Runners.Count == 0 ? "" : RunnerName(book.Runners[Math.Clamp(_runner, 0, book.Runners.Count - 1)]);
+        Act(L.F("vcu_btn_back", runnerName), "leisure.bet", () => { if (book != null && s2 != null) { _link.Bet(book.Pool, Math.Clamp(_runner, 0, book.Runners.Count - 1), _stake); _link.Refresh(); } }, bwhy, 220);
+    }
+
+    static string RunnerName(RunnerRow r) => r.Hero ? L.T("lvu_you") : r.Name;
+
+    /// <summary>The book on a contest (P8-CL-2): a row for each runner with the town's odds and the stakes laid, the chosen runner marked, and what the chosen stake would return.</summary>
+    void BuildBook(ContestRow c, ContestBetRow? book)
+    {
+        _detail.AddChild(new HSeparator());
+        _detail.AddChild(UiKit.Title(L.T("lvu_book_head")));
+        if (book == null || book.Runners.Count == 0) { _detail.AddChild(UiKit.Hint(L.T(c.Cancelled ? "lvu_book_shut" : "lvu_book_wait"), true)); return; }
+        _detail.AddChild(UiKit.Hint(L.T(book.Open ? "lvu_book_open" : "lvu_book_shut"), true));
+        foreach (var r in book.Runners)
+            _detail.AddChild(UiKit.Body((r.Side == _runner ? "> " : "  ") + L.F("lvu_runner_row", RunnerName(r), r.OddsPm / 10, Money(r.Staked), Money(r.HeroStaked))));
+        _detail.AddChild(UiKit.Body(L.F("vcu_stake", Money(_stake), Money(StakeMax))));
+        if (book.Open)
+        {
+            var pick = book.Runners[Math.Clamp(_runner, 0, book.Runners.Count - 1)];
+            _detail.AddChild(UiKit.Hint(L.F("lvu_book_quote", Money(_stake), RunnerName(pick), Money(ContestBetRow.Quote(book, pick.Side, _stake)), ViceDuty), true));
+        }
     }
 
     // ------------------------------------------------------------------ tab 2: the minstrel
@@ -232,8 +265,8 @@ public partial class LeisureScreen : Control
         bool handled = true;
         if (Actions.Pressed(e, "leisure.next_tab")) SetTab(_tab + 1);
         else if (Actions.Pressed(e, "leisure.prev_tab")) SetTab(_tab + 2);
-        else if (Actions.Pressed(e, "leisure.up")) { _sel = Math.Max(0, _sel - 1); Build(); }
-        else if (Actions.Pressed(e, "leisure.down")) { _sel++; Build(); }
+        else if (Actions.Pressed(e, "leisure.up")) { _sel = Math.Max(0, _sel - 1); _runner = 0; Build(); }
+        else if (Actions.Pressed(e, "leisure.down")) { _sel++; _runner = 0; Build(); }
         else
         {
             handled = false;
@@ -251,7 +284,8 @@ public partial class LeisureScreen : Control
         var contests = new List<ContestRow>
         {
             new(1, ContestKind.Archery, 0, "Saltmouth", 85, 5, 1_200, 60, ents, false, true, false, -1, false, false, false, "", 0, false, [], 42),
-            new(2, ContestKind.Wrestling, 0, "Saltmouth", 85, 5, 900, 60, ents, true, false, false, -1, true, false, false, "", 0, true, [new BoutRow(0, 0, "Ada Marsh", "", ""), new BoutRow(0, 1, "Ewan Reed", "Osric Thatcher", "Ewan Reed")], 55),
+            new(2, ContestKind.Wrestling, 0, "Saltmouth", 85, 5, 900, 60, ents, true, false, false, -1, true, false, false, "", 0, true, [new BoutRow(0, 0, "Ada Marsh", "", ""), new BoutRow(0, 1, "Ewan Reed", "Osric Thatcher", "Ewan Reed")], 55,
+                new ContestBetRow(7, true, 640, [new RunnerRow(0, "Ada Marsh", false, 340, 200, 0, 588_235), new RunnerRow(1, "Ewan Reed", false, 280, 160, 0, 571_428), new RunnerRow(2, "", true, 380, 280, 100, 736_842)])),
         };
         var circuit = new List<CircuitStopRow> { new(1, "Northford", 9_000, true, false), new(2, "Reedham", 14_000, false, false), new(0, "Saltmouth", 20_000, false, true) };
         var m = new MinstrelRow(true, "lute", 42, 5, 310, -1, "", true, true, false, false, 120, circuit);

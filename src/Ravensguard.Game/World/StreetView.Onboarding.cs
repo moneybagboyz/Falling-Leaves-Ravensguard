@@ -152,7 +152,8 @@ public partial class StreetView
 
     void PollHints(double dt)
     {
-        if (_wild is { Count: > 0 }) Raise("wildlife_seen");
+        if (WildlifeInView()) Raise("wildlife_seen");                                      // P8-CL-2: an animal in view, not a world that merely holds some
+        PollHintEvents();
         long clock = _world.Clock.Now.Seconds;
         Raise("time_in_control", "", (long)_obReal);
         Raise("time_idle_real", "", (long)(_obReal - _lastSaveReal));
@@ -179,6 +180,43 @@ public partial class StreetView
         }
         else if (_travel?.Camp == null && HeroSettlement() < 0) Raise("forage_ground");
         Raise("zoom_needed");
+    }
+
+    // ------------------------------------------------------------------ P8-CL-2: the hint events nothing raised (the audit found them) and the ones raised on the world's state
+
+    /// <summary>An animal is in view when it is within this many metres of the hero (the street view shows about as far).</summary>
+    const int WildViewM = 30;
+    HashSet<EntityId>? _hintItems; int _hintFollowers = -1, _hintCards = -1, _hintWageDay = int.MinValue; object? _hintPaused;
+
+    bool WildlifeInView()
+    {
+        if (_wild == null || Runtime is not { } rt) return false;
+        var home = rt.State.HomeRegion; var (hx, hy) = _world.WorldMm; long x = home.OriginXM * 1000 + hx, y = home.OriginYM * 1000 + hy;
+        foreach (var a in _wild.Animals) if (PathPlan.Dist(a.XMm - x, a.YMm - y) <= WildViewM * 1000L) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// The events of the hint list that nothing raised: an item new in the pack (a container), a follower who joined, the wage day with a follower paid, the person in front of the hero who would join, a rumour heard,
+    /// and the travel interrupts. Each is read from what the hero's view and the travel layer already show, once a poll; the first look only takes the baseline.
+    /// </summary>
+    void PollHintEvents()
+    {
+        if (_heroLink?.View is { } v)
+        {
+            var ids = new HashSet<EntityId>(v.Items.Select(i => i.Id));
+            if (_hintItems != null) foreach (var it in v.Items) if (!_hintItems.Contains(it.Id)) Raise("item_acquired", it.IsContainer ? "container" : "item");
+            _hintItems = ids;
+            int active = v.Squad.Count(m => m.Active);
+            if (_hintFollowers >= 0 && active > _hintFollowers) Raise("follower_joined");
+            _hintFollowers = active;
+            if (_hintWageDay == int.MinValue) _hintWageDay = v.Day;
+            else if (v.Day > _hintWageDay) { _hintWageDay = v.Day; if (active > 0) Raise("wage_day"); }          // the pay is run at the day's first hour
+            if (v.Person is { InSquad: false, RecruitCheck: Ravensguard.Sim.Trade.RecruitAnswer.Accept }) Raise("recruitable_nearby");
+            if (v.Crafting is { } cs && cs.Jobs.Values.Any(j => j.Owner == HeroId && j.State == Ravensguard.Sim.Crafting.CraftJobState.Waiting)) Raise("interrupt", "craft_unattended");
+        }
+        if (_talk?.View is { } jv) { if (_hintCards >= 0 && jv.Cards.Count > _hintCards) Raise("rumour_heard"); _hintCards = jv.Cards.Count; }
+        if (_travel?.Bus.PausedBy is { } pb) { if (!Equals(pb, _hintPaused)) { _hintPaused = pb; Raise("interrupt", "travel"); } } else _hintPaused = null;
     }
 
     long _hintGameStart = long.MinValue; double _lastSaveReal;
@@ -217,7 +255,17 @@ public partial class StreetView
     void OpenAmbitions()
     {
         if (_router == null) return;
-        _router.Push(new AmbitionsScreen(_router, () => _ambView, RefreshAmbitions, () => OpenJournal(), OpenWork));
+        _router.Push(new AmbitionsScreen(_router, () => _ambView, RefreshAmbitions, () => OpenJournal(), OpenWork) { Choose = ChooseAmbition });
+    }
+
+    /// <summary>The player takes one of the offered ambitions from the Journal's tab (P8-CL-2): done at a barrier on the autopilot's own rule, and the tab is read again.</summary>
+    void ChooseAmbition(string id)
+    {
+        if (_ap == null || Runtime is not { } rt) return;
+        var ap = _ap; long now = _world.Clock.Now.Seconds;
+        _ = Bar(rt, () => ap.ChooseAmbitionById(id, now));
+        _router?.ShowToast(L.F("amb_tab_chosen", _ambView?.Offered.FirstOrDefault(o => o.Id == id).Name ?? id), 3f);
+        _ambTask = null;                                                                        // the next refresh queues behind the choice at the barrier
     }
 
     void RefreshAmbitions()

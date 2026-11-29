@@ -8082,6 +8082,7 @@ vc_licensed,The licence is bought from the lord's reeve.
 vc_licence_short,The house's box cannot pay the licence.
 vc_visited,You pay the fee and take the baths.
 vc_visited_ill,You pay the fee and take the baths. Within days you are taken with the flux.
+vc_contest_closed,Bets on this contest are closed: the book shuts when the play begins.
 cx_armoury_t,The Armoury
 cx_armoury_b,"The Armoury lists every soldier you keep by what he wears, slot by slot, and shows the gaps: a man with no helm, a spear with no shield beside it. Fill all gives each man what the stores allow. Gaps only keeps what a man already wears and hands the spare pieces to the others. Enter fits one man. A man who is better armed fights longer and flees later, but every piece comes out of your stores, so check what is left before you fill."
 cx_helm_t,At the helm
@@ -8253,6 +8254,10 @@ ACTION_LEISURE_SHOOT,Shoot your round at the butts
 ACTION_LEISURE_PLAY_TAVERN,Play in the tavern
 ACTION_LEISURE_PLAY_FAIR,Play to the fair's crowd
 ACTION_LEISURE_KEEP_HALL,Ask the lord's hall to keep you
+ACTION_LEISURE_RUNNER,Choose the next runner to back
+ACTION_LEISURE_LESS,Stake less
+ACTION_LEISURE_MORE,Stake more
+ACTION_LEISURE_BET,Back the chosen runner
 vcu_title,"Dice, bets and the baths"
 vcu_q_open,"Dice, bets and the baths"
 vcu_no_town,You are not in a town or village.
@@ -8441,6 +8446,16 @@ lvu_play_no_pay,The house could not pay you.
 lvu_play_no_purse,You have no purse to take gifts in.
 lvu_keep_ok,A hall will keep you.
 lvu_keep_fail,No hall will keep you yet.
+lvu_book_head,The book on the day
+lvu_book_wait,The book opens when the field is drawn on the fair day.
+lvu_book_open,Bets are taken until the play begins at the tenth hour.
+lvu_book_shut,The book is shut.
+lvu_runner_row,"{0}: {1} in 100, staked {2}, yours {3}"
+lvu_book_quote,"A stake of {0} on {1} returns about {2} if he wins. The town keeps {3} in 100 as duty, and a long shot pays more for the stake."
+lvu_btn_runner,Next runner
+lvu_why_book_shut,The book is not taking bets.
+amb_tab_choose,Choose: {0}
+amb_tab_chosen,You have chosen: {0}
 ach_t_first_step,A first step
 ach_d_first_step,Finish one step of an ambition.
 ach_t_five_steps,Five steps

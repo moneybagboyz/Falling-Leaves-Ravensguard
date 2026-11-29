@@ -328,6 +328,7 @@ public static class ViceEngine
                     break;
                 }
                 case PoolKind.Pit: if (b.Pits.TryGetValue(p.Ref, out var pit) && pit.Done) side = pit.Winner; break;
+                case PoolKind.Contest: if (day > p.OpenedDay + ContestBets.StaleDays) side = -1; break;   // the contest's own hooks settle it (ContestBets); a pool they never reached is given back
             }
             if (side != -2) Settle(c, p, side);
         }
@@ -359,6 +360,38 @@ public static class ViceEngine
         return p;
     }
 
+    /// <summary>A contest's pool is opened when the fair announces it: its own purse and no stakes yet (the entrants are not fixed, so there is nothing to bet on). The id of the contest is the pool's <c>Ref</c>.</summary>
+    public static Pool OpenContestPool(SimWorld w, ViceBook b, int contest, int settlement, int day)
+    {
+        if (FindPool(b, PoolKind.Contest, contest, 0, 0) is { } have) return have;
+        int id = b.NextPool++; var purse = w.Economy.Ledger.Open(PurseKind.Chest, PoolOwner(id));
+        var p = new Pool { Id = id, Kind = PoolKind.Contest, Ref = contest, Settlement = settlement, PurseIndex = purse.Index, OpenedDay = day };
+        b.Pools[id] = p;
+        return p;
+    }
+
+    /// <summary>
+    /// The field is drawn: the odds are fixed from <see cref="Leisure.Contests.OddsPm"/> and the townsfolk lay their stakes, up to six households of the place, each a fortieth of its coin, on the runner a draw on the odds names
+    /// (stream 0x8D3, the pool's id as key), so the town's money lies where the field's ratings say it should. From here the hero may bet until the play begins (<see cref="ContestBets.CloseHour"/> of the fair day).
+    /// </summary>
+    public static void DrawContestPool(SimWorld w, EconomyWorld ew, ViceBook b, Pool p, IReadOnlyList<int> odds, int day)
+    {
+        var c = new Ctx { W = w, Ew = ew, B = b, Day = day, Now = new GameTime(day * 86_400L), Ob = new RegionOutbox(w.Ids) };
+        p.Odds = [.. odds.Select(o => Math.Max(1, o))];
+        int sum = p.Odds.Sum(); if (sum <= 0) return;
+        var purse = new PurseId(p.PurseIndex); var econ = w.Economy; var hht = w.Households;
+        var hh = (uint)p.Settlement < (uint)c.Region.Settlements.Count ? c.Households(p.Settlement) : [];
+        for (int k = 0; k < NpcBettors && hh.Count > 0; k++)
+        {
+            int h = hh[DetRng.Range(c.Seed, p.Id, 0, RngStreams.PoolStakes, (uint)(2 * k), 0, hh.Count)];
+            long coin = c.Led.Balance(econ.HouseholdPurse[h]).Mites; if (coin < PatronMinCoin) continue;
+            long stake = Math.Clamp(coin / 40, NpcStakeMin, NpcStakeMax);
+            int pick = DetRng.Range(c.Seed, p.Id, 0, RngStreams.PoolStakes, (uint)(2 * k + 1), 0, sum), side = 0;
+            while (side < p.Odds.Count - 1 && pick >= p.Odds[side]) { pick -= p.Odds[side]; side++; }
+            if (c.Led.Transfer(econ.HouseholdPurse[h], purse, new Coin(stake), TransferReason.Wager)) p.Stakes.Add(new Stake((byte)PurseKind.Household, hht.IdOf(h).Value, (byte)side, stake));
+        }
+    }
+
     public static EntityId PoolOwner(int id) => EntityId.Make(IdKind.Other, 0x59_0000_0000_0000UL | (uint)id);
 
     private static PurseId? PurseOf(Ledger led, Stake s) => led.TryFind((PurseKind)s.PurseKind, new EntityId(s.Bettor), out var p) ? p : null;
@@ -375,7 +408,7 @@ public static class ViceEngine
         var led = c.Led; var purse = new PurseId(p.PurseIndex); p.Settled = true;
         long total = led.Balance(purse).Mites; if (total <= 0) return;
         PurseId? treasury = (uint)p.Settlement < (uint)c.Region.Settlements.Count ? c.Treasury(p.Settlement) : null;
-        long winSum = 0; foreach (var s in p.Stakes) if (s.Side == side) winSum += s.Mites;
+        long winSum = 0; foreach (var s in p.Stakes) if (s.Side == side) winSum += p.WeightOf(s);
         if (side < 0 || winSum == 0)
         {
             foreach (var s in p.Stakes) { if (PurseOf(led, s) is { } to) led.Transfer(purse, to, new Coin(Math.Min(s.Mites, led.Balance(purse).Mites)), TransferReason.Wager); }
@@ -388,7 +421,7 @@ public static class ViceEngine
             for (int i = 0; i < p.Stakes.Count; i++)
             {
                 var s = p.Stakes[i]; if (s.Side != side) continue;
-                long pay = i == last ? share - paid : share * s.Mites / winSum; paid += pay;
+                long pay = i == last ? share - paid : share * p.WeightOf(s) / winSum; paid += pay;
                 if (pay > 0 && PurseOf(led, s) is { } to) led.Transfer(purse, to, new Coin(pay), TransferReason.Wager);
             }
         }

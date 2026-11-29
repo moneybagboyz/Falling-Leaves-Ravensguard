@@ -13,14 +13,15 @@ public enum AmbitionStepState : byte { Done, Current, Later }
 /// A step's limiting condition is the one with the lowest progress; <c>NeedsYou</c> is true when the means table has no way the autopilot could move that condition (a <c>none</c> row, or no row), so the tab can
 /// say "it needs you" before the autopilot gets stuck on it (<c>rules_realm</c> and <c>founded_faction</c> are such conditions).
 /// </summary>
-public sealed record AmbitionTabView(bool HasAmbition, string Id, string Name, string Description, string Tier, IReadOnlyList<AmbitionStepRow> Steps, IReadOnlyList<(string Id, string Name)> Offered, IReadOnlyList<(string Id, string Name)> Done)
+public sealed record AmbitionTabView(bool HasAmbition, string Id, string Name, string Description, string Tier, IReadOnlyList<AmbitionStepRow> Steps, IReadOnlyList<(string Id, string Name)> Offered, IReadOnlyList<(string Id, string Name)> Done, IReadOnlyDictionary<string, string>? OfferedText = null)
 {
     public static AmbitionTabView Of(HeroRecord hero, AmbitionTree tree, AmbitionFacts facts, IReadOnlyList<MeansDef> means)
     {
         var offered = hero.Offered.Select(id => (id, tree.Get(id)?.Name ?? id)).ToList();
+        var text = hero.Offered.ToDictionary(id => id, id => tree.Get(id)?.Description ?? "");
         var done = hero.AmbitionsDone.Select(d => (d.Id, tree.Get(d.Id)?.Name ?? d.Id)).ToList();
         var amb = hero.AmbitionId.Length > 0 ? tree.Get(hero.AmbitionId) : null;
-        if (amb == null) return new AmbitionTabView(false, "", "", "", "", [], offered, done);
+        if (amb == null) return new AmbitionTabView(false, "", "", "", "", [], offered, done, text);
         var rows = new List<AmbitionStepRow>();
         for (int i = 0; i < amb.Steps.Count; i++)
         {
@@ -31,6 +32,6 @@ public sealed record AmbitionTabView(bool HasAmbition, string Id, string Name, s
             bool needs = lim != null && !means.Any(m => m.Condition == lim.Id && m.Directive != "none");
             rows.Add(new AmbitionStepRow(s.Id, s.Name, s.Description, AmbitionRules.StepProgress(s, facts), AmbitionStepState.Current, lim?.Id ?? "", needs));
         }
-        return new AmbitionTabView(true, amb.Id, amb.Name, amb.Description, amb.Tier, rows, offered, done);
+        return new AmbitionTabView(true, amb.Id, amb.Name, amb.Description, amb.Tier, rows, offered, done, text);
     }
 }

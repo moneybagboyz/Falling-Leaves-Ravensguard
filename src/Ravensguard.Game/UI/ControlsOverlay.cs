@@ -108,10 +108,10 @@ public partial class ControlsOverlay : Control
         }
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         scroll.AddChild(grid); var panel = UiKit.Panel(scroll, 0, 0); panel.SizeFlagsVertical = SizeFlags.ExpandFill; root.AddChild(panel);
-        var bottom = new HBoxContainer(); bottom.AddThemeConstantOverride("separation", 10); root.AddChild(bottom);
+        var bottom = new HFlowContainer(); bottom.AddThemeConstantOverride("h_separation", 10); bottom.AddThemeConstantOverride("v_separation", 4); root.AddChild(bottom);        // P8-CL-2: wraps in the pseudo-locale
         var close = UiKit.Key(L.T("UI_BACK"), "menu.back", 200); close.Pressed += _router.Pop; bottom.AddChild(close);
         if (_codex != null) { var more = new Button { Text = L.T("OVERLAY_CODEX") }; more.Pressed += () => { _router.Pop(); _codex(); }; bottom.AddChild(more); }
-        bottom.AddChild(UiKit.Hint(L.F("OVERLAY_CLOSE_HINT", InputBootstrap.Hint("world.controls_overlay"))));
+        var closeHint = UiKit.Hint(L.F("OVERLAY_CLOSE_HINT", InputBootstrap.Hint("world.controls_overlay")), true); closeHint.CustomMinimumSize = new Vector2(280, 0); bottom.AddChild(closeHint);
     }
 
     public override void _Input(InputEvent e)
