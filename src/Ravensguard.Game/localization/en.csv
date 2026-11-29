@@ -8441,66 +8441,66 @@ lvu_play_no_pay,The house could not pay you.
 lvu_play_no_purse,You have no purse to take gifts in.
 lvu_keep_ok,A hall will keep you.
 lvu_keep_fail,No hall will keep you yet.
-ach_first_step_t,A first step
-ach_first_step_d,Finish one step of an ambition.
-ach_five_steps_t,Five steps
-ach_five_steps_d,Finish five ambition steps in all.
-ach_twenty_steps_t,Twenty steps
-ach_twenty_steps_d,Finish twenty ambition steps in all.
-ach_first_ambition_t,An ambition kept
-ach_first_ambition_d,Finish an ambition.
-ach_three_ambitions_t,Three ambitions
-ach_three_ambitions_d,Finish three ambitions.
-ach_six_ambitions_t,Six ambitions
-ach_six_ambitions_d,Finish six ambitions.
-ach_great_ambition_t,A great ambition
-ach_great_ambition_d,Finish a great ambition.
-ach_honour_regained_t,Honour regained
-ach_honour_regained_d,Finish the ambition Regain your honour.
-ach_free_at_last_t,Free at last
-ach_free_at_last_d,Finish the ambition Be free.
-ach_fortune_made_t,A fortune made
-ach_fortune_made_d,Finish the ambition Make your fortune.
-ach_end_dynasty_t,A house that lasts
-ach_end_dynasty_d,End a run by founding a dynasty.
-ach_end_crown_t,A throne won
-ach_end_crown_d,End a run by taking a throne.
-ach_end_realm_t,A realm of your own
-ach_end_realm_d,End a run by founding a realm.
-ach_end_legend_t,A living legend
-ach_end_legend_d,End a run as a legend.
-ach_end_merchant_prince_t,Merchant prince
-ach_end_merchant_prince_d,End a run as a merchant prince.
-ach_end_holy_life_t,A holy life
-ach_end_holy_life_d,End a run in a holy life.
-ach_lair_one_t,Lair cleared
-ach_lair_one_d,Slay the monster of a lair.
-ach_lair_three_t,Three lairs cleared
-ach_lair_three_d,Slay the monsters of three lairs.
-ach_lair_six_t,Six lairs cleared
-ach_lair_six_d,Slay the monsters of six lairs.
-ach_slain_draugr_t,The dead stay down
-ach_slain_draugr_d,Slay a draugr in its barrow.
-ach_slain_lindworm_t,Worm-slayer
-ach_slain_lindworm_d,Slay a lindworm.
-ach_slain_troll_t,Troll-bane
-ach_slain_troll_d,Slay a mountain troll.
-ach_siege_held_t,The walls held
-ach_siege_held_d,See a siege lifted: the besiegers leave.
-ach_siege_held_five_t,Five sieges outlasted
-ach_siege_held_five_d,See five sieges lifted.
-ach_first_battle_t,First victory
-ach_first_battle_d,Win a battle.
-ach_battles_ten_t,Ten victories
-ach_battles_ten_d,Win ten battles.
-ach_hundred_gold_t,A hundred gold
-ach_hundred_gold_d,Be worth a hundred gold in all.
-ach_thousand_gold_t,A thousand gold
-ach_thousand_gold_d,Be worth a thousand gold in all.
-ach_guild_office_t,A guild chair
-ach_guild_office_d,Hold an office in a guild.
-ach_landholder_t,A landholder
-ach_landholder_d,Hold land of your own as a landholder.
+ach_t_first_step,A first step
+ach_d_first_step,Finish one step of an ambition.
+ach_t_five_steps,Five steps
+ach_d_five_steps,Finish five ambition steps in all.
+ach_t_twenty_steps,Twenty steps
+ach_d_twenty_steps,Finish twenty ambition steps in all.
+ach_t_first_ambition,An ambition kept
+ach_d_first_ambition,Finish an ambition.
+ach_t_three_ambitions,Three ambitions
+ach_d_three_ambitions,Finish three ambitions.
+ach_t_six_ambitions,Six ambitions
+ach_d_six_ambitions,Finish six ambitions.
+ach_t_great_ambition,A great ambition
+ach_d_great_ambition,Finish a great ambition.
+ach_t_honour_regained,Honour regained
+ach_d_honour_regained,Finish the ambition Regain your honour.
+ach_t_free_at_last,Free at last
+ach_d_free_at_last,Finish the ambition Be free.
+ach_t_fortune_made,A fortune made
+ach_d_fortune_made,Finish the ambition Make your fortune.
+ach_t_end_dynasty,A house that lasts
+ach_d_end_dynasty,End a run by founding a dynasty.
+ach_t_end_crown,A throne won
+ach_d_end_crown,End a run by taking a throne.
+ach_t_end_realm,A realm of your own
+ach_d_end_realm,End a run by founding a realm.
+ach_t_end_legend,A living legend
+ach_d_end_legend,End a run as a legend.
+ach_t_end_merchant_prince,Merchant prince
+ach_d_end_merchant_prince,End a run as a merchant prince.
+ach_t_end_holy_life,A holy life
+ach_d_end_holy_life,End a run in a holy life.
+ach_t_lair_one,Lair cleared
+ach_d_lair_one,Slay the monster of a lair.
+ach_t_lair_three,Three lairs cleared
+ach_d_lair_three,Slay the monsters of three lairs.
+ach_t_lair_six,Six lairs cleared
+ach_d_lair_six,Slay the monsters of six lairs.
+ach_t_slain_draugr,The dead stay down
+ach_d_slain_draugr,Slay a draugr in its barrow.
+ach_t_slain_lindworm,Worm-slayer
+ach_d_slain_lindworm,Slay a lindworm.
+ach_t_slain_troll,Troll-bane
+ach_d_slain_troll,Slay a mountain troll.
+ach_t_siege_held,The walls held
+ach_d_siege_held,See a siege lifted: the besiegers leave.
+ach_t_siege_held_five,Five sieges outlasted
+ach_d_siege_held_five,See five sieges lifted.
+ach_t_first_battle,First victory
+ach_d_first_battle,Win a battle.
+ach_t_battles_ten,Ten victories
+ach_d_battles_ten,Win ten battles.
+ach_t_hundred_gold,A hundred gold
+ach_d_hundred_gold,Be worth a hundred gold in all.
+ach_t_thousand_gold,A thousand gold
+ach_d_thousand_gold,Be worth a thousand gold in all.
+ach_t_guild_office,A guild chair
+ach_d_guild_office,Hold an office in a guild.
+ach_t_landholder,A landholder
+ach_d_landholder,Hold land of your own as a landholder.
 ach_ui_title,Achievements
 ach_ui_count,{0} of {1} earned
 ach_ui_locked,Not yet earned

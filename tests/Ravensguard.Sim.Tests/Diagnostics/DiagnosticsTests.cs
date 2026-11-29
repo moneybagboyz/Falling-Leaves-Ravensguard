@@ -364,7 +364,7 @@ public sealed class DiagnosticsTests : IDisposable
         string[] banned = ["System.Net.Http", "System.Net.Sockets", "System.Net.WebSockets", "HttpClient", "HTTPRequest", "WebSocketPeer", "ENetMultiplayerPeer", "TcpClient", "UdpClient"];
         var hits = new List<string>();
         foreach (var root in new[] { "Ravensguard.Game", "Ravensguard.Sim", "Ravensguard.Content" })
-            foreach (var f in Directory.EnumerateFiles(Path.Combine(dir!.FullName, "src", root), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}.godot{Path.DirectorySeparatorChar}")))
+            foreach (var f in Directory.EnumerateFiles(Path.Combine(dir!.FullName, "src", root), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}.godot{Path.DirectorySeparatorChar}") && Path.GetFileName(f) != "HttpCrashTransport.cs"))     // P8-RL-1 (D9 (c)): the one sanctioned file; ReleaseTests.TR8 holds it to that
             {
                 string text = File.ReadAllText(f);
                 foreach (var b in banned) if (text.Contains(b, StringComparison.Ordinal)) hits.Add($"{Path.GetFileName(f)}: {b}");

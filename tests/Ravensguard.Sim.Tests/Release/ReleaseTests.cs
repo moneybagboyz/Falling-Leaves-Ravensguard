@@ -162,8 +162,8 @@ public sealed class ReleaseTests : IDisposable
         Assert.Contains("ach.siege_held", first);
         Assert.Empty(book.Apply(AchievementRules.Earned(Defs, f1), 40, true));                    // earned once: no second unlock, the first day and mark stay
         Assert.Equal(12, book.Rows["ach.siege_held"].Day); Assert.False(book.Rows["ach.siege_held"].Ironman);
-        Assert.Equal(["ach.first_ambition"], book.Apply(["ach.first_ambition", "ach.siege_held"], 50, true));   // a new one still comes, with the Ironman mark
-        Assert.True(book.Rows["ach.first_ambition"].Ironman);
+        Assert.Equal(["ach.end_crown"], book.Apply(["ach.end_crown", "ach.siege_held"], 50, true));   // a new one still comes, with the Ironman mark
+        Assert.True(book.Rows["ach.end_crown"].Ironman);
 
         var store = new AchievementStore(Sub("profile"));
         store.Save(book);
@@ -425,7 +425,7 @@ public sealed class ReleaseTests : IDisposable
         };
         var res = new ReportBuilder(consent, redactor, reports).Write(req);
         using var zip = ZipFile.OpenRead(res.Path);
-        var bad = new System.Text.RegularExpressions.Regex(@"(?i)alice|aleksandra|/home/|/Users/|/opt/|/tmp/|/var/|/root/|[A-Za-z]:[\\/]|\\Users\\");
+        var bad = new System.Text.RegularExpressions.Regex(@"(?i)alice|aleksandra|/home/|/Users/|/opt/|/tmp/|/var/|/root/|(?<![A-Za-z])[A-Za-z]:[\\/]|\\Users\\");
         var absolute = new System.Text.RegularExpressions.Regex(@"(?<![\w:/.<>~])/[\w.-]+/");
         int texts = 0;
         foreach (var e in zip.Entries.Where(e => e.Name is not ("autosave.bin" or "screenshot.png" or "replay.trace")))

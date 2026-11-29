@@ -1,4 +1,4 @@
-// Achievements (release spec 3.2, D10): about 30, read from the world's own record. The name and text are ach_<stem>_t and ach_<stem>_d in en.csv.
+// Achievements (release spec 3.2, D10): about 30, read from the world's own record. The name and text are ach_t_<stem> and ach_d_<stem> in en.csv.
 [
   {"type": "achievement", "id": "ach.first_step", "category": "ambition", "trigger": {"kind": "ambition_steps"}},
   {"type": "achievement", "id": "ach.five_steps", "category": "ambition", "trigger": {"kind": "ambition_steps", "count": 5}},

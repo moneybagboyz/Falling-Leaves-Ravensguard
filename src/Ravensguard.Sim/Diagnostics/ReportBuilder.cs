@@ -218,7 +218,8 @@ public sealed class ReportBuilder(ConsentStore consent, Redactor redactor, strin
             o[drop] = new JsonObject { ["left_out"] = $"over the {ReportJsonMaxBytes / 1024} KB cap of report.json" };
             s = o.ToJsonString(Json);
         }
-        return s;
+        // the nodes taken from the session header (build, system, game) were not run through the redactor field by field: the whole text is, last (release spec 3.3, RL-6; the replacements are valid inside a JSON string)
+        return redactor.RedactReport(s);
     }
 
     /// <summary>Longest text a field of report.json keeps (characters), and the most <c>where</c> entries.</summary>

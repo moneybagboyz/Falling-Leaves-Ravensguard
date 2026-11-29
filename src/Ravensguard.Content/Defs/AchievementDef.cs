@@ -24,7 +24,7 @@ public static class AchievementKinds
 
 /// <summary>
 /// One achievement (release spec 3.2, decision D10). Data, in <c>content/base/achievements</c>: it unlocks, deterministically, from the world's own record (the chronicle, the ambition history, the
-/// ending, the lairs) and is shown in the game with or without Steam. The name and the text are localisation keys derived from the id: <c>ach.first_step</c> reads <c>ach_first_step_t</c> and <c>ach_first_step_d</c>.
+/// ending, the lairs) and is shown in the game with or without Steam. The name and the text are localisation keys derived from the id: <c>ach.first_step</c> reads <c>ach_t_first_step</c> and <c>ach_d_first_step</c>.
 /// </summary>
 [ContentType("achievement")]
 public sealed record AchievementDef : ContentDef
@@ -39,7 +39,7 @@ public sealed record AchievementDef : ContentDef
 
     /// <summary>The key stem: the id without its <c>ach.</c> prefix, dots as underscores.</summary>
     public string Stem() => (Id.StartsWith("ach.", StringComparison.Ordinal) ? Id[4..] : Id).Replace('.', '_');
-    public string NameKey() => $"ach_{Stem()}_t";
-    public string TextKey() => $"ach_{Stem()}_d";
+    public string NameKey() => $"ach_t_{Stem()}";
+    public string TextKey() => $"ach_d_{Stem()}";
     public string PlatformName() => PlatformId.Length > 0 ? PlatformId : "ACH_" + Stem().ToUpperInvariant();
 }
