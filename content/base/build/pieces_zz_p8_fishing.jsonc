@@ -1,0 +1,8 @@
+// P8-LV-2 (docs/specs/phase8/22-fishing-by-hand.md section 3): the fisher's three pieces, built hands-on like every piece (P5-B's "build" block): a wicker fish trap, a long eel pot, and a fish weir of
+// stakes and wattle. They are set where the hero will find water within a tile; what they catch is worked out when he empties them (TravelState.EmptyPiece). Own file, after the others, so the
+// numbers of every earlier piece stay as they were.
+[
+  { "type": "build_piece", "id": "fish_trap", "name": "Fish trap", "kind": "furniture", "glyph": "t", "tags": ["fish_trap", "fishing"], "kg": 5,   "build": { "skill": "none", "worker_hours": 3, "materials": [{ "good": "sticks", "kg": 4 }, { "good": "twine", "kg": 0.3 }], "hp": 20, "salvage_pm": 300, "outdoor_work": true } },
+  { "type": "build_piece", "id": "eel_trap",  "name": "Eel trap",  "kind": "furniture", "glyph": "e", "tags": ["eel_trap", "fishing"],  "kg": 6,   "build": { "skill": "none", "worker_hours": 4, "materials": [{ "good": "sticks", "kg": 5 }, { "good": "twine", "kg": 0.4 }], "hp": 20, "salvage_pm": 300, "outdoor_work": true } },
+  { "type": "build_piece", "id": "fish_weir", "name": "Fish weir", "kind": "furniture", "glyph": "w", "tags": ["fish_weir", "fishing"], "kg": 150, "build": { "skill": "carpentry", "worker_hours": 40, "tools": [{ "quality": "chopping" }], "materials": [{ "good": "logs", "kg": 120 }, { "good": "sticks", "kg": 60 }], "hp": 200, "salvage_pm": 200, "outdoor_work": true } }
+]

@@ -1,0 +1,10 @@
+// P8-LV-2 (fishing by hand; docs/specs/phase8/22-fishing-by-hand.md): smoked fish and the angler's two tools. Own file, after the others, so the ids of every earlier good stay as they were.
+// Price check (the R1 rule, as the salted fish's 191.7): 5 kg of fresh fish (160 a kg) and 1 kg of firewood over 18 hours of smoke give 2.7 kg: (800 + 0.3 + 11 of labour) / 2.7 = 300 a kg.
+// A rod is 0.4 kg of sticks, 0.05 kg of twine, a bit of wire and half an hour (21.5) at 0.4 kg: 54 a kg (78 with the wage markup); a net is 1.5 kg of twine (300) and four hours of knotting
+// (75) at 1.2 kg: 315 a kg. Both are pieces the hero carries; a net in the pack makes an hour at the water worth 1.8 of a shore worker's. Smoked fish carries no "relish" tag on purpose: the
+// households' needs book eats by that tag, and the economy's tuning is not changed; the hero's camp meals take it by its food measure.
+[
+  { "type": "good", "id": "fish_smoked",  "name": "Smoked fish",  "class": "fish", "state": "solid", "bulk_litres_per_kg": 1.3, "base_price_mites_per_kg": 300, "food_measures_per_kg": 0.45, "spoil_class": "cured", "target_cover_days": 30, "tags": ["food", "preserved"] },
+  { "type": "good", "id": "fishing_rod",  "name": "Fishing rod",  "class": "tool", "state": "solid", "unit": "piece", "piece_mass_g": 400,  "bulk_litres_per_kg": 6.0, "base_price_mites_per_kg": 78,  "spoil_class": "planks", "tags": ["tool"] },
+  { "type": "good", "id": "fishing_net",  "name": "Fishing net",  "class": "tool", "state": "solid", "unit": "piece", "piece_mass_g": 1200, "bulk_litres_per_kg": 4.0, "base_price_mites_per_kg": 315, "spoil_class": "planks", "tags": ["tool"] }
+]

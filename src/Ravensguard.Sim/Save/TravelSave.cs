@@ -48,6 +48,8 @@ public sealed class TravelSave
     [Key(30)] public bool Autopilot { get; set; } [Key(31)] public int LatitudeTenths { get; set; } = 480;
     /// <summary>Review finding 6: the camp job (kind 0: none) and the encounter on the road with its flags, which the view used to hold.</summary>
     [Key(32)] public byte CampJobKind { get; set; } [Key(33)] public long CampJobEnd { get; set; }
+    /// <summary>P8-LV-2: the game second each built fishing piece was last emptied (cell keys and seconds, parallel arrays; absent until a piece is emptied).</summary>
+    [Key(37)] public long[]? FishKeys { get; set; } [Key(38)] public long[]? FishSecs { get; set; }
     [Key(34)] public EncounterRowSave? Current { get; set; } [Key(35)] public bool CurrentOpen { get; set; } [Key(36)] public bool ScreenPending { get; set; }
 
     private static InterruptRowSave Row(InterruptRecord r) => new() { Sec = r.Sec, Kind = (byte)r.Kind, Policy = (byte)r.Policy, X = r.XMm, Y = r.YMm, Text = r.Text, Quiet = r.Quiet };
@@ -81,6 +83,7 @@ public sealed class TravelSave
         o.OldCamps = [.. t.OldCamps.Select(c => CampRow(t, c, false))];
         o.Companions = [.. t.Companions.Select(m => new MemberSave { Id = m.Person.Value, Name = m.Name, Loyalty = m.Loyalty, Familiarity = m.Familiarity, Mood = m.Mood, Perception = m.Perception, Fatigue = m.FatiguePm, Cooking = m.Cooking, Social = m.SocialPm, Ambition = m.AmbitionProgress, Backstory = m.BackstoryTold, LastTalk = m.LastTalkNight, LastMeal = m.LastMealDay })];
         o.Carcasses = [.. t.Carcasses.Select(c => new CarcassSave { Id = c.Id.Value, Species = c.Species, Mass = c.MassG, Death = c.DeathSec, Tile = c.Tile, Hung = c.Hung, X = c.XMm, Y = c.YMm })];
+        if (t.FishEmptied.Count > 0) { o.FishKeys = [.. t.FishEmptied.Keys]; o.FishSecs = [.. t.FishEmptied.Values]; }
         o.Snares = [.. t.Snares.Select(s => new SnareSave { Id = s.Id, Tile = s.Tile, Set = s.SetSec, LastHour = s.LastHour, Caught = s.Caught, CatchSec = s.CatchSec, Species = s.Species, Mass = s.MassG, XMm = s.XMm, YMm = s.YMm })];
         return o;
     }
@@ -117,6 +120,7 @@ public sealed class TravelSave
         }
         t.Companions.Clear(); t.Companions.AddRange(Companions.Select(m => new CampMember { Person = new EntityId(m.Id), Name = m.Name, Loyalty = m.Loyalty, Familiarity = m.Familiarity, Mood = m.Mood, Perception = m.Perception, FatiguePm = m.Fatigue, Cooking = m.Cooking, SocialPm = m.Social, AmbitionProgress = m.Ambition, BackstoryTold = m.Backstory, LastTalkNight = m.LastTalk, LastMealDay = m.LastMeal }));
         t.Carcasses.Clear(); t.Carcasses.AddRange(Carcasses.Select(c => new Carcass { Id = new EntityId(c.Id), Species = c.Species, MassG = c.Mass, DeathSec = c.Death, Tile = c.Tile, Hung = c.Hung, XMm = c.X, YMm = c.Y }));
+        t.FishEmptied.Clear(); if (FishKeys != null && FishSecs != null) for (int i = 0; i < Math.Min(FishKeys.Length, FishSecs.Length); i++) t.FishEmptied[FishKeys[i]] = FishSecs[i];
         t.Snares.Clear(); t.Snares.AddRange(Snares.Select(s => new Snare { Id = s.Id, Tile = s.Tile, SetSec = s.Set, LastHour = s.LastHour, Caught = s.Caught, CatchSec = s.CatchSec, Species = s.Species, MassG = s.Mass, XMm = s.XMm, YMm = s.YMm }));
     }
 }
