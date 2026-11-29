@@ -6,11 +6,13 @@ namespace Ravensguard.Sim.Save;
 /// </summary>
 public static class Phase8Saves
 {
-    /// <summary>The one new optional section: <c>ending</c>, written only after an ending is taken.</summary>
+    /// <summary>The first new optional section: <c>ending</c>, written only after an ending is taken.</summary>
     public const string EndingSection = "ending";
+    /// <summary>P8-LV-3: <c>vice</c>, the gaming houses and the baths, the lords' laws of them and the betting pools; written only while the book holds something.</summary>
+    public const string ViceSection = "vice";
 
     /// <summary>The optional sections of Phase 8.</summary>
-    public static readonly string[] SectionNames = [EndingSection];
+    public static readonly string[] SectionNames = [EndingSection, ViceSection];
 
     /// <summary>The additive keys (existing section, what the new keys hold); each is absent while empty.</summary>
     public static readonly (string Section, string Keys)[] AdditiveKeys =

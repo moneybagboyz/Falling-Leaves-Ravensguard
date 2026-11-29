@@ -57,7 +57,7 @@ public class Phase8PlumbingTests
     [Fact]
     public void SaveRegistry_HasTheEndingSection_AndTrailIsEmptyUntilFilled()
     {
-        Assert.Equal(["ending"], Phase8Saves.SectionNames);
+        Assert.Equal(["ending", "vice"], Phase8Saves.SectionNames);           // P8-LV-3 added the vice section
         Assert.Equal(10, Phase8Saves.AdditiveKeys.Length);
         Assert.True(Phase8Saves.HasAnySection(["meta", "ending"])); Assert.False(Phase8Saves.HasAnySection(["meta"]));
         Assert.Equal("", Ravensguard.Sim.Diagnostics.Phase8Trail.Hash(1));
