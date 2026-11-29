@@ -33,6 +33,9 @@ public sealed class OnboardingBook
     /// <summary>Real minutes of stuck time shown as expanded Journal text (not saved: a UI clock), and the safe-day end: no ambush or war event begins before this game second.</summary>
     public long SafeUntilSec;
     public LoanTable Loans { get; } = new();
+    /// <summary>P8-CX-2 (codex spec 4): the hints this run has shown, by id (the engine's <see cref="HintEngine.RunSeen"/> points at this set), and the hint setting the player had when the run was last saved (null: never chosen).</summary>
+    public SortedSet<string> HintsSeen { get; } = new(StringComparer.Ordinal);
+    public HintSetting? HintLevel;
 
     public bool IsEmpty => Origin.Length == 0;
     public bool Done(OnboardingStep s) => DoneSec[(int)s] >= 0;

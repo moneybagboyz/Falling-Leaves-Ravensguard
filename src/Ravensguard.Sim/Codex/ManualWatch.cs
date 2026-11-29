@@ -25,6 +25,14 @@ public static class ManualWatch
         if (st.Law is { } lw && lw.Crimes.Count > 0) l.Add("crime_seen");
         if (st.Fire is { } fr && fr.Cells.Count > 0) l.Add("fire_seen");
         if (st.Church is { } ch && ch.Parishes.Count > 0) l.Add("church_seen");
+        // P8-CX-2: the systems added since the manual was written (a world that has one: the first sight of it for the player is the first look at the world that holds it)
+        if (st.Vice is { } vc && vc.Houses.Values.Any(h => h.Kind == Ravensguard.Sim.Vice.ViceKind.Gaming) || st.Vice is { Pits.Count: > 0 } || st.Vice is { Pools.Count: > 0 }) l.Add("gaming_seen");
+        if (st.Vice is { } vs && vs.Houses.Values.Any(h => h.Kind == Ravensguard.Sim.Vice.ViceKind.Stews)) l.Add("stews_seen");
+        if (st.Leisure is { } lz && (lz.Bees.Hives.Count > 0 || lz.Bees.Swarms.Count > 0)) l.Add("bees_seen");
+        if (st.Leisure is { } lc && lc.Contests.Contests.Count > 0) l.Add("contest_seen");
+        if (st.Leisure is { } lm && lm.Minstrels.Rows.Count > 0) l.Add("minstrel_seen");
+        if (st.Population?.Region.TownWalls is { Count: > 0 }) l.Add("walls_seen");
+        if (st.Naval is { } nh && nh.Harbours.Rows.Count > 0) l.Add("harbour_seen");
         return l;
     }
 

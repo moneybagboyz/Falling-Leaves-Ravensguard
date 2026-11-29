@@ -3,5 +3,7 @@
   {"type": "codex_entry", "id": "man.ships", "category": "ships", "unlock": {"kind": "event", "event": "ship_seen"}, "links": ["man.storms"]},
   {"type": "codex_entry", "id": "man.storms", "category": "ships", "unlock": {"kind": "event", "event": "ship_seen"}, "links": ["man.ferries"], "params": {"storm_mps": {"path": "sea_rules:default:storm_mps"}}},
   {"type": "codex_entry", "id": "man.ferries", "category": "ships", "unlock": {"kind": "event", "event": "interrupt", "args": {"kind": "ford_closed"}}, "links": ["man.ships", "man.weather_travel"], "params": {"ford_days": {"path": "weather_settings:weather_defaults:ford_closed_days"}}},
-  {"type": "codex_entry", "id": "man.sea_trade", "category": "ships", "unlock": {"kind": "event", "event": "ship_seen"}, "links": ["man.ships", "man.markets"], "params": {"customs": {"path": "sea_rules:default:customs_pct"}}}
+  {"type": "codex_entry", "id": "man.sea_trade", "category": "ships", "unlock": {"kind": "event", "event": "ship_seen"}, "links": ["man.ships", "man.markets"], "params": {"customs": {"path": "sea_rules:default:customs_pct"}}},
+  {"type": "codex_entry", "id": "man.helm", "category": "ships", "unlock": {"kind": "event", "event": "helm_taken"}, "links": ["man.ships", "man.storms", "man.harbours"]},
+  {"type": "codex_entry", "id": "man.harbours", "category": "ships", "unlock": {"kind": "event", "event": "harbour_seen"}, "links": ["man.ships", "man.sea_trade", "man.helm"]}
 ]

@@ -26,6 +26,8 @@ public sealed class OnboardingSave
     [Key(16)] public long[] DoneSec { get; set; } = []; [Key(17)] public long RideMm { get; set; } [Key(18)] public long MountedMm { get; set; }
     [Key(19)] public bool Complete { get; set; } [Key(20)] public bool JobOffered { get; set; } [Key(21)] public bool LoanOffered { get; set; } [Key(22)] public long SafeUntilSec { get; set; }
     [Key(23)] public LoanRowSave[] Loans { get; set; } = []; [Key(24)] public DebtRowSave[] Debts { get; set; } = []; [Key(25)] public int NextLoanId { get; set; } = 1;
+    /// <summary>P8-CX-2 (optional, v8): the hints shown this run (ids by name) and the hint setting (a <see cref="HintSetting"/>); absent while none.</summary>
+    [Key(26)] public string[]? HintsSeen { get; set; } [Key(27)] public byte? HintLevel { get; set; }
 
     public static OnboardingSave Capture(OnboardingBook b) => new()
     {
@@ -34,6 +36,7 @@ public sealed class OnboardingSave
         DoneSec = [.. b.DoneSec], RideMm = b.RideMm, MountedMm = b.MountedMm, Complete = b.Complete, JobOffered = b.JobOffered, LoanOffered = b.LoanOffered, SafeUntilSec = b.SafeUntilSec, NextLoanId = b.Loans.NextId,
         Loans = [.. b.Loans.Rows.Select(l => new LoanRowSave { Id = l.Id, Lender = l.Lender.Value, Animal = l.Animal.Value, FromSec = l.FromSec, DueSec = l.DueSec, ReturnPlace = l.ReturnPlace, State = (byte)l.State, PriceMites = l.PriceMites, Angry = l.Angry, ClosedSec = l.ClosedSec })],
         Debts = [.. b.Loans.Debts.Select(d => new DebtRowSave { Creditor = d.Creditor.Value, Mites = d.Mites, Reason = d.Reason, SinceSec = d.SinceSec, Paid = d.Paid })],
+        HintsSeen = b.HintsSeen.Count == 0 ? null : [.. b.HintsSeen], HintLevel = b.HintLevel is { } hl ? (byte)hl : null,
     };
 
     public OnboardingBook Restore()
@@ -46,6 +49,8 @@ public sealed class OnboardingSave
         };
         for (int i = 0; i < b.DoneSec.Length && i < DoneSec.Length; i++) b.DoneSec[i] = DoneSec[i];
         b.Loans.NextId = NextLoanId;
+        if (HintsSeen != null) foreach (var h in HintsSeen) b.HintsSeen.Add(h);
+        if (HintLevel is { } lv && lv <= (byte)HintSetting.Full) b.HintLevel = (HintSetting)lv;
         foreach (var l in Loans) b.Loans.Rows.Add(new Loan { Id = l.Id, Lender = new EntityId(l.Lender), Animal = new EntityId(l.Animal), FromSec = l.FromSec, DueSec = l.DueSec, ReturnPlace = l.ReturnPlace, State = (LoanState)l.State, PriceMites = l.PriceMites, Angry = l.Angry, ClosedSec = l.ClosedSec });
         foreach (var d in Debts) b.Loans.Debts.Add(new Debt { Creditor = new EntityId(d.Creditor), Mites = d.Mites, Reason = d.Reason, SinceSec = d.SinceSec, Paid = d.Paid });
         return b;

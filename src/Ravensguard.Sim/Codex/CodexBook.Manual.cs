@@ -19,7 +19,24 @@ public sealed partial class CodexBook
         ["talk", "jobs", "weight", "hunger", "cold", "horses", "sleep", "saving", "reporting", "rumours", "trade", "inventory", "crafting", "light", "travel", "camp", "forage", "carts", "squad"];
 
     /// <summary>The events that open a page besides the hint engine's (spec 3.1): the world's state read by <see cref="ManualWatch"/>, and the fight and battle.</summary>
-    public static readonly string[] WatchEvents = ["siege_seen", "army_seen", "ship_seen", "battle_seen", "in_fight", "wounded", "plague_seen", "sick_seen", "crime_seen", "fire_seen", "church_seen"];
+    public static readonly string[] WatchEvents = ["siege_seen", "army_seen", "ship_seen", "battle_seen", "in_fight", "wounded", "plague_seen", "sick_seen", "crime_seen", "fire_seen", "church_seen",
+         "gaming_seen", "stews_seen", "bees_seen", "contest_seen", "minstrel_seen", "walls_seen", "harbour_seen"];
+
+    /// <summary>
+    /// P8-CX-2 (codex spec 3.2): the events the game raises from its own screens and the player's own acts, besides the hint engine's old list and <see cref="WatchEvents"/>: the contexts that get a first-use hint
+    /// (the tactical overlay, the order wheel, the Armoury, the helm, the Journal's ambitions tab, the epilogue) and the acts of the newer systems (living wildlife, fishing by hand).
+    /// </summary>
+    public static readonly string[] ContextEvents = ["tactical_opened", "orderwheel_opened", "armoury_opened", "helm_taken", "ambitions_opened", "epilogue_shown", "wildlife_seen", "fish_water"];
+
+    /// <summary>The events the hint engine (the 40 of onboarding spec 3.1) raised before Phase 8: the closed list a page may wait for besides <see cref="WatchEvents"/> and <see cref="ContextEvents"/>.</summary>
+    public static readonly string[] HintEvents =
+    [
+        "time_in_control", "time_idle", "near_object", "job_board_seen", "inventory_over", "need_above", "time_idle_real", "zoom_needed", "dialogue_opened", "trade_opened", "rumour_heard", "job_taken", "job_done",
+        "weather_changed", "item_acquired", "interrupt", "path_long", "dusk_on_road", "camp_possible", "forage_ground", "mounted", "cart_ratio", "cart_stuck", "recruitable_nearby", "follower_joined", "wage_day", "skill_gained",
+    ];
+
+    /// <summary>Every event a page or a hint may name.</summary>
+    public static bool IsKnownEvent(string ev) => Array.IndexOf(HintEvents, ev) >= 0 || Array.IndexOf(WatchEvents, ev) >= 0 || Array.IndexOf(ContextEvents, ev) >= 0;
 
     private ContentDatabase? _db;
     private ITextSource? _text;

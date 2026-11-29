@@ -11,12 +11,14 @@ public sealed record HintTriggerDef
 
 /// <summary>
 /// A contextual one-line hint (onboarding spec 3.1, plan 3f): shown once per profile when its trigger happens, with the keys it names resolved from the live bindings (<c>{@action.id}</c>) and a link into the Codex.
-/// <c>level</c> is <c>minimal</c> (the 12 essentials, shown at minimal and full) or <c>full</c> (shown at full only).
+/// <c>level</c> is <c>essential</c> (shown at minimal and full; a mod's old <c>minimal</c> means the same) or <c>full</c> (shown at full only).
 /// </summary>
 [ContentType("hint")]
 public sealed record HintDef : ContentDef
 {
     public string Level { get; init; } = "full";
+    /// <summary>P8-CX-2 (codex spec 3.2): the manual page ("man.levy") the hint is about and its "learn more" opens. Every hint names one (the hint audit, CX-7).</summary>
+    public string Codex { get; init; } = "";
     public required HintTriggerDef Trigger { get; init; }
     /// <summary>Localisation key of the one-line text.</summary>
     public required string Text { get; init; }

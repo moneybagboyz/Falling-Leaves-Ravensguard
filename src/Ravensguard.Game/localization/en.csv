@@ -8137,6 +8137,43 @@ vc_licensed,The licence is bought from the lord's reeve.
 vc_licence_short,The house's box cannot pay the licence.
 vc_visited,You pay the fee and take the baths.
 vc_visited_ill,You pay the fee and take the baths. Within days you are taken with the flux.
+cx_armoury_t,The Armoury
+cx_armoury_b,"The Armoury lists every soldier you keep by what he wears, slot by slot, and shows the gaps: a man with no helm, a spear with no shield beside it. Fill all gives each man what the stores allow. Gaps only keeps what a man already wears and hands the spare pieces to the others. Enter fits one man. A man who is better armed fights longer and flees later, but every piece comes out of your stores, so check what is left before you fill."
+cx_helm_t,At the helm
+cx_helm_b,"When you sail a sea ship yourself, the helm takes the movement keys: left and right turn the rudder, forward and back set the sail or the oars, and the act key leaves the helm. A ship answers slowly. It carries its way after you ease off, and it turns on a wide arc, so begin the turn early and keep sea room around you. Aground is aground: a hull that touches the bottom stops dead and may take damage."
+cx_wildlife_t,Wild animals
+cx_wildlife_b,"Deer, boar, wolves and the village herds are real animals near you: they graze, drink, sleep and run. Deer bolt at the first sign of a hunter, so a bow and a slow approach from downwind work better than a chase. Wolves hunt in packs and take sheep before they take people, but a hungry pack will take people. A hunt still draws on the land's stock, so a valley hunted bare stays bare for a season. Dead game spoils like any meat."
+cx_hand_fishing_t,Fishing by hand
+cx_hand_fishing_b,"At the water's edge you can fish for an hour with a hand line, a rod or a net, using the best you carry, or from your own boat afloat. A better rod and a higher fishing skill bring in more, winter brings in less, and the catch comes out of the fish the water holds, so the same pool cannot be fished forever. Traps, eel traps and weirs you have built are emptied when you visit and hold what they caught since last time. Fresh fish spoils in three days; salting or smoking keeps it."
+cx_gambling_t,"Dice, tables and bets"
+cx_gambling_b,"In a tavern you may sit down to dice, which is luck, or to tables, which is skill: the better head wins more often. Stakes pass from purse to purse, and the house always keeps a little edge. Loaded dice improve your odds and are a crime if anyone at the table sees them. Betting pools at a fair or a cockfight share the stakes among the winners after the town takes its duty. Whether play is free, licensed or banned depends on the culture and on the lord, and the church frowns on it."
+cx_stews_t,The baths
+cx_stews_b,"The baths are a licensed house, taxed where the law allows them and raided where it does not. A patron pays a fee, and the house pays its upkeep and the lord's licence each season. Crowded baths spread the flux, a physician in town keeps it down, and a lord who closes a house takes its stock. The game shows one line of text and no more. Patronising one costs you standing with the faith where the faith condemns it, and rumours follow a man who is seen at the door."
+cx_beekeeping_t,Bees and honey
+cx_beekeeping_b,"A skep of bees gives honey and wax. Swarms leave in early summer and are caught or lost, the harvest comes at the end of summer, and the weather of the summer decides it: a cold, wet or dry year gives a poor crop and the chronicle says so. A bee garden near the hive lengthens the season. Honey sells at the door or to the brewer for mead, wax goes to the chandler for candles, and the chapel buys winter candles. Hives must be checked before the winter or the colony may be lost."
+cx_contests_t,Contests at the fair
+cx_contests_b,"The spring fair and the harvest festival hold contests: archery at the butts and wrestling in the ring. A purse is set by the lord or a patron and paid out as the records name the winner. Archery uses your real aim, wrestling is a bare-handed bout without weapons and no killing, and a win earns reputation in the district. Bouts and cockfights are also open to bets, and the town takes a duty on every pool."
+cx_minstrels_t,Minstrels
+cx_minstrels_b,"A minstrel plays in a tavern for a meal and the gifts of the audience, or in a hall for a stipend. Minstrels carry tales from town to town, so a deed done in one place is sung in another, and a story is only as accurate as the singer. Players of the fiddle, lute and harp are rare and welcome. A hall keeps a minstrel who sings of its lord, which is one reason lords like to be generous to them."
+cx_town_walls_t,Town walls
+cx_town_walls_b,"A town grows its wall as it grows rich: first a palisade, then a stone curtain with towers and gates, then barbicans in front of the gates. Each stretch of wall has its own condition, shaped by the town's history, so an old town may hold some strong stretches and some ruined ones. A war leaves its marks, and mending is paid for by the town or its lord. A town with no wall can be rushed; a walled one has to be starved or battered."
+cx_harbours_t,Harbours and quays
+cx_harbours_b,"A harbour is a quay with moorings, a crane in the greater ones, and a warehouse beside it. A ship that calls is moored at the nearest free berth, the duty on its cargo is paid to whoever holds the land of the quay, and the porters unload at the pace the quay allows. Dues are charged for each ship-day, for porterage and for the crane. A duty left unpaid holds the ship two days, and then it sails with its hold. You can build your own quay where the shore is sea along the plan's water side."
+HINT_TACTICAL,{@world.tactical_overlay} pauses the fight and lets you give orders to your men.
+HINT_ORDER_WHEEL,Hold {@world.order_wheel} for the order wheel: pick a shape or an order for your men.
+HINT_ARMOURY,{@world.panel_armoury} opens the Armoury: what each of your men wears and what he lacks.
+HINT_HELM,You have the helm. The movement keys now steer and trim the ship; the act key leaves the helm.
+HINT_AMBITIONS_TAB,The Ambitions tab of the Journal shows your goal and which step you are on.
+HINT_EPILOGUE,This is how your story ends. Read it through; the world can be left or begun again.
+HINT_WILDLIFE,Wild animals are near. Deer bolt early: go slowly and keep downwind.
+HINT_HAND_FISHING,You are at the water. Fish by hand from the context menu; a rod or net brings in more.
+HINT_GAMING,There is play in this town. Dice are luck and tables are skill; loaded dice are a crime.
+HINT_STEWS,The baths here are licensed or hidden. The law of the lord decides which.
+HINT_BEES,"Bees are kept here. Honey and wax sell well, and the summer's weather decides the crop."
+HINT_CONTESTS,"A fair has contests: archery and wrestling, with a purse for the winner."
+HINT_MINSTRELS,A minstrel plays here. Tales travel with minstrels from town to town.
+HINT_TOWN_WALLS,"This town has a wall. Its stretches differ in condition, and a siege will find the weak ones."
+HINT_HARBOURS,A harbour has berths and dues. A ship that does not pay its duty is held.
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

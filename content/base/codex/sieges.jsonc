@@ -5,5 +5,6 @@
   {"type": "codex_entry", "id": "man.engines", "category": "sieges", "unlock": {"kind": "event", "event": "siege_seen"}, "links": ["man.walls", "man.fire_arrows"]},
   {"type": "codex_entry", "id": "man.assault", "category": "sieges", "unlock": {"kind": "event", "event": "siege_seen"}, "links": ["man.walls", "man.sack"]},
   {"type": "codex_entry", "id": "man.starvation", "category": "sieges", "unlock": {"kind": "event", "event": "siege_seen"}, "links": ["man.siege_basics"]},
-  {"type": "codex_entry", "id": "man.sack", "category": "sieges", "unlock": {"kind": "event", "event": "siege_seen"}, "links": ["man.assault", "man.reputation"]}
+  {"type": "codex_entry", "id": "man.sack", "category": "sieges", "unlock": {"kind": "event", "event": "siege_seen"}, "links": ["man.assault", "man.reputation"]},
+  {"type": "codex_entry", "id": "man.town_walls", "category": "sieges", "unlock": {"kind": "event", "event": "walls_seen"}, "links": ["man.walls", "man.siege_basics", "man.engines"]}
 ]
