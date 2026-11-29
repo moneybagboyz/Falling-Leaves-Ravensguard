@@ -37,7 +37,7 @@ public class Phase8PlumbingTests
     public void Phase8Streams_AreRegistered_AndTheReserveStaysEmpty()
     {
         var all = typeof(RngStreams).GetFields().Where(f => f.IsLiteral && f.FieldType == typeof(uint)).Select(f => (uint)f.GetRawConstantValue()!).ToArray();
-        uint[] table = [0x800, 0x810, 0x820, 0x828, 0x830, 0x831, 0x832, 0x838, 0x850, 0x851, 0x858, 0x859, 0x860, 0x861, 0x862, 0x880, 0x881, 0x8A0];      // P8-EA-1: 0x8A0, the prospectors' finds
+        uint[] table = [0x800, 0x810, 0x820, 0x828, 0x830, 0x831, 0x832, 0x838, 0x850, 0x851, 0x858, 0x859, 0x860, 0x861, 0x862, 0x880, 0x881, 0x8A0, 0x8C0, 0x8C1, 0x8C2, 0x8C3, 0x8C4, 0x8C5];      // P8-EA-1: 0x8A0, the prospectors finds; P8-LV-1: 0x8C0 to 0x8C5, living wildlife
         Assert.Equal(table, all.Where(v => v is >= 0x800u and <= 0x8FFu).Order().ToArray());
         Assert.Equal(0x800u, RngStreams.AmbitionMeansTies); Assert.Equal(0x831u, RngStreams.LairMonsterBehaviour); Assert.Equal(0x881u, RngStreams.WarReturn);
     }
