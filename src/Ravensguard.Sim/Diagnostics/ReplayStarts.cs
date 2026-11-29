@@ -11,6 +11,8 @@ public sealed class StartRow
     [Key(0)] public ulong Id { get; set; }
     [Key(1)] public long Tick { get; set; }
     [Key(2)] public byte[] Bytes { get; set; } = [];
+    /// <summary>A site start: the wound ledger as the hero entered (the "wounds" section's bytes), so the members' books are the same ones; empty for a fight.</summary>
+    [Key(3)] public byte[] Wounds { get; set; } = [];
 }
 
 /// <summary>A hero command as the replay needs it: the live tick it was issued at and every field of it (the trace itself keeps only a digest).</summary>
@@ -54,7 +56,7 @@ public sealed class ReplayStarts
 
 /// <summary>
 /// The tick worker's side of the world as one hash per finished game hour (phase-5 review S1): the vehicle rows with their sites, commissions and voyages (<see cref="Ravensguard.Sim.Carts.VehicleHash.Of(Ravensguard.Sim.Animals.RideBook)"/>)
-/// and the coin in purses. Taken by a <see cref="Ravensguard.Sim.Worlds.WorldRuntime.BeforeHour"/> hook, at the start of the hour, on the worker, keyed by the hour: the same hour has the same
+/// (a few rows an hour; no ledger pass). Taken by a <see cref="Ravensguard.Sim.Worlds.WorldRuntime.BeforeHour"/> hook, at the start of the hour, on the worker, keyed by the hour: the same hour has the same
 /// hash in the live run and in a replay, whatever live tick the barrier fell at.
 /// </summary>
 public sealed class WorkerTrail
@@ -68,7 +70,7 @@ public sealed class WorkerTrail
         using var h = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
         void L(long v) { Span<byte> s = stackalloc byte[8]; BitConverter.TryWriteBytes(s, v); h.AppendData(s); }
         if (st.Mounts is { } b) { lock (b.Gate) h.AppendData(System.Text.Encoding.ASCII.GetBytes(Ravensguard.Sim.Carts.VehicleHash.Of(b))); }
-        if (st.Economy is { } e) { var a = e.Ledger.Audit(); L(a.InPurses.Mites); L(a.Sourced.Mites); }
+        L(st.Mounts == null ? 0 : 1);
         return BitConverter.ToUInt64(h.GetHashAndReset(), 0);
     }
 

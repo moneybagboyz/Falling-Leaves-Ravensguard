@@ -126,7 +126,7 @@ public partial class BugReportScreen : Control
             var list = GameDiagnostics.Reports.Preview(new ReportRequest
             {
                 Kind = req.Kind, Session = req.Session, LogPath = req.LogPath, IncludeLog = _incLog.ButtonPressed, AutosavePath = req.AutosavePath, IncludeAutosave = _incSave.ButtonPressed,
-                Screenshot = req.Screenshot, ReplayTrace = req.ReplayTrace, HashesCsv = req.HashesCsv, SettingsJson = req.SettingsJson, ContentManifestJson = req.ContentManifestJson,
+                Screenshot = req.Screenshot, ReplayTrace = req.ReplayTrace, ReplayStartsBytes = req.ReplayStartsBytes, HashesCsv = req.HashesCsv, SettingsJson = req.SettingsJson, ContentManifestJson = req.ContentManifestJson,
             });
             long total = list.Sum(f => f.Bytes);
             _files.Text = L.T("REPORT_FILES") + " " + string.Join(", ", list.Select(f => $"{f.Name} {Bytes(f.Bytes)}")) + $"  ({L.T("REPORT_TOTAL")} {Bytes(total)})";

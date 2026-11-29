@@ -30,6 +30,8 @@ public sealed class ReportRequest
     public string? BugSavePath { get; init; }
     public byte[]? Screenshot { get; init; }
     public byte[]? ReplayTrace { get; init; }
+    /// <summary>P8-PF-3: <see cref="ReplayStarts"/> (<c>replay.starts</c>): the starts of the window's fights, battles and sites, its hero commands in full and the worker's hour hashes.</summary>
+    public byte[]? ReplayStartsBytes { get; init; }
     public string? HashesCsv { get; init; }
     public string? RecentCommands { get; init; }
     /// <summary>Optional pieces the tester may leave out (consent defaults).</summary>
@@ -106,6 +108,11 @@ public sealed class ReportBuilder(ConsentStore consent, Redactor redactor, strin
         {
             if (tr.Length <= ReplayTraceMaxBytes) yield return new Part("replay.trace", tr);
             else notes.Add("replay.trace left out: over the 5 MB cap");
+        }
+        if (r.ReplayStartsBytes is { Length: > 0 } rs)
+        {
+            if (rs.Length <= ReplayTraceMaxBytes) yield return new Part(ReplayStarts.FileName, rs);
+            else notes.Add("replay.starts left out: over the 5 MB cap");
         }
         if (r.HashesCsv != null) yield return new Part("hashes.csv", Cap(Encoding.UTF8.GetBytes(r.HashesCsv), 100 * 1024));
         foreach (var kv in r.ExtraFiles) yield return new Part(kv.Key, U(kv.Value));
@@ -265,6 +272,8 @@ public sealed class ReportArchive
     public required string ReportJson { get; init; }
     public byte[]? Autosave { get; init; }
     public byte[]? Trace { get; init; }
+    /// <summary>P8-PF-3: the report's <c>replay.starts</c>, when it has one (an older report does not).</summary>
+    public byte[]? Starts { get; init; }
     public string? HashesCsv { get; init; }
     public required BuildInfo Build { get; init; }
     public string? CrashText { get; init; }
@@ -281,7 +290,7 @@ public sealed class ReportArchive
         return new ReportArchive
         {
             ReportJson = json, Build = build, Kind = node["kind"]?.GetValue<string>() ?? "bug",
-            Autosave = Bytes("autosave.bin"), Trace = Bytes("replay.trace"), HashesCsv = Bytes("hashes.csv") is { } h ? Encoding.UTF8.GetString(h) : null,
+            Autosave = Bytes("autosave.bin"), Trace = Bytes("replay.trace"), Starts = Bytes(ReplayStarts.FileName), HashesCsv = Bytes("hashes.csv") is { } h ? Encoding.UTF8.GetString(h) : null,
             CrashText = crash == null ? null : Encoding.UTF8.GetString(crash),
         };
     }

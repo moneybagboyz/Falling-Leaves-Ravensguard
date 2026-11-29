@@ -313,7 +313,7 @@ public partial class StreetView
     }
 
     /// <summary>P8-PF-3 (PF-9): the saved serial a bout's fight id is made from (the world's id allocator, taken at a barrier); 0 with no runtime.</summary>
-    ulong NextBoutSerial() => Runtime is { } rt ? rt.AtBarrier(() => FightSerials.Next(rt.State)).GetAwaiter().GetResult() : 0UL;
+    ulong NextBoutSerial() => Runtime is { } rt ? rt.AtBarrier(() => FightSerials.Next(rt.State.Ids)).GetAwaiter().GetResult() : 0UL;
 
     bool StartBout(FightContent fc, FightSetup setup, FightKind kind, long purse, int settlement)
     {

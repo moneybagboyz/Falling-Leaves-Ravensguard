@@ -134,7 +134,7 @@ public partial class StreetView
         _crawl = crawl; _crawlSite = site; _crawlRecord = rec;
         lock (book.Sync) { book.ActiveSite = site.Id.Value; book.ActiveCrawl = null; }
         rt.State.SiteSource = () => _crawl is { } c ? SiteSave.Capture(book, c) : null;
-        if (resume == null) _rec.EnterSite(crawl); else _world.AttachSite(crawl);
+        if (resume == null) _rec.EnterSite(crawl, book); else _world.AttachSite(crawl);
         _crawlLayer = new CanvasLayer { Layer = 5, Name = "CrawlLayer" };
         AddChild(_crawlLayer);
         _crawlView = new CrawlView(crawl, i => _rec.SiteInput(i)) { Name = "CrawlView", SiteName = site.Name, OpenMenu = OpenCrawlMenu };

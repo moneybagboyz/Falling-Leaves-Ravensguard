@@ -10,5 +10,5 @@ namespace Ravensguard.Sim.Combat.Melee2;
 public static class FightSerials
 {
     /// <summary>The next bout serial of the world (1 or more).</summary>
-    public static ulong Next(WorldState st) => st.Ids.Allocate(IdKind.Other).Counter;
+    public static ulong Next(IdAllocator ids) => ids.Allocate(IdKind.Other).Counter;
 }

@@ -177,7 +177,8 @@ public sealed class SessionRecorder
     public void EnterSite(Ravensguard.Sim.Sites.SiteCrawl crawl, Ravensguard.Sim.Sites.SiteBook? book = null)
     {
         // P8-PF-3 (phase-4 S11): the crawl's starting state is kept as a fight's is: the book as the hero entered it, with the crawl, so a replay's SiteFactory builds it again
-        if (book != null) { var bytes = SaveCodec.Serialize(Ravensguard.Sim.Save.SiteSave.Capture(book, crawl)); lock (_starts) _siteRows.Add(new StartRow { Id = crawl.Map.SiteId, Tick = World.Tick, Bytes = bytes }); }
+        if (book != null) { var bytes = SaveCodec.Serialize(Ravensguard.Sim.Save.SiteSave.Capture(book, crawl)); var wounds = crawl.Ledger.IsEmpty ? [] : SaveCodec.Serialize(Ravensguard.Sim.Save.WoundSave.Capture(crawl.Ledger));
+            lock (_starts) _siteRows.Add(new StartRow { Id = crawl.Map.SiteId, Tick = World.Tick, Bytes = bytes, Wounds = wounds }); }
         Commands.Append(ReplayCommand.SiteStart(World.Tick, crawl.Map.SiteId)); World.AttachSite(crawl);
     }
     public void LeaveSite() { Commands.Append(ReplayCommand.SiteEnd(World.Tick)); World.DetachSite(); }
