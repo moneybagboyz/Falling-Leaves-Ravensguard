@@ -72,7 +72,7 @@ public partial class StreetView
         _bizAcc += delta;
         if (_bizAcc >= 2.0) { _bizAcc = 0; RefreshBusiness(); }
         if (_heroLink?.View is { } v)
-            foreach (var r in v.Results.Where(r => r.Kind is HeroCommandKind.Business or HeroCommandKind.Prospect or HeroCommandKind.Industry && r.Seq >= 0 && (r.Seq > _bizSeen || r.Seq == 0 && r.AtSec > _bizSeenSec)))
+            foreach (var r in v.Results.Where(r => r.Kind is HeroCommandKind.Business or HeroCommandKind.Prospect or HeroCommandKind.Industry or HeroCommandKind.Army && r.Seq >= 0 && (r.Seq > _bizSeen || r.Seq == 0 && r.AtSec > _bizSeenSec)))
             {
                 if (!r.Message.IsEmpty) _router?.ShowToast(r.Text, 4f);
                 if (r.Seq > 0) _bizSeen = r.Seq; else _bizSeenSec = r.AtSec;
@@ -104,7 +104,23 @@ public partial class StreetView
     {
         if (_router == null || Runtime == null || _heroLink == null) { _router?.ShowToast(L.T("MAP_NONE")); return; }
         RefreshBusiness();
-        _router.Push(new LedgerScreen(_router, () => { RefreshBusiness(); return _ledgerView; }, OpenBusiness, () => _industryView, IndustryAct()) { OpenArmoury = OpenArmoury, OpenStall = OpenStallPanel, ShotPath = _opt.Panel == "ledger" ? _opt.ShotPath : null, StartTab = tab });
+        _router.Push(new LedgerScreen(_router, () => { RefreshBusiness(); return _ledgerView; }, OpenBusiness, () => _industryView, IndustryAct()) { OpenArmoury = OpenArmoury, ArmyOrder = ArmyOrder, OpenStall = OpenStallPanel, ShotPath = _opt.Panel == "ledger" ? _opt.ShotPath : null, StartTab = tab });
+    }
+
+    /// <summary>P8-CL-5: an order of the Army tab, one <c>ar:</c> command through the hero desk (its answer comes back as a toast): siege is the nearest enemy walled place in reach.</summary>
+    void ArmyOrder(string verb, int host)
+    {
+        long now = HeroNow();
+        IssueBiz(verb switch
+        {
+            "siege" => Ravensguard.Sim.Armies.ArmyDesk.Siege(host, -1, now),
+            "lift" => Ravensguard.Sim.Armies.ArmyDesk.Lift(host, now),
+            "storm" => Ravensguard.Sim.Armies.ArmyDesk.Storm(host, now),
+            "plunder" => Ravensguard.Sim.Armies.ArmyDesk.Plunder(host, now),
+            "burn" => Ravensguard.Sim.Armies.ArmyDesk.Burn(host, now),
+            "release" => Ravensguard.Sim.Armies.ArmyDesk.Release(host, now),
+            _ => Ravensguard.Sim.Armies.ArmyDesk.Call(-1, now),
+        });
     }
 
     /// <summary>P8-PP-2: a stall of the Ledger on its own panel; the panel reads the row again as the ledger refreshes.</summary>

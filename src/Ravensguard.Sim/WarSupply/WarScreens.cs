@@ -35,7 +35,7 @@ public static class WarScreens
         var sw = st.Soldiers != null && st.Economy != null ? SoldierWiring.For(st, content) : null;
         return ArmyTabView.Rows(new ArmyTabView.Sources
         {
-            Armies = st.Armies, Day = day, HeroLord = SoldierDesk.HeroLordOf(st.HeroId), Supply = sim.Get<HostSupply>(), Soldiers = sw, WageOf = p => aw?.WageOf(p) ?? 0, FiefName = f => FiefName(st, f),
+            Armies = st.Armies, Day = day, HeroLord = SoldierDesk.HeroLordOf(st.HeroId), Supply = sim.Get<HostSupply>(), Soldiers = sw, WageOf = p => aw?.WageOf(p) ?? 0, FiefName = f => FiefName(st, f), IsHero = aw == null ? null : aw.IsHero,
         });
     }
 
@@ -51,7 +51,7 @@ public static class WarScreens
             if ((r.Alerts & ArmyAlert.Supply) != 0) al |= OwnerAlert.ArmySupply;
             if ((r.Alerts & ArmyAlert.Desertion) != 0) al |= OwnerAlert.ArmyDesertion;
             string[] cells = [name, r.Men + (r.Roles.Count > 0 ? " (" + r.RolesText + ")" : ""), M(r.WageSeasonMites), M(r.ArrearsMites), r.Morale >= 0 ? r.Morale.ToString() : "", r.SupplyDays >= 0 ? r.SupplyDays.ToString() : "", where, RuleLedger.Mark + r.Task, ""];
-            rows.Add(new LedgerRow(LedgerTab.Army, new EntityId((ulong)(++serial)), cells, [serial, r.Men, r.WageSeasonMites, r.ArrearsMites, r.Morale, r.SupplyDays, r.Place, 0, (long)al], al));
+            rows.Add(new LedgerRow(LedgerTab.Army, new EntityId((ulong)(++serial)), cells, [serial, r.Men, r.WageSeasonMites, r.ArrearsMites, r.Morale, r.SupplyDays, r.Place, 0, (long)al], al) { Ref = r.HeroLed ? r.Id : -1 });
         }
         return rows;
     }

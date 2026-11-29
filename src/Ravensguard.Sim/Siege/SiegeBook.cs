@@ -54,6 +54,12 @@ public sealed class SiegeRow
     [Key(30)] public int RefusedDay { get; set; } = -1;
     /// <summary>The day the siege train's goods bought at the far books reach the camp (they wait in the camp's transit store; -1 none). Additive key.</summary>
     [Key(31)] public int TrainDue { get; set; } = -1;
+    /// <summary>P8-CL-5: what the besieger did to the suburbs outside the circuit: bit 1 plundered, bit 2 burned (once each a siege). Additive key; 0 while nothing was done.</summary>
+    [Key(32)] public int Suburbs { get; set; }
+    /// <summary>P8-CL-5: what the suburbs gave up (mites, grams) and the huts that took fire. Additive keys.</summary>
+    [Key(33)] public long SuburbMites { get; set; }
+    [Key(34)] public long SuburbG { get; set; }
+    [Key(35)] public int SuburbBurned { get; set; }
 
     [IgnoreMember] public bool Open => State is SiegeState.Investing or SiegeState.Blockade or SiegeState.Bombardment or SiegeState.Assault;
 }
@@ -80,6 +86,7 @@ public sealed class SiegeBook
             M(s.TermsDay); M(s.TermsCount); M(s.BreachDay); M(s.AssaultDay); M(s.Assaults); M(s.MenAtStart); M(s.GarrisonAtStart); M(s.LostAttackers); M(s.LostDefenders); M(s.SackDead);
             M(s.PlunderMites); M(s.PlunderG); M(s.Burned); M(s.Taken); M(s.BreachNoted ? 1 : 0); M(s.LiveSinceHour); M(s.RefusedDay);
             foreach (char c in s.Why) M(c);
+            if (s.Suburbs != 0) { M(s.Suburbs); M(s.SuburbMites); M(s.SuburbG); M(s.SuburbBurned); }                       // P8-CL-5: only a siege that touched its suburbs: a world with no such order keeps its hash
         }
         return h;
     }

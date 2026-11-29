@@ -181,6 +181,23 @@ public sealed class TownWallWalls(WallWorld walls, RegionData region, ChunkGener
     /// <summary>Puts the chunks of the north face in the chunk store (a visit nobody made), so damage can be written to them. A no-op for a place with no circuit or chunks already there.</summary>
     public void Prepare(int place) => Prepare(place, false);
 
+    /// <summary>P8-CL-5: puts the chunks of a place's suburb huts in the store (a visit nobody made), so the fire rules can adopt and burn them. A no-op for a place with no suburbs or chunks already there.</summary>
+    public void PrepareSuburbs(int place)
+    {
+        var tw = Circuit(place); if (tw == null || tw.Suburbs.Count == 0) return;
+        int size = ChunkContent.Size, per = ChunkGenerator.ChunksPerSide; var store = walls.Store; bool wrote = false;
+        var seen = new SortedSet<(int, int)>();
+        foreach (var p in tw.Suburbs) for (int cy = Math.Max(0, p.Y / size); cy <= Math.Min(per - 1, (p.Y + 5) / size); cy++) for (int cx = Math.Max(0, p.X / size); cx <= Math.Min(per - 1, (p.X + 6) / size); cx++) seen.Add((cx, cy));
+        foreach (var (cx, cy) in seen)
+        {
+            if (store.GetSnapshot(new ChunkKey(cx, cy, 0)) != null) continue;
+            var gc = gen.GenerateLevels(cx, cy);
+            foreach (var (z, content) in gc.Levels) store.RecordFirstVisit(new ChunkKey(cx, cy, z), ChunkGenerator.Version, gc.ContentHash, content);
+            wrote = true;
+        }
+        if (wrote) { _cache.Clear(); _version = -1; }
+    }
+
     /// <summary>As <see cref="Prepare(int)"/> for the north face, or for the whole ring (<paramref name="whole"/>): a lord who builds on the ring needs every chunk of it in the store.</summary>
     public void Prepare(int place, bool whole)
     {

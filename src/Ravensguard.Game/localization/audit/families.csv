@@ -1,9 +1,9 @@
 prefix,kind,max_px,budget,where,reason
-ch_,template,560,1146,"Chronicle entries, rumours and journal lines written from the chronicle table (content/base/chronicle/types.jsonc); also the chronicle screen headings (ch_t_) and filters (ch_ui_)",
+ch_,template,560,1154,"Chronicle entries, rumours and journal lines written from the chronicle table (content/base/chronicle/types.jsonc); also the chronicle screen headings (ch_t_) and filters (ch_ui_)",P8-CL-5: eight rows for the siege of the suburbs and the hero lifting a siege
 chl_,template,560,178,Chronicle lines of the legacy chronicle types (the Chronicle screen and the Legends and the defeat screen why) drawn from the entry subjects and data and the numbers of its stored sentence; chl_v_ rows are words of that data,P8-CL-3: the 156 legacy types read from rows with no change to what the sim writes
 D_,template,560,1099,"Spoken lines of the dialogue content (content/base/dialogue), shown in the talk screen",
 fl_,template,560,843,"Fight flavour: the combat log, the after-fight report and the toast lines (content/base/combat flavour tables)",
-ACTION_,label,440,368,"Names of the rebindable input actions: settings, the controls overlay and the hint bar",
+ACTION_,label,440,375,"Names of the rebindable input actions: settings, the controls overlay and the hint bar",P8-CL-5: seven keys of the Army tab
 cx_,wrap,560,321,"The manual: Codex page titles (_t), bodies (_b) and group names, derived from page ids in content/base/codex",
 bz_,wrap,560,208,"Business screens and alerts: the ledger business tab, stalls and the business panel",
 ex_,line,800,162,"Dungeon and site crawl: the crawl view, site desk lines and the monster pages",
@@ -40,7 +40,7 @@ ui_,wrap,560,63,"Shared screen words of the industry tab, aftermath views and th
 st_,wrap,560,62,"Standing screen: deeds, kinds, marks and bands",
 fam_,wrap,560,59,"Family panel: courses, talk states, gifts and the match lines",
 HINT_,wrap,560,56,The hint bar: the teaching hints of the onboarding (content/base/onboarding/hints.jsonc),
-ur_,label,440,53,Unrest: the grievance text of the unrest desk,
+ur_,label,440,55,Unrest: the grievance text of the unrest desk,P8-CL-5: two grievances of the suburbs of a besieged town
 CRAFT_,wrap,560,51,"The crafting screen: categories, effects and keys",
 RIDE_,title,640,49,The riding and vehicle hud,
 TALK_,label,440,44,"The talk screen: moods, tiers, asks and the dialogue parameters",
@@ -155,3 +155,6 @@ vcu_,wrap,560,85,"The vice screen: tables, bets, the law of the place and the ho
 lvu_,wrap,560,111,"The leisure screen: the hives and the harvest, the fair's contests and the minstrel (P8-LV-UI)",
 ach_,wrap,560,74,"Achievements: the name and text of each (content/base/achievements) and the list in Settings (P8-RL-1)",
 cru_,wrap,560,7,"Crash reports: the one-time question about sending them and the Settings line (P8-RL-1)",
+ars_,line,800,30,"The Army tab: the answers to the hero's orders to call the levy and lay siege (P8-CL-5)",P8-CL-5: a new family for the hero's siege orders
+arb_,button,220,7,"The Army tab: the buttons of the hero's orders (P8-CL-5)",P8-CL-5: a new family for the Army tab buttons
+arw_,wrap,560,2,"The Army tab: the key hint line (P8-CL-5)",P8-CL-5: a new family for the Army tab key hint

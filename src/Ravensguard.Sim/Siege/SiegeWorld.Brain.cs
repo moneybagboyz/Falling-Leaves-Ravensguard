@@ -114,8 +114,19 @@ public sealed partial class SiegeWorld
             if (breach && garrison.Count * 2 < men.Count) { Surrender(e, s, "ch_note_sg_breach"); return; }
             s.RefusedDay = day;
         }
-        if (Hero(host.Commander)) return;                                                   // the hero chooses for his own host
+        if (Hero(host.Commander)) { HeroDay(e, s, host, men); return; }                      // the hero chooses for his own host: the camp's carpenters work as the besiegers' do, but the storm is his order alone (P8-CL-5)
+        Forage(e, s, hs, hid);
         Choose(e, s, host, men, garrison, breach, food);
+    }
+
+    /// <summary>
+    /// P8-CL-5 (town walls 9b, item 3): a besieger whose baggage holds under <see cref="SuburbConfig.ForageBelowDays"/> days of food plunders the undefended suburbs outside the circuit (<see cref="Plunder"/>, once a siege): goods to the baggage, a grievance
+    /// on the huts, a cause on the chain. The lords' hosts use the rule the hero's order does.
+    /// </summary>
+    private void Forage(ArmyEnv e, SiegeRow s, HostSupply hs, HostId hid)
+    {
+        if ((s.Suburbs & SuburbConfig.Plundered) != 0 || s.State == SiegeState.Assault || SuburbsOf(s.Place).Count == 0) return;
+        if (hs.BaggageDaysMilli(hid, (int)e.Day) < SuburbConfig.ForageBelowDays * 1000L) Plunder(e, s);
     }
 
     /// <summary>The besieger's daily choice (4.3): storm a weak or breached place after the terms were refused, else build engines against walls, else starve the place out.</summary>

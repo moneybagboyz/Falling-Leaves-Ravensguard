@@ -242,6 +242,14 @@ public static class InputDefs
         A(Lg, "search", K(Key.Slash));
         A(Lg, "alerts", K(Key.A));
         A(Lg, "open", K(Key.Enter));
+        // P8-CL-5: the Army tab's orders (the ar: desk): lay siege, lift it, storm, plunder or burn the suburbs, call the levy, release it
+        A(Lg, "army_siege", K(Key.G));
+        A(Lg, "army_lift", K(Key.L));
+        A(Lg, "army_storm", K(Key.X));
+        A(Lg, "army_plunder", K(Key.P));
+        A(Lg, "army_burn", K(Key.B));
+        A(Lg, "army_call", K(Key.C));
+        A(Lg, "army_release", K(Key.R));
         A(Lg, "back", K(Key.Escape));
 
         // The Armoury screen (P8-WS-1, war screens 3.1): a modal screen alone with Global; soldiers down the left, slots across, the template's gaps in red.

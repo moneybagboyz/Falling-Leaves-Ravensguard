@@ -25,6 +25,8 @@ public sealed record LedgerRow(LedgerTab Tab, EntityId Id, string[] Cells, long[
 {
     /// <summary>P5-H (inheritance 6): the row came to the hero by inheritance (the screen marks it "Inherited").</summary>
     public bool Inherited { get; init; }
+    /// <summary>P8-CL-5: what the row's orders are for (an Army tab host row: the host the hero leads); -1 none.</summary>
+    public long Ref { get; init; } = -1;
 }
 
 /// <summary>The whole Ledger as of a barrier: every row of every tab, where the coin is, the column heads (en.csv keys) per tab.</summary>

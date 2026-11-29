@@ -98,6 +98,10 @@ public sealed record FireCause(string Kind, string NoteKey, IReadOnlyList<Cause>
     public static FireCause Person(EntityId who, string kind = "torch", EntityId? crime = null) =>
         new(kind, "ch_note_fire_" + kind, [crime is { } c ? new Cause(CauseKind.Crime, c, "", "ch_note_fire_" + kind) : new Cause(CauseKind.Crime, null, "", "ch_note_fire_" + kind)], [who]);
 
+    /// <summary>P8-CL-5: a besieger's torches set to the suburbs outside the walls: the siege's <c>siege_begun</c> entry is the cause and the besieger the subject.</summary>
+    public static FireCause Siege(EntityId siegeEntry, EntityId besieger) =>
+        new("siege", "ch_note_fire_siege", [new Cause(CauseKind.Siege, siegeEntry == EntityId.None ? null : siegeEntry, "", "ch_note_fire_siege")], besieger == EntityId.None ? [] : [besieger]);
+
     /// <summary>A riot's torches (unrest): the riot's entry is the cause.</summary>
     public static FireCause Riot(EntityId riot) => new("riot", "ch_note_fire_riot", [new Cause(CauseKind.Unrest, riot, "", "ch_note_fire_riot")], []);
 }

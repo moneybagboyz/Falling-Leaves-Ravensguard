@@ -11,6 +11,8 @@ namespace Ravensguard.Sim.Armies;
 public sealed record ArmyRow(string Kind, int Id, string Name, int Men, IReadOnlyList<(string Role, int Count)> Roles, long WageSeasonMites, long ArrearsMites, int Morale, int SupplyDays, int Place, string Task, ArmyAlert Alerts)
 {
     public string RolesText => string.Join(", ", Roles.Select(r => r.Count + " " + r.Role));
+    /// <summary>P8-CL-5: the hero leads this host (the row answers his <c>ar:</c> orders); false for every other row.</summary>
+    public bool HeroLed { get; init; }
 }
 
 /// <summary>
@@ -35,6 +37,8 @@ public static class ArmyTabView
         public Func<int, string> FiefName { get; init; } = f => "#" + f;
         /// <summary>P8-HR-1: the hero as the lord who pays his retinue (the hero id value; 0 for the default hero).</summary>
         public long HeroLord { get; init; }
+        /// <summary>P8-CL-5: whether a person is the hero (a host he commands is the row the Army tab's orders are for).</summary>
+        public Func<ulong, bool>? IsHero { get; init; }
     }
 
     public static List<ArmyRow> Rows(Sources s)
@@ -67,7 +71,7 @@ public static class ArmyTabView
             long daily = wage / TimeConst.DaysPerSeason; long arrDays = daily > 0 ? arrears / daily : 0;
             var al = ArmyAlert.None; if (arrDays > ArrearsAlertDays) al |= ArmyAlert.Arrears; if (supply >= 0 && supply < SupplyAlertDays) al |= ArmyAlert.Supply;
             if (rat is { DesertedPersons: > 0 } && (rat.HungryRun > 0 || arrears > 0)) al |= ArmyAlert.Desertion;           // the books keep no day of the last desertion: it is flagged while its causes last
-            rows.Add(new ArmyRow(Host, id, s.FiefName(h.Point), men, roles, wage, arrears, rat?.Morale ?? 60, supply, h.Point, "am_host_" + h.State.ToString().ToLowerInvariant(), al));
+            rows.Add(new ArmyRow(Host, id, s.FiefName(h.Point), men, roles, wage, arrears, rat?.Morale ?? 60, supply, h.Point, "am_host_" + h.State.ToString().ToLowerInvariant(), al) { HeroLed = s.IsHero?.Invoke(h.Commander) == true });
         }
         if (s.Soldiers != null)
         {

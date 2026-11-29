@@ -3868,6 +3868,13 @@ ACTION_LEDGER_SEARCH,Search
 ACTION_LEDGER_ALERTS,Alerts only
 ACTION_LEDGER_OPEN,Open the row
 ACTION_LEDGER_BACK,Close the Ledger
+ACTION_LEDGER_ARMY_SIEGE,Army tab: lay siege to the nearest enemy walled place
+ACTION_LEDGER_ARMY_LIFT,Army tab: lift the siege
+ACTION_LEDGER_ARMY_STORM,Army tab: storm the place
+ACTION_LEDGER_ARMY_PLUNDER,Army tab: plunder the suburbs
+ACTION_LEDGER_ARMY_BURN,Army tab: burn the suburbs
+ACTION_LEDGER_ARMY_CALL,Army tab: call the levy
+ACTION_LEDGER_ARMY_RELEASE,Army tab: release the levy
 CONTEXT_LEDGER,The Ledger (its tables)
 OVERLAY_LEDGER,Ledger
 bz_kind_bakery,bakery
@@ -8715,6 +8722,55 @@ chl_v_about_peace,peace
 chl_v_about_a_bandit_raid,a bandit raid
 chl_v_about_a_lost_caravan,a lost caravan
 chl_v_about_plague,plague
+ars_no_army,There is no host to command here.
+ars_no_host,You lead no such host.
+ars_no_siege,Your host lays no siege.
+ars_assault_on,The storm of {0} is under way.
+ars_lifted,You lift the siege of {0}.
+ars_lines,The lines round {0} are not yet up.
+ars_rest,The men need {1} more days of rest before another storm of {0}.
+ars_no_men,No men are left to storm {0}.
+ars_storm,You order the storm of {0}.
+ars_no_suburbs,{0} has no suburbs outside its walls.
+ars_done_plunder,The suburbs of {0} are already plundered.
+ars_done_burn,The suburbs of {0} are already burnt.
+ars_plundered,Your men plunder the suburbs of {0}: {1} houses stripped.
+ars_burned,Your men fire the suburbs of {0}: {1} huts alight.
+ars_no_fire,The huts of {0} will not take the flame.
+ars_not_ruler,Only the ruler of a realm may call its levy.
+ars_have_host,Your realm has a host in the field already.
+ars_no_war,You are not at war with the lord of that place.
+ars_no_place,There is no such place.
+ars_no_levy,No levy answers the call.
+ars_called,You call the levy to {0}.
+ars_released,You send the levy home.
+ars_host_busy,"The host is on the march, in a fight or at a siege already."
+ars_no_target,No walled place of the enemy lies within reach.
+ars_not_enemy,{0} is not held by an enemy.
+ars_open_place,{0} has no walls to besiege.
+ars_besieged,{0} is besieged already.
+ars_no_road,No road leads the host to {0}.
+ars_far,{0} is {1} days' march: too far for this campaign.
+ars_marching,The host marches on {0}: {1} days by road.
+arw_keys,"{0} siege, {1} lift, {2} storm, {3} plunder, {4} burn, {5} levy, {6} release, {7} close"
+arw_keys_none,"You lead no host. {0} calls the levy of a realm at war, if you are its ruler."
+arb_siege,Lay siege
+arb_lift,Lift
+arb_storm,Storm
+arb_plunder,Plunder
+arb_burn,Burn
+arb_call,Call levy
+arb_release,Release
+ch_sg_suburb_plundered,{besieger} plundered the suburbs of {place}: {houses} houses were stripped of {kg} kg of goods and {taken}.
+ch_sg_suburb_burned,{besieger} burned the suburbs of {place}: {huts} huts were fired and {houses} households burned out.
+ch_note_sg_suburb_plunder,the besiegers took what lay outside the walls
+ch_note_sg_suburb_burn,the besiegers put the huts outside the walls to the torch
+ch_note_sg_ordered,their commander ordered the siege lifted
+ch_note_fire_siege,besiegers put a torch to it
+ur_g_plundered,Plundered by besiegers
+ur_g_burned_out,Burned out by besiegers
+ch_note_ur_plundered,their suburb was plundered
+ch_note_ur_burned_out,their hut was burned
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

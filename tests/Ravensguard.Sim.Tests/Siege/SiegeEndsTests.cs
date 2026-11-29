@@ -21,9 +21,9 @@ namespace Ravensguard.Sim.Tests.Siege;
 /// <summary>P7-SG-D: blockade and its ends (SG-13 to SG-16, SG-19, SG-20 and Milestone M-C "the breach"): an AI host invests a walled town, builds two trebuchets, breaches it, offers terms and ends the siege, every step on one chronicle chain.</summary>
 public class SiegeEndsTests(ITestOutputHelper output)
 {
-    private const int Mine = 11, Enemy = 0;
+    internal const int Mine = 11, Enemy = 0;
 
-    private sealed class Demo : IDisposable
+    internal sealed class Demo : IDisposable
     {
         public required ArmyRig K;
         public required SiegeWorld Sw;
@@ -40,21 +40,24 @@ public class SiegeEndsTests(ITestOutputHelper output)
     }
 
     /// <summary>A real world at war: the realm of eleven musters against the realm of none, the host forms at its point; the enemy's nearest town (by road) is the target.</summary>
-    private static Demo MakeDemo(bool walled, long worth = 4_000_000_000)
+    internal static Demo MakeDemo(bool walled, long worth = 4_000_000_000, bool suburbs = false, bool hero = false)
     {
         var k = new ArmyRig();
+        int mine = suburbs ? Enemy : Mine, foe = suburbs ? Mine : Enemy;                                           // P8-CL-5: the towns with huts outside their circuits are the realm of eleven's: the host is the other realm's
         k.To(k.At(16, 7));
-        k.War(Mine, Enemy); k.Fund(Mine, 400_000_000); k.Fund(Enemy, 400_000_000);
-        int point = k.Aw.MusterPointFor(Mine, Enemy);
-        var host = k.Aw.CallMuster(k.Env(), new MusterCall(Mine, point, Worth: worth))!;
+        k.War(mine, foe); k.Fund(mine, 400_000_000); k.Fund(foe, 400_000_000);
+        int point = k.Aw.MusterPointFor(mine, foe);
+        var host = k.Aw.CallMuster(k.Env(), new MusterCall(mine, point, Worth: worth))!;
+        if (hero) host.Commander = k.State.Party!.Hero.Value;                                                         // P8-CL-5: the hero leads it, so the lords' brain leaves it alone
         k.To(k.At(17, 19));
         var day0 = host.Companies.Min(c => c.Arrives);
         k.To((day0 + 4) * 24L + 1);
-        Assert.Equal(HostState.Camped, host.State);
+        if (!suburbs || hero) Assert.Equal(HostState.Camped, host.State);                                         // (the other realm's host may already be on the march: the lords' brain picks its town at the day's turn)
         int place = -1, best = int.MaxValue; var reg = k.State.Population.Region;
         for (int p = 0; p < reg.Settlements.Count; p++)
         {
-            if (k.Supply().RealmOf(p) != Enemy || p == point || k.Aw.PathOf(point, p) == null) continue;
+            if (k.Supply().RealmOf(p) != foe || p == point || k.Aw.PathOf(point, p) == null) continue;
+            if (suburbs && (reg.TownWalls?.FirstOrDefault(t => t.Settlement == p)?.Suburbs.Count ?? 0) == 0) continue;          // P8-CL-5: a town with huts outside its circuit
             int d = k.Aw.DistM(point, p); if (d < best) { best = d; place = p; }
         }
         Assert.True(place >= 0, "an enemy town the host can reach");
@@ -64,7 +67,7 @@ public class SiegeEndsTests(ITestOutputHelper output)
         return demo;
     }
 
-    private static void AddWalls(Demo d)
+    internal static void AddWalls(Demo d)
     {
         var st = d.K.State; var econ = st.Economy!; var content = d.K.R.Content;
         d.Walls = WallRig.Make(content);

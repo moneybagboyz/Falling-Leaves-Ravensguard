@@ -29,6 +29,7 @@ public partial class LedgerScreen : Control, IHandlesBack
     string _search = "";
     LineEdit? _searchBox;
     Label _status = null!, _money = null!, _keys = null!;
+    HFlowContainer _armyBar = null!;
     HFlowContainer _tabs = null!;
     VBoxContainer _table = null!;
     LedgerView? _shown;
@@ -39,6 +40,8 @@ public partial class LedgerScreen : Control, IHandlesBack
     public string? ShotPath { get; init; }
     /// <summary>P8-WS-1: Enter on the Army tab's retinue row opens the Armoury.</summary>
     public Action? OpenArmoury { get; init; }
+    /// <summary>P8-CL-5: an order of the Army tab (siege, lift, storm, plunder, burn, call, release) for a host the hero leads (-1 for the call); the street view sends it as an <c>ar:</c> command.</summary>
+    public Action<string, int>? ArmyOrder { get; init; }
     /// <summary>P8-PP-2: Enter on a Stalls row opens the stall's own panel.</summary>
     public Action<LedgerRow>? OpenStall { get; init; }
     /// <summary>The tab it opens on.</summary>
@@ -71,9 +74,40 @@ public partial class LedgerScreen : Control, IHandlesBack
         _status = UiKit.Hint("", true); root.AddChild(_status);
         _table = new VBoxContainer(); _table.AddThemeConstantOverride("separation", 1);
         var p = UiKit.Panel(_table, 0, 0); p.SizeFlagsVertical = SizeFlags.ExpandFill; root.AddChild(p);
+        _armyBar = new HFlowContainer(); _armyBar.AddThemeConstantOverride("h_separation", 4); root.AddChild(_armyBar);       // P8-CL-5: the Army tab's orders as buttons (shown on that tab only)
+        foreach (var (verb, label) in ArmyVerbs)
+        {
+            var ab = new Button { Text = L.T(label), CustomMinimumSize = new Vector2(0, 24), FocusMode = FocusModeEnum.None };
+            var v2 = verb; ab.Pressed += () => ArmyDo(v2); _armyBar.AddChild(ab);
+        }
         _keys = UiKit.Hint(L.F("lg_keys", InputBootstrap.Hint("ledger.sort"), InputBootstrap.Hint("ledger.search"), InputBootstrap.Hint("ledger.alerts"), InputBootstrap.Hint("ledger.open"), InputBootstrap.Hint("ledger.next_tab"), InputBootstrap.Hint("ledger.back")), true); root.AddChild(_keys);
         Build();
     }
+
+    /// <summary>P8-CL-5: the Army tab's orders: the verb sent to the street view and the button's text key.</summary>
+    static readonly (string Verb, string Label)[] ArmyVerbs = [("siege", "arb_siege"), ("lift", "arb_lift"), ("storm", "arb_storm"), ("plunder", "arb_plunder"), ("burn", "arb_burn"), ("call", "arb_call"), ("release", "arb_release")];
+
+    /// <summary>The host the hero leads on the selected Army row (-1: the row is not his host).</summary>
+    int SelectedHost() => _tab == LedgerTab.Army && _row >= 0 && _row < _rows.Count ? (int)_rows[_row].Ref : -1;
+
+    void ArmyDo(string verb)
+    {
+        if (ArmyOrder == null) return;
+        int host = SelectedHost();
+        if (verb != "call" && host < 0) { _router.ShowToast(L.T("ars_no_host")); return; }
+        ArmyOrder(verb, host);
+    }
+
+    /// <summary>The Army tab's own keys (the Ledger context's army actions); true when one was pressed.</summary>
+    bool ArmyKey(InputEvent e)
+    {
+        foreach (var (verb, _) in ArmyVerbs) if (Actions.Pressed(e, "ledger.army_" + verb)) { ArmyDo(verb); return true; }
+        return false;
+    }
+
+    string ArmyKeysText(LedgerView? v) => v != null && v.Tab(LedgerTab.Army).Any(r => r.Ref >= 0)
+        ? L.F("arw_keys", InputBootstrap.Hint("ledger.army_siege"), InputBootstrap.Hint("ledger.army_lift"), InputBootstrap.Hint("ledger.army_storm"), InputBootstrap.Hint("ledger.army_plunder"), InputBootstrap.Hint("ledger.army_burn"), InputBootstrap.Hint("ledger.army_call"), InputBootstrap.Hint("ledger.army_release"), InputBootstrap.Hint("ledger.back"))
+        : L.F("arw_keys_none", InputBootstrap.Hint("ledger.army_call"));
 
     /// <summary>The tabs this screen shows: the Industry tab only when the screen has the industry feed (P7-IN3).</summary>
     IEnumerable<LedgerTab> Tabs() => Enum.GetValues<LedgerTab>().Where(t => t != LedgerTab.Industry || _ind != null);
@@ -100,6 +134,8 @@ public partial class LedgerScreen : Control, IHandlesBack
         var v = _data(); _shown = v;
         _keys.Text = _tab == LedgerTab.Industry && _ind != null ? L.F("ui_ind_keys", InputBootstrap.Hint("ledger.up"), InputBootstrap.Hint("ledger.left"), InputBootstrap.Hint("ledger.open"), InputBootstrap.Hint("ledger.sort"), InputBootstrap.Hint("ledger.alerts"), InputBootstrap.Hint("ledger.search"), InputBootstrap.Hint("ledger.next_tab"), InputBootstrap.Hint("ledger.back"))
             : L.F("lg_keys", InputBootstrap.Hint("ledger.sort"), InputBootstrap.Hint("ledger.search"), InputBootstrap.Hint("ledger.alerts"), InputBootstrap.Hint("ledger.open"), InputBootstrap.Hint("ledger.next_tab"), InputBootstrap.Hint("ledger.back"));
+        _armyBar.Visible = _tab == LedgerTab.Army && ArmyOrder != null;
+        if (_tab == LedgerTab.Army && ArmyOrder != null) _keys.Text = ArmyKeysText(v);
         int i = 0; foreach (var c in _tabs.GetChildren()) if (c is Button b) { var t = (LedgerTab)i++; b.ButtonPressed = t == _tab; int n = t == LedgerTab.Industry ? _industry?.Invoke()?.Works.Count ?? 0 : v?.Tab(t).Count() ?? 0; b.Text = L.T("lg_tab_" + t.ToString().ToLowerInvariant()) + (n > 0 ? $" {n}" : ""); }
         if (v == null) { _status.Text = L.T("lg_waiting"); return; }
         if (_tab == LedgerTab.Industry && _ind != null) { BuildIndustry(v); LastBuildMs = sw.Elapsed.TotalMilliseconds; return; }
@@ -208,6 +244,7 @@ public partial class LedgerScreen : Control, IHandlesBack
         if (!Visible || _router.HasModal || _searchBox != null) return;
         if (_tab == LedgerTab.Industry && _ind != null && IndustryKey(e)) { GetViewport().SetInputAsHandled(); return; }
         var cols = _tab == LedgerTab.Industry ? [] : LedgerView.Columns[_tab];
+        if (_tab == LedgerTab.Army && ArmyOrder != null && ArmyKey(e)) { GetViewport().SetInputAsHandled(); return; }
         if (Actions.Pressed(e, "ledger.back")) { _router.Pop(); }
         else if (Actions.Pressed(e, "ledger.up")) { _row = Math.Max(0, _row - 1); Build(); }
         else if (Actions.Pressed(e, "ledger.down")) { _row++; Build(); }

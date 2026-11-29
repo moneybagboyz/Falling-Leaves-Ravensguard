@@ -468,6 +468,14 @@ public sealed partial class ArmyWorld
         StartMarch(e, host, c); return host.State == HostState.Marching || c.Stage == 2;
     }
 
+    /// <summary>P8-CL-5: the hero's host stands where it is, with no objective: after a siege he lifted, or one that ended. The host keeps its men and its camp.</summary>
+    public void StandDown(ArmyHost host)
+    {
+        var c = CampaignOf(host); c.Stage = 0; c.Objective = -1; c.SiegeDay = -1; c.BattleHour = 0;
+        if (host.State is HostState.Besieging or HostState.Marching) host.State = HostState.Camped;
+        Book.Touch();
+    }
+
     private void Arrive(ArmyEnv e, ArmyHost h, HostCampaign c)
     {
         if (c.Kind == 2) { c.Stage = 2; h.State = HostState.Camped; return; }
@@ -480,7 +488,11 @@ public sealed partial class ArmyWorld
         var hs = Supply!; int day = (int)e.Day; var war = Politics?.WarOf(h.Realm);
         var v = Siege.Resolve(e, this, h, c.Objective, day - c.SiegeDay);
         if (v == SiegeVerdict.Continue) return;
-        if (v == SiegeVerdict.Lifted) { c.Stage = 3; Release(e, hs, h, "ch_note_am_siege_lifted"); return; }
+        if (v == SiegeVerdict.Lifted)
+        {
+            if (IsHero(h.Commander)) { StandDown(h); return; }                                       // P8-CL-5: the hero's host stays in the field when he (or the siege's own end) lifts: only a lord's brain sends the men home
+            c.Stage = 3; Release(e, hs, h, "ch_note_am_siege_lifted"); return;
+        }
         var def = Siege.DefenceOf(this, c.Objective);
         if (war != null)
         {
