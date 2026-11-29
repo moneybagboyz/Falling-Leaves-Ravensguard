@@ -104,7 +104,15 @@ public partial class StreetView
     {
         if (_router == null || Runtime == null || _heroLink == null) { _router?.ShowToast(L.T("MAP_NONE")); return; }
         RefreshBusiness();
-        _router.Push(new LedgerScreen(_router, () => { RefreshBusiness(); return _ledgerView; }, OpenBusiness, () => _industryView, IndustryAct()) { OpenArmoury = OpenArmoury, ShotPath = _opt.Panel == "ledger" ? _opt.ShotPath : null, StartTab = tab });
+        _router.Push(new LedgerScreen(_router, () => { RefreshBusiness(); return _ledgerView; }, OpenBusiness, () => _industryView, IndustryAct()) { OpenArmoury = OpenArmoury, OpenStall = OpenStallPanel, ShotPath = _opt.Panel == "ledger" ? _opt.ShotPath : null, StartTab = tab });
+    }
+
+    /// <summary>P8-PP-2: a stall of the Ledger on its own panel; the panel reads the row again as the ledger refreshes.</summary>
+    void OpenStallPanel(LedgerRow row)
+    {
+        if (_router == null) return;
+        var id = row.Id;
+        _router.Push(new StallPanel(_router, () => { RefreshBusiness(); return _ledgerView?.Tab(LedgerTab.Stalls).FirstOrDefault(x => x.Id == id); }, StallPanel.SubjectOf(row), BizAct().MindHour));
     }
 
     /// <summary>P7-IN3: what the Industry tab asks, each one an <c>in:</c> command through the hero desk (crew, wage, route, send, the next tier's plan placed beside the premises).</summary>

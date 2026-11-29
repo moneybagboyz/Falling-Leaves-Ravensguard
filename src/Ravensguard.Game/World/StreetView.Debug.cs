@@ -105,6 +105,39 @@ public partial class StreetView
         }
     }
 
+    /// <summary>
+    /// P8-PP-2 (PP-10): how many people in the street have two nameplates over them: a name label in the y-sorted layer, shown now, that has another with the same text within 8 pixels (a figure drawn twice, or two labels
+    /// under one). <paramref name="where"/> says which. Names are only made while the nameplate key is held or "always" is on, so the smoke forces them on first.
+    /// </summary>
+    public int DebugNameplateDoubles(out string where)
+    {
+        var seen = new List<(string Text, Vector2 At, string Path)>(); var bad = new List<string>();
+        void Walk(Node n)
+        {
+            foreach (var ch in n.GetChildren())
+            {
+                if (ch is Label l && l.ThemeTypeVariation == "HintLabel" && l.IsVisibleInTree() && l.Text.Length > 0 && l.ZIndex == 50)
+                {
+                    var at = l.GlobalPosition;
+                    foreach (var o in seen) if (o.Text == l.Text && (o.At - at).Length() < 8f) bad.Add($"{l.Text} at {at}: {o.Path} and {l.GetPath()}");
+                    seen.Add((l.Text, at, l.GetPath().ToString()));
+                }
+                Walk(ch);
+            }
+        }
+        Walk(_ysort);
+        where = string.Join("; ", bad.Take(4));
+        return bad.Count;
+    }
+
+    /// <summary>P8-PP-2 (dev shots): the <paramref name="n"/> people nearest the hero follow him as a party would, so a screenshot shows followers on the trail.</summary>
+    public int DebugFollowers(int n)
+    {
+        var c = LodCentres()[0]; int z = _world.Snapshot.Hero.Z;
+        _debugFollowers = [.. _lod.People.Where(p => p.Z == z).OrderBy(p => Math.Abs(p.XMm - c.X) + Math.Abs(p.YMm - c.Y)).ThenBy(p => p.Id.Value).Take(n).Select(p => p.Id)];
+        return _debugFollowers.Count;
+    }
+
     /// <summary>A party bar with the hero and three members (long names), the widest case the HUD has.</summary>
     public void DebugPartyBar()
     {

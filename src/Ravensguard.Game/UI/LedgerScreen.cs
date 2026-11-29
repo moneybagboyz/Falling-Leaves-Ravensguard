@@ -39,6 +39,8 @@ public partial class LedgerScreen : Control, IHandlesBack
     public string? ShotPath { get; init; }
     /// <summary>P8-WS-1: Enter on the Army tab's retinue row opens the Armoury.</summary>
     public Action? OpenArmoury { get; init; }
+    /// <summary>P8-PP-2: Enter on a Stalls row opens the stall's own panel.</summary>
+    public Action<LedgerRow>? OpenStall { get; init; }
     /// <summary>The tab it opens on.</summary>
     public LedgerTab StartTab { init => _tab = value; }
     /// <summary>The time to build the shown table (BS-17: under 15 ms).</summary>
@@ -164,6 +166,7 @@ public partial class LedgerScreen : Control, IHandlesBack
         if (_row < 0 || _row >= _rows.Count) return;
         var r = _rows[_row];
         if (r.Tab == LedgerTab.Army && OpenArmoury != null && r.Cells.Length > 0 && r.Cells[0].StartsWith(Ravensguard.Sim.Rule.RuleLedger.Mark + "wr_kind_retinue", StringComparison.Ordinal)) { OpenArmoury(); return; }
+        if (r.Tab == LedgerTab.Stalls && OpenStall != null) { OpenStall(r); return; }
         if (r.Tab is LedgerTab.Businesses or LedgerTab.Shares && _openBusiness != null) { _openBusiness(r.Id); return; }
         _router.ShowModal(L.T("lg_tab_" + r.Tab.ToString().ToLowerInvariant()), string.Join("\n", LedgerView.Columns[r.Tab].Select((c, k) => $"{L.T(c)}: {(k < r.Cells.Length ? r.Cells[k] : "")}")), (L.T("UI_OK"), null));
     }

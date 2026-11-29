@@ -114,9 +114,17 @@ public partial class StreetView
     void InspectVehicle(VehicleRow v)
     {
         if (_router == null || _ride == null) return;
-        string title, body, design;
-        lock (_ride.Gate) (title, body, design) = InspectText(v);   // the parts are the tick worker's too (P5-I review, finding 6)
-        _router.ShowModal(title, body, (L.T("vd_q_design_this"), () => OpenDesigner(design)), (L.T("vd_close"), null));
+        string title, summary, wanted, design; List<Ravensguard.Game.Presentation.PartCells.Part> parts = [];
+        lock (_ride.Gate)         // the parts are the tick worker's too (P5-I review, finding 6)
+        {
+            (title, _, design) = InspectText(v);
+            var bp = _ride.Vehicles.DesignOf(v); var st = _ride.Vehicles.StatsOf(v);
+            summary = L.F("vd_inspect_line", st.MassKg, _ride.Vehicles.CargoKg(v), st.CargoKg, v.Team.Count, st.MaxAnimals);
+            foreach (var p in v.Parts) parts.Add(new(p.X, p.Y, p.Deck, (int)p.State, (int)(p.HpMilli / Math.Max(1, _ride.Templates.PartList[p.Part].Hp))));
+            wanted = !v.Finished ? L.F("vd_inspect_wanted", string.Join(", ", VehicleSites.Wanted(v, _ride.Templates).GroupBy(x => x).Select(x => $"{x.Count()} {_ride.Templates.Parts[x.Key].Name}"))) : "";
+        }
+        // P8-PP-2: the part grid (the text of the parts stays in InspectText for the modal of older callers)
+        _router.Push(new Ravensguard.Game.UI.VehiclePanel(_router, title, summary, wanted, Ravensguard.Game.Presentation.PartCells.Fold(parts), () => OpenDesigner(design)));
     }
 
     (string Title, string Body, string Design) InspectText(VehicleRow v)

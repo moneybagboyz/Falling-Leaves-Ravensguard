@@ -71,6 +71,7 @@ public partial class StreetView : Control, IHandlesBack
     WeatherFeed _wfeed = null!;
     WeatherOverlay _wover = null!;
     WeatherView _wx = WeatherView.Calm(10);
+    (int X, int Y) _heroWorldCell;
     float _wxDim = 1f;
     FarLayer? _far;
     CaravanSprites? _caravanSprites;
@@ -78,6 +79,8 @@ public partial class StreetView : Control, IHandlesBack
     // the LODBridge for people (plan 2.3): townsfolk of the abstract records, promoted into the bubble around the hero and drawn as rig figures
     readonly PeopleBridge _lod = new();
     PeopleSprites? _lodSprites;
+    List<EntityId> _debugFollowers = [];
+    WalkerSprites? _walkers;          // P8-PP-2: construction workers walking to their pieces
     ClothingFeed? _clothes;
     System.Threading.Tasks.Task<ScanResult>? _lodScan;
     long _lodScanTick; bool _lodFaultShown;
@@ -389,6 +392,7 @@ public partial class StreetView : Control, IHandlesBack
         _caravanSprites = new CaravanSprites(_ysort, _rig, _art);
         _clothes = _source?.Content != null ? new ClothingFeed(_source.Content) : null;
         _lodSprites = new PeopleSprites(_ysort, _rig, _clothes);
+        _walkers = new WalkerSprites(_ysort, _rig);
         _torchSprite = new Sprite2D { Texture = _art.Texture("item.torch"), Centered = false, Offset = new Vector2(-3, -34), TextureFilter = TextureFilterEnum.Nearest, Visible = false };
         _heroSprite.AddChild(_torchSprite);
         if (_hero != null) _heroSprite.AddChild(new Label { Name = "Nameplate", Text = _hero.Name, Position = new Vector2(-60, -84), CustomMinimumSize = new Vector2(120, 0), HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "HintLabel", MouseFilter = MouseFilterEnum.Ignore, ZIndex = 50 });
@@ -540,14 +544,14 @@ public partial class StreetView : Control, IHandlesBack
     CraftingSession? _crafting;
 
     /// <summary>N: the crafting screen (basic-crafting spec 4.7). The session (the hero's pack, skills by use, unfinished work) lives as long as the street view; it keeps to itself, off the tick worker's economy.</summary>
-    void OpenCrafting()
+    void OpenCrafting(string stationFilter = "")
     {
         if (_router == null || _hero == null || _source?.Content == null) { _router?.ShowToast(L.T("MAP_NONE")); return; }
         int light = _world.Clock.Now.Hour is < 6 or >= 20 ? 120 : 255;
         // P5-E: the stations come from the room the hero stands in (and within 6 m), read afresh each time the screen opens
         _crafting = NewCraftingSession(light, CraftReachHere(light));
         _crafting.NowSec = _world.Clock.Now.Seconds; _crafting.Site.Light = light;
-        _router.Push(new CraftingScreen(_router, _crafting) { ShotPath = _opt.Panel == "crafting" ? _opt.ShotPath : null, StartRecipe = _opt.Panel == "crafting" ? _opt.PanelEntry : null });
+        _router.Push(new CraftingScreen(_router, _crafting) { StationFilter = stationFilter, ShotPath = _opt.Panel == "crafting" ? _opt.ShotPath : null, StartRecipe = _opt.Panel == "crafting" ? _opt.PanelEntry : null });
     }
 
     void OpenCodex()
@@ -566,7 +570,7 @@ public partial class StreetView : Control, IHandlesBack
         if (_router == null || _regionMap == null) { _router?.ShowToast(L.T("MAP_NONE")); return; }
         UI.ContinentOverview? ov = _source?.Regions != null && _source.Continent != null && _source.History != null && _world.Streamer is { } st
             ? new UI.ContinentOverview(_source.Continent, _source.History, _source.Regions, st.Home, HeroWorld) : null;
-        _router.Push(new WorldMapScreen(_router, _regionMap, HeroWorld, ov) { CaravanMarks = CaravanMarksNow, RegionOrigin = Runtime == null ? (0, 0) : (Runtime.State.HomeRegion.OriginXM, Runtime.State.HomeRegion.OriginYM), TravelPlan = _travel == null ? null : PreviewTravel, TravelStart = _travel == null ? null : StartTravel, PreselectNth = picker || _opt.Travel == "picker" ? 7 : -1, ShotPath = _opt.MapShot ? _opt.ShotPath : null, StartScale = Math.Max(1, Math.Abs(_opt.MapScale)), StartContinent = _opt.MapScale <= 0 });
+        _router.Push(new WorldMapScreen(_router, _regionMap, HeroWorld, ov) { Resources = Runtime == null ? null : () => { RefreshBusiness(); return _pxView; }, CaravanMarks = CaravanMarksNow, RegionOrigin = Runtime == null ? (0, 0) : (Runtime.State.HomeRegion.OriginXM, Runtime.State.HomeRegion.OriginYM), TravelPlan = _travel == null ? null : PreviewTravel, TravelStart = _travel == null ? null : StartTravel, PreselectNth = picker || _opt.Travel == "picker" ? 7 : -1, ShotPath = _opt.MapShot ? _opt.ShotPath : null, StartScale = Math.Max(1, Math.Abs(_opt.MapScale)), StartContinent = _opt.MapScale <= 0 });
     }
 
     void UpdateHud(LiveSnapshot s)
@@ -1151,7 +1155,8 @@ public partial class StreetView : Control, IHandlesBack
         var home = rt.State.HomeRegion; var (hx, hy) = _world.WorldMm;
         _lod.NoteHero(home.OriginXM * 1000 + hx, home.OriginYM * 1000 + hy, _world.Snapshot.Hero.Z);
         _lod.FollowMinStepMm = 150L * Math.Max(1, (int)_world.Clock.Speed);
-        if (_heroLink?.View is { } v) _lod.SetFollowers([.. v.Squad.Where(m => m.Active).Select(m => (m.Person, m.Order == Ravensguard.Sim.Trade.SquadOrder.Follow))]);
+        if (_debugFollowers.Count > 0) _lod.SetFollowers([.. _debugFollowers.Select(id => (id, true))]);       // P8-PP-2: the dev shot of followers on the trail
+        else if (_heroLink?.View is { } v) _lod.SetFollowers([.. v.Squad.Where(m => m.Active).Select(m => (m.Person, m.Order == Ravensguard.Sim.Trade.SquadOrder.Follow))]);
     }
 
     /// <summary>Per frame: asks the tick worker every half second (10 ticks) who the bubble should hold, takes the answer, and promotes up to 50 of them nearest first.</summary>
@@ -1244,6 +1249,7 @@ public partial class StreetView : Control, IHandlesBack
 
     void SyncPeople(float alpha)
     {
+        _walkers?.Frame(GetProcessDeltaTime(), Map.OriginX, Map.OriginY, _viewZ, _band < Band.Field, Actions.Held("world.nameplates") || Settings.NameplatesAlways);
         if (_lodSprites == null || Runtime is not { } rt) return;
         _lodSprites.Sync(_lod.People, rt.State.HomeRegion.OriginXM, rt.State.HomeRegion.OriginYM, alpha, GetProcessDeltaTime(), _band < Band.Field, (Actions.Held("world.nameplates") || Settings.NameplatesAlways), _heroSprite.Position, _viewZ);
     }
@@ -1287,6 +1293,7 @@ public partial class StreetView : Control, IHandlesBack
         var t = s.Time;
         float wx = s.OriginX + s.Hero.X.ToFloat(), wy = s.OriginY + s.Hero.Y.ToFloat();
         _wx = _wfeed.Sample(t, (int)wx, (int)wy);
+        _heroWorldCell = ((int)wx / 64, (int)wy / 64);          // P8-PP-2: the site a fight's blood is kept at
         _wxDim = WeatherOverlay.Dim(_wx);
         _seasons.Apply(SeasonState.Of(t, _wx.SnowCover, _wx.Freeze, _wx.Wet));
         StepHeroBody(s);

@@ -122,6 +122,7 @@ public partial class ProspectPanel : Control
         // survey reports
         _body.AddChild(UiKit.Hint(L.T("px_ui_reports")));
         _body.AddChild(Line(L.T("px_ui_write"), L.T("px_ui_btn_write"), () => _act.Write?.Invoke(), here.Count > 0));
+        _body.AddChild(Line(L.T("pp_px_copy_hint"), L.T("pp_px_btn_copy"), CopySurvey, v.Known.Count > 0));          // P8-PP-2: the survey as text on the clipboard
         foreach (var (item, rows) in v.Reports) { var it = item; _body.AddChild(Line(L.F("px_ui_report_row", rows, item.Value % 100000), L.T("px_ui_btn_read"), () => _act.Read?.Invoke(it))); }
         // rights
         _body.AddChild(UiKit.Hint(L.T("px_ui_rights")));
@@ -138,6 +139,17 @@ public partial class ProspectPanel : Control
         foreach (var l in v.Licences) _body.AddChild(Row(L.F("px_ui_licence_row", Res(ResourceCode.Ore(l.Mineral)), l.Tile % N, l.Tile / N, l.RoyaltyPm / 10)));
     }
 
+    /// <summary>P8-PP-2: puts what the hero knows of the ground on the clipboard, a line a tile and resource, and says so.</summary>
+    void CopySurvey()
+    {
+        if (_shown is not { } v) return;
+        int N = Ravensguard.Sim.WorldGen.Region.Region.Size;
+        var lines = v.Known.Select(k => new Ravensguard.Game.Presentation.SurveyCopy.Line(k.Tile, k.Resource,
+            L.F("pp_px_copy_row", k.Tile % N, k.Tile / N, Res(k.Resource), Quotes.Weight(k.EstG), k.GradePm / 10, k.ConfidencePm / 10, L.T("px_m_" + k.Method.ToString().ToLowerInvariant()))));
+        DisplayServer.ClipboardSet(Ravensguard.Game.Presentation.SurveyCopy.Text(L.F("pp_px_copy_head", v.Day), lines));
+        _router.ShowToast(L.T("pp_px_copied"), 3f);
+    }
+
     static int HoursOf(ProspectMethod m) => m switch { ProspectMethod.ReadLand => 1, ProspectMethod.Pan => 2, ProspectMethod.TestPit => 6, ProspectMethod.TrialShaft => 48, _ => 0 };
 
     void Petition()
@@ -150,6 +162,25 @@ public partial class ProspectPanel : Control
     {
         if (!Visible || _router.HasModal) return;
         if (Actions.Pressed(e, "world.context_menu")) { _router.Pop(); GetViewport().SetInputAsHandled(); }
+    }
+
+    /// <summary>
+    /// P8-PP-2 (presentation polish 2.2: the resource overlay in build mode and on the map): the same overlay as a small framed inset with a caption, anchored at the top right of its parent. It reads what the hero knows
+    /// of the ground around him; <see cref="Set"/> hands it the latest view.
+    /// </summary>
+    public sealed partial class Inset : PanelContainer
+    {
+        readonly Overlay _o = new() { CustomMinimumSize = new Vector2(150, 150), MouseFilter = MouseFilterEnum.Ignore };
+        public Inset(int top = 34)
+        {
+            Name = "ResourceInset"; MouseFilter = MouseFilterEnum.Ignore;
+            AnchorLeft = 1; AnchorRight = 1; OffsetLeft = -176; OffsetRight = -8; OffsetTop = top; OffsetBottom = top + 190;
+            var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore }; box.AddThemeConstantOverride("separation", 2); AddChild(box);
+            var cap = UiKit.Hint(L.T("pp_res_caption")); cap.MouseFilter = MouseFilterEnum.Ignore; cap.ClipText = true; box.AddChild(cap);
+            box.AddChild(_o);
+        }
+        public ProspectView? View => _o.View;
+        public void Set(ProspectView? v) { if (ReferenceEquals(v, _o.View)) return; _o.View = v; _o.QueueRedraw(); }
     }
 
     /// <summary>The resource overlay (prospecting spec 8): the hero's knowledge of the 25 x 25 acres around him, an icon colour per resource with its confidence as the shade, unsurveyed ground hatched.</summary>

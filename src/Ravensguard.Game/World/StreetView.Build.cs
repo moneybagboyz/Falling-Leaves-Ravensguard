@@ -70,6 +70,7 @@ public partial class StreetView
             _street.AddChild(_ghosts);
         }
         _ghosts.Show(v, _viewZ, now, Map.OriginX, Map.OriginY);
+        _walkers?.SetWants(v.Crew.Select(c => new WalkerSprites.Want(c.Person, c.Name, c.X, c.Y, c.Z, c.Working, c.Class == CrewClass.Skilled)));   // P8-PP-2: the crews walk to their pieces as the bridge's people do
     }
 
     /// <summary>Lays the built cells of the view into the loaded chunks (and clears the ones that came down), so the window re-stamps them: tiles, walking, portals.</summary>
@@ -316,22 +317,6 @@ public partial class StreetView
                 string txt = L.F("BUILD_GROAN_LABEL", left);
                 DrawStringOutline(font, at, txt, HorizontalAlignment.Left, -1, 11, 4, new Color(0, 0, 0, 0.95f));
                 DrawString(font, at, txt, HorizontalAlignment.Left, -1, 11, Groaning);
-            }
-            // the crews at their pieces (a hammer swinging while they work)
-            int n = 0;
-            foreach (var c in v.Crew)
-            {
-                if (c.Z != _z) continue;
-                var feet = new Vector2(c.X * Tile + Tile / 2 + ((n++ % 3) - 1) * 6, c.Y * Tile + Tile - 2);
-                string sprite = c.Class == CrewClass.Skilled ? "person.smith" : "person.peasant_hat";
-                var tex = _art.Texture(sprite);
-                DrawTextureRect(tex, new Rect2(feet - new Vector2(16, 60), new Vector2(32, 64)), false);
-                if (c.Working)
-                {
-                    float sw = (float)Math.Sin(_t * 7 + n) * 0.9f;
-                    var hand = feet + new Vector2(9, -30);
-                    DrawLine(hand, hand + new Vector2((float)Math.Cos(sw - 1.2) * 10, (float)Math.Sin(sw - 1.2) * 10), new Color(0.35f, 0.25f, 0.15f), 2f);
-                }
             }
         }
 

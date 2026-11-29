@@ -42,6 +42,8 @@ public partial class CraftingScreen : Control
     public string? ShotPath { get; init; }
     /// <summary>Dev: the recipe to select for a screenshot.</summary>
     public string? StartRecipe { get; init; }
+    /// <summary>P8-PP-2: Q on a station opens the screen showing only the recipes that need that station (its id, "forge"); empty shows all.</summary>
+    public string StationFilter { get; init; } = "";
     /// <summary>Dev: open on the Commission tab (P5-E screenshots).</summary>
     public bool StartCommission { get; init; }
 
@@ -54,7 +56,7 @@ public partial class CraftingScreen : Control
         var margin = UiKit.Margin(this, 14);
         var root = new VBoxContainer(); root.AddThemeConstantOverride("separation", 6); margin.AddChild(root);
         var head = new HBoxContainer(); head.AddThemeConstantOverride("separation", 12); root.AddChild(head);
-        head.AddChild(UiKit.Title(L.T("CRAFT_TITLE")));
+        head.AddChild(UiKit.Title(StationFilter.Length > 0 && _s.Db.Stations.TryGetValue(StationFilter, out var fst) ? L.F("pp_craft_title_at", fst.Name) : L.T("CRAFT_TITLE")));
         // P5-E (crafting-full 6): the station panel reads the real room ("Smithy: forge x2, anvil (fine)")
         _stationLbl = new Label { Text = _s.StationLine(), VerticalAlignment = VerticalAlignment.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };
         _stationLbl.AddThemeColorOverride("font_color", new Color("c9b98f"));
@@ -136,6 +138,7 @@ public partial class CraftingScreen : Control
         {
             if (!_commission && _category != "all" && r.Category != _category) continue;
             if (_commission && (!r.Commissionable || r.Business)) continue;
+            if (Ravensguard.Game.Presentation.CraftFilter.Hides(StationFilter, r.Workstation)) continue;
             if (q.Length > 0 && !r.Name.ToLowerInvariant().Contains(q) && !r.Id.Contains(q)) continue;
             if (with.Length > 0 && !r.Slots.Any(sl => sl.Alts.Any(a => _s.Db.Goods.StringId(a.Good).Contains(with) || _s.Db.Goods.Def(a.Good).Name.ToLowerInvariant().Contains(with)))) continue;
             var m = MarkOf(r, out _);

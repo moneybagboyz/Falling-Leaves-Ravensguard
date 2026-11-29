@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Ravensguard.Game.Presentation;
 using Ravensguard.Content;
 using Ravensguard.Game.Audio;
 using Ravensguard.Game.Inputs;
@@ -852,6 +853,22 @@ public partial class FightView : Node2D
     string[]? _order;
     string[] RigAtlasOrder() => _order ??= _rig.Order;
 
+    /// <summary>P8-PP-2: the morale bar under the bars (a 3-step colour and a shape: square steady, triangle wavering, cross breaking). Blood-red and stamina-green stay as they were; this row uses the blue, yellow and vermillion of the colour-blind-safe set.</summary>
+    void DrawMoraleBar(Fighter f, float x, float y, float bw)
+    {
+        if (!f.Active && !f.Routing || !f.M.Has(Ravensguard.Sim.Combat.Morale.MoraleFlags.Inited)) return;
+        var m = MoraleBar.Read(f.M.ValueX100 / 100, f.Routing);
+        var c = new Color(m.R / 255f, m.G / 255f, m.B / 255f);
+        DrawRect(new Rect2(x, y, bw * m.FillPm / 1000f, 3), c);
+        float s = 2.5f, cx = x - 5, cy = y + 1.5f;
+        switch (m.Shape)
+        {
+            case MoraleShape.Square: DrawRect(new Rect2(cx - s, cy - s, s * 2, s * 2), c); break;
+            case MoraleShape.Triangle: DrawColoredPolygon([new Vector2(cx, cy - s - 0.5f), new Vector2(cx + s + 0.5f, cy + s), new Vector2(cx - s - 0.5f, cy + s)], c); break;
+            default: DrawLine(new Vector2(cx - s, cy - s), new Vector2(cx + s, cy + s), c, 1.5f); DrawLine(new Vector2(cx - s, cy + s), new Vector2(cx + s, cy - s), c, 1.5f); break;
+        }
+    }
+
     void DrawBars(Fighter f)
     {
         if (MountedBars(f)) return;                                             // [mounted-combat] a horse's panic and stamina
@@ -860,10 +877,11 @@ public partial class FightView : Node2D
         if (f.Act == FAct.Down) y = pos.Y - 24 * z;
         float blood = Math.Clamp(1 - f.Book.LossPm / 500f, 0, 1);
         float stam = f.Stamina / 10000f;
-        DrawRect(new Rect2(x - 1, y - 1, bw + 2, 9), new Color(0, 0, 0, 0.65f));
+        DrawRect(new Rect2(x - 1, y - 1, bw + 2, 13), new Color(0, 0, 0, 0.65f));
         DrawRect(new Rect2(x, y, bw * blood, 3), new Color(0.8f, 0.12f, 0.12f));
         DrawRect(new Rect2(x, y + 4, bw * stam, 3), new Color(0.35f, 0.8f, 0.3f));
         DrawLine(new Vector2(x + bw * 0.25f, y + 3), new Vector2(x + bw * 0.25f, y + 8), Colors.White, 1);     // the 25 mark
+        DrawMoraleBar(f, x, y + 8, bw);
         DrawString(_font, new Vector2(x - 40, y - 4), f.Name, HorizontalAlignment.Center, bw + 80, 13, f.Player ? Colors.Gold : Colors.White);
         if (f.Act == FAct.Windup && f.Req.Kind == BlowKind.Melee)
         {
@@ -966,6 +984,7 @@ public partial class FightView : Node2D
             foreach (var w in t.Book.Records) if (w.Part == pi && w.BleedX10 > 0) { DrawCircle(rr.GetCenter(), 4, new Color(0.7f, 0.05f, 0.05f)); break; }
             if (harmed) DrawLine(rr.Position + new Vector2(2, 2), rr.End - new Vector2(2, 2), new Color(0.35f, 0.3f, 0.25f), 2);     // a damaged piece: struck through
         }
+        DrawHorseDiagram(o + new Vector2(178, 300), t, sel.Part);                  // P8-PP-2: the mount of a rider, when he has one
         if (sel.Gap >= 0)
         {
             var gname = t.Plan.Gaps[sel.Gap].Name;

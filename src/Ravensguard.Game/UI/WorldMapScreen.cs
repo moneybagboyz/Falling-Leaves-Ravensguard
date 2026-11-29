@@ -43,6 +43,11 @@ public partial class WorldMapScreen : Control
     /// <summary>Continent metres of the map region's corner.</summary>
     public (long X, long Y) RegionOrigin { get; init; }
 
+    /// <summary>P8-PP-2: what the hero knows of the ground around him (null: no inset). Asked for twice a second.</summary>
+    public Func<Ravensguard.Sim.Production.ProspectView?>? Resources { get; init; }
+    ProspectPanel.Inset? _res;
+    double _resAcc = 9;
+
     /// <summary>Dev: opens in the continent overview (--shot-map-scale 0).</summary>
     public bool StartContinent { get; init; }
 
@@ -60,6 +65,7 @@ public partial class WorldMapScreen : Control
         _scale = Math.Clamp(StartScale, 1, 6);
         RefreshTexts();
         InputBootstrap.Hints.Changed += RefreshTexts; // a rebind shows in the hint line
+        if (Resources != null) { _res = new ProspectPanel.Inset(40); AddChild(_res); }
         if (StartContinent && _overview != null) { _continent = true; _cScale = Math.Clamp(StartScale, 1, 6); }
         CenterOnHero();
         ClampOrigin();
@@ -102,6 +108,7 @@ public partial class WorldMapScreen : Control
     {
         _t += delta;
         _map.Poll();
+        if (_res != null && Visible && (_resAcc += delta) > 0.5) { _resAcc = 0; _res.Visible = !_continent; _res.Set(Resources!()); }       // P8-PP-2: the resource inset (the region map only)
         if (!Visible) return;
         var pan = new Vector2((Actions.HeldLoose("world.camera_right") ? 1 : 0) - (Actions.HeldLoose("world.camera_left") ? 1 : 0),
             (Actions.HeldLoose("world.camera_down") ? 1 : 0) - (Actions.HeldLoose("world.camera_up") ? 1 : 0));

@@ -35,6 +35,8 @@ public partial class StreetView
     /// <summary>A practice bout in the yard (or a tournament bout) in progress instead of a road fight: what to do when it ends.</summary>
     (FightKind Kind, int EndedTick, long Purse, int Settlement)? _boutFight;
     double _lastFightSliceMs;
+    /// <summary>P8-PP-2 (PP-7): the blood of the fights of this session, by the 64 m cell they were fought in. Never saved; a fight in view makes its own again from its log.</summary>
+    readonly Ravensguard.Game.Presentation.BloodDecals _blood = new();
     int _speedDropShown;
 
     FightContent? FightContentOf()
@@ -186,6 +188,9 @@ public partial class StreetView
         };
         if (Runtime?.State.Autopilot is { } ap && ap.States.TryGetValue(HeroId, out var row) && row.Enabled) { _fightView.Autopilot = row; _fightView.Router = ap.Router; }
         _fightLayer.AddChild(_fightView);
+        var fb = _fightView.Feedback;                                            // P8-PP-2 (PP-7): blood that stays where it fell, ages by the game clock and washes in rain
+        fb.Blood = _blood; fb.Site = $"{_heroWorldCell.X}:{_heroWorldCell.Y}"; fb.Outdoor = true;
+        fb.GameMinute = () => _world.Clock.Now.Seconds / 60; fb.Raining = () => _wx.Raining;
     }
 
     /// <summary>How many live steps a slice takes: the speed while a watched fight runs (capped by the setting, and one level lower after a slice over the 25 ms budget), else one.</summary>

@@ -149,6 +149,25 @@ public partial class FightDemo : Node2D
                 _view.Zoom = 3.5f;
                 break;
             }
+            case "lie":
+            {
+                // P8-PP-2 (PP-10): the `lie` pose: someone downed or dead on the ground, the callout gone
+                for (int i = 0; i < 20 * 200; i++) { _view.Advance(1); if (_w.Fighters.Any(f => f.Act is FAct.Down or FAct.Dead)) break; }
+                _view.Advance(20);
+                hero.Player = true;
+                _view.Zoom = 3.5f;
+                _view.ClearCallouts();
+                break;
+            }
+            case "morale":
+            {
+                // P8-PP-2: the morale bars under the nameplates after twelve seconds of the fight
+                _view.Advance(20 * 12);
+                hero.Player = true;
+                _view.Zoom = 3f;
+                _view.ClearCallouts();
+                break;
+            }
             case "report":
             {
                 for (int i = 0; i < 20 * 200 && !_w.IsOver; i++) _view.Advance(1);

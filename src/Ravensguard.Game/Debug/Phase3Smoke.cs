@@ -166,6 +166,7 @@ public static class Phase3Smoke
             }
 
             await BuildMode(tree, router, sv, view);                                          // P5-C
+            await PolishSmoke.Run(tree, router, sv, view);                                    // P8-PP-2: the after-fight buttons, the part grid, the stall panel, no doubled nameplate
             await VehicleDesigner(tree, router, sv, view);                                    // P5-G
 
             // P5-F: L opens the Ledger (its own context: the street keys are off under it), Tab turns its pages, a row's detail is a modal over it, Esc closes it

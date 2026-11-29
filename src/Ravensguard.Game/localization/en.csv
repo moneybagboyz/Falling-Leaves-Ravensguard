@@ -7998,6 +7998,44 @@ ax_watch_danger,You are in danger
 ax_watch_over,The fight is over
 ax_watch_losing,Your side is losing
 ax_watch_ammo,You are out of ammunition
+pp_next_treat,Treat wounds
+pp_next_loot,Go through the spoils
+pp_next_prisoners,See to the yielded
+pp_next_leave,Leave
+pp_next_why_treat,You carry no wounds to treat.
+pp_next_why_loot,Nothing was left on the field.
+pp_next_why_prisoners,No one yielded.
+pp_next_title,Next
+pp_next_why_here,Not from this screen.
+pp_horse_title,Mount
+pp_tip_edge,Edge {0}% of new
+pp_craft_title_at,Crafting at the {0}
+pp_q_craft_head,Craft
+pp_q_craft_at,Craft at the {0}
+ACTION_BUILD_VERBS,What can be done here
+ACTION_BUILD_ACT,Work on the ghost by hand
+pp_bq_title,Build
+pp_bq_head_ghost,On the {0}
+pp_bq_head_here,Here
+pp_bq_head_build,Building
+pp_bq_work,Work on it by hand
+pp_bq_remove,Take it off
+pp_bq_site,Open the site
+pp_bq_roof,Roof over the room
+pp_bq_takedown,Take down (brush)
+pp_bq_plans,Plan library
+pp_bq_save,Save a rectangle as a blueprint
+pp_bq_undo,Undo the last placement
+pp_bact_none,There is no ghost under the cursor.
+pp_veh_legend,+ whole   ~ worn   x broken   o to fit   / being fitted   (the bar under a square is its hit points)
+pp_veh_deck,Deck {0}
+pp_stall_title,A stall
+pp_px_copy_hint,Copy everything you know of the ground as text.
+pp_px_btn_copy,Copy survey
+pp_px_copy_row,"({0}, {1}) {2}: about {3}, grade {4}%, {5}% sure, {6}"
+pp_px_copy_head,"Survey, day {0}"
+pp_px_copied,The survey is on the clipboard.
+pp_res_caption,What you know of the ground
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."
