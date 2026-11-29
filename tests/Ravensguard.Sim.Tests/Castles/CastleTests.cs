@@ -167,4 +167,42 @@ public class CastleTests(ITestOutputHelper output)
             }
         Assert.True(seen > 0, "the embark region has barn lots");
     }
+
+    [Fact]
+    public void LV4_8_TheSiegeWorldSeesACastleAsATownWall_AndTheTownsOwnWallComesFirst()
+    {
+        var w = TestWorld.Get(1234);
+        // a private region with the castles and no town circuits: the castle seat's walls are the castle's
+        var bare = Copy(w, rs => rs.TownWalls = 0);
+        Assert.NotEmpty(bare.Castles!);
+        var pop = Populator.Populate(bare, w.History, w.Content);
+        var gen = ChunkGenerator.For(bare, pop, w.Content);
+        var store = new Ravensguard.Sim.Save.ChunkStore();
+        var walls = new WallWorld(store, w.Content, w.Seed);
+        var tww = new TownWallWalls(walls, bare, gen);
+        var c = bare.Castles![0];
+        Assert.Null(tww.Circuit(c.Settlement));
+        Assert.Same(c.Curtain, tww.Defence(c.Settlement));
+        Assert.Equal(c.Tier, tww.TierOf(c.Curtain));                                         // what stands is what was generated
+        var sw = tww.Of(c.Settlement); Assert.NotNull(sw);
+        Assert.False(sw!.Timber);
+        Assert.InRange(sw.LayYMm / 1000, c.Curtain.Y0 - 90, c.Curtain.Y0 - 30);               // the camp lies before the north face
+        // nobody has been there: preparing puts the north face's chunks in the store, and a blow damages a real cell
+        int ax = (int)(sw.AimXMm / 1000), ay = (int)(sw.AimYMm / 1000);
+        Assert.False(sw.World.Visited(ax, ay));
+        tww.Prepare(c.Settlement);
+        Assert.True(sw.World.Visited(ax, ay));
+        var cell = sw.World.HpAt(ax, ay, 0); Assert.NotNull(cell);
+        output.WriteLine($"castle at {bare.Settlements[c.Settlement].Name}: aim {ax},{ay} {cell!.Value.Piece} {cell.Value.Hp}/{cell.Value.Max}");
+        Assert.Equal(WallBlowKind.Damaged, sw.World.Strike(ax, ay, 0, 2_500, 100, default, "ch_note_sg_stone").Kind);
+        // a place with no castle and no circuit has no walls
+        Assert.Null(tww.Of(bare.Settlements.Select((s, i) => (s, i)).First(t => t.s.Class == SettlementClass.Farmstead).i));
+        // with a town circuit as well, the town's wall is the first line while any tier of it stands
+        var both = w.Region; var tw0 = both.TownWalls!.FirstOrDefault(t => both.Castles!.Any(cc => cc.Settlement == t.Settlement));
+        Assert.NotNull(tw0);
+        var gen2 = ChunkGenerator.For(both, Populator.Populate(both, w.History, w.Content), w.Content);
+        var tww2 = new TownWallWalls(new WallWorld(new Ravensguard.Sim.Save.ChunkStore(), w.Content, w.Seed), both, gen2);
+        Assert.Same(tw0, tww2.Defence(tw0!.Settlement));
+        Assert.NotNull(tww2.CastleCurtain(tw0.Settlement));
+    }
 }

@@ -50,8 +50,8 @@ public class ScaleAuditTests(ITestOutputHelper output)
     {
         var lib = BuildingLibrary.FromDatabase(TestWorld.Get(1).Content);
         var ids = lib.Blueprints.Where(e => !Exempt(e)).Select(e => e.Def.Id).ToHashSet();
-        Assert.Empty(ids.Where(i => !Audit.ContainsKey(i)));              // a new plan needs its row
-        Assert.Empty(Audit.Keys.Where(i => !ids.Contains(i)));            // and a row is not left behind
+        foreach (var i in ids) Assert.True(Audit.ContainsKey(i), $"{i} has no audit row");              // a new plan needs its row
+        foreach (var i in Audit.Keys) Assert.True(ids.Contains(i), $"audit row {i} has no plan");            // and a row is not left behind
         int ok = 0, over = 0;
         foreach (var e in lib.Blueprints.Where(e => !Exempt(e)).OrderBy(e => e.Def.Id, StringComparer.Ordinal))
         {
