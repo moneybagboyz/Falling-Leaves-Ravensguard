@@ -138,6 +138,7 @@ public partial class StreetView
         JusticeVerbs(v);                                    // P6-C1: give yourself up beside a guard, hold court with cases on the docket (StreetView.Justice.cs)
         WorkBoardVerbs(v);                                  // P6-C2: the notice board of contracts v2 (StreetView.Work.cs)
         BondageVerbs(v);                                    // P6-D1: the pen, his slaves, his own bond (StreetView.Bondage.cs)
+        PastimeVerbs(v);                                    // P8-LV-UI: dice, bets and the baths; the hives, the fair's contests and the minstrel (StreetView.Pastimes.cs)
         HeistVerbs(v);                                      // P6-D3: slip into the gaol, the strongroom, the vault, the undercroft or the drain of the place (StreetView.Heist.cs)
         ContractVerbs(v);                                   // P5-D: the contract board (StreetView.Contracts.cs)
         CraftVerbs(v);                                      // P8-PP-2: Q beside a station opens the craft screen filtered to it (StreetView.Hero.cs)

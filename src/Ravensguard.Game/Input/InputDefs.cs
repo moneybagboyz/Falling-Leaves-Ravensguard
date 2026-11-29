@@ -19,7 +19,7 @@ public static class InputDefs
         const InputContext G = InputContext.Global, W = InputContext.World, C = InputContext.CombatStance,
             S = InputContext.CalledShot, B = InputContext.Build, U = InputContext.Menu, E = InputContext.BlueprintEditor, T = InputContext.Trade, R = InputContext.Mounted, H = InputContext.Choice,
             V = InputContext.VehicleDesigner,
-            Lg = InputContext.Ledger, Tr = InputContext.Treatment, Fc = InputContext.Faction, Ta = InputContext.Tactical, Ow = InputContext.OrderWheel, Ar = InputContext.Armoury, Hm = InputContext.Helm;
+            Lg = InputContext.Ledger, Tr = InputContext.Treatment, Fc = InputContext.Faction, Ta = InputContext.Tactical, Ow = InputContext.OrderWheel, Ar = InputContext.Armoury, Hm = InputContext.Helm, Vc = InputContext.Vice, Ls = InputContext.Leisure;
 
         // Global
         A(G, "console", Binding.P(Key.Quoteleft)); // physical: the backtick key position on any layout
@@ -264,6 +264,36 @@ public static class InputDefs
         A(Hm, "sail_up", K(Key.W));
         A(Hm, "sail_down", K(Key.S));
         A(Hm, "oars", K(Key.R));
+
+        // The vice screen (P8-LV-UI, gambling and the stews 1): a modal screen alone with Global; dice and tables, the pools, the law of the place, the houses and the baths.
+        A(Vc, "up", K(Key.Up));
+        A(Vc, "down", K(Key.Down));
+        A(Vc, "less", K(Key.Left));
+        A(Vc, "more", K(Key.Right));
+        A(Vc, "next_tab", K(Key.Tab));
+        A(Vc, "prev_tab", K(Key.Tab, Mods.Shift));
+        A(Vc, "dice", K(Key.D));
+        A(Vc, "tables", K(Key.T));
+        A(Vc, "cheat", K(Key.C));
+        A(Vc, "bet_a", K(Key.A));
+        A(Vc, "bet_b", K(Key.B));
+        A(Vc, "law_gaming", K(Key.G));
+        A(Vc, "law_stews", K(Key.W));
+        A(Vc, "licence", K(Key.L));
+        A(Vc, "visit", K(Key.V));
+
+        // The leisure screen (P8-LV-UI, bees, contests and minstrels 2 to 4): a modal screen alone with Global; the hives and the harvest, the fair's contests, the minstrel's tavern, fair and hall.
+        A(Ls, "up", K(Key.Up));
+        A(Ls, "down", K(Key.Down));
+        A(Ls, "next_tab", K(Key.Tab));
+        A(Ls, "prev_tab", K(Key.Tab, Mods.Shift));
+        A(Ls, "catch_swarm", K(Key.C));
+        A(Ls, "buy_swarm", K(Key.B));
+        A(Ls, "enter", K(Key.E));
+        A(Ls, "shoot", K(Key.S));
+        A(Ls, "play_tavern", K(Key.P));
+        A(Ls, "play_fair", K(Key.F));
+        A(Ls, "keep_hall", K(Key.K));
 
         // The treatment screen (P6-B1, medicine 4.1, overview 6): a modal screen alone with Global; the paper-doll's parts, the verbs of a part, the patients in reach.
         A(Tr, "up", K(Key.Up));

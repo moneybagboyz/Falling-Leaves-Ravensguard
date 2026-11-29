@@ -43,6 +43,8 @@ public partial class ControlsOverlay : Control
         new("tactical", [.. Of(InputContext.Tactical)], [], InputContext.Tactical),                     // P7-BB-D
         new("orderwheel", [.. Of(InputContext.OrderWheel)], [], InputContext.OrderWheel),               // P7-BB-D
         new("armoury", [.. Of(InputContext.Armoury)], [], InputContext.Armoury),                         // P8-WS-1
+        new("vice", [.. Of(InputContext.Vice)], [], InputContext.Vice),                                   // P8-LV-UI
+        new("leisure", [.. Of(InputContext.Leisure)], [], InputContext.Leisure),                         // P8-LV-UI
         new("helm", [.. Of(InputContext.Helm)], [("E", "OVERLAY_HELM_LEAVE")], InputContext.Helm),                  // P8-LW-5
         // P8-CX-2 (codex spec 3.2, CX-12): a page for every context of InputDefs, so none is left with no page
         new("combatstance", [.. Of(InputContext.CombatStance)], [], InputContext.CombatStance),

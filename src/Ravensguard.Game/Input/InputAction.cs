@@ -11,7 +11,11 @@ public enum InputContext { Global, World, CombatStance, CalledShot, Build, Menu,
     /// <summary>P8-WS-1: the Armoury screen (modal, alone with Global).</summary>
     Armoury,
     /// <summary>P8-LW-5: the helm of a sea ship the hero sails (stacks on World and Mounted; its keys take the move keys while it is on).</summary>
-    Helm }
+    Helm,
+    /// <summary>P8-LV-UI: the vice screen (dice and tables, bets, the law, the houses and the baths; modal, alone with Global).</summary>
+    Vice,
+    /// <summary>P8-LV-UI: the leisure screen (the hives and the harvest, the fair's contests, the minstrel; modal, alone with Global).</summary>
+    Leisure }
 
 /// <summary>Key = layout keycode (F-keys, digits, symbols); PhysicalKey = scancode position (letters and the console key, so AZERTY/QWERTZ keep WASD); Mouse = button.</summary>
 public enum BindingKind { Key, Mouse, PhysicalKey }

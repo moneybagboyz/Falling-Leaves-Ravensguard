@@ -84,6 +84,13 @@ public partial class StreetView
             case "bondage": DebugBondage(); return true;                       // P6-D1: the bondage panel over a pen, two slaves of the hero's
             case "bondage_slaves": DebugBondage(null, 1); return true;         // P6-D1: the hero's two slaves
             case "bondage_bond": DebugBondage(null, 2); return true;           // P6-D1: the enslaved hero's bond
+            case "vice": DebugVice(); return true;                             // P8-LV-UI: the vice screen over a made-up town
+            case "vice_bets": DebugVice(1); return true;
+            case "vice_law": DebugVice(2, null, true); return true;
+            case "vice_houses": DebugVice(3); return true;
+            case "leisure": DebugLeisure(); return true;                       // P8-LV-UI: the leisure screen over a made-up view
+            case "leisure_contests": DebugLeisure(1); return true;
+            case "leisure_minstrel": DebugLeisure(2); return true;
             case "heist": DebugHeist(); return true;                           // P6-D3: the heist panel over a castle's dungeon at night
             case "court": DebugCourt(); return true;                           // P6-C1: the Court panel over a made-up docket
             case "faction": DebugFaction(); return true;                      // P6-D2: the Faction screen over a staged war, opinions and a vacant fief
