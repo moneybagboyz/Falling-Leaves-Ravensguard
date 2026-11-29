@@ -35,8 +35,8 @@ public static class ViceEngine
     public const int PatronPeople = 30, PatronsMax = 12, StakeMin = 10, StakeMax = 150, StakeDiv = 30, PatronWinsPm = 475, PatronMinCoin = 300;
     // ---- the baths: a patron in 120 people, at most 6 a day, a fee of 40 mites
     public const int BathPeople = 120, BathersMax = 6, BathFee = 40;
-    /// <summary>A patron of the baths falls ill with the flux: 25 in 1000 (12 with a physician in the town); three cases in 30 days close the house by the lord's order.</summary>
-    public const int IllPm = 25, IllPhysicianPm = 12, SickToClose = 3, SickWindowDays = 30;
+    /// <summary>A patron of the baths falls ill with the flux: 6 in 1000 a visit (3 with a physician in the town; <see cref="ViceBook.IllPm"/> may be set by a test); three cases in 30 days close the house by the lord's order.</summary>
+    public const int IllPm = 6, IllPhysicianPm = 3, SickToClose = 3, SickWindowDays = 30;
     /// <summary>The share of a day's takings paid to the dealers and attendants (two households of the town), percent.</summary>
     public const int UpkeepPct = 25;
     /// <summary>What an innkeeper's house keeps in its box before the owner is paid the rest at the season's start, and the capital a new house opens with.</summary>
@@ -172,7 +172,7 @@ public static class ViceEngine
             if (led.Balance(econ.HouseholdPurse[h]).Mites < PatronMinCoin) continue;
             int man = -1; foreach (int m in c.W.Households.Members(h)) if (pt.Status[m] == PersonStatus.Alive && pt.Sex[m] == Sex.Male && pt.AgeYears(m, c.Day) is >= 16 and < 60) { man = m; break; }
             if (man < 0 || !led.Transfer(econ.HouseholdPurse[h], bz.Purse, new Coin(BathFee), TransferReason.Wager)) continue;
-            if (disease == null || Draw(c, bz.Id.Value, RngStreams.StewsIllness, (uint)(9 + 2 * k), 1000) >= (physician ? IllPhysicianPm : IllPm)) continue;
+            if (disease == null || Draw(c, bz.Id.Value, RngStreams.StewsIllness, (uint)(9 + 2 * k), 1000) >= (physician ? c.B.IllPhysicianPm : c.B.IllPm)) continue;
             var ill = DiseaseEngine.Begin(c.W, disease, pt.IdOf(man).Value, man, IllnessKind.Flux, "ch_note_ill_stews", c.Day, c.Now, c.Ob);
             if (ill == null) continue;
             if (row.SickSince < 0 || c.Day - row.SickSince > SickWindowDays) { row.SickSince = c.Day; row.Sick = 0; }

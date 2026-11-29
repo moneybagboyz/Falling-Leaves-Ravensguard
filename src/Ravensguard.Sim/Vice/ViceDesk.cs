@@ -175,7 +175,7 @@ public static class ViceDesk
         // the flux: an NPC's draw, with the hero's own row and the disease book of the home region
         var rec = st.HomeRecords; int hr = Ravensguard.Sim.Succession.HeroPerson.RowOf(st.Population.People, st.Hero, hero);
         bool ill = false;
-        if (rec != null && st.Disease is { } disease && hr >= 0 && DetRng.Range(ctx.Seed, c.IssuedSec, hero.Value, RngStreams.StewsIllness, 0, 0, 1000) < ViceEngine.IllPm)
+        if (rec != null && st.Disease is { } disease && hr >= 0 && DetRng.Range(ctx.Seed, c.IssuedSec, hero.Value, RngStreams.StewsIllness, 0, 0, 1000) < book.IllPm)
         {
             var ob = new RegionOutbox(st.Ids);
             ill = DiseaseEngine.Begin(rec.Sim, disease, hero.Value, hr, IllnessKind.Flux, "ch_note_ill_stews", day, new GameTime(c.IssuedSec), ob) != null;
