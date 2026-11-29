@@ -221,7 +221,7 @@ public partial class ViceScreen : Control
     void BuildHouses(ViceScreenView v)
     {
         if (v.Houses.Count == 0) _list.AddChild(UiKit.Body(L.T("vcu_house_none")));
-        for (int i = 0; i < v.Houses.Count; i++) { var h = v.Houses[i]; Row(L.F("vcu_house_row", KindName(h.Kind), h.Place, Stance(h.Stance)) + (h.Hero ? L.T("vcu_house_yours") : ""), i); }
+        for (int i = 0; i < v.Houses.Count; i++) { var h = v.Houses[i]; Row(L.F("vcu_house_row", KindName(h.Kind), h.Place, Stance(h.Stance)) + (h.Hero ? " " + L.T("vcu_house_yours") : ""), i); }
         _detail.AddChild(UiKit.Title(L.T("vcu_tab_houses")));
         var house = House(v);
         if (house != null)

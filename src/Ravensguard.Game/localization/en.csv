@@ -8223,6 +8223,224 @@ LOADREPORT_REGEN,"The world, its history and its people still regenerate exactly
 LOADREPORT_NOTHING,Nothing changed.
 LOADREPORT_WORLD_CHANGED,"This world was made with other game content. Its land and history are made again from its settings and checked as it opens; it is refused, naming the cause, if they would differ."
 LOADREPORT_COINAGE,"Money is now shown as gold, silver and copper. One old crown is one silver piece (ten copper). Nothing in this save changed."
+CONTEXT_VICE,"The vice screen: dice, bets, the law and the baths"
+CONTEXT_LEISURE,"The leisure screen: bees, contests and the minstrel"
+OVERLAY_VICE,Dice and bets
+OVERLAY_LEISURE,Bees and minstrels
+ACTION_VICE_UP,Previous row
+ACTION_VICE_DOWN,Next row
+ACTION_VICE_LESS,Stake less
+ACTION_VICE_MORE,Stake more
+ACTION_VICE_NEXT_TAB,Next tab
+ACTION_VICE_PREV_TAB,Previous tab
+ACTION_VICE_DICE,Play dice with the chosen townsman
+ACTION_VICE_TABLES,Play tables with the chosen townsman
+ACTION_VICE_CHEAT,Load the dice or palm a piece (a crime if seen)
+ACTION_VICE_BET_A,Back the first side of the wager
+ACTION_VICE_BET_B,Back the second side of the wager
+ACTION_VICE_LAW_GAMING,Order the law of gaming in your fief
+ACTION_VICE_LAW_STEWS,Order the law of the baths in your fief
+ACTION_VICE_LICENCE,Buy the season's licence for your house
+ACTION_VICE_VISIT,Visit the baths
+ACTION_LEISURE_UP,Previous row
+ACTION_LEISURE_DOWN,Next row
+ACTION_LEISURE_NEXT_TAB,Next tab
+ACTION_LEISURE_PREV_TAB,Previous tab
+ACTION_LEISURE_CATCH_SWARM,Catch the swarm hanging here
+ACTION_LEISURE_BUY_SWARM,Buy a swarm from a keeper
+ACTION_LEISURE_ENTER,Enter the chosen contest
+ACTION_LEISURE_SHOOT,Shoot your round at the butts
+ACTION_LEISURE_PLAY_TAVERN,Play in the tavern
+ACTION_LEISURE_PLAY_FAIR,Play to the fair's crowd
+ACTION_LEISURE_KEEP_HALL,Ask the lord's hall to keep you
+vcu_title,"Dice, bets and the baths"
+vcu_q_open,"Dice, bets and the baths"
+vcu_no_town,You are not in a town or village.
+vcu_none,Nothing to show yet: the view is on its way.
+vcu_nowhere,the open road
+vcu_head,{0}. Your coin: {1}.
+vcu_pick_hint,Choose a row with {0} and {1}.
+vcu_tab_tables,Tables
+vcu_tab_bets,Bets
+vcu_tab_law,The law
+vcu_tab_houses,Houses
+vcu_tab_next,Next tab
+vcu_tab_prev,Previous tab
+vcu_stake_less,Stake less
+vcu_stake_more,Stake more
+vcu_stake,Stake: {0} (at most {1}).
+vcu_why_min,That is the least a table takes.
+vcu_why_max,The table takes no more.
+vcu_why_poor,You have not the coin for that stake.
+vcu_stance_free,free
+vcu_stance_licensed,licensed
+vcu_stance_banned,banned
+vcu_law_line,The law here: gaming is {0}.
+vcu_opp_none,Nobody here will sit down with you.
+vcu_opp_row,"{0}, {1}: tables {2} in 100"
+vcu_opp_detail,"Against {0}: at tables your odds are {1} in 100; dice are luck, {2} in 100."
+vcu_how_dice,Tables are skill: the better head wins more often. Stakes pass from purse to purse.
+vcu_banned_note,The law forbids gaming here: no table will be set.
+vcu_btn_dice,Play dice
+vcu_btn_tables,Play tables
+vcu_btn_dice_cheat,Cheat at dice
+vcu_btn_tables_cheat,Cheat at tables
+vcu_cheat_off,Loaded dice: off
+vcu_cheat_on,Loaded dice: on
+vcu_cheat_odds,"Loaded dice or a palmed piece: the chance {0} sees it is {1} in 100. If unseen, your odds are {2} in 100 at dice and {3} at tables."
+vcu_cheat_seen,Seen: the stake is forfeit and the cheat is cried to the watch as a crime.
+vcu_cheat_unseen,"Unseen: nothing is written, and the luck is yours."
+vcu_record,"Games {0}: won {1}, lost {2}. Cheats tried {3}, seen {4}."
+vcu_pkind_bout,Bout
+vcu_pkind_pit,Cockfight
+vcu_pkind_contest,Contest
+vcu_bird_a,the red bird
+vcu_bird_b,the blue bird
+vcu_side_a,the first side
+vcu_side_b,the second side
+vcu_pool_none,"No wager is open. The fair's bouts, the pits and the contests open pools."
+vcu_pool_row,{0}: {1} against {2}
+vcu_pool_detail,{0} at {1}. The town weighs {2} at {3} in 100 and {4} at {5}.
+vcu_pool_staked,"Staked on the first side {0}, on the second {1}. Yours: {2} and {3}."
+vcu_pool_pay,A stake of {0} returns about {1} if the first side wins and {2} if the second does. The town keeps {3} in 100 as duty.
+vcu_btn_back,Back {0}
+vcu_law_head,The law of {0}
+vcu_law_gaming,Gaming houses: {0}. {1}
+vcu_law_stews,The baths: {0}. {1}
+vcu_desc_free,Nobody asks.
+vcu_desc_licensed,"The lord sells a licence each season, and a house without one is raided."
+vcu_desc_banned,Any such house is raided.
+vcu_licence_fee,"A season's licence: a gaming house {0}, the baths {1}."
+vcu_faith_head,The faith
+vcu_faith_accept,The faith of this place accepts such houses.
+vcu_faith_frown,The faith frowns on such houses: a patron pays in piety.
+vcu_faith_condemn,"The faith condemns such houses: a patron pays in piety and standing, and its lords tighten the law."
+vcu_law_lord,You hold this fief and may order its law.
+vcu_law_notlord,Only the lord of the fief orders its law.
+vcu_btn_law_gaming,Gaming: make it {0}
+vcu_btn_law_stews,Baths: make it {0}
+vcu_kind_gaming,Gaming house
+vcu_kind_stews,The baths
+vcu_house_none,No gaming house or baths stands open in the region.
+vcu_house_row,{0} at {1}: {2}
+vcu_house_yours,(yours)
+vcu_house_detail,{0} at {1}. Law: {2}. Licence: {3}.
+vcu_house_books,"Box {0}. Takings this season {1}, in all {2}. Raids: {3}."
+vcu_house_sick,{0} cases of the flux among its patrons this month.
+vcu_lic_none,none asked
+vcu_lic_paid,paid for this season
+vcu_lic_due,"due, {0}"
+vcu_visit_note,"A visit costs {0}. It is one line in the town's talk and nothing more; the flux is a risk, and the faith may mind it."
+vcu_found_hint,"To keep a house of your own, open a business in a building you may use (Q menu). It shows in the Ledger as a business."
+vcu_btn_licence,Buy the licence
+vcu_btn_visit,Visit the baths
+vcu_not_yours,Only the owner buys the licence.
+vcu_no_licence_needed,The law here asks no licence.
+vcu_licence_held,This season's licence is paid.
+vcu_not_baths,Only the baths are visited.
+lvu_title,"Bees, contests and the minstrel"
+lvu_q_open,"Bees, contests and the minstrel"
+lvu_none,Nothing to show yet: the view is on its way.
+lvu_nowhere,the open road
+lvu_head,"{0}, day {1} of the year. Your coin: {2}."
+lvu_pick_hint,Choose a row with {0} and {1}.
+lvu_tab_hives,Bees
+lvu_tab_contests,Contests
+lvu_tab_minstrel,Minstrel
+lvu_tab_next,Next tab
+lvu_tab_prev,Previous tab
+lvu_yes,yes
+lvu_no,no
+lvu_you,you
+lvu_why_poor,You have not the coin.
+lvu_hive_none,"You keep no bees. A swarm caught or bought goes into a skep, and skeps are placed in build mode."
+lvu_hive_row,"Hive {0} at {1}: {2} in 100, {3} kg"
+lvu_skill,Beekeeping skill: {0}.
+lvu_hive_detail,Strength {0} in 100. Honey stored: {1} kg. Stands in a skep: {2}. Bee gardens near: {3}.
+lvu_hive_usual,"A usual year: the hive gathers about {0} kg. The harvest would take {1} kg of honey and {2} g of wax, and leave the winter stores."
+lvu_harvest_when,The harvest falls on day 31: {0} days off.
+lvu_harvest_done,This year's harvest is taken.
+lvu_winter,The winter check falls on day 60: {0} days off.
+lvu_swarm_head,Swarms hanging at {0}
+lvu_swarm_none,No swarm hangs here. Swarms fly from day 12 to 17.
+lvu_swarm_row,A swarm of {0} in 100 strength: {1} days left to catch it.
+lvu_skep_free,Free skeps standing: {0}.
+lvu_skep_none,A swarm needs a free skep. Place one in build mode first.
+lvu_sellers_head,Keepers who will sell a swarm
+lvu_seller_row,{0}: {1}
+lvu_no_seller,No keeper here has a swarm to spare.
+lvu_years_head,The years
+lvu_year_row,"Year {0}: forage {1} in 100, {2} hives, {3} kg of honey, {4} wintered, {5} lost."
+lvu_btn_catch,Catch the swarm
+lvu_btn_buy,Buy a swarm
+lvu_catch_ok,The swarm is in the skep.
+lvu_catch_fail,The swarm would not be taken.
+lvu_buy_ok,A swarm is bought and set in the skep.
+lvu_buy_fail,"The keeper would not sell, or the coin fell short."
+lvu_kind_archery,Archery
+lvu_kind_wrestling,Wrestling
+lvu_contest_none,"No contest is called. The spring fair and the harvest festival hold archery and wrestling, called seven days before."
+lvu_contest_row,"{0} at {1}, day {2}"
+lvu_state_open,Open to entries: {0} days to the fair.
+lvu_state_drawn,The field is drawn and the day is under way.
+lvu_state_paid,Decided: the purse went to {0}.
+lvu_state_off,Called off: the fees were given back.
+lvu_src_treasury,the lord's treasury
+lvu_src_patron,a rich neighbour
+lvu_contest_detail,"Purse {0}, put up by {1}. Entry fee {2}. {3} of 8 places taken."
+lvu_rating,Your rating here: {0}.
+lvu_entrants,Entered
+lvu_entrant_row,{0}: {1} in 100
+lvu_score,Your round scored {0}.
+lvu_not_shot,You have not shot your round.
+lvu_wrestle_note,"The bracket is fought on the fair day. Your own bouts are decided in the ring, bare-handed and blunted."
+lvu_bout_row,Round {0}: {1} against {2}: {3}
+lvu_bye,a bye
+lvu_pending,to be fought
+lvu_btn_enter,Enter the contest
+lvu_btn_enter_fee,"Enter, fee {0}"
+lvu_btn_shoot,Shoot your round
+lvu_why_done,The contest is over.
+lvu_why_in,You have entered.
+lvu_why_late,The field is drawn.
+lvu_why_full,The field is full.
+lvu_why_not_archery,Only archery has a round to shoot.
+lvu_why_not_now,"Shoot on the fair day, once the field is drawn."
+lvu_enter_ok,"You are entered, and the fee is paid."
+lvu_enter_fail,The entry was refused.
+lvu_shoot_ok,You shot your round: {0} points.
+lvu_shoot_fail,You cannot shoot now.
+lvu_inst_fiddle,fiddle
+lvu_inst_lute,lute
+lvu_inst_harp,harp
+lvu_m_no_inst,"You carry no instrument. A fiddle, lute or harp is bought in a market; then you may play."
+lvu_m_inst,"You play the {0}, skill {1}. Played {2} times, earned {3}."
+lvu_m_tavern,"A tavern here pays about {0} a night, with a meal, and the house gives gifts."
+lvu_m_no_tavern,There is no tavern in this place.
+lvu_m_fair,A fair is on today: you may play to the crowd for gifts only.
+lvu_m_nofair,No fair is on today.
+lvu_m_hall_kept,The hall of {0} keeps you and pays a stipend each season.
+lvu_m_hall_can,"A lord's hall may keep a minstrel of skill {0} or more, with a stipend each season."
+lvu_m_hall_low,A hall asks a skill of {0} to keep a minstrel.
+lvu_circuit_head,Your circuit
+lvu_circuit_none,No town with a tavern lies near.
+lvu_circuit_row,"{0}, {1} km"
+lvu_circuit_now,", this season's stop"
+lvu_circuit_here,", where you stand"
+lvu_circuit_note,"A minstrel carries news from town to town on his circuit: the three nearest taverns, one a season."
+lvu_btn_tavern,Play in the tavern
+lvu_btn_fair,Play at the fair
+lvu_btn_hall,Ask the hall to keep you
+lvu_why_played,You have played today.
+lvu_why_kept,A hall keeps you already.
+lvu_play_ok,"You played: paid {0:money}, gifts {1:money}, {2} tales told."
+lvu_play_meal,"You played and were given a meal: paid {0:money}, gifts {1:money}, {2} tales told."
+lvu_play_no_instrument,You have no instrument to play.
+lvu_play_no_tavern,There is no tavern here.
+lvu_play_no_pay,The house could not pay you.
+lvu_play_no_purse,You have no purse to take gifts in.
+lvu_keep_ok,A hall will keep you.
+lvu_keep_fail,No hall will keep you yet.
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

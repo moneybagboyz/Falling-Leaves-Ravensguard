@@ -1,2 +1,7 @@
 family,hash,reason,part
 DEV_,9296246142984ffb,a new family: the dev plan-size error toast (G4),P8-PF-3
+ACTION_,929a8713edbf5bb5,the keys of the vice and leisure screens (two new input contexts),P8-LV-UI
+CONTEXT_,e9366db225c76d57,names of the Vice and Leisure input contexts,P8-LV-UI
+OVERLAY_,4da9d3f2e7882420,controls pages for the vice and leisure screens,P8-LV-UI
+lvu_,be1cb69f6aab96fd,a new family: the leisure screen (bees and contests and the minstrel),P8-LV-UI
+vcu_,284ec5795e9c2395,a new family: the vice screen (tables and bets and the law and the houses),P8-LV-UI
