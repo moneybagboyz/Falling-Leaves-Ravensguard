@@ -119,6 +119,7 @@ public partial class StreetView
         v.Add(new(L.T("Q_FORAGE"), Forage, t == null ? L.T("MAP_NONE") : null));
         v.Add(new(L.T("Q_HUNT"), HuntGame, t == null ? L.T("MAP_NONE") : !game ? L.T("HUNT_NO_GAME") : null));
         v.Add(new(SnareNear() != null ? L.T("Q_SNARE_TAKE") : L.T("Q_SNARE_SET"), SnareVerb, t == null ? L.T("MAP_NONE") : SnareNear() == null && !game ? L.T("HUNT_NO_GAME") : null));
+        v.Add(new(L.T("Q_FISH"), FishVerb, t == null ? L.T("MAP_NONE") : null));       // P8-LV-2 (StreetView.Fishing.cs)
         v.Add(new(L.T("Q_HEAD_AUTO"), () => { }, Heading: true));
         string noAp = _ap == null ? L.T("MAP_NONE") : null!;
         v.Add(new(L.T("AP_D_WORK"), () => ApQuick(Directive.Work(0, L.T("AP_D_WORK"))), noAp));
