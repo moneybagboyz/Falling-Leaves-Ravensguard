@@ -448,7 +448,7 @@ public partial class StreetView
         if (!a.Plan) return new BuildAnswer(a, cw.Preview(hero, PurseKind.Person, hh, a.Cells), lot, null, 0, 0, 0, a.Cells);
         var lib = cw.Plans(a.Extra is { } e ? [e] : null);
         var g = lib.GridWithCellar(a.PlanId, a.Culture, a.Wealth);      // P8-LM-3: the cellar under the plan is part of what is placed
-        if (g == null) return new BuildAnswer(a, BuildPreview.Empty, lot, null, 0, 0, 0, [], HeroText.Of("cn_unknown_plan", a.PlanId));
+        if (g == null) return new BuildAnswer(a, BuildPreview.Empty, lot, null, 0, 0, 0, [], lib.WhyNot(a.PlanId) is { } why ? HeroText.Of("cn_plan_broken", a.PlanId, why) : HeroText.Of("cn_unknown_plan", a.PlanId));      // P8-MD-2 (S10)
         int idx = PlanFitter.IndexOf(a.Turns, a.Mirror);
         var tg = g.Transform(a.Turns, a.Mirror);
         int ox = a.X - tg.Width / 2, oy = a.Y - tg.Height / 2;

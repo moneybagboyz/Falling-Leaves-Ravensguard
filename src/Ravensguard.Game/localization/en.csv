@@ -3256,6 +3256,7 @@ cn_too_steep,"The ground is too steep ({0} per mille, at most {1})."
 cn_unknown_good,"There is no such good: {0}."
 cn_unknown_piece,"There is no such piece: {0}."
 cn_unknown_plan,"There is no such plan: {0}."
+cn_plan_broken,"The plan {0} does not read: {1}"
 cn_unloaded,"{1} g of {0} unloaded on the pile."
 cn_worked,You worked {0} minutes on it.
 cn_worker_added,{0} joins the crew.

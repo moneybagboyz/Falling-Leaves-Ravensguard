@@ -65,13 +65,30 @@ public sealed class IdTables
     {
         var cat = new GoodCatalog(db);
         var t = OfGoods(cat);
+        var failed = new List<string>();
+        // P8-MD-2 (S10): a table the content cannot build is no longer left out without a word. Its name table is saved anyway, read straight from the content's entries (ordinal id order, as every runtime table
+        // numbers them), so a later load can still map by name; the cause (file and line where the builder names them) is kept for the load report.
+        void Fallback(string cause, params (string Table, string Type)[] tables)
+        {
+            bool any = false;
+            foreach (var (name, type) in tables)
+            {
+                var ids = db.Ids(type).OrderBy(i => i, StringComparer.Ordinal).ToArray();
+                if (ids.Length == 0) continue;
+                t.Tables[name] = ids; any = true;
+            }
+            if (any) failed.Add(cause);
+        }
         try
         {
             var rdb = Crafting.RecipeDb.Build(db, cat);
             t.Tables[CraftRecipes] = [.. rdb.Recipes.Select(r => r.Id)];
             t.Tables[Proficiencies] = [.. rdb.Proficiencies.Select(p => p.Id)];
         }
-        catch (Exception e) when (e is InvalidDataException or KeyNotFoundException or InvalidOperationException or ArgumentException) { }
+        catch (Exception e) when (e is InvalidDataException or KeyNotFoundException or InvalidOperationException or ArgumentException)
+        {
+            Fallback($"The craft recipes and proficiencies could not be built: {FirstLine(e)}", (CraftRecipes, "craft_recipe"), (Proficiencies, "proficiency"));
+        }
         try
         {
             var pc = Production.ProductionContent.Load(db, cat);
@@ -79,10 +96,19 @@ public sealed class IdTables
             t.Tables[BookRecipes] = [.. pc.Recipes.Recipes.Select(r => r.Id)];
             t.Tables[Extractions] = [.. pc.Extractions.Select(x => x.Id)];
         }
-        catch (Exception e) when (e is InvalidDataException or KeyNotFoundException or InvalidOperationException or ArgumentException) { }
-        return new ContentTables(t, cat);
+        catch (Exception e) when (e is InvalidDataException or KeyNotFoundException or InvalidOperationException or ArgumentException)
+        {
+            Fallback($"The businesses, their recipes and the extractions could not be built: {FirstLine(e)}", (Businesses, "business"), (BookRecipes, "recipe"), (Extractions, "extraction"));
+        }
+        return new ContentTables(t, cat, failed);
     }
+
+    private static string FirstLine(Exception e) { var m = e.Message.Trim(); int n = m.IndexOf('\n'); return n < 0 ? m : m[..n].TrimEnd('\r'); }
 }
 
 /// <summary>A content database's id tables and its goods catalog (for the goods hash the economy, production and markets sections carry).</summary>
-public sealed record ContentTables(IdTables Tables, GoodCatalog Goods);
+public sealed record ContentTables(IdTables Tables, GoodCatalog Goods, IReadOnlyList<string>? Failed = null)
+{
+    /// <summary>P8-MD-2 (S10): why a table that the content has entries for could not be built (the builder's first message; empty when every table built).</summary>
+    public IReadOnlyList<string> Failures => Failed ?? [];
+}
