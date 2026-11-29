@@ -1,0 +1,10 @@
+// One landmark, in the shape of content/base/landmarks/landmarks.jsonc: a place the world generator may put into a new world. "props" is the footprint (prop kinds at metre offsets
+// from the centre); the lore tokens are {place}, {event}, {year}, {text}, {person} and {realm}. It needs no history event, so it stands alone on grassland near a road.
+[
+  { "type": "landmark", "id": "harvest_home_field", "name": "Harvest-home field", "weight": 8, "biomes": [ "grassland", "temperate_forest" ], "near_road": true, "min_settlement_m": 400, "max_settlement_m": 3000,
+    "lore": "The last sheaf of every harvest is cut here and made into a corn dolly. The people of {place} carry it home in a cart and keep it over the hearth until spring.",
+    "props": [
+      { "kind": "sheaves", "dx": 0, "dy": 0 }, { "kind": "sheaves", "dx": 2, "dy": 1 }, { "kind": "sheaves", "dx": -2, "dy": 1 }, { "kind": "sheaves", "dx": 1, "dy": -2 },
+      { "kind": "haystack", "dx": 4, "dy": 3 }, { "kind": "scarecrow", "dx": -4, "dy": -3 }, { "kind": "cart", "dx": 5, "dy": -2 }
+    ] }
+]

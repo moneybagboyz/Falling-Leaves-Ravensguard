@@ -1,0 +1,10 @@
+// Two ways to change the base game, both in the order the loader applies them (docs/modding/04-overrides-and-patches.md).
+[
+  // An OVERRIDE: a definition with the id of a base definition replaces it whole (the load report warns, naming both mods). This is the base "harvest_festival" of
+  // content/base/travel/fairs.jsonc with its fields kept, except that the fair now runs three days and has a bigger stall bonus.
+  { "type": "fair", "id": "harvest_festival", "name": "Harvest Festival", "feast": "Harvest Festival", "days": 3, "holders": "all", "stall_bonus": 8, "job_board_mult": 2, "work_end_hour": 13, "gathering_mult_pm": 1500,
+    "demand_mult_pm": { "ale": 1400, "meat_fresh": 1200, "bread": 1200, "harvest_loaf": 1300 }, "purse_min": 3, "purse_max": 12, "contests": ["archery", "wrestling"] },
+
+  // A PATCH: sets named top-level fields of a definition and leaves the rest as it was. The value replaces the old one whole. A patch cannot change "id" or "type".
+  { "type": "patch", "target_type": "fair", "target_id": "midsummer", "set": { "gathering_mult_pm": 1800 } }
+]

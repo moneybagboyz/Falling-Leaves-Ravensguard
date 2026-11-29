@@ -1,0 +1,21 @@
+// One blueprint: a small timber booth for a fair, in the shape of the player's own blueprints and the base game's plans (content/base/blueprints/). Every legend letter is a build piece or
+// floor of the base game; "rooms" gives the floor letter's purpose, and the loader's checks (and the blueprint editor's) read it as a building.
+[
+  { "type": "blueprint", "id": "harvest_fair_booth", "name": "Harvest fair booth", "wealth": "poor", "cultures": ["any"],
+    "legend": { "#": "wall_wattle", "+": "door_wood", "k": "floor_packed_earth", "m": "market_stall" },
+    "rooms": { "k": "market" },
+    "rows": [
+      "#######",
+      "#kkkkk#",
+      "#kkkkk#",
+      "#kkkkk#",
+      "###+###"
+    ],
+    "fixtures": [
+      "_______",
+      "_m___m_",
+      "_______",
+      "_______",
+      "_______"
+    ] }
+]

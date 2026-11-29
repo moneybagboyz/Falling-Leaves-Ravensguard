@@ -1,0 +1,9 @@
+// Two new goods, written like the base game's (content/base/goods/goods_zz_p8_bees.jsonc). Prices are mites per kilogram, or per piece for a piece good.
+// The loaf is a bread: it takes the base game's "bread" spoil class (content/base/goods/spoilage.jsonc), so a reference to a base id is checked at load.
+[
+  { "type": "good", "id": "harvest_loaf", "name": "Harvest loaf", "class": "bread", "state": "solid", "bulk_litres_per_kg": 1.5, "base_price_mites_per_kg": 52, "food_measures_per_kg": 0.80, "spoil_class": "bread", "target_cover_days": 2, "tags": ["food"] },
+  { "type": "good", "id": "corn_dolly", "name": "Corn dolly", "class": "household", "state": "solid", "unit": "piece", "piece_mass_g": 120, "bulk_litres_per_kg": 9.0, "base_price_mites_per_kg": 900, "spoil_class": "planks", "target_cover_days": 60, "tags": ["trinket"] },
+
+  // This mod once called the loaf "fair_loaf". A save or a mod that still names the old id finds the new one.
+  { "type": "migration", "target_type": "good", "from": "fair_loaf", "to": "harvest_loaf" }
+]

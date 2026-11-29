@@ -1,0 +1,8 @@
+{
+  // The example mod of docs/modding/. It is not loaded by the game unless it is copied to user://mods/.
+  "id": "example_harvest_fair",
+  "name": "Harvest Fair (example mod)",
+  "version": "1.0.0",
+  "load_after": ["base"],
+  "dependencies": ["base"]
+}

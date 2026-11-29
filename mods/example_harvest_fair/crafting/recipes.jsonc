@@ -1,0 +1,9 @@
+// One craft recipe, in the shape of "bake_loaf" (content/base/crafting/recipes_basic.jsonc): flour, water and a spoonful of honey, kneaded and baked in an oven. The honey is a
+// base-game good (content/base/goods/goods_zz_p8_bees.jsonc); the recipe's id and every good it names are checked at load.
+[
+  {"type": "craft_recipe", "id": "bake_harvest_loaf", "name": "Bake a harvest loaf", "category": "food", "skill": "Baking", "difficulty": 30, "using": ["oven_or_hearth"], "tools": [{"quality": "cooking", "level": 1}], "workstation": "oven", "min_light": 40, "effort": "moderate",
+   "proficiencies": [{"id": "bread_making", "time_mult_pm": 1600, "skill_penalty": 10}], "adds_kg": 0.3, "batch": {"max": 4, "time_scale_pm": 800}, "learn": {"auto_at": {"skill": "Baking", "level": 20}},
+   "components": [[{"good": "flour", "kg": 1.0}], [{"good": "water", "litres": 0.3}], [{"good": "honey", "kg": 0.05}]],
+   "steps": [{"id": "knead", "minutes": 20}, {"id": "shape", "minutes": 10}, {"id": "bake", "minutes": 45, "critical": true, "fuel": {"good": "firewood", "kg": 0.6}}],
+   "results": [{"good": "harvest_loaf", "kg": 1.2}]}
+]

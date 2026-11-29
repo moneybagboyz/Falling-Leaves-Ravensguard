@@ -89,6 +89,34 @@ public static class NewGameServices
     /// <summary>The mods the game loaded, as the save header records them.</summary>
     public static IReadOnlyList<Ravensguard.Sim.Save.ModEntry> InstalledMods() => Content().Installed;
 
+    /// <summary>The mod folders of <c>user://mods/</c> the game loads: every folder with a <c>mod.json</c> except the two it writes itself (<c>player_blueprints</c>, <c>user_blueprints</c>), in folder-name order.</summary>
+    public static List<string> ThirdPartyMods()
+    {
+        var res = new List<string>();
+        try
+        {
+            string root = Path.GetFullPath(ProjectSettings.GlobalizePath("user://mods"));
+            if (!Directory.Exists(root)) return res;
+            foreach (var d in Directory.GetDirectories(root).OrderBy(d => d, StringComparer.Ordinal))
+            {
+                string name = Path.GetFileName(d);
+                if (name is Ravensguard.Sim.Construction.PlayerBlueprintMod.ModId or Tools.BlueprintEditor.EditorLibrary.UserModId) continue;
+                if (File.Exists(Path.Combine(d, "mod.json"))) res.Add(d);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("[mods] the mods folder could not be read: " + ex.Message); }
+        return res;
+    }
+
+    /// <summary>The base content's hash joined with the files of the third-party mods (their manifests read as the loader reads them).</summary>
+    static string ModsHash(string baseHash, IReadOnlyList<string> mods)
+    {
+        var infos = new List<ModInfo>(); var rep = new ContentReport(); int i = 0;
+        foreach (var m in mods) { var info = ModLoader.ReadManifest(m, i++, rep); if (info != null) infos.Add(info); }
+        var text = baseHash + "|" + ContentHasher.Compute(infos);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
+    }
+
     public static ContentBundle Content()
     {
         if (_content != null) return _content;
@@ -110,14 +138,35 @@ public static class NewGameServices
             var problems = new List<Ravensguard.Sim.Construction.BlueprintProblem>();
             try { Ravensguard.Game.World.PlayerDesigns.MigrateLegacy(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("player blueprints not moved: " + ex.Message); }
             bool hasUser = File.Exists(Path.Combine(userMod, "mod.json"));
-            if (hasUser || Ravensguard.Sim.Construction.PlayerBlueprintMod.Exists(Ravensguard.Game.World.PlayerDesigns.Dir))
+            // P8-MD-1 (docs/modding/): every other folder of user://mods/ with a mod.json is a mod, loaded after the base game in folder-name order (their own dependencies and load_after reorder them),
+            // before the user blueprint mod and the player's blueprints
+            var thirdParty = ThirdPartyMods();
+            string hash = r.Hash ?? "";
+            if (hasUser || thirdParty.Count > 0 || Ravensguard.Sim.Construction.PlayerBlueprintMod.Exists(Ravensguard.Game.World.PlayerDesigns.Dir))
             {
-                var all = Ravensguard.Sim.Construction.PlayerBlueprintMod.Load(full, Ravensguard.Game.World.PlayerDesigns.Dir, hasUser ? [userMod] : null, BaseVocabulary.Create());
+                var others = new List<string>(thirdParty);
+                if (hasUser) others.Add(userMod);
+                var all = Ravensguard.Sim.Construction.PlayerBlueprintMod.Load(full, Ravensguard.Game.World.PlayerDesigns.Dir, others.Count > 0 ? others : null, BaseVocabulary.Create());
+                for (int attempt = 0; !all.Success && thirdParty.Count > 0 && attempt < 8; attempt++)
+                {
+                    // a mod that does not load is left out whole, and the report says why; the player's blueprints, the base game and the other mods still load.
+                    // The mods named by the errors' files go; an error with no file (a missing dependency, a cycle) takes them all.
+                    var report = all.Result.Report;
+                    var bad = thirdParty.Where(m => report.Errors.Any(e => e.Location is { File.Length: > 0 } l && Path.GetFullPath(l.File).StartsWith(m + Path.DirectorySeparatorChar, StringComparison.Ordinal))).ToList();
+                    if (bad.Count == 0) bad = [.. thirdParty];
+                    GD.PushWarning($"[mods] left out, {(bad.Count == 1 ? "it" : "they")} did not load: {string.Join(", ", bad.Select(Path.GetFileName))}\n{report}");
+                    thirdParty = [.. thirdParty.Where(m => !bad.Contains(m))];
+                    others = [.. thirdParty];
+                    if (hasUser) others.Add(userMod);
+                    all = Ravensguard.Sim.Construction.PlayerBlueprintMod.Load(full, Ravensguard.Game.World.PlayerDesigns.Dir, others.Count > 0 ? others : null, BaseVocabulary.Create());
+                }
                 if (all.Success) { db = all.Database; mods = all.Result.Manifests; problems.AddRange(all.Problems); }
                 else GD.PushWarning("user blueprints not loaded: " + all.Result.Report);
+                foreach (var w in all.Result.Report.Warnings) GD.Print("[mods] " + w);
                 foreach (var p in problems) GD.PushWarning("[blueprints] " + p);
+                if (thirdParty.Count > 0 && all.Success) hash = ModsHash(hash, thirdParty);       // a mod changes the content a world was made with: the save's hash says so, and the load report compares it
             }
-            return _content = new ContentBundle(db, r.Hash ?? "", full, [.. mods.Select(m => new Ravensguard.Sim.Save.ModEntry(m.Id, m.Version))], problems);
+            return _content = new ContentBundle(db, hash, full, [.. mods.Select(m => new Ravensguard.Sim.Save.ModEntry(m.Id, m.Version))], problems);
         }
         throw new InvalidOperationException("content/base not found");
     }
