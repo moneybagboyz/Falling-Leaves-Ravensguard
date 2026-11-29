@@ -8,5 +8,6 @@
   {"type": "codex_entry", "id": "man.wages", "category": "armies", "unlock": {"kind": "event", "event": "follower_joined"}, "links": ["man.warband", "man.desertion", "man.squad"], "params": {"retainer_wage": {"path": "army_rules:army_rules:retainer_wage_mites_day", "format": "money"}, "arrears_free": {"path": "army_rules:army_rules:desert_arrears_free_days"}, "arrears_days": {"path": "army_rules:army_rules:dismiss_arrears_days"}}},
   {"type": "codex_entry", "id": "man.desertion", "category": "armies", "unlock": {"kind": "event", "event": "battle_seen"}, "links": ["man.wages", "man.morale"]},
   {"type": "codex_entry", "id": "man.drill", "category": "armies", "unlock": {"kind": "event", "event": "army_seen"}, "links": ["man.warband", "man.morale"]},
-  {"type": "codex_entry", "id": "man.squad", "category": "armies", "unlock": {"kind": "event", "event": "recruitable_nearby"}, "links": ["man.wages", "man.camp"], "params": {"squad_cap": {"path": "trade_settings:default:squad_cap"}, "unpaid_days": {"path": "trade_settings:default:unpaid_days_to_quit"}}}
+  {"type": "codex_entry", "id": "man.squad", "category": "armies", "unlock": {"kind": "event", "event": "recruitable_nearby"}, "links": ["man.wages", "man.camp"], "params": {"squad_cap": {"path": "trade_settings:default:squad_cap"}, "unpaid_days": {"path": "trade_settings:default:unpaid_days_to_quit"}}},
+  {"type": "codex_entry", "id": "man.armoury", "category": "armies", "unlock": {"kind": "event", "event": "armoury_opened"}, "links": ["man.wages", "man.armour", "man.warband"]}
 ]

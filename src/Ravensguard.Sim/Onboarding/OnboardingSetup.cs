@@ -62,13 +62,29 @@ public static class OnboardingSetup
             SafeUntilSec = nowSec + cfg.SafeDays * DaySec,
         };
         if (site.ErrandSettlement >= 0) { var es = st.Population.Region.Settlements[site.ErrandSettlement]; book.ErrandX = Mm(es.CenterX); book.ErrandY = Mm(es.CenterY); }
-        if (fh != null && st.Economy != null && st.Population.Region.Settlements.Count > 0) PostFirstJob(st, db, book, fh, cfg, nowSec, seed);
+        if (fh != null && st.Economy != null && st.Population.Region.Settlements.Count > 0) { var j0 = PostJob(st, db, book, fh, cfg, nowSec, seed); if (j0 != null) { book.FirstJob = j0.Id; book.HasFirstJob = true; } }
         // P5-H: an origin that begins with an estate (the tanner's widow: the tannery on its lease, with the husband's arrears) gets it in the start place
         if (origin.Inherits != null) Ravensguard.Sim.Succession.StartingEstate.Apply(st, db, origin, site.Settlement, nowSec);
         return new SetupResult(book, site, site.Note);
     }
 
-    static void PostFirstJob(WorldState st, ContentDatabase db, OnboardingBook book, FirstHourDef fh, OnboardingSettingsDef cfg, long nowSec, ulong seed)
+    /// <summary>
+    /// P8-CX-2 (codex spec 3.3): the mentor's second contract, posted once the errand is delivered and the animal is home (an ordinary odd job from the mentor's household, paid from its own coin, as the first). The hero is
+    /// paid for it like any job; <see cref="OnboardingBook.OnJobDone"/> marks it done, and <see cref="OnboardingChain"/> carries it into the start ambition's remaining steps. False when the origin has none or no household can post it.
+    /// </summary>
+    public static bool PostSecond(WorldState st, ContentDatabase db, OnboardingBook book, long nowSec, ulong seed)
+    {
+        if (book.HasSecondJob || st.Economy == null || st.Population.Region.Settlements.Count == 0) return false;
+        var content = OnboardingContent.From(db); var fh = content.Of(book.Origin);
+        if (fh == null || fh.SecondTitle.Length == 0) return false;
+        var second = fh with { JobKind = fh.SecondKind, JobDistanceM = fh.SecondDistanceM, JobKg = fh.SecondKg, JobHours = fh.SecondHours, JobTitle = fh.SecondTitle };
+        var job = PostJob(st, db, book, second, content.Settings, nowSec, seed);
+        if (job == null) return false;
+        book.SecondJob = job.Id; book.HasSecondJob = true;
+        return true;
+    }
+
+    static Job? PostJob(WorldState st, ContentDatabase db, OnboardingBook book, FirstHourDef fh, OnboardingSettingsDef cfg, long nowSec, ulong seed)
     {
         var env = EnvOf(st, db); var kind = Enum.Parse<OddJobKind>(fh.JobKind, true);
         long wage = kind switch
@@ -80,7 +96,7 @@ public static class OnboardingSetup
         wage = Math.Max(wage, cfg.MinWageMites);      // the first contract is never so small that the purse shows nothing: the poster's choice, still paid from the poster's own coin
         bool carry = kind is OddJobKind.Haul or OddJobKind.Deliver or OddJobKind.Fetch;
         int h = PosterHousehold(st, book.MentorPerson, book.MentorSettlement, wage, carry ? fh.JobKg * 1000L : 0);
-        if (h < 0) return;
+        if (h < 0) return null;
         var table = st.Jobs ??= new JobTable();
         // the destination is JobDistanceM from the mentor, in a direction from stream 0x371
         // a tenth of a degree of 3,600, as an integer direction (review finding 7: Math.Cos and Math.Sin decided it); truncated toward zero as the double version was
@@ -100,7 +116,7 @@ public static class OnboardingSetup
             }
             else { j.P0 = book.MentorX; j.P1 = book.MentorY; j.P4 = fh.JobHours; }
         });
-        if (job != null) { book.FirstJob = job.Id; book.HasFirstJob = true; }
+        return job;
     }
 
     // ------------------------------------------------------------------ dialogue effects

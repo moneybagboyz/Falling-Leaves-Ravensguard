@@ -45,6 +45,7 @@ public partial class TacticalOverlay : Control
 
     public override void _Ready()
     {
+        Ravensguard.Game.Onboarding.HintRelay.Raise("tactical_opened");
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         ActiveContexts.Enter(InputContext.Tactical);

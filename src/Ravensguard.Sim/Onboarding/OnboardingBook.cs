@@ -22,6 +22,9 @@ public sealed class OnboardingBook
     public long StartX, StartY, MentorX, MentorY;
     public EntityId FirstJob = EntityId.None, ErrandJob = EntityId.None;
     public bool HasFirstJob, HasErrandJob;
+    /// <summary>P8-CX-2 (codex spec 3.3): the mentor's second contract, posted once the errand is delivered and the animal is home; <see cref="SecondDone"/> when the hero has been paid for it. It is the one authored link into the start ambition (<see cref="OnboardingChain"/>).</summary>
+    public EntityId SecondJob = EntityId.None;
+    public bool HasSecondJob, SecondDone;
     public int ErrandSettlement = -1;
     public long ErrandX, ErrandY;
     /// <summary>Game second each step was done, -1 while it is not.</summary>
@@ -33,6 +36,9 @@ public sealed class OnboardingBook
     /// <summary>Real minutes of stuck time shown as expanded Journal text (not saved: a UI clock), and the safe-day end: no ambush or war event begins before this game second.</summary>
     public long SafeUntilSec;
     public LoanTable Loans { get; } = new();
+    /// <summary>P8-CX-2 (codex spec 4): the hints this run has shown, by id (the engine's <see cref="HintEngine.RunSeen"/> points at this set), and the hint setting the player had when the run was last saved (null: never chosen).</summary>
+    public SortedSet<string> HintsSeen { get; } = new(StringComparer.Ordinal);
+    public HintSetting? HintLevel;
 
     public bool IsEmpty => Origin.Length == 0;
     public bool Done(OnboardingStep s) => DoneSec[(int)s] >= 0;
@@ -65,6 +71,7 @@ public sealed class OnboardingBook
         if (HasFirstJob && job == FirstJob && paidMites >= minWageMites) n |= Mark(OnboardingStep.FinishJob, nowSec);
         else if (!HasFirstJob && paidMites > 0) n |= Mark(OnboardingStep.FinishJob, nowSec);
         if (HasErrandJob && job == ErrandJob) n |= Mark(OnboardingStep.Deliver, nowSec);
+        if (HasSecondJob && job == SecondJob && paidMites > 0 && !SecondDone) { SecondDone = true; n = true; }
         return n;
     }
 

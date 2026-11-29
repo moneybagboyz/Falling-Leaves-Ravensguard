@@ -263,6 +263,21 @@ public static class SelfTest
             var rows = UI.ControlsOverlay.Rows(v, map);
             Check(rows.Count == v.Actions.Length + v.Local.Length && rows.All(r => r.Name.Length > 0 && (r.Keys.Length > 0 || r.Mouse.Length > 0)), $"overlay '{v.Id}' has an empty row");
         }
+        // P8-CX-2 (CX-12): a page for every context of InputDefs, and every key a page shows is the one bound now (the defaults, and the keys of a map where each action of the page is rebound)
+        foreach (var ctx in InputDefs.All.Select(a => a.Context).Distinct()) Check(UI.ControlsOverlay.Views().Any(v => v.Backing == ctx), $"the controls overlay has no page for the context {ctx}");
+        foreach (var v in UI.ControlsOverlay.Views())
+        {
+            var f5 = KeyMap.CreateDefault(); foreach (var id in v.Actions) f5.Set(id, new[] { Binding.K(Key.F5) });
+            foreach (var (m, label) in new[] { (map, "default"), (f5, "rebound") })
+            {
+                var shown = UI.ControlsOverlay.Rows(v, m);
+                for (int i = 0; i < v.Actions.Length; i++)
+                {
+                    var bs = m.Get(v.Actions[i]); string want = bs.Count == 0 ? L.T("CONTROLS_UNBOUND") : string.Join(" / ", bs.Where(b => b.IsKeyboard).Select(b => b.Describe()));
+                    Check(shown[i].Keys == want, $"overlay '{v.Id}' ({label}): {v.Actions[i]} shows '{shown[i].Keys}' but is bound to '{want}'");
+                }
+            }
+        }
         // a rebound key shows in the overlay (E rebound to F)
         var rb = KeyMap.CreateDefault(); rb.Set("world.act", new[] { Binding.K(Key.F) });
         var act = UI.ControlsOverlay.Rows(UI.ControlsOverlay.View("world"), rb).FirstOrDefault(r => r.Name == L.T("ACTION_WORLD_ACT"));
@@ -276,6 +291,10 @@ public static class SelfTest
         int n = 0;
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(hints, "\"learn_more\": \"([a-z_.]+)\"")) { n++; Check(rules.Contains(m.Groups[1].Value), "a hint links to a Codex page that does not exist: " + m.Groups[1].Value); }
         Check(n == 40, $"expected 40 hints with a Codex link, found {n}");
+        // P8-CX-2 (CX-7): every hint names a Codex entry: a manual page (man.*) or one of the game's rule pages
+        int nh = System.Text.RegularExpressions.Regex.Matches(hints, "\"type\": \"hint\"").Count, nc = 0;
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(hints, "\"codex\": \"([a-z_.]+)\"")) { nc++; Check(m.Groups[1].Value.StartsWith("man.") || rules.Contains(m.Groups[1].Value), "a hint names a Codex entry that does not exist: " + m.Groups[1].Value); }
+        Check(nc == nh && nh >= 55, $"every hint names a Codex entry: {nc} of {nh}");
     }
 
     /// <summary>The translation table is a CSV Godot reads with quotes: every row has exactly the two fields (key, text) and no key is twice. An unquoted comma in a text once made a row of three.</summary>

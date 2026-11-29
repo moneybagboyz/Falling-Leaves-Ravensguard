@@ -154,7 +154,7 @@ public partial class StreetView
         if (_ride != null)
             lock (_ride.Gate)
                 if (_ride.Helm is { } h) { on = true; view = h.View(_wx.WindFrom, (int)MathF.Round(_wx.WindMps), 0, 0); }
-        if (on != ActiveContexts.IsOn(InputContext.Helm)) { if (on) ActiveContexts.Enter(InputContext.Helm); else ActiveContexts.Exit(InputContext.Helm); }
+        if (on != ActiveContexts.IsOn(InputContext.Helm)) { if (on) { ActiveContexts.Enter(InputContext.Helm); Raise("helm_taken"); } else ActiveContexts.Exit(InputContext.Helm); }
         if (view != null || _helmFed) SetHelm(view);                            // the dev command's view is left alone until a real helm was held
         _helmFed = view != null;
     }

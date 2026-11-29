@@ -1,3 +1,4 @@
+using Ravensguard.Sim.Onboarding;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,7 +49,13 @@ public partial class StreetView
                 TravelOf = () => null,                                  // the main thread owns the journey; the autopilot walks the plain way here
                 PositionHook = id => { lock (_apPosLock) return id == HeroId ? _apPos : null; },
             };
-            ap.InstallAmbitionHooks();                                  // P8-AT-2: the desk means (talk, buy, craft, petition) and the trust, reputation, rank and fief facts
+            ap.InstallAmbitionHooks();
+            if (rt.State.Onboarding is { IsEmpty: false } ob1 && rt.State.Hero is { } hero1)
+            {
+                // P8-CX-2 (codex spec 3.3): once the mentor's second contract is paid, the mentor's word stands for the rest of the start ambition
+                var before = ap.FactsHook; var tree1 = ap.Tree; string start1 = hero1.AmbitionId;
+                ap.FactsHook = (id, f) => { before?.Invoke(id, f); if (id == ap.HeroId && ob1.SecondDone) OnboardingChain.VouchRest(tree1, hero1, start1, f); };
+            }                                  // P8-AT-2: the desk means (talk, buy, craft, petition) and the trust, reputation, rank and fief facts
             return ap;
         });
     }

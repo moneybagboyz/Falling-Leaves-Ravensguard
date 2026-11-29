@@ -35,14 +35,14 @@ public class HintEngineTests
         var p = new HintProfile { Setting = HintSetting.Full };
         var e = Make(HintSetting.Full, p: p);
         var shown = Drain(e);
-        Assert.Equal(40, shown.Count); Assert.Equal(40, shown.Distinct().Count());
+        Assert.Equal(Hints.Count, shown.Count); Assert.Equal(Hints.Count, shown.Distinct().Count());
         // the same events again: nothing
         Assert.Empty(Drain(e, 10_000));
         // a new world on the same profile (stored as json, not in the world save): still nothing
         var again = Make(HintSetting.Full, p: HintProfile.FromJson(p.ToJson()));
         Assert.Empty(Drain(again));
         // resetting the hints in Settings teaches them again
-        p.ResetSeen(); Assert.Equal(40, Drain(e, 20_000).Count);
+        p.ResetSeen(); e.RunSeen.Clear(); Assert.Equal(Hints.Count, Drain(e, 20_000).Count);
     }
 
     [Fact]
@@ -81,14 +81,14 @@ public class HintEngineTests
     }
 
     [Fact]
-    public void O9_off_shows_nothing_minimal_shows_only_the_twelve_and_full_shows_all_that_triggered()
+    public void O9_off_shows_nothing_minimal_shows_only_the_essential_ones_and_full_shows_all_that_triggered()
     {
         var off = Make(HintSetting.Off); Assert.Empty(Drain(off)); Assert.Empty(off.Shown);
         var min = Make(HintSetting.Minimal);
         var m = Drain(min);
-        Assert.Equal(12, m.Count);
-        Assert.All(m, id => Assert.Equal("minimal", Hints.Single(h => h.Id == id).Level));
-        var full = Make(HintSetting.Full); Assert.Equal(40, Drain(full).Count);
+        Assert.Equal(Hints.Count(h => h.Level == "essential"), m.Count);
+        Assert.All(m, id => Assert.Equal("essential", Hints.Single(h => h.Id == id).Level));
+        var full = Make(HintSetting.Full); Assert.Equal(Hints.Count, Drain(full).Count);
         // only what triggered: two events raised, two hints
         var some = Make(HintSetting.Full); some.Raise("trade_opened"); some.Raise("job_board_seen");
         var two = new List<string>(); for (double t = 0; t < 100; t += 7) if (some.Next(t, false) is { } x) two.Add(x.Id);
@@ -113,7 +113,7 @@ public class HintEngineTests
         var tokens = new System.Text.RegularExpressions.Regex(@"\{@([a-z_.]+)\}");
         foreach (var h in Hints)
         {
-            Assert.StartsWith("rule.", h.LearnMore);
+            if (h.LearnMore.Length > 0) Assert.StartsWith("rule.", h.LearnMore); else Assert.StartsWith("man.", h.Codex);
             foreach (System.Text.RegularExpressions.Match m in tokens.Matches(Text(h.Text))) Assert.Matches(@"^(world|mounted|trade|menu)\.[a-z_0-9]+$", m.Groups[1].Value);
             Assert.True(Text(h.Text).Length <= 160, h.Id);
         }

@@ -9,5 +9,7 @@
   {"type": "codex_entry", "id": "man.outlawry", "category": "law", "unlock": {"kind": "event", "event": "crime_seen"}, "links": ["man.justice", "man.bandits"]},
   {"type": "codex_entry", "id": "man.bandits", "category": "law", "unlock": {"kind": "event", "event": "dusk_on_road", "args": {"min": "60"}}, "links": ["man.captives", "man.outlawry", "man.camp"]},
   {"type": "codex_entry", "id": "man.stealth", "category": "law", "unlock": {"kind": "event", "event": "crime_seen"}, "links": ["man.heists", "man.witnesses"], "params": {"walk_noise": {"path": "heist_settings:heists:noise_walk_m"}, "run_noise": {"path": "heist_settings:heists:noise_run_m"}}},
-  {"type": "codex_entry", "id": "man.heists", "category": "law", "unlock": {"kind": "event", "event": "crime_seen"}, "links": ["man.stealth", "man.crimes"]}
+  {"type": "codex_entry", "id": "man.heists", "category": "law", "unlock": {"kind": "event", "event": "crime_seen"}, "links": ["man.stealth", "man.crimes"]},
+  {"type": "codex_entry", "id": "man.gambling", "category": "law", "unlock": {"kind": "event", "event": "gaming_seen"}, "links": ["man.stews", "man.crimes", "man.church"]},
+  {"type": "codex_entry", "id": "man.stews", "category": "law", "unlock": {"kind": "event", "event": "stews_seen"}, "links": ["man.gambling", "man.sickness", "man.church"]}
 ]

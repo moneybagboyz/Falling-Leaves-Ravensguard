@@ -33,6 +33,7 @@ public partial class StreetView
         var t = _travel; var layer = Runtime?.State.Production?.Resources;
         if (t == null || layer == null || Runtime is not { } rt || _heroLink == null) { _router?.ShowToast(L.T("FISH_NONE")); return; }
         if (_fishTask != null || t.CampJob != null) { _router?.ShowToast(L.T("FISH_BUSY")); return; }
+        Raise("fish_water");                                                                                   // P8-CX-2: the manual's page on fishing by hand opens, with its hint
         long now = _world.Clock.Now.Seconds; int tile = HeroTile(); var (cx, cy) = _world.WorldCell; var season = _world.Clock.Now.Season;
         _fishTask = Bar(rt, () => FishStartJob(t, layer, tile, cx, cy, now, season));
     }

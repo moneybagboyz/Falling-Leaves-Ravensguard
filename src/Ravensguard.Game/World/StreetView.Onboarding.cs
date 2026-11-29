@@ -7,6 +7,7 @@ using Godot;
 using Ravensguard.Game.Inputs;
 using Ravensguard.Game.Onboarding;
 using Ravensguard.Game.UI;
+using Ravensguard.Sim.Characters;
 using Ravensguard.Sim.Core;
 using Ravensguard.Sim.Economy;
 using Ravensguard.Sim.Live;
@@ -24,9 +25,10 @@ namespace Ravensguard.Game.World;
 public partial class StreetView
 {
     HintEngine? _hints; HintBar? _hintToast; Button? _helpButton;
+    Action<string, string, long>? _hintSink; int _hintSynced; double _hintSyncClock; Task<DefeatChainView?>? _dfTask;
     double _obReal, _obPoll, _obNear, _obIdleGame; long _obLastClock = -1;
     readonly bool[] _obStepSeen = new bool[OnboardingBook.StepCount];
-    bool _obJobHeld, _obMentorToast, _obCompleteShown;
+    bool _obJobHeld, _obMentorToast, _obCompleteShown, _obSecondShown;
     EntityId _obJob;
     int _obTraded = -1; (long X, long Y)? _obLastPos; long _obHour = long.MinValue;
     readonly SleepTracker _obSleep = new();
@@ -42,6 +44,15 @@ public partial class StreetView
         if (_source?.Content is not { } db) return;
         var cfg = OnboardingContent.From(db);
         _hints = new HintEngine(cfg.Hints, Settings.Hints, L.T, id => InputBootstrap.Hint(id).Trim('[', ']'), cfg.Settings);
+        if (Ob is { } ob0)
+        {
+            // P8-CX-2: the hints this run has shown come back with the save, and the level the player last chose is kept for a profile that never chose one
+            foreach (var id in ob0.HintsSeen) _hints.RunSeen.Add(id);
+            _hintSynced = _hints.RunSeen.Count;
+            if (Settings.Hints.Setting == HintSetting.Auto && ob0.HintLevel is { } lv && lv != HintSetting.Auto) Settings.Hints.Setting = lv;
+        }
+        _hintSink = (ev, kind, value) => Raise(ev, kind, value);
+        Ravensguard.Game.Onboarding.HintRelay.Sink = _hintSink;
         _hintToast = new HintBar { OpenCodex = OpenCodexRule };
         hud.AddChild(_hintToast);
         _helpButton = new Button { Text = L.T("STREET_HELP_BUTTON"), TooltipText = L.T("STREET_HELP_TIP"), CustomMinimumSize = new Vector2(30, 30), FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Stop, Name = "HelpButton" };
@@ -75,6 +86,18 @@ public partial class StreetView
     void OpenCodexRule(string id)
     {
         if (_router == null || _world.Codex is not { } codex) return;
+        if (id.StartsWith("man.", StringComparison.Ordinal))
+        {
+            // P8-CX-2: a hint's "learn more" opens its manual page (the page opens at once, so the link never leads to a "?")
+            RefreshManual();
+            var page = codex.Get(id);
+            if (page != null)
+            {
+                if (!page.Unlocked) codex.UnlockManual(id);
+                _router.Push(new CodexScreen(_router, codex, _source?.History) { StartCategory = page.Group, StartEntry = page.Id });
+                return;
+            }
+        }
         var e = codex.Get(id) ?? codex.Get("rule.basics");
         if (e != null && !e.Unlocked) codex.Unlock(e.Id);
         _router.Push(new CodexScreen(_router, codex, _source?.History) { StartCategory = "Rule", StartEntry = e?.Id });
@@ -103,13 +126,32 @@ public partial class StreetView
         while (_obToasts.TryDequeue(out var msg)) _router?.ShowToast(msg, 4f);
         if ((_obPoll += delta) >= 0.25) { _obPoll = 0; PollHints(delta); PollScript(clock); AttachYard(); }
         bool blocked = _router == null || _router.Top != this || _router.HasModal || _thud is { AlertShown: true } or { CampShown: true };   // the encounter options and the camp lines sit where the hint would
-        if (!_hintToast.Showing && !blocked && _hints.Next(_obReal, false) is { } t) _hintToast.Show(new HintBar.HintToastData(t.Id, t.Text, t.LearnMore));
+        // P8-CX-2 (codex spec 3.2): quiet in danger. While a fight is on or an alert panel shows, no hint is handed out and a queued one does not age; it shows after
+        bool danger = _world.Fight != null || _fightView != null || _battleOpen || _thud is { AlertShown: true };
+        _hints.SetDanger(danger, _obReal);
+        if (danger) blocked = true;
+        if (!_hintToast.Showing && !blocked && _hints.Next(_obReal, false) is { } t) _hintToast.Show(new HintBar.HintToastData(t.Id, t.Text, t.Codex.Length > 0 ? t.Codex : t.LearnMore));
         else if (_hintToast.Showing && blocked) _hintToast.Dismiss();
+        SyncHintsSeen(delta);
+        if (_dfTask is { IsCompleted: true } df) { _dfTask = null; if (df.IsCompletedSuccessfully && df.Result != null) ShowDefeat(df.Result); }
         if (_yardSettlement != -2) YardTick();
+    }
+
+    /// <summary>The seen set and the level go into the world's onboarding book at a barrier (the save reads the book on the tick worker), when they have changed; about once a second.</summary>
+    void SyncHintsSeen(double delta)
+    {
+        if (_hints == null || Runtime is not { } rt || (_hintSyncClock += delta) < 1) return;
+        _hintSyncClock = 0;
+        var ob = Ob; if (ob == null) return;
+        var level = Settings.Hints.Setting == HintSetting.Auto ? (HintSetting?)null : Settings.Hints.Setting;
+        if (_hints.RunSeen.Count == _hintSynced && level == ob.HintLevel) return;
+        var arr = _hints.RunSeen.ToArray(); _hintSynced = arr.Length;
+        _ = Bar(rt, () => { foreach (var id in arr) ob.HintsSeen.Add(id); ob.HintLevel = level; return 0; });
     }
 
     void PollHints(double dt)
     {
+        if (_wild is { Count: > 0 }) Raise("wildlife_seen");
         long clock = _world.Clock.Now.Seconds;
         Raise("time_in_control", "", (long)_obReal);
         Raise("time_idle_real", "", (long)(_obReal - _lastSaveReal));
@@ -128,11 +170,62 @@ public partial class StreetView
         }
         if (_ride?.DrivenVehicle is { } cart) { if (cart.Stuck) Raise("cart_stuck"); else Raise("cart_ratio", "", _ride.View(clock).RatioPm); }
         if (_travel?.Camp == null && _hintHourOfDay >= 19) Raise("camp_possible");
+        // P8-CX-2: the events of the audit that nothing raised: a long journey, the dusk on the road, open ground to forage
+        if (_travel?.Journey is { State: Ravensguard.Sim.Travel.JourneyState.Travelling or Ravensguard.Sim.Travel.JourneyState.Paused } jr)
+        {
+            Raise("path_long", "", PathPlan.Dist(jr.DestXMm - jr.StartXMm, jr.DestYMm - jr.StartYMm) / 1000);
+            if (_hintHourOfDay >= 18) Raise("dusk_on_road", "", 60);
+        }
+        else if (_travel?.Camp == null && HeroSettlement() < 0) Raise("forage_ground");
         Raise("zoom_needed");
     }
 
     long _hintGameStart = long.MinValue; double _lastSaveReal;
     int _hintHourOfDay => (int)(_world.Clock.Now.Seconds / 3600 % 24);
+
+    // ------------------------------------------------------------------ defeat v2 and the Ambitions tab (P8-CX-2)
+
+    sealed record DefeatChainView(ChronicleView View, IReadOnlyList<DefeatLink> Links);
+
+    /// <summary>A defeat's "why" (codex spec 3.4): the cause chain behind it, three to six links with a lesson line and a manual page each. The chain is read at a barrier; the screen opens when it is ready.</summary>
+    void OpenDefeatChain()
+    {
+        if (_router == null || Runtime is not { } rt || rt.State.Content is not { } content || _dfTask != null) { OpenChronicleLatest(); return; }
+        int at = HeroSettlement();
+        _dfTask = Bar(rt, () =>
+        {
+            var view = ChronicleView.Of(rt.State, at);
+            return (DefeatChainView?)new DefeatChainView(view, DefeatChain.Build(rt.State.Chronicle, view.Mine, DefeatChain.Lessons(content)));
+        });
+    }
+
+    void ShowDefeat(DefeatChainView d)
+    {
+        if (_router == null || _source?.Content is not { } db) return;
+        _chTypes ??= ChronicleTypes.From(db);
+        var types = _chTypes;
+        RefreshManual();
+        var codex = _world.Codex;
+        _router.Push(new DefeatScreen(_router, d.Links, id => d.View.Entries.FirstOrDefault(e => e.Id == id) is { } e ? ChronicleReader.Line(e, types, d.View, L.T, x => x) : "",
+            page => codex?.Get(page)?.Title ?? page, OpenCodexRule, OpenChronicleLatest));
+    }
+
+    AmbitionTabView? _ambView; Task<AmbitionTabView?>? _ambTask;
+
+    /// <summary>The Journal's Ambitions tab: the hero's ambition, its steps and progress, read at a barrier from the autopilot's own facts and means (every second while the tab is open).</summary>
+    void OpenAmbitions()
+    {
+        if (_router == null) return;
+        _router.Push(new AmbitionsScreen(_router, () => _ambView, RefreshAmbitions, () => OpenJournal(), OpenWork));
+    }
+
+    void RefreshAmbitions()
+    {
+        if (_ambTask is { IsCompleted: true } t) { if (t.IsCompletedSuccessfully && t.Result != null) _ambView = t.Result; _ambTask = null; }
+        if (_ambTask != null || _ap == null || Runtime is not { } rt) return;
+        var ap = _ap;
+        _ambTask = Bar(rt, () => rt.State.Hero is { } h ? AmbitionTabView.Of(h, ap.Tree, ap.FactsOf(HeroId), ap.Cfg.Means) : null);
+    }
 
     // ------------------------------------------------------------------ the script
 
@@ -167,6 +260,10 @@ public partial class StreetView
             if (moved > 0 || atErrand) _ = Bar(rt, () => ob.OnRide(moved, mounted, atErrand, clock, cfg.MinRideM, cfg.MountedSharePm));
         }
         _obLastPos = (hx, hy);
+        // P8-CX-2 (the chained first hour): the errand is delivered and the animal is home, so the mentor posts the second contract, which leads into the start ambition
+        if (!ob.HasSecondJob && ob.Done(OnboardingStep.Deliver) && ob.Loans.Active == null && ob.LoanOffered)
+            _ = Bar(rt, () => { if (OnboardingSetup.PostSecond(rt.State, db, ob, clock, rt.State.Seed)) _obToasts.Enqueue(L.F("ONB_SECOND_POSTED", MentorName(rt))); return 0; });
+        if (ob.SecondDone && !_obSecondShown) { _obSecondShown = true; if (_frames > 5) _router?.ShowToast(L.T("ONB_SECOND_DONE"), 5f); }
         // the animal handed back beside its owner, on foot
         if (ob.Loans.Active is { } loan && !mounted && PathPlan.Dist(hx - ob.MentorX, hy - ob.MentorY) <= 60_000 && HeroSettlement() == loan.ReturnPlace)
             _ = Bar(rt, () => { var e = OnboardingSetup.ReturnAnimal(rt.State, db, ob, loan.ReturnPlace, clock); if (e != null) _obToasts.Enqueue(L.F("ONB_RETURNED", MentorName(rt))); return 0; });

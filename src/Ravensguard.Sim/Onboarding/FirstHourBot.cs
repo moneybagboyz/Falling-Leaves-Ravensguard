@@ -32,6 +32,9 @@ public sealed class BotReport
     /// <summary>P5-H: the business kind an origin inherits ("" none).</summary>
     public string InheritedKind = "";
     public int Steps;
+    /// <summary>P8-CX-2 (the chained first hour): what the chain after the eight steps did: the second contract, the start ambition's steps done by what the hero had and by the mentor's word, the offer and the branch taken.</summary>
+    public ChainResult? Chain;
+    public bool ChainRan;
 
     /// <summary>Real minutes at 1x of the span between two game seconds (20 game seconds per real second).</summary>
     public static double RealMin(long gameSec) => gameSec / (double)TimeConst.GameSecondsPerRealSecond / 60.0;
@@ -67,15 +70,15 @@ public static class FirstHourBot
         public void Fail(string t) { if (Rep.Failure.Length == 0) Rep.Failure = t; Log("FAIL " + t); }
     }
 
-    public static BotReport Play(HeadlessWorld hw, ContentDatabase db, OriginDef origin, ulong seed, Action<WorldState, string>? observer = null)
+    public static BotReport Play(HeadlessWorld hw, ContentDatabase db, OriginDef origin, ulong seed, Action<WorldState, string>? observer = null, bool chain = false)
     {
         var rep = new BotReport { Origin = origin.Id, Seed = seed, MentorId = origin.Mentor, InheritedKind = origin.Inherits?.Business ?? "" };
-        try { Script(hw, db, origin, seed, rep, observer); }
+        try { Script(hw, db, origin, seed, rep, observer, chain); }
         catch (Exception e) { if (rep.Failure.Length == 0) rep.Failure = "exception: " + e.GetType().Name + ": " + e.Message; rep.Timeline.Add(new BotEvent(0, "EXCEPTION " + e)); }
         return rep;
     }
 
-    private static void Script(HeadlessWorld hw, ContentDatabase db, OriginDef origin, ulong seed, BotReport rep, Action<WorldState, string>? obs)
+    private static void Script(HeadlessWorld hw, ContentDatabase db, OriginDef origin, ulong seed, BotReport rep, Action<WorldState, string>? obs, bool chain)
     {
         var econ = hw.World.Economy; var hero = HeroRecord.FromOrigin("Bot", false, origin);
         econ.SeedHero(hero.Coin);
@@ -184,6 +187,58 @@ public static class FirstHourBot
         for (int i = 0; i < OnboardingBook.StepCount; i++) if (!book.Done((OnboardingStep)i)) { r.Fail("step " + (i + 1) + " (" + OnboardingBook.StepIds[i] + ") not done"); return; }
         if (!book.Complete) r.Fail("book not marked complete");
         if (!econ.Ledger.Audit().IsConserved) r.Fail("the coin audit is not conserved");
+        if (chain && rep.Failure.Length == 0) Chain(r, origin, hero, seed);
+    }
+
+    /// <summary>
+    /// P8-CX-2 (codex spec 3.3, the first hour as one chain, S15): after the eight steps the bot goes on in the same world. The mentor posts the second contract; the bot takes it, does it and is paid; the start ambition's
+    /// steps are done by what the hero really has until the contract is paid and, after it, by the mentor's word (<see cref="OnboardingChain"/>); the ambition finishes and its offer is the first branch choice of the tree, which
+    /// the bot takes. It fails if any link is missing: no second contract, a step the chain cannot settle, an empty offer.
+    /// </summary>
+    private static void Chain(Run r, OriginDef origin, HeroRecord hero, ulong seed)
+    {
+        var st = r.State; var book = r.Book; var table = r.Table; var env = r.Env; var econ = st.Economy!;
+        r.Rep.ChainRan = true;
+        long rest = (r.Now / 86400 + 1) * 86400 + 9 * 3600;                                    // the next morning, at the mentor's door
+        r.Now = Math.Max(r.Now, rest);
+        r.X = book.MentorX; r.Y = book.MentorY;
+        if (!OnboardingSetup.PostSecond(st, r.Db, book, r.Now, seed)) { r.Fail("the mentor's second contract was not posted"); return; }
+        var job = table.Get(book.SecondJob)!;
+        r.Log($"the mentor's second contract: '{job.Title}' ({job.Kind}) for {job.WageMites} mites");
+        var tree = new AmbitionTree(r.Db.All<AmbitionDef>());
+        var amb = tree.Get(hero.AmbitionId);
+        if (amb == null) { r.Fail("the origin's ambition '" + hero.AmbitionId + "' is not in the tree"); return; }
+        int jobsDone = 2;                                                                       // the first job and the errand
+        AmbitionFacts Facts()
+        {
+            var f = new AmbitionFacts { CoinMites = r.Ctx.Coin, CoinPence = r.Ctx.Coin / Coin.MitesPerCopper, WealthMites = r.Ctx.Coin, Contracts = jobsDone };
+            foreach (var sk in HeroRecord.SkillIds) f.Skills[sk] = hero.Skill(sk);
+            var ss = st.Population.Region.Settlements;
+            if (book.MentorSettlement >= 0 && book.MentorSettlement < ss.Count) f.PlaceKinds.Add(ss[book.MentorSettlement].Class.ToString().ToLowerInvariant());
+            return f;
+        }
+        var before = OnboardingChain.Carry(tree, hero, Facts(), false, (int)(r.Now / 86400), false);
+        r.Log($"before the second contract: {before.Real} step(s) of '{amb.Name}' done by what the hero has, {amb.Steps.Count - hero.Milestone} to go");
+        if (before.Vouched != 0 || before.Finished && amb.Steps.Count > before.Real) { r.Fail("the mentor's word was used before the second contract was paid"); return; }
+
+        var claim = table.Claim(env, new ClaimRequest(job.Id, r.HeroId, -1, 0, 0, r.X, r.Y, 20, 25) { Origin = CommandOrigin.Human }, r.Now);
+        if (claim != ClaimResult.Taken) { r.Fail("the second contract's claim was refused: " + claim); return; }
+        book.OnJobTaken(job.Id, r.Now);
+        long purse0 = econ.Ledger.Balance(r.Ctx.Purse).Mites;
+        for (int guard = 0; guard < 4000 && !job.Closed; guard++) { r.Now += 30; table.Advance(env, r.Now); }
+        if (job.State != JobState.Done) { r.Fail("the second contract ended " + job.State); return; }
+        if (econ.Ledger.Balance(r.Ctx.Purse).Mites - purse0 != job.PaidMites || job.PaidMites <= 0) { r.Fail("the second contract's pay is not in the purse"); return; }
+        book.OnJobDone(job.Id, job.PaidMites, r.Now, r.Cfg.Settings.MinWageMites); jobsDone++;
+        if (!book.SecondDone) { r.Fail("the book did not note the second contract as done"); return; }
+        r.Log($"second contract done: +{job.PaidMites} mites");
+
+        var res = OnboardingChain.Carry(tree, hero, Facts(), true, (int)(r.Now / 86400), true);
+        r.Rep.Chain = new ChainResult(res.Ambition, before.Real + res.Real, res.Vouched, res.Finished, res.Offer, res.Chosen);
+        r.Log($"'{amb.Name}': {before.Real + res.Real} step(s) by what the hero has, {res.Vouched} by the mentor's word; finished {res.Finished}; offer [{string.Join(", ", res.Offer)}]");
+        if (!res.Finished) { r.Fail("the start ambition '" + amb.Id + "' did not finish"); return; }
+        if (res.Offer.Count == 0 || res.Chosen.Length == 0 || hero.AmbitionId != res.Chosen) { r.Fail("the first branch choice was not offered or not taken"); return; }
+        r.Log($"the first branch choice: '{tree.Get(res.Chosen)!.Name}'");
+        if (!econ.Ledger.Audit().IsConserved) r.Fail("the coin audit is not conserved after the chain");
     }
 
     private static void Talk(Run r, string mentorId, string[] picks)

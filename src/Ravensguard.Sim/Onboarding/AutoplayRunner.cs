@@ -31,7 +31,7 @@ public static class AutoplayRunner
                 LandmarkPlacer.Place(region, history, db);
                 var pop = Populator.Populate(region, history, db);
                 var hw = HeadlessWorld.FromPopulation(seed, pop, db, continent, history, cs, hs, rs, pick.CellX, pick.CellY);
-                var rep = FirstHourBot.Play(hw, db, o, seed);
+                var rep = FirstHourBot.Play(hw, db, o, seed, chain: true);
                 print(rep.Render());
                 all.Add(rep);
             }

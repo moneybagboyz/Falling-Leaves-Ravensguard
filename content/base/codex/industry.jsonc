@@ -3,5 +3,7 @@
   {"type": "codex_entry", "id": "man.farming", "category": "industry", "unlock": {"kind": "event", "event": "near_object", "args": {"kind": "person"}}, "links": ["man.seasons", "man.famine"]},
   {"type": "codex_entry", "id": "man.mining", "category": "industry", "unlock": {"kind": "event", "event": "near_object", "args": {"kind": "person"}}, "links": ["man.smelting", "man.chains"]},
   {"type": "codex_entry", "id": "man.smelting", "category": "industry", "unlock": {"kind": "event", "event": "near_object", "args": {"kind": "crafting_station"}}, "links": ["man.mining", "man.crafting"]},
-  {"type": "codex_entry", "id": "man.chains", "category": "industry", "unlock": {"kind": "event", "event": "near_object", "args": {"kind": "crafting_station"}}, "links": ["man.farming", "man.mining", "man.guilds"]}
+  {"type": "codex_entry", "id": "man.chains", "category": "industry", "unlock": {"kind": "event", "event": "near_object", "args": {"kind": "crafting_station"}}, "links": ["man.farming", "man.mining", "man.guilds"]},
+  {"type": "codex_entry", "id": "man.hand_fishing", "category": "industry", "unlock": {"kind": "event", "event": "fish_water"}, "links": ["man.forage", "man.needs", "man.farming"]},
+  {"type": "codex_entry", "id": "man.beekeeping", "category": "industry", "unlock": {"kind": "event", "event": "bees_seen"}, "links": ["man.farming", "man.crafting", "man.holy_days"]}
 ]

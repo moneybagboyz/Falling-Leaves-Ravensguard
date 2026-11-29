@@ -11,12 +11,14 @@ public sealed record HintTriggerDef
 
 /// <summary>
 /// A contextual one-line hint (onboarding spec 3.1, plan 3f): shown once per profile when its trigger happens, with the keys it names resolved from the live bindings (<c>{@action.id}</c>) and a link into the Codex.
-/// <c>level</c> is <c>minimal</c> (the 12 essentials, shown at minimal and full) or <c>full</c> (shown at full only).
+/// <c>level</c> is <c>essential</c> (shown at minimal and full; a mod's old <c>minimal</c> means the same) or <c>full</c> (shown at full only).
 /// </summary>
 [ContentType("hint")]
 public sealed record HintDef : ContentDef
 {
     public string Level { get; init; } = "full";
+    /// <summary>P8-CX-2 (codex spec 3.2): the manual page ("man.levy") the hint is about and its "learn more" opens. Every hint names one (the hint audit, CX-7).</summary>
+    public string Codex { get; init; } = "";
     public required HintTriggerDef Trigger { get; init; }
     /// <summary>Localisation key of the one-line text.</summary>
     public required string Text { get; init; }
@@ -48,6 +50,13 @@ public sealed record FirstHourDef : ContentDef
     public int RideMinM { get; init; } = 2000;
     public int RideMaxM { get; init; } = 6000;
     public required string ErrandTitle { get; init; }
+    /// <summary>P8-CX-2 (codex spec 3.3, the chained first hour): the mentor's second contract, posted when the errand is done and the animal is home. Its words; empty for none.</summary>
+    public string SecondTitle { get; init; } = "";
+    /// <summary>Haul, Guard, Deliver or Fetch, as <see cref="JobKind"/>; its distance, load and hours.</summary>
+    public string SecondKind { get; init; } = "Haul";
+    public int SecondDistanceM { get; init; } = 300;
+    public int SecondKg { get; init; } = 10;
+    public int SecondHours { get; init; } = 2;
     /// <summary>Where the animal is to be returned: <c>start</c> (the mentor's place) or <c>errand</c> (the stable at the errand's end).</summary>
     public string ReturnAt { get; init; } = "start";
 }
@@ -76,4 +85,17 @@ public sealed record OnboardingSettingsDef : ContentDef
     public int YardBeyondM { get; init; } = 30;
     public int SafeDays { get; init; } = 2;
     public int FullHintGameMinutes { get; init; } = 60;
+}
+
+/// <summary>
+/// P8-CX-2 (codex spec 3.4, failure teaches v2): the "what could have helped" line of a link in a defeat's cause chain, keyed by the cause kind (a <c>CauseKind</c> name). The words are the
+/// localisation key <c>lesson_&lt;cause lower case&gt;</c>; <see cref="Codex"/> is the manual page the line links to. A mod may add a row for a cause kind it uses.
+/// </summary>
+[ContentType("defeat_lesson")]
+public sealed record DefeatLessonDef : ContentDef
+{
+    /// <summary>The <c>CauseKind</c> name the line is for (<c>Wound</c>, <c>Famine</c> ...).</summary>
+    public required string Cause { get; init; }
+    [ContentRef(typeof(CodexEntryDef))] public required string Codex { get; init; }
+    public string TextKey() => "lesson_" + Cause.ToLowerInvariant();
 }
