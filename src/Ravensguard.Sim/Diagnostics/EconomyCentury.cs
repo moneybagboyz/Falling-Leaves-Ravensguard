@@ -1,3 +1,4 @@
+using Ravensguard.Sim.Goods;
 using Ravensguard.Sim.Abstract;
 using Ravensguard.Sim.Economy;
 using Ravensguard.Sim.People;
@@ -23,7 +24,13 @@ public sealed class EconomyYearRow
     /// <summary>The brakes on births (the marriage and dwelling gate, against hunger): co-resident wives of 18 to 44, those whose food reserve cuts their conception (multiplier under 1000), the mean of
     /// that multiplier (permille), those in a crowded house; unmarried adults of 18 to 44 and those of them waiting for a home; the dwellings standing empty; births and marriages so far.</summary>
     /// <summary>P8-EA-1b: the dwellings growth has built (all years), the acres it has cleared, the cottages started for waiting couples and for crowded households, and the proposals the living gate stopped.</summary>
-    public long[] Fam = new long[16];
+    public long[] Fam = new long[32];
+    /// <summary>P8-EA-1e: the landed households at the year's barrier (see <see cref="EconomyCentury.Sample"/>).</summary>
+    public long[] Dg = new long[16];
+    /// <summary>P8-EA-1e: the grain flows so far, tonnes: created by harvest, import, other; destroyed eaten, spoiled, sown, consumed, lost, export, other.</summary>
+    public long[] Fl = new long[10];
+    /// <summary>P8-EA-1e: the parish so far: asked, short, charity grain (t), relief grain (t), alms grain (t), coin dole (mites), grain in the granaries now (t), tithe grain sold (t).</summary>
+    public long[] Pa = new long[8];
     public long FieldAcres, DwellingsBuilt, AcresClearedTotal, StartsWaiting, StartsCrowded, LivingBlocked, StumpageMites;
     public long Wives, WivesFoodBraked, WivesFoodMultPm, WivesCrowded, Singles, SinglesWaiting, FreeDwellings, Births, Marriages, Immigrants, Emigrants;
 }
@@ -67,10 +74,39 @@ public static class EconomyCentury
             for (int l = 0; l < lots.Count && l < pop.LotBeds[st].Length; l++) if (pop.LotBeds[st][l] >= 2 && pop.LotHousehold[st][l] < 0 && lots[l].IsDwelling && lots[l].Dwelling != WorldGen.Region.DwellingType.Manor) r.FreeDwellings++;
         }
         foreach (var parcel in sim.Population.Region.Parcels) r.FieldAcres += parcel.FieldCount;
-        Array.Copy(sim.FamDiag, r.Fam, 16);
+        Array.Copy(sim.FamDiag, r.Fam, 32);
         r.DwellingsBuilt = ew.Growth.State.Lots.Count; foreach (var gy in ew.Growth.State.Years) r.AcresClearedTotal += gy.AcresCleared;
         r.StartsWaiting = ew.Growth.DiagStartsWaiting; r.StartsCrowded = ew.Growth.DiagStartsCrowded; r.LivingBlocked = sim.LivingBlocked; r.StumpageMites = ew.Production.StumpagePaidMites;
         r.Births = sim.Vital.Births; r.Marriages = sim.Vital.Marriages; r.Immigrants = sim.Vital.Immigrants; r.Emigrants = sim.Vital.Emigrants;
+        {
+            // Dg: 0 landed households, 1 their members, 2 fields held, 3 short (cover under 3 days), 4 their members, 5 their fields, 6 their grain kg beyond seed, 7 their seed kg,
+            // 8 landed grain kg beyond seed (all), 9 landed seed kg (all), 10 farm sales kg so far, 11 landed households of a lone member or two, 12 landed fields in households of 2 or fewer
+            var held = new long[hht.Count]; var pw = ew.Farming.State.Parcels; var rp = sim.Population.Region.Parcels;
+            for (int q = 0; q < pw.Count && q < rp.Count; q++) { int hq = pw.Holder[q]; if (hq >= 0 && hq < held.Length) held[hq] += rp[q].FieldCount; }
+            for (int h = 0; h < hht.Count; h++)
+            {
+                if (hht.MemberCount[h] == 0 || hht.ParcelCount[h] == 0) continue;
+                long gr = 0; foreach (ushort g in e.Food.Staples) if (e.Food.IsGrain(g)) gr += e.HouseholdStore[h].Qty(g);
+                gr = Math.Max(0, gr - e.SeedReserveG[h]) / 1000;
+                r.Dg[0]++; r.Dg[1] += hht.MemberCount[h]; r.Dg[2] += held[h]; r.Dg[8] += gr; r.Dg[9] += e.SeedReserveG[h] / 1000;
+                if (hht.MemberCount[h] <= 2) { r.Dg[11]++; r.Dg[12] += held[h]; }
+                if (e.FoodCoverDaysX10[h] < 30) { r.Dg[3]++; r.Dg[4] += hht.MemberCount[h]; r.Dg[5] += held[h]; r.Dg[6] += gr; r.Dg[7] += e.SeedReserveG[h] / 1000; }
+            }
+            r.Dg[10] = ew.Counters.FarmSoldG / 1000;
+        }
+        foreach (ushort g in e.Food.Staples)
+        {
+            if (!e.Food.IsGrain(g)) continue; var ms = e.Mass;
+            r.Fl[0] += ms.Created(g, CreateReason.Harvest) / 1_000_000; r.Fl[1] += ms.Created(g, CreateReason.Import) / 1_000_000; r.Fl[2] += (ms.TotalCreated(g) - ms.Created(g, CreateReason.Harvest) - ms.Created(g, CreateReason.Import)) / 1_000_000;
+            r.Fl[3] += ms.Destroyed(g, DestroyReason.Eaten) / 1_000_000; r.Fl[4] += ms.Destroyed(g, DestroyReason.Spoiled) / 1_000_000; r.Fl[5] += ms.Destroyed(g, DestroyReason.Sown) / 1_000_000;
+            r.Fl[6] += ms.Destroyed(g, DestroyReason.Consumed) / 1_000_000; r.Fl[7] += ms.Destroyed(g, DestroyReason.Lost) / 1_000_000; r.Fl[8] += ms.Destroyed(g, DestroyReason.Export) / 1_000_000;
+            r.Fl[9] += (ms.TotalDestroyed(g) - ms.Destroyed(g, DestroyReason.Eaten) - ms.Destroyed(g, DestroyReason.Spoiled) - ms.Destroyed(g, DestroyReason.Sown) - ms.Destroyed(g, DestroyReason.Consumed) - ms.Destroyed(g, DestroyReason.Lost) - ms.Destroyed(g, DestroyReason.Export)) / 1_000_000;
+        }
+        {
+            var pr = ew.Parish; r.Pa[0] = pr.Asked; r.Pa[1] = pr.Short; r.Pa[2] = pr.CharityG / 1_000_000; r.Pa[3] = pr.ReliefG / 1_000_000; r.Pa[4] = pr.AlmsG / 1_000_000; r.Pa[5] = pr.DoleMites; r.Pa[7] = pr.SoldG / 1_000_000;
+            for (int s = 0; s < sim.Population.Region.Settlements.Count; s++)
+                if (e.OtherStores.TryGetValue(Ravensguard.Sim.Farming.FarmIds.ParishGranary(s), out var gr)) foreach (ushort g in e.Food.Staples) if (e.Food.IsGrain(g)) r.Pa[6] += gr.Qty(g) / 1_000_000;
+        }
         long food = 0;
         for (int h = 0; h < hht.Count; h++)
         {
@@ -136,7 +172,7 @@ public static class EconomyCentury
     public static string Line(EconomyYearRow r) =>
         $"  {r.Year,4} {r.Alive,7} {r.Households,4} {r.Idle,5} {r.HungryHouseholds,8} {r.HungerDeaths,7} {r.FoodDaysX10PerHead / 10.0,7:0.0} {r.FertilityMeanX10 / 10.0,4:0.0} {r.FallowFields,6} {r.ClearedRows,7} {r.WoodStockT,6}/{r.WoodCapT,-6} {r.FishStockKg / 1000,6}/{r.FishCapKg / 1000,-4} {r.GameAnimals,5} " +
         $"{r.MinesOpen,6}/{r.MinesWorking}/{r.MinesWorkedOut}/{r.MinesClosed,-14} {r.OreLeftT,6}/{r.OreInitialT,-7} {r.MinedThisYearT,6} {r.Grain / 1000.0,6:0.00} {r.Timber / 1000.0,6:0.00} {r.Planks / 1000.0,6:0.00} {r.Charcoal / 1000.0,8:0.00} {r.Iron / 1000.0,6:0.00} {r.Cloth / 1000.0,7:0.00} {r.CoinInPurses / 1_000_000,6} {r.CoinCirculating / 1_000_000,6}  " +
-        $"{r.BusinessesOpen,5}/{r.BusinessesClosed}/{r.BusinessesEmpty}/{r.BusinessesFailing,-20} {r.WoodlotsOpen,7} {r.CharcoalOpen,8} {r.FisheriesOpen,7} | wives {r.Wives} foodBraked {r.WivesFoodBraked} mult {r.WivesFoodMultPm} crowded {r.WivesCrowded} singles {r.Singles} waiting {r.SinglesWaiting} freeDwellings {r.FreeDwellings} births {r.Births} marriages {r.Marriages} immig {r.Immigrants} emig {r.Emigrants} | fam ev {r.Fam[0]} landed {r.Fam[1]} landless {r.Fam[2]} members {r.Fam[4]} hhInSett {r.Fam[3]} town/vil/farm {r.Fam[5]}/{r.Fam[6]}/{r.Fam[7]} landlessMites {r.Fam[8]} single {r.Fam[9]} | fieldAcres {r.FieldAcres} built {r.DwellingsBuilt} cleared {r.AcresClearedTotal} startsW {r.StartsWaiting} startsC {r.StartsCrowded} noLiving {r.LivingBlocked} stump {r.StumpageMites} | coinM minted {r.CoinMinted / 1_000_000} immig {r.CoinImmigrated / 1_000_000} emig {r.CoinEmigrated / 1_000_000} melted {r.CoinMelted / 1_000_000} hoards {r.CoinInHoards / 1_000_000}";
+        $"{r.BusinessesOpen,5}/{r.BusinessesClosed}/{r.BusinessesEmpty}/{r.BusinessesFailing,-20} {r.WoodlotsOpen,7} {r.CharcoalOpen,8} {r.FisheriesOpen,7} | wives {r.Wives} foodBraked {r.WivesFoodBraked} mult {r.WivesFoodMultPm} crowded {r.WivesCrowded} singles {r.Singles} waiting {r.SinglesWaiting} freeDwellings {r.FreeDwellings} births {r.Births} marriages {r.Marriages} immig {r.Immigrants} emig {r.Emigrants} | fam ev {r.Fam[0]} landed {r.Fam[1]} landless {r.Fam[2]} members {r.Fam[4]} hhInSett {r.Fam[3]} town/vil/farm {r.Fam[5]}/{r.Fam[6]}/{r.Fam[7]} landlessMites {r.Fam[8]} single {r.Fam[9]} | fieldAcres {r.FieldAcres} built {r.DwellingsBuilt} cleared {r.AcresClearedTotal} startsW {r.StartsWaiting} startsC {r.StartsCrowded} noLiving {r.LivingBlocked} stump {r.StumpageMites} | famEntry fields {r.Fam[16]} grainKg {r.Fam[17]} seedKg {r.Fam[18]} tenantParcels {r.Fam[19]} doySum {r.Fam[20]}/{r.Fam[21]} purse {r.Fam[22]} poorHH {r.Fam[23]}/{r.Fam[24]} bookGrainKg {r.Fam[25]} emptyBooks {r.Fam[26]} midRatioSum {r.Fam[27]} emptyMerch {r.Fam[28]} richestCash {r.Fam[29]} blockaded {r.Fam[30]} noMerch {r.Fam[31]} | landed hh {r.Dg[0]} mem {r.Dg[1]} fields {r.Dg[2]} short {r.Dg[3]} mem {r.Dg[4]} fields {r.Dg[5]} grainKg {r.Dg[6]} seedKg {r.Dg[7]} | allLanded grainKg {r.Dg[8]} seedKg {r.Dg[9]} soldKg {r.Dg[10]} small {r.Dg[11]} smallFields {r.Dg[12]} | grainT harvest {r.Fl[0]} import {r.Fl[1]} otherIn {r.Fl[2]} eaten {r.Fl[3]} spoiled {r.Fl[4]} sown {r.Fl[5]} consumed {r.Fl[6]} lost {r.Fl[7]} export {r.Fl[8]} otherOut {r.Fl[9]} | parish asked {r.Pa[0]} short {r.Pa[1]} charityT {r.Pa[2]} reliefT {r.Pa[3]} almsT {r.Pa[4]} dole {r.Pa[5]} granaryT {r.Pa[6]} soldT {r.Pa[7]} | coinM minted {r.CoinMinted / 1_000_000} immig {r.CoinImmigrated / 1_000_000} emig {r.CoinEmigrated / 1_000_000} melted {r.CoinMelted / 1_000_000} hoards {r.CoinInHoards / 1_000_000}";
 
     /// <summary>Coin growth a year over a span, in basis points (a hundredth of a percent), compounded: the plan asks 100 to 200 (1 to 2 percent a year).</summary>
     public static long CoinGrowthBp(long from, long to, int years)

@@ -75,11 +75,16 @@ public class Ea1ResourceTests(ITestOutputHelper output)
         var lay = w.Layer; var logs = w.Econ.Goods.IdOf("logs");
         if (overcut) for (int i = 0; i < lay.Count; i++) if (lay.KindOf(i) == ResourceKind.Wood) lay.SetStock(i, lay.CapG(i) * 15 / 100);     // every wood of the region cut to 15 percent of its stand
         int Median() { var x = w.Markets.AllBooks().Where(bk => bk.Merchants.Count > 0).Select(bk => bk.MidRatioPermille(logs)).Order().ToList(); return x[x.Count / 2]; }
-        w.Run(days, (d, _) => { if (d % TimeConst.DaysPerSeason == 0) log?.WriteLine($"  {(overcut ? "cut" : "control")} day {d}: logs median {Median()} pm, logs made {w.Econ.Mass.TotalCreated(logs) / 1_000_000} t"); });
+        var last = new List<int>();      // P8-EA-1e: the price is the mean of the day medians over the closing season (one day's median moves with that day's orders)
+        w.Run(days, (d, _) =>
+        {
+            if (d % TimeConst.DaysPerSeason == 0) log?.WriteLine($"  {(overcut ? "cut" : "control")} day {d}: logs median {Median()} pm, logs made {w.Econ.Mass.TotalCreated(logs) / 1_000_000} t");
+            if (d >= days - 1 - TimeConst.DaysPerSeason) last.Add(Median());
+        });
         var r = w.Markets.AllBooks().Where(bk => bk.Merchants.Count > 0).Select(bk => bk.MidRatioPermille(logs)).Order().ToList();
         var e = w.Sim.Chronicle.ByType("woods_overcut").ToList();
         Assert.All(e, x => Assert.True(HasNote(x, "ch_why_overcut")));
-        return (r[r.Count / 2], e.Count, e.Select(x => x.Data["settlement"] + ":" + x.Data["stock_pct"] + "%:" + x.Data["price_pm"]).ToList(), w.Econ.Mass.TotalCreated(logs) / 1_000_000);
+        return (last.Count > 0 ? (int)last.Average() : r[r.Count / 2], e.Count, e.Select(x => x.Data["settlement"] + ":" + x.Data["stock_pct"] + "%:" + x.Data["price_pm"]).ToList(), w.Econ.Mass.TotalCreated(logs) / 1_000_000);
     }
 
     [Fact]

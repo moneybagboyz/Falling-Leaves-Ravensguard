@@ -54,7 +54,7 @@ public sealed class ParishRelief
             if (n == 0 || e.FoodCoverDaysX10[h] >= T.ReliefBelowDaysX10) continue;
             int s = hht.Settlement[h]; _fiefHungry[FiefSlot(s)] = true;
             Dole(h, n, s);
-            long want = (long)n * T.CharityMeasureX100PerMember * HouseholdNeeds.GramsPerMeasure / 100;
+            long want = (long)n * T.CharityMeasureX100PerMember * HouseholdNeeds.GramsPerMeasure / 100 * Math.Max(1, T.CharityDays);
             var house = e.HouseholdStore[h];
             if (e.OtherStores.TryGetValue(FarmIds.ParishGranary(s), out var own)) want -= Draw(own, house, want);
             Asked++;
@@ -199,7 +199,7 @@ public sealed class ParishRelief
             var st = Steward(f); var chest = st.Store;
             foreach (int h in hungry[f].OrderBy(x => e.FoodCoverDaysX10[x]).ThenBy(x => x))
             {
-                long want = (long)hht.MemberCount[h] * HouseholdNeeds.GramsPerMeasure, got = 0;
+                long want = (long)hht.MemberCount[h] * HouseholdNeeds.GramsPerMeasure * Math.Max(1, T.CharityDays), got = 0;
                 foreach (ushort g in _grains) { if (got >= want) break; got += Store.MoveUpTo(chest, e.HouseholdStore[h], g, want - got); }
                 CharityG += got; ReliefG += got;
             }

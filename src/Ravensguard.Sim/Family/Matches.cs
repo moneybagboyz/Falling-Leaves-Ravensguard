@@ -416,7 +416,7 @@ public static class Matches
         int fa = FiefHeldBy(w, lg), fb = FiefHeldBy(w, lb);
         int ra = fa >= 0 ? rb.FiefOf(fa)?.Realm ?? -1 : -1, rbm = fb >= 0 ? rb.FiefOf(fb)?.Realm ?? -1 : -1;
         if (ra >= 0 && rbm >= 0 && ra != rbm && !pc.B.Pacts.Any(p => !p.Ended && p.Kind == PactKind.MarriagePact && p.Between(ra, rbm)))
-            Diplomacy.Sign(pc, PactKind.MarriagePact, ra, rbm, 0, entry.Value, noteKey: "ch_note_marriage_pact");
+            Diplomacy.Sign(pc, PactKind.MarriagePact, ra, rbm, 0, entry.Value, noteKey: "ch_note_marriage_pact", at: new GameTime(day * 86400L + 12 * 3600));
     }
 
     /// <summary>The head of the house a person was born into (his father's house: the head of the household of his father, else of his mother), -1 when unknown. After a wedding the mover's own household is the new one.</summary>

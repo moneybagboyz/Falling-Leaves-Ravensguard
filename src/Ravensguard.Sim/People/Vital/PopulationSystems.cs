@@ -178,6 +178,28 @@ public sealed class PopulationDailySystem : AbstractSystem
                   if (hht.MemberCount[h2] == 0 || hht.Settlement[h2] != s || e.FoodCoverDaysX10[h2] >= 30) continue;
                   if (hht.ParcelCount[h2] > 0) fd[1]++; else { fd[2]++; fd[8] += e.Ledger.Balance(e.HouseholdPurse[h2]).Mites; }
                   fd[4] += hht.MemberCount[h2]; if (hht.MemberCount[h2] == 1) fd[9]++;
+              }
+              // P8-EA-1e: what the hungry landed households hold (fields, grain beyond the seed reserve, the seed reserve, tenants), and the day of the year the entry opened
+              var ewd = w.Get<EconomyWorld>(); fd[20] += ctx.DayOfYear; fd[21]++;
+              if (ewd != null)
+              {
+                  var pw = ewd.Farming.State.Parcels; var rp = w.Population.Region.Parcels;
+                  for (int p2 = 0; p2 < pw.Count && p2 < rp.Count; p2++)
+                  {
+                      int h2 = pw.Holder[p2]; if (h2 < 0 || h2 >= hht.Count || hht.Settlement[h2] != s || e.FoodCoverDaysX10[h2] >= 30) continue;
+                      fd[16] += rp[p2].FieldCount; if (rp[p2].Owner.Kind == OwnerKind.Tenant) fd[19]++;
+                  }
+                  for (int h2 = 0; h2 < hht.Count; h2++)
+                  {
+                      if (hht.MemberCount[h2] == 0 || hht.Settlement[h2] != s || e.FoodCoverDaysX10[h2] >= 30 || hht.ParcelCount[h2] == 0) continue;
+                      long gr = 0; foreach (ushort g in e.Food.Staples) if (e.Food.IsGrain(g)) gr += e.HouseholdStore[h2].Qty(g);
+                      fd[17] += gr / 1000; fd[18] += e.SeedReserveG[h2] / 1000; long pm = e.Ledger.Balance(e.HouseholdPurse[h2]).Mites; fd[22] += pm;
+                      if (pm < 2000) fd[23]++; else if (pm < 8000) fd[24]++;
+                  }
+                  var bk = ewd.Markets.BookForSettlement(s); long bst = 0; int mr = 0;
+                  foreach (ushort g in e.Food.Staples) if (e.Food.IsGrain(g)) { bst += bk.Goods[g].StockUnits; mr = Math.Max(mr, bk.MidRatioPermille(g)); }
+                  fd[25] += bst / 1000; if (bst == 0) fd[26]++; fd[27] += mr;
+                  if (bst == 0) { fd[28] += bk.Merchants.Count; long cash = 0; foreach (var mp in bk.Merchants) cash = Math.Max(cash, e.Ledger.Balance(mp.Purse).Mites); fd[29] += cash; if (bk.Blockaded) fd[30]++; if (bk.Merchants.Count == 0) fd[31]++; }
               } }
             var id = ctx.Outbox.Chronicle(ctx.Time, "famine", [settlements[s].Id], [cause], ("settlement", settlements[s].Name), ("hungry_households", _hungry[s].ToString()),
                 ("households", _total[s].ToString()));
@@ -317,7 +339,7 @@ public sealed class PopulationMigrationSystem : AbstractSystem
     /// </summary>
     public static long ImmigrationQuota(SimWorld w)
     {
-        var g = w.Get<Ravensguard.Sim.Abstract.EconomyWorld>()?.Content.Growth ?? new Ravensguard.Content.GrowthTuningDef { Id = "growth" };
+        var g = w.Get<EconomyWorld>()?.Content.Growth ?? new Ravensguard.Content.GrowthTuningDef { Id = "growth" };
         var v = w.Vital; var pt = w.People; var hht = w.Households; var pop = w.Population; long alive = v.Alive;
         long start = v.Years.Count > 0 ? v.Years[0].PopulationAtStart : alive;
         long shortfall = Math.Max(0, start - alive);

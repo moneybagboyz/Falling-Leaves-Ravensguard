@@ -57,7 +57,7 @@ public sealed class SoakRow
 
 /// <summary>
 /// Runs a <see cref="HeadlessWorld"/> for years on a <see cref="WorldTicker"/> and takes the yearly table: the numbers the Phase 2 done-when asks for. Price
-/// band: a book-day is in band when the staple's mid price is within <see cref="BandLow"/> and <see cref="BandHigh"/> permille of the content base price; the
+/// band: a book-day is in band when the staple's mid price is within <see cref="BandLow"/> and <see cref="BandHigh"/> permille of the book's own reference price (which drifts with the local coin per person; P8-EA-1e: it was the content base price); the
 /// eligible book-days of a staple are those of the books that have a merchant (the markets that are actually supplied: a village without a trader has no
 /// stock and is outside the market the spec's band speaks about, it shows in the "no stock" count instead).
 /// </summary>
@@ -193,7 +193,10 @@ public sealed class EconomySoak
                 var gb = b.Goods[_staple[i]];
                 long mid = b.MidMicro(_staple[i]);
                 int ratio = (int)(mid * 1000 / Math.Max(1, gb.BaseRefMicro));
-                bool inBand = ratio >= BandLow && ratio <= BandHigh;
+                // P8-EA-1e: the band is read against the reference price the book has drifted to (money spec 3.5, plan 4A.1: the reference follows the local coin per person, which the border desk
+                // lets grow 1.05 percent a year), not the content's seed-time price: a century of the coin's growth is not a market out of order, a book far from its own reference is.
+                int refRatio = (int)(mid * 1000 / Math.Max(1, gb.RefMicro));
+                bool inBand = refRatio >= BandLow && refRatio <= BandHigh;
                 int m = b.MidRatioPermille(_staple[i]);
                 bool cap = m <= e.Money.PriceClampMinPermille + 5 || m >= e.Money.PriceClampMaxPermille - 5;
                 _bandAllBooks++; if (inBand) _bandInAllBooks++; if (cap) _bandCapAllBooks++;
@@ -406,7 +409,7 @@ public sealed class EconomySoak
                 if (b.Merchants.Count == 0) continue; var gb = b.Goods[g];
                 st += gb.StructuralDemand; ema += gb.DemandEma; flo += gb.FloorDemand; stock += gb.StockUnits;
                 int m = b.MidRatioPermille(g); if (m >= e.Money.PriceClampMaxPermille - 5) hi++; else if (m <= e.Money.PriceClampMinPermille + 5) lo++;
-                long r = b.MidMicro(g) * 1000 / Math.Max(1, gb.BaseRefMicro); if (r >= BandLow && r <= BandHigh) band++;
+                long r = b.MidMicro(g) * 1000 / Math.Max(1, gb.RefMicro); if (r >= BandLow && r <= BandHigh) band++;
             }
             sb.AppendLine($"  {gn,-9} {st / 1e6,8:0.00} / {ema / 1e6,8:0.00} / {flo / 1e6,7:0.00} | {stock / 1e6,8:0.0} | {hi,3} / {lo,3} / {band,3}");
         }

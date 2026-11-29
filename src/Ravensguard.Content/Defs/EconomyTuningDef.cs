@@ -13,6 +13,8 @@ public sealed record EconomyTuningDef : ContentDef
     public int ReliefBelowDaysX10 { get; init; } = 30;
     /// <summary>The parish ration, hundredths of a measure per member and day.</summary>
     public int CharityMeasureX100PerMember { get; init; } = 100;
+    /// <summary>P8-EA-1e: days of ration a household draws at once when the parish or the steward feeds it (the dole was a week's loaves at the church door, not a day's: a household fed a day at a time never rises above its three days of food).</summary>
+    public int CharityDays { get; init; } = 1;
     /// <summary>The parish sells one part in this many of its granary's tithe a day where no household of the fief is hungry.</summary>
     public int TitheSellDivisorPerDay { get; init; } = 60;
     public int TitheSaleFloorPermille { get; init; } = 800;
