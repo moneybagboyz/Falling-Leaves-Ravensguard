@@ -79,7 +79,15 @@ public static class SiegeWiring
         if (cw != null)
         {
             var walls = new WallWorld(state.Chunks, content, state.Seed) { Construction = cw, Chronicle = sw.Writer };
-            sw.WallsOf = new BuiltWalls(sw, cw, walls).Of;                                                                     // the hero's built wall pieces; the generator places no civic walls
+            sw.WallsOf = new BuiltWalls(sw, cw, walls).Of;                                                                     // the hero's built wall pieces
+            if (state.Population is { } wpop && wpop.Region.TownWallVersion >= 1 && wpop.Region.TownWalls is { Count: > 0 })   // P8-TW-1: a new world's towns have generated circuits (older worlds have none)
+            {
+                var generated = new TownWallWalls(sw, walls, wpop.Region, Ravensguard.Sim.WorldGen.Chunks.ChunkGenerator.For(wpop.Region, wpop, content));
+                var builtOnly = sw.WallsOf;
+                sw.WallsOf = place => generated.Of(place) ?? builtOnly(place);
+                sw.PrepareWalls = generated.Prepare;
+                sw.TownWalls = generated;
+            }
         }
         sw.KitOf = new SiegeKits(state, content, sw).Of;                                                                         // the engine kit: baggage, camp store, yard; goods bought or carted, never made
         sw.Assaults = new SiegeAssaults(sw); sw.OpenAssault = sw.Assaults.Open;                                                  // the live storm: a battle bubble with the assault layer when the siege is in the hero's bubble

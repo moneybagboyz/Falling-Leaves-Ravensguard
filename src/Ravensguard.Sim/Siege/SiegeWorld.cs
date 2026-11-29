@@ -59,6 +59,10 @@ public sealed partial class SiegeWorld
 
     /// <summary>The walls of a place (null: unwalled), the engines' kit for a siege (null: no engines can be built) and the live assault's opener (true: the bubble has the assault and will call <see cref="EndAssault"/>). Ports, not saved.</summary>
     public Func<int, SiegeWalls?>? WallsOf { get; set; }
+    /// <summary>P8-TW-1: called when a siege is laid on a place, before its walls are read: a generated circuit puts its chunks in the store so damage can be written to them.</summary>
+    public Action<int>? PrepareWalls { get; set; }
+    /// <summary>P8-TW-1: the generated circuits of the world (null in a world without them): the tier standing at a place, the lords' planner and the wall batteries read it.</summary>
+    public TownWallWalls? TownWalls { get; set; }
     public Func<SiegeRow, SiegeKit?>? KitOf { get; set; }
     public Func<SiegeRow, bool>? OpenAssault { get; set; }
     /// <summary>The live assaults the hero's bubble holds (the <see cref="OpenAssault"/> port's owner); null in a world with none.</summary>
@@ -111,6 +115,7 @@ public sealed partial class SiegeWorld
         var men = Armies.MenIdsOf(hs, hid, host); var garrison = Garrison(place);
         var book = Book;
         var s = new SiegeRow { Id = book.Next++, Place = place, Host = hostId, Supply = host.Supply, Realm = host.Realm, StartDay = (int)e.Day, State = SiegeState.Investing, MenAtStart = men.Count, GarrisonAtStart = garrison.Count };
+        PrepareWalls?.Invoke(place);                                                                 // P8-TW-1: the circuit's chunks go in the store before the first blow
         var walls = WallsOf?.Invoke(place);
         if (walls != null) { s.CampXMm = walls.LayXMm; s.CampYMm = walls.LayYMm; }
         var cause = host.Entry != 0 ? new Cause(CauseKind.Campaign, new EntityId(host.Entry), "", "ch_note_sg_marched") : new Cause(CauseKind.Campaign, null, "", "ch_note_sg_marched");

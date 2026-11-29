@@ -34,6 +34,8 @@ public class GoldenHashes
     // people the two trails run through are employed differently from the first sea day (phase5_trail moves for that alone: with the crew call off seed 1 gives its old D248DDFCBA4F7ED2 again); phase6_trail also moves with the content (the
     // harbour_opened chronicle type, the warehouse plan's two posts) and the harbours' and barges' new daily and hourly systems, which find nothing to do in the inland embark regions. Nothing generated moved: every other line, the chunk
     // lines included (no pinned chunk holds a harbour stamp, so no chunk_h line is needed), is unchanged.
+    // townwalls added at P8-TW-1 (both seeds; new lines, nothing re-pinned): the generated town walls of placer v1 (TownWallPlacer, outside Region.ComputeHash), 3 circuits in each embark region. The region, people and history lines and the four
+    // sample chunks do not move (no pinned chunk holds a wall stamp, so no chunk_h line is needed).
     private static readonly Dictionary<ulong, string[]> Expected = new()
     {
         [1] =
@@ -45,6 +47,7 @@ public class GoldenHashes
         "seed 1 landmarks 2 CBF093A18F855BDD35257E8EDBFD8F3BE9089148BAFA034720324CC47540D963",
         "seed 1 landmarks_v1 4 29C6388C290BE1D100AFAF0E1D27F0BE6A9E598A526B75DD17BB5DFFDAD74208",
         "seed 1 harbours 0 AF5570F5A1810B7AF78CAF4BC70A660F0DF51E42BAF91D4DE5B2328DE0E83DFC",
+        "seed 1 townwalls 3 7D9FBFEA3FDF264491F324401035E5ADAEA9B187B8F99DE1A7F46FB13EC22F97",
         "seed 1 weather D277983325156D3E05192DD3FB5660B5E7ED0DA536D5D02C9B16425CC70C08F0",
         "seed 1 codex BE1E6B9884D0A38BCA446FA8EE9B13E3A746646227E88BFF10F514ACC935DCA5",
         "seed 1 people A5D02BE736F4FA6D87AE701202A472E1B9757F09EB49823BEE60504192ABFCC4",
@@ -76,6 +79,7 @@ public class GoldenHashes
         "seed 1234 landmarks 3 881044E6C348D253D611649C718121DA0D6524A5D41ED7F44A195DB561AD7550",
         "seed 1234 landmarks_v1 4 7CDDE132D5D5FF67F6606C15F9F5BF10DF47E0289884340759627F311937EF32",
         "seed 1234 harbours 0 AF5570F5A1810B7AF78CAF4BC70A660F0DF51E42BAF91D4DE5B2328DE0E83DFC",
+        "seed 1234 townwalls 3 BF307B94A05BDF1F6F8A96D94E3A5FE66578BAE408BA8B6B84770720045EC5A7",
         "seed 1234 weather B221DC56D4D2A37D4E4B1021441760F12D99417360812465DE461A56769A5D3F",
         "seed 1234 codex CDD23617C7FE05096161C5BDA1FE409AB07DA5B18A563D8F5EC1990B85732AB9",
         "seed 1234 people 581E4F035CDA1F384F95EBB204A42F81B69AE8BF081A04042197EB26BA08B643",
