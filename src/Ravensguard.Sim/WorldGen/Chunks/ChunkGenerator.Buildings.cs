@@ -35,8 +35,8 @@ public sealed partial class ChunkGenerator
     public Stamp? StampOf(int settlement, int lot) => GetStamp(settlement, lot);
 
     /// <summary>
-    /// The blueprint of a lot. P8-LV-4 (scale audit): in a world with barn scale 1 a barn lot is one of the larger barns (15 to 40 m: a farmstead's 16 m barn, a manor village's 26 m aisled barn, or the 40 m tithe barn where the fief's seat holds
-    /// 250 people or more); barn scale 0 keeps the 12 m barn. The plan's lots do not change, so nothing else moves.
+    /// The blueprint of a lot. P8-LV-4 (scale audit): in a world with barn scale 1 a barn lot is one of the larger barns (15 to 40 m: a farmstead's 16 m barn, a manor village's 26 m aisled barn, or the 40 m tithe barn where the village holds
+    /// 300 people or more); barn scale 0 keeps the 12 m barn. The plan's lots do not change, so nothing else moves.
     /// </summary>
     private string Fallback(Lot lot, int settlement) => lot.Use == LotUse.Barn && Region.BarnVersion >= 1 ? BarnPlan(settlement) : Fallback(lot);
 
@@ -49,7 +49,7 @@ public sealed partial class ChunkGenerator
     }
 
     /// <summary>A manor village of this many people or more has the tithe barn.</summary>
-    public const int TitheBarnPop = 250;
+    public const int TitheBarnPop = 300;
 
     private static string Fallback(Lot lot) => lot.BlueprintId.Length > 0 ? lot.BlueprintId : lot.Use switch
     {
