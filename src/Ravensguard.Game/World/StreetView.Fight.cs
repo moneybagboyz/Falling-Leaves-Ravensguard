@@ -297,7 +297,7 @@ public partial class StreetView
     {
         var fc = FightContentOf();
         if (fc == null || _fightView != null || _yard == null) return false;
-        var setup = FightSetup.Practice(fc, HeroKit(fc), TrainerKit(fc, trainerName), Runtime?.State.Seed ?? 1, _world.Clock.Now.Seconds, (ulong)(_yard.Settlement + 1));
+        var setup = FightSetup.Practice(fc, HeroKit(fc), TrainerKit(fc, trainerName), Runtime?.State.Seed ?? 1, _world.Clock.Now.Seconds, (ulong)(_yard.Settlement + 1), NextBoutSerial());
         return StartBout(fc, setup, FightKind.Practice, 0, _yard.Settlement);
     }
 
@@ -308,9 +308,12 @@ public partial class StreetView
         if (fc == null || _fightView != null || _yard == null) return false;
         var row = FightSetup.KitDef(fc, "soldier", "soldier");
         var entrant = FightSetup.Roll(fc, row, Runtime?.State.Seed ?? 1, (ulong)(0x70E0 + _world.Clock.Now.Seconds / 86400), L.T("wm_entrant"), 1, 3000, 0, -FightMath.One, 0) with { Person = 0 };
-        var setup = FightSetup.Tournament(fc, HeroKit(fc), entrant, Runtime?.State.Seed ?? 1, _world.Clock.Now.Seconds, (ulong)(_yard.Settlement + 1), (int)(_world.Clock.Now.Seconds / 600));
+        var setup = FightSetup.Tournament(fc, HeroKit(fc), entrant, Runtime?.State.Seed ?? 1, _world.Clock.Now.Seconds, (ulong)(_yard.Settlement + 1), (int)(_world.Clock.Now.Seconds / 600), NextBoutSerial());
         return StartBout(fc, setup, FightKind.Tournament, purseMites, _yard.Settlement);
     }
+
+    /// <summary>P8-PF-3 (PF-9): the saved serial a bout's fight id is made from (the world's id allocator, taken at a barrier); 0 with no runtime.</summary>
+    ulong NextBoutSerial() => Runtime is { } rt ? rt.AtBarrier(() => FightSerials.Next(rt.State.Ids)).GetAwaiter().GetResult() : 0UL;
 
     bool StartBout(FightContent fc, FightSetup setup, FightKind kind, long purse, int settlement)
     {

@@ -253,8 +253,8 @@ public static class GameDiagnostics
     public static ReportRequest BuildRequest(ReportKind kind, string? crashText, byte[]? screenshot, string category, string happened, string expected, string understood, bool includeAutosave, bool includeLog = true)
     {
         var rec = Recorder;
-        byte[]? trace = null; string? csv = null; string? commands = null; long bt = 0, et = 0;
-        if (rec != null) { (trace, csv) = rec.Export(); commands = rec.Commands.Recent(50); bt = rec.Commands.BaseTick; et = rec.Commands.EndTick; }
+        byte[]? trace = null, starts = null; string? csv = null; string? commands = null; long bt = 0, et = 0;
+        if (rec != null) { (trace, csv) = rec.Export(); starts = rec.ExportStarts()?.ToBytes(); commands = rec.Commands.Recent(50); bt = rec.Commands.BaseTick; et = rec.Commands.EndTick; }
         var where = new System.Collections.Generic.Dictionary<string, string>();
         try { if (WhereProvider != null) foreach (var kv in WhereProvider()) where[kv.Key] = kv.Value; } catch (Exception) { }
         var header = _log?.Header ?? new SessionHeader { System = SystemInfo.Detect(), Build = BuildInfoNow() };
@@ -267,7 +267,7 @@ public static class GameDiagnostics
             SettingsJson = JsonSerializer.Serialize(new { ui_scale = Settings.UiScale, screen_shake = Settings.ScreenShake, flashes = Settings.Flashes, slow_motion = Settings.SlowMotion }),
             ContentManifestJson = JsonSerializer.Serialize(new { content_hash = BuildInfoNow().ContentHash, mods = header.Build.Mods }),
             LogPath = _log?.LogPath, CrashText = crashText, AutosavePath = rec != null && t0Tick == bt ? t0 : null,
-            Screenshot = screenshot, ReplayTrace = trace, HashesCsv = csv, RecentCommands = commands, ReplayBaseTick = bt, ReplayEndTick = et,
+            Screenshot = screenshot, ReplayTrace = trace, ReplayStartsBytes = starts, HashesCsv = csv, RecentCommands = commands, ReplayBaseTick = bt, ReplayEndTick = et,
             IncludeAutosave = includeAutosave, IncludeLog = includeLog, PreviousCrashId = LastCrashId,
         };
     }

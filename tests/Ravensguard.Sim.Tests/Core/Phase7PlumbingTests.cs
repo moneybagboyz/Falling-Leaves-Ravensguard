@@ -152,10 +152,13 @@ public class Phase7PlumbingTests
     }
 
     [Fact]
-    public void Phase7Trail_IsEmptyUntilFilled_SoNoGoldenLineMoves()
+    public void Phase7Trail_FoldsItsPartsInOrder_AndIsEmptyWithNone()
     {
-        Assert.Equal("", Ravensguard.Sim.Diagnostics.Phase7Trail.Hash(1));
-        Assert.Empty(Ravensguard.Sim.Diagnostics.Phase7Trail.Parts(1234));
+        // P8-PF-3 filled the trail (Phase7TrailTests runs it); the fold of no parts is still empty, so a trail with nothing to hash prints no line
+        Assert.Equal("", Ravensguard.Sim.Diagnostics.Phase7Trail.Fold([]));
+        var a = Ravensguard.Sim.Diagnostics.Phase7Trail.Fold([("ArmyHash", "1"), ("SoldierHash", "2")]);
+        Assert.Equal(16, a.Length);
+        Assert.NotEqual(a, Ravensguard.Sim.Diagnostics.Phase7Trail.Fold([("SoldierHash", "2"), ("ArmyHash", "1")]));
     }
 
     // ---- the by-reason tables: a world that never used the Phase 7 reasons saves the bytes it did before; a save from before them loads; a world that uses them round trips

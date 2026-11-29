@@ -64,6 +64,21 @@ public sealed class SiteBook
     /// <summary>Chronicle entries the abstract tier made (type, game second, data), drained into the chronicle by the system's outbox.</summary>
     public bool IsEmpty { get { lock (Sync) return Records.Count == 0 && ActiveSite == 0 && Renown == 0 && Slain.Count == 0 && !LegendsSeeded && HeavyHours == 0 && Lairs.Count == 0 && OpenedMines.Count == 0; } }
 
+    /// <summary>
+    /// P8-PF-3 (the <c>LairHash</c> of the Phase 8 trail): the lairs in site-id order (site, kind, legend entry, how far known), as 16 hex digits; empty while the book holds none. Integers and the kind's UTF-8 bytes only.
+    /// </summary>
+    public string LairsHash()
+    {
+        lock (Sync)
+        {
+            if (Lairs.Count == 0) return "";
+            using var h = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+            void L(long v) { Span<byte> s = stackalloc byte[8]; BitConverter.TryWriteBytes(s, v); h.AppendData(s); }
+            foreach (var (site, l) in Lairs) { L((long)site); h.AppendData(System.Text.Encoding.UTF8.GetBytes(l.Kind)); L(l.Kind.Length); L((long)l.Legend); L((long)l.Met); }
+            return Convert.ToHexString(h.GetHashAndReset())[..16];
+        }
+    }
+
     /// <summary>The lair of a site, or null (not a lair, or the lairs are not yet resolved).</summary>
     public LairRecord? LairOf(ulong site) { lock (Sync) return Lairs.GetValueOrDefault(site); }
 

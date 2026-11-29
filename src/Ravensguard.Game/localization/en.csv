@@ -3207,6 +3207,7 @@ BUILD_STOCKED,The site's pile has every material it needs (dev).
 BUILD_FINISHED_N,{0} pieces finished at once (dev).
 BUILD_GROAN_LABEL,"Groaning: falls in {0} s"
 BUILD_HELP,"build plan [blueprint dx dy] | stock | crew [n] [skilled] | finish [n] | collapse"
+DEV_PLAN_SIZE_ERROR,The plan {0} could not be measured; the console used 8 x 8 (see the log).
 cn_already_on_crew,They are already on the crew.
 cn_below_ground,Nothing can be built below the ground yet.
 cn_built_pieces,{0} pieces built.

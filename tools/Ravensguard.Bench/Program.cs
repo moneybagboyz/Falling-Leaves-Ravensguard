@@ -1,5 +1,5 @@
 // Minimal Stopwatch harness (Phase 0 stub): times the melee combat resolver (a whole 10v10 skirmish) and LightGrid.Compute.
-// Prints median / p95 per iteration. No allocation gates yet (those come with BenchmarkDotNet in a later phase).
+// Prints median / p95 per iteration. The allocation and operation-count gates of these two workloads are tests (tests/Ravensguard.Sim.Tests/Diagnostics/BenchGateTests.cs, run by CI): timings vary by box, counts do not.
 //   dotnet run --project tools/Ravensguard.Bench -c Release [-- --iterations 20]
 using System.Diagnostics;
 using Ravensguard.Content;

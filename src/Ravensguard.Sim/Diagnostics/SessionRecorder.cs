@@ -1,5 +1,6 @@
 using Ravensguard.Sim.Core;
 using Ravensguard.Sim.Live;
+using Ravensguard.Sim.Save;
 using Ravensguard.Sim.World;
 
 namespace Ravensguard.Sim.Diagnostics;
@@ -30,6 +31,25 @@ public sealed class SessionRecorder
         Commands.Rebase(t, [ReplayCommand.Input(t, _input), ReplayCommand.Speed(t, _speed), ReplayCommand.Torch(t, _torch), ReplayCommand.LoadSpeed(t, _loadPm), ReplayCommand.WantedSpeed(t, _wanted)]);
         Hashes.Clear();
         Hashes.Add(new HashRecord(t, StateHashTrail.KindStart, LiveStateHash.Saved(World)));
+        lock (_starts) { _fightRows.Clear(); _battleRows.Clear(); _siteRows.Clear(); _commandRows.Clear(); }      // P8-PF-3: the starts of the window only
+        Worker.Clear();
+    }
+
+    // ------------------------------------------------------------------ P8-PF-3: what a replay needs besides the trace
+
+    private readonly object _starts = new();
+    private readonly List<StartRow> _fightRows = [], _battleRows = [], _siteRows = [];
+    private readonly List<CommandRow> _commandRows = [];
+    /// <summary>The tick worker's side, an hour at a time (hook it with <see cref="WorkerTrail.Attach"/> once the world's links are attached).</summary>
+    public WorkerTrail Worker { get; } = new();
+
+    /// <summary>The window's starts, the full hero commands and the worker's hours, as the <c>replay.starts</c> of a report (null when there is nothing in it).</summary>
+    public ReplayStarts? ExportStarts()
+    {
+        var r = new ReplayStarts();
+        lock (_starts) { r.Fights = [.. _fightRows]; r.Battles = [.. _battleRows]; r.Sites = [.. _siteRows]; r.Commands = [.. _commandRows]; }
+        var hours = Worker.Items; r.WorkerHours = [.. hours.Select(x => x.Hour)]; r.WorkerHashes = [.. hours.Select(x => x.Hash)];
+        return r.IsEmpty ? null : r;
     }
 
     public void SetInput(MoveInput input)
@@ -94,7 +114,11 @@ public sealed class SessionRecorder
     public void Hero(int kind, long seq, long issuedSec, long digest) => Commands.Append(ReplayCommand.Hero(World.Tick, kind, seq, issuedSec, digest));
 
     /// <summary>The same for a stamped desk command (hook it to <see cref="Ravensguard.Sim.Trade.HeroWorld.Issued"/>).</summary>
-    public void Hero(Ravensguard.Sim.Trade.HeroCommand c) => Hero((int)c.Kind, c.Seq, c.IssuedSec, DigestOf(c));
+    public void Hero(Ravensguard.Sim.Trade.HeroCommand c)
+    {
+        Hero((int)c.Kind, c.Seq, c.IssuedSec, DigestOf(c));
+        lock (_starts) _commandRows.Add(new CommandRow { Tick = World.Tick, Cmd = Ravensguard.Sim.Trade.HeroCommandSave.Of(c) });      // P8-PF-3: in full, so a replay can issue it again
+    }
 
     /// <summary>A digest of what a desk command asks (FNV-1a over its fields; strings by their UTF-8 bytes), the same in every process.</summary>
     public static long DigestOf(Ravensguard.Sim.Trade.HeroCommand c)
@@ -122,7 +146,9 @@ public sealed class SessionRecorder
     /// <summary>A fight begins in the bubble (a road encounter, the yard): recorded with its starting state.</summary>
     public void StartFight(Ravensguard.Sim.Combat.Melee2.FightWorld fight, int heroFighter)
     {
-        FightStarts[(long)fight.FightId] = Ravensguard.Sim.Save.FightRecord.Capture(fight).ToBytes();
+        var bytes = Ravensguard.Sim.Save.FightRecord.Capture(fight).ToBytes();
+        FightStarts[(long)fight.FightId] = bytes;
+        lock (_starts) _fightRows.Add(new StartRow { Id = fight.FightId, Tick = World.Tick, Bytes = bytes });
         Commands.Append(ReplayCommand.FightStart(World.Tick, (long)fight.FightId, heroFighter));
         World.AttachFight(fight, heroFighter);
     }
@@ -133,7 +159,9 @@ public sealed class SessionRecorder
     /// <summary>A battle begins in the bubble: the fight is recorded as any fight is, and the bubble beside it; the live tier steps the bubble.</summary>
     public void StartBattle(Ravensguard.Sim.Battle.BattleBubble battle, int heroFighter)
     {
-        BattleStarts[(long)battle.W.FightId] = Ravensguard.Sim.Save.BattleRecord.Capture(battle)!.ToBytes();
+        var bytes = Ravensguard.Sim.Save.BattleRecord.Capture(battle)!.ToBytes();
+        BattleStarts[(long)battle.W.FightId] = bytes;
+        lock (_starts) _battleRows.Add(new StartRow { Id = battle.W.FightId, Tick = World.Tick, Bytes = bytes });
         StartFight(battle.W, heroFighter);
         World.AttachBattle(battle, heroFighter);
     }
@@ -146,7 +174,13 @@ public sealed class SessionRecorder
     // P4-H: the hero underground; the crawl's inputs are recorded like any live input, its start and end too (the game's SiteFactory rebuilds it for a replay)
     /// <summary>The floor under the hero fell (P5-B): he lands on level <paramref name="z"/>, recorded so a replay drops him at the same tick (P5-I review, finding 4).</summary>
     public void DropToLevel(int z) { Commands.Append(ReplayCommand.DropLevel(World.Tick, z)); World.DropToLevel(z); }
-    public void EnterSite(Ravensguard.Sim.Sites.SiteCrawl crawl) { Commands.Append(ReplayCommand.SiteStart(World.Tick, crawl.Map.SiteId)); World.AttachSite(crawl); }
+    public void EnterSite(Ravensguard.Sim.Sites.SiteCrawl crawl, Ravensguard.Sim.Sites.SiteBook? book = null)
+    {
+        // P8-PF-3 (phase-4 S11): the crawl's starting state is kept as a fight's is: the book as the hero entered it, with the crawl, so a replay's SiteFactory builds it again
+        if (book != null) { var bytes = SaveCodec.Serialize(Ravensguard.Sim.Save.SiteSave.Capture(book, crawl)); var wounds = crawl.Ledger.IsEmpty ? [] : SaveCodec.Serialize(Ravensguard.Sim.Save.WoundSave.Capture(crawl.Ledger));
+            lock (_starts) _siteRows.Add(new StartRow { Id = crawl.Map.SiteId, Tick = World.Tick, Bytes = bytes, Wounds = wounds }); }
+        Commands.Append(ReplayCommand.SiteStart(World.Tick, crawl.Map.SiteId)); World.AttachSite(crawl);
+    }
     public void LeaveSite() { Commands.Append(ReplayCommand.SiteEnd(World.Tick)); World.DetachSite(); }
     public void SiteInput(Ravensguard.Sim.Sites.CrawlInput i) { Commands.Append(ReplayCommand.Site(World.Tick, i)); World.SiteInput(i); }
 

@@ -23,8 +23,8 @@ namespace Ravensguard.Sim.Tests.Phase7Overview;
 /// <summary>
 /// OV-8 (overview 4, "determinism and saves"), as far as the parts exist: a 60-day scripted war trail on seed 1234 from the first summer day: the hero founds an iron works, a war is declared, the hero calls a levy while the AI musters 400 men and marches by
 /// road on the hero's walled town (a stone ring), invests it and builds engines; a sea raid lands in the middle of it. At six points (days 8, 18, 28, 38, 48, 58) the save is loaded and saved again byte for byte; the run is made twice, the second time
-/// saved at day 28, loaded into a fresh runtime and continued from the loaded state: the trail (the hashes of the books at each point) must equal the straight run's. <b>Not wired:</b> <c>phase7_trail</c> itself (<see cref="Ravensguard.Sim.Diagnostics.Phase7Trail"/>
-/// is still the P7-0A skeleton and prints no line; this test's trail is its own, over the books' hashes), so there is no Linux and Windows comparison of it, and <c>phase5_trail</c> / <c>phase6_trail</c> are pinned by <c>GoldenHashes</c> as before.
+/// saved at day 28, loaded into a fresh runtime and continued from the loaded state: the trail (the hashes of the books at each point) must equal the straight run's. <b>P8-PF-3:</b> <c>phase7_trail</c> itself is filled (<see cref="Ravensguard.Sim.Diagnostics.Phase7Trail"/>: a 20-day new game with every hourly link and the Phase 7 books' hashes, pinned by <c>GoldenHashes</c> and compared between Linux and Windows by CI);
+/// this test's war trail stays its own, over the books' hashes, because the war needs the army rig. <c>phase5_trail</c> / <c>phase6_trail</c> are pinned by <c>GoldenHashes</c> as before.
 /// <b>Scenes not in the trail (not built, or not scriptable headless):</b> a muster's purveyance tally beyond what the levy host does by itself, a night attack on a camp, a live battle saved mid-battle (the bubble's own save round trip is BB-14), and a mercenary contract.
 /// </summary>
 public class Ov8TrailTests(ITestOutputHelper output)
