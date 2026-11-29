@@ -27,6 +27,9 @@ public static class Diplomacy
     private static EntityId Write(PoliticsCtx c, string type, string key, IReadOnlyList<ChronParam> ps, IReadOnlyList<EntityId> subjects, Cause cause, params (string, string)[] data)
         => c.Chron.Chron(RuleCtx.At(c.Day), type, key, ps, subjects, [cause], data);
 
+    private static EntityId WriteAt(PoliticsCtx c, GameTime at, string type, string key, IReadOnlyList<ChronParam> ps, IReadOnlyList<EntityId> subjects, Cause cause)
+        => c.Chron.Chron(at, type, key, ps, subjects, [cause], []);
+
     /// <summary>The realm a treasury key names (-1 when it is not a realm's).</summary>
     public static int RealmOfKey(ulong key)
     {
@@ -135,7 +138,7 @@ public static class Diplomacy
 
     // ------------------------------------------------------------------ treaties
 
-    public static Pact Sign(PoliticsCtx c, PactKind kind, int a, int b, int seasons, ulong cause, long tribute = 0, int tributeFrom = -1, int tributeSeasons = 0, string noteKey = "")
+    public static Pact Sign(PoliticsCtx c, PactKind kind, int a, int b, int seasons, ulong cause, long tribute = 0, int tributeFrom = -1, int tributeSeasons = 0, string noteKey = "", GameTime? at = null)
     {
         var p = new Pact { Serial = c.B.NextPact++, Kind = kind, A = a, B = b, StartDay = c.Day, ExpiryDay = seasons > 0 ? c.Day + seasons * TimeConst.DaysPerSeason : -1, Cause = cause,
             TributeMites = tribute, TributeFrom = tributeFrom, TributeUntilDay = tributeSeasons > 0 ? c.Day + tributeSeasons * TimeConst.DaysPerSeason : -1 };
@@ -143,7 +146,8 @@ public static class Diplomacy
         var cz = cause != 0 ? new Cause(CauseKind.Diplomacy, new EntityId(cause)) : new Cause(CauseKind.Diplomacy, null, NoteKey: noteKey.Length > 0 ? noteKey : "ch_note_dp_pact_terms");
         var ps = new List<ChronParam> { RulerParam(c, "a", a), RulerParam(c, "b", b), ChronParam.TextKey("kind", "ch_dp_pact_" + kind.ToString().ToLowerInvariant()) };
         if (seasons > 0) ps.Add(ChronParam.Days("days", seasons * TimeConst.DaysPerSeason)); else ps.Add(ChronParam.Days("days", 0));
-        Write(c, "pact_signed", "ch_dp_pact_signed", ps, [RulerId(c, a), RulerId(c, b)], cz);
+        if (at is { } when) WriteAt(c, when, "pact_signed", "ch_dp_pact_signed", ps, [RulerId(c, a), RulerId(c, b)], cz);     // P8-EA-1e: a pact the wedding of an alliance signs is written at the wedding's own hour, not before it (the chain walker wants a cause no later than its effect)
+        else Write(c, "pact_signed", "ch_dp_pact_signed", ps, [RulerId(c, a), RulerId(c, b)], cz);
         return p;
     }
 

@@ -199,6 +199,7 @@ public sealed class PopulationDailySystem : AbstractSystem
                   var bk = ewd.Markets.BookForSettlement(s); long bst = 0; int mr = 0;
                   foreach (ushort g in e.Food.Staples) if (e.Food.IsGrain(g)) { bst += bk.Goods[g].StockUnits; mr = Math.Max(mr, bk.MidRatioPermille(g)); }
                   fd[25] += bst / 1000; if (bst == 0) fd[26]++; fd[27] += mr;
+                  if (bst == 0) { fd[28] += bk.Merchants.Count; long cash = 0; foreach (var mp in bk.Merchants) cash = Math.Max(cash, e.Ledger.Balance(mp.Purse).Mites); fd[29] += cash; if (bk.Blockaded) fd[30]++; if (bk.Merchants.Count == 0) fd[31]++; }
               } }
             var id = ctx.Outbox.Chronicle(ctx.Time, "famine", [settlements[s].Id], [cause], ("settlement", settlements[s].Name), ("hungry_households", _hungry[s].ToString()),
                 ("households", _total[s].ToString()));
