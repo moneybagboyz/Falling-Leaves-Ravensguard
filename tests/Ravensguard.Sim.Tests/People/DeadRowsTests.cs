@@ -197,8 +197,12 @@ public class DeadRowsTests(ITestOutputHelper output)
                 foreach (int r in queue.Dequeue().Rows) { pt.Status[r] = PersonStatus.Dead; pt.DeathDay[r] = (int)at.TotalDays - 1; pt.DeathCause[r] = DeathCause.Age; }
             PersonCompaction.Run(st, at);
             peak = Math.Max(peak, pt.Count);
-            var sw = Stopwatch.StartNew(); for (int rep = 0; rep < 20; rep++) st.Population.ComputeSimHash(); long ms = sw.ElapsedMilliseconds;
-            if (y == 1) firstMs = ms; if (y == years) lastMs = ms;
+            if (y == 1 || y == years)
+            {
+                long ms = long.MaxValue;                                                     // the quickest of five batches of four passes, times five: one busy moment on a shared runner does not read as growth
+                for (int batch = 0; batch < 5; batch++) { var sw = Stopwatch.StartNew(); for (int rep = 0; rep < 4; rep++) st.Population.ComputeSimHash(); ms = Math.Min(ms, sw.ElapsedMilliseconds * 5); }
+                if (y == 1) firstMs = ms; else lastMs = ms;
+            }
         }
         int control = start + perYear * years;
         output.WriteLine($"PF-8: rows {start} at the start, {pt.Count} at year {years} (peak {peak}); without dropping {control}; a full pass over the rows {firstMs} ms in year 1, {lastMs} ms in year {years}");
