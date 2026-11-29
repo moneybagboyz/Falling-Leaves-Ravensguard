@@ -67,7 +67,13 @@ public sealed partial class ChunkGenerator
     private void PlaceTownWalls(Buf b)
     {
         if (Region.TownWallVersion < 1) return;
-        foreach (var c in WallStamps())
+        StampWallCells(b, WallStamps());
+    }
+
+    /// <summary>Stamps wall cells (town circuits, castle curtains and bailey buildings) that fall in this chunk's buffer.</summary>
+    private void StampWallCells(Buf b, List<WallCells> cells)
+    {
+        foreach (var c in cells)
         {
             if (c.X0 >= b.X0 + B || c.X0 + c.W <= b.X0 || c.Y0 >= b.Y0 + B || c.Y0 + c.H <= b.Y0) continue;
             for (int y = 0; y < c.H; y++)

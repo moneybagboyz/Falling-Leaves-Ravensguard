@@ -131,10 +131,11 @@ public static class TownWallUnits
     {
         if (w.BlowEvent == 0 || u.Kind == UnitKind.Ditch) return UnitState.Intact;
         int chance = Math.Max(10, 70 - w.BlowYearsAgo);
-        int roll = DetRng.Range(seed, w.Settlement, (ulong)u.Index, RngStreams.TownWallState, 0, 0, 100);
+        uint stream = w.Index >= PlacedCastle.IndexBase ? RngStreams.CastleState : RngStreams.TownWallState;      // a castle's curtain draws on its own stream (P8-LV-4)
+        int roll = DetRng.Range(seed, w.Settlement, (ulong)u.Index, stream, 0, 0, 100);
         if (roll >= chance) return UnitState.Intact;
         bool run = u.Kind is UnitKind.PalisadeRun or UnitKind.StoneRun;
-        return run && DetRng.Range(seed, w.Settlement, (ulong)u.Index, RngStreams.TownWallState, 1, 0, 3) == 0 ? UnitState.Breached : UnitState.Ruined;
+        return run && DetRng.Range(seed, w.Settlement, (ulong)u.Index, stream, 1, 0, 3) == 0 ? UnitState.Breached : UnitState.Ruined;
     }
 
     private static IEnumerable<(int, int)> Chunk(int a0, int a1)

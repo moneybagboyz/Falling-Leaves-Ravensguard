@@ -34,6 +34,23 @@ public sealed partial class ChunkGenerator
     /// <summary>The placed building of a lot (null for a lot whose blueprint is missing). Exposed for tests and the town view.</summary>
     public Stamp? StampOf(int settlement, int lot) => GetStamp(settlement, lot);
 
+    /// <summary>
+    /// The blueprint of a lot. P8-LV-4 (scale audit): in a world with barn scale 1 a barn lot is one of the larger barns (15 to 40 m: a farmstead's 16 m barn, a manor village's 26 m aisled barn, or the 40 m tithe barn where the village holds
+    /// 300 people or more); barn scale 0 keeps the 12 m barn. The plan's lots do not change, so nothing else moves.
+    /// </summary>
+    private string Fallback(Lot lot, int settlement) => lot.Use == LotUse.Barn && Region.BarnVersion >= 1 ? BarnPlan(settlement) : Fallback(lot);
+
+    /// <summary>The barn plan of a settlement at barn scale 1.</summary>
+    public string BarnPlan(int settlement)
+    {
+        var s = Region.Settlements[settlement];
+        if (s.Class == SettlementClass.Farmstead) return "barn_farm";
+        return s.TargetPop >= TitheBarnPop ? "tithe_barn" : "barn_long";
+    }
+
+    /// <summary>A manor village of this many people or more has the tithe barn.</summary>
+    public const int TitheBarnPop = 300;
+
     private static string Fallback(Lot lot) => lot.BlueprintId.Length > 0 ? lot.BlueprintId : lot.Use switch
     {
         LotUse.Church => "chapel", LotUse.Mill => "granary", LotUse.Chapel => "chapel", LotUse.Cottage => "peasant_cottage",
@@ -57,7 +74,7 @@ public sealed partial class ChunkGenerator
     {
         var rs = Region.Settlements[s];
         var lot = rs.Plan.Lots[lotIdx];
-        string bp = Fallback(lot);
+        string bp = Fallback(lot, s);
         if (bp.Length == 0) return null;
         int wealth = lot.Wealth;
         // a household better or worse off than its plot says builds to its means
@@ -156,7 +173,7 @@ public sealed partial class ChunkGenerator
     /// </summary>
     public (BuildingGrid Grid, int X0, int Y0, string Blueprint)? PlanFor(int settlement, Lot lot)
     {
-        string bp = Fallback(lot);
+        string bp = Fallback(lot, settlement);
         if (bp.Length == 0) return null;
         return Placement(settlement, lot, bp, lot.Wealth) is { } p ? (p.Grid, p.X0, p.Y0, bp) : null;
     }

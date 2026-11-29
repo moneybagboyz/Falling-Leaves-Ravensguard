@@ -1,0 +1,54 @@
+// P8-LV-4: the bailey buildings of a generated castle that no older plan covers (the keep, the chapel and the well house are the existing `keep`, `chapel` and `well_house`).
+[
+  // Castle great hall, 22 x 10 m: the hall (13 x 8 m, a screens door at the west end and the court door in the south wall), a kitchen with its hearth and a store off its high end. The bailey's hall of a great lord's seat.
+  { "type": "blueprint", "id": "castle_hall", "name": "Castle great hall", "wealth": "rich",
+    "legend": { "#": "$wall", "o": "window_shuttered", "+": "door_wood", "a": "$floor", "k": "$floor", "v": "floor_flagstone", "E": "hearth" },
+    "rooms": { "a": "gathering", "k": "hearth", "v": "storage" },
+    "rows": [
+      "###oo####oo######oo###",
+      "#aaaaaaaaaaaaa#kkkkkk#",
+      "#aaaaaaaaaaaaa+kkkkkk#",
+      "#aaaaaaaaaaaaa#kkkkkk#",
+      "#aaaaaaaaaaaaa#kkkkkk#",
+      "+aaaaaaaaaaaaa########",
+      "#aaaaaaaaaaaaa#vvvvvv#",
+      "#aaaaaaaaaaaaa+vvvvvv#",
+      "#aaaaaaaaaaaaa#vvvvvv#",
+      "###oo##+#oo#######o###"
+    ],
+    "fixtures": [
+      "______________________",
+      "_________________E____",
+      "______________________",
+      "______________________",
+      "______________________",
+      "______________________",
+      "______________________",
+      "______________________",
+      "______________________",
+      "______________________"
+    ] },
+
+  // Castle stables, 20 x 7 m: a long stall house, a stall every third cell along both walls and a big door at each end, with a small door to the court. The bailey's stables of a great lord's seat.
+  { "type": "blueprint", "id": "castle_stables", "name": "Castle stables", "wealth": "middling",
+    "legend": { "#": "$wall", "o": "window_shuttered", "+": "door_wood", "D": "door_barn", "l": "floor_packed_earth", "Q": "stall" },
+    "rooms": { "l": "livestock" },
+    "rows": [
+      "####oo########oo####",
+      "#llllllllllllllllll#",
+      "#llllllllllllllllll#",
+      "DllllllllllllllllllD",
+      "#llllllllllllllllll#",
+      "#llllllllllllllllll#",
+      "#########+##########"
+    ],
+    "fixtures": [
+      "____________________",
+      "___Q__Q__Q__Q__Q____",
+      "____________________",
+      "____________________",
+      "____________________",
+      "___Q__Q__Q__Q__Q____",
+      "____________________"
+    ] }
+]

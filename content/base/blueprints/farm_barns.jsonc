@@ -1,0 +1,93 @@
+// P8-LV-4: the larger barns (15 to 40 m) and the tithe barn. Chosen by the chunk generator when a world's barn scale is 1; the old `barn` (workplaces.jsonc) stays for older worlds.
+[
+  // Farm barn, 16 x 9 m outside: a cattle bay and a hay and threshing bay, a big door at each end. The farmstead's barn (barn scale 1); the old 12 x 7 m barn stays for older worlds.
+  { "type": "blueprint", "id": "barn_farm", "name": "Farm barn", "wealth": "poor",
+    "legend": { "#": "$wall", "+": "door_wood", "D": "door_barn", "l": "floor_packed_earth", "v": "floor_packed_earth", "y": "hay_stack" },
+    "rooms": { "l": "livestock", "v": "storage" },
+    "rows": [
+      "################",
+      "#lllll#vvvvvvvv#",
+      "#lllll+vvvvvvvv#",
+      "Dlllll#vvvvvvvvD",
+      "#lllll#vvvvvvvv#",
+      "#lllll#vvvvvvvv#",
+      "#lllll#vvvvvvvv#",
+      "#lllll#vvvvvvvv#",
+      "################"
+    ],
+    "fixtures": [
+      "________________",
+      "_______yy____yy_",
+      "________________",
+      "________________",
+      "________yy______",
+      "________________",
+      "________________",
+      "_______yy_______",
+      "________________"
+    ] },
+
+  // Long barn, 26 x 11 m outside: an aisled barn of three bays, a livestock bay, a threshing floor with wagon doors on both long sides, and a hay and grain bay. A manor village's barn (barn scale 1).
+  { "type": "blueprint", "id": "barn_long", "name": "Long barn", "wealth": "middling",
+    "legend": { "#": "$wall", "+": "door_wood", "D": "door_barn", "l": "floor_packed_earth", "v": "floor_packed_earth", "g": "floor_packed_earth", "y": "hay_stack" },
+    "rooms": { "l": "livestock", "v": "storage", "g": "storage" },
+    "rows": [
+      "############DD############",
+      "#lllllll#vvvvvvvv#ggggggg#",
+      "#lllllll#vvvvvvvv#ggggggg#",
+      "#lllllll#vvvvvvvv#ggggggg#",
+      "#lllllll#vvvvvvvv#ggggggg#",
+      "Dlllllll+vvvvvvvv+gggggggD",
+      "#lllllll#vvvvvvvv#ggggggg#",
+      "#lllllll#vvvvvvvv#ggggggg#",
+      "#lllllll#vvvvvvvv#ggggggg#",
+      "#lllllll#vvvvvvvv#ggggggg#",
+      "############DD############"
+    ],
+    "fixtures": [
+      "__________________________",
+      "__________________yy______",
+      "___________________yy_____",
+      "__________________________",
+      "__________________________",
+      "__________________________",
+      "__________________________",
+      "__________________yy______",
+      "__________________yy______",
+      "__________________________",
+      "__________________________"
+    ] },
+
+  // Tithe barn, 40 x 12 m outside: a stone barn with a threshing floor between two grain bays and wagon porches on both long sides, where the parish's tenth is carted and threshed. The great seat's barn (barn scale 1).
+  { "type": "blueprint", "id": "tithe_barn", "name": "Tithe barn", "wealth": "rich",
+    "legend": { "#": "wall_stone", "+": "door_wood", "D": "door_barn", "a": "floor_flagstone", "v": "floor_flagstone", "b": "floor_flagstone", "n": "grain_bin" },
+    "rooms": { "a": "storage", "v": "storage", "b": "storage" },
+    "rows": [
+      "###################DD###################",
+      "#aaaaaaaaa#vvvvvvvvvvvvvvvvvv#bbbbbbbbb#",
+      "#aaaaaaaaa#vvvvvvvvvvvvvvvvvv#bbbbbbbbb#",
+      "#aaaaaaaaa#vvvvvvvvvvvvvvvvvv#bbbbbbbbb#",
+      "#aaaaaaaaa#vvvvvvvvvvvvvvvvvv#bbbbbbbbb#",
+      "Daaaaaaaaa+vvvvvvvvvvvvvvvvvv+bbbbbbbbbD",
+      "#aaaaaaaaa#vvvvvvvvvvvvvvvvvv#bbbbbbbbb#",
+      "#aaaaaaaaa#vvvvvvvvvvvvvvvvvv#bbbbbbbbb#",
+      "#aaaaaaaaa#vvvvvvvvvvvvvvvvvv#bbbbbbbbb#",
+      "#aaaaaaaaa#vvvvvvvvvvvvvvvvvv#bbbbbbbbb#",
+      "#aaaaaaaaa#vvvvvvvvvvvvvvvvvv#bbbbbbbbb#",
+      "###################DD###################"
+    ],
+    "fixtures": [
+      "________________________________________",
+      "_n_n_n_n_n____________________n_n_n_n_n_",
+      "________________________________________",
+      "________________________________________",
+      "________________________________________",
+      "________________________________________",
+      "________________________________________",
+      "________________________________________",
+      "________________________________________",
+      "________________________________________",
+      "_n_n_n_n_n____________________n_n_n_n_n_",
+      "________________________________________"
+    ] }
+]

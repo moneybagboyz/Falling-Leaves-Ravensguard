@@ -52,6 +52,8 @@ public static class HashesCommand
         lines.Add($"seed {seed} harbours {harbours.Count} {HarbourPlacer.ComputeHash(harbours)}");
         var townWalls = region.TownWalls;                                                            // P8-TW-1: generated town walls (town walls 1 in new worlds); its own line, outside the region hash
         lines.Add($"seed {seed} townwalls {townWalls?.Count ?? 0} {TownWallPlacer.ComputeHash(townWalls)}");
+        var castles = region.Castles;                                                                // P8-LV-4: generated castles (castles 1 in new worlds); its own line, outside the region hash
+        lines.Add($"seed {seed} castles {castles?.Count ?? 0} {CastlePlacer.ComputeHash(castles)}");
         var weather = RegionWeather.ForContinent(continent, seed, wset);
         lines.Add($"seed {seed} weather {weather.StandardSampleHash(pick.CellX, pick.CellY)}");
         lines.Add($"seed {seed} codex {CodexBook.Build(history, region).ComputeHash()}");

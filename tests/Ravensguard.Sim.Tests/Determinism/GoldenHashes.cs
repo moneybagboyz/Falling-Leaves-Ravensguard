@@ -39,6 +39,9 @@ public class GoldenHashes
     // landmark, harbour and the four sample chunk lines are unchanged.
     // townwalls added at P8-TW-1 (both seeds; new lines, nothing re-pinned): the generated town walls of placer v1 (TownWallPlacer, outside Region.ComputeHash), 3 circuits in each embark region. The region, people and history lines and the four
     // sample chunks do not move (no pinned chunk holds a wall stamp, so no chunk_h line is needed).
+    // castles added at P8-LV-4 (both seeds; new lines, nothing re-pinned): the generated castles of placer v1 (CastlePlacer, outside Region.ComputeHash), 2 in each embark region (both beside a walled town's seat). Barn scale 1 changes only the plan a
+    // barn lot stamps, so no plan, region or people line moves, and no pinned chunk holds a castle or a barn stamp, so the four sample chunks do not move either (no chunk_c line is needed). phase5_trail and phase6_trail did not move: neither trail
+    // runs a castle, a barn or a siege of one.
     private static readonly Dictionary<ulong, string[]> Expected = new()
     {
         [1] =
@@ -51,6 +54,7 @@ public class GoldenHashes
         "seed 1 landmarks_v1 4 29C6388C290BE1D100AFAF0E1D27F0BE6A9E598A526B75DD17BB5DFFDAD74208",
         "seed 1 harbours 0 AF5570F5A1810B7AF78CAF4BC70A660F0DF51E42BAF91D4DE5B2328DE0E83DFC",
         "seed 1 townwalls 3 7D9FBFEA3FDF264491F324401035E5ADAEA9B187B8F99DE1A7F46FB13EC22F97",
+        "seed 1 castles 2 54CFE37A287140F122760A7CB71C98AE10BDF38E6C9452026A281A1F1AF6C6E3",
         "seed 1 weather D277983325156D3E05192DD3FB5660B5E7ED0DA536D5D02C9B16425CC70C08F0",
         "seed 1 codex BE1E6B9884D0A38BCA446FA8EE9B13E3A746646227E88BFF10F514ACC935DCA5",
         "seed 1 people A5D02BE736F4FA6D87AE701202A472E1B9757F09EB49823BEE60504192ABFCC4",
@@ -83,6 +87,7 @@ public class GoldenHashes
         "seed 1234 landmarks_v1 4 7CDDE132D5D5FF67F6606C15F9F5BF10DF47E0289884340759627F311937EF32",
         "seed 1234 harbours 0 AF5570F5A1810B7AF78CAF4BC70A660F0DF51E42BAF91D4DE5B2328DE0E83DFC",
         "seed 1234 townwalls 3 BF307B94A05BDF1F6F8A96D94E3A5FE66578BAE408BA8B6B84770720045EC5A7",
+        "seed 1234 castles 2 AC33A6666ED943D54CC51AB072A0D3EE774F99F511AF37C3B44B56294FDDC37B",
         "seed 1234 weather B221DC56D4D2A37D4E4B1021441760F12D99417360812465DE461A56769A5D3F",
         "seed 1234 codex CDD23617C7FE05096161C5BDA1FE409AB07DA5B18A563D8F5EC1990B85732AB9",
         "seed 1234 people 581E4F035CDA1F384F95EBB204A42F81B69AE8BF081A04042197EB26BA08B643",
