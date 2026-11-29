@@ -44,6 +44,8 @@ public sealed record DoctrineDef : ContentDef
     public int TitheParishParts { get; init; } = 1;
     public int TitheSeeParts { get; init; } = 1;
     public int TitheFabricParts { get; init; } = 1;
+    /// <summary>P8-LV-3: the faith's view of gaming houses and the baths: <c>accept</c>, <c>frown</c> (a little piety lost by a patron) or <c>condemn</c> (more, and the lords of its faith tighten their law one step).</summary>
+    public string ViceView { get; init; } = "frown";
 }
 
 /// <summary>The numbers of faith and church (faith-and-church 4, <c>faith/settings.jsonc</c>): piety, services, the tithe, the see, pilgrimage.</summary>

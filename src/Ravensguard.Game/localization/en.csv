@@ -8067,6 +8067,51 @@ ch_p8_minstrel_kept,{person} was taken into a lord's hall to play.
 ch_note_minstrel_hall,The hall wanted a minstrel.
 R_CONTEST,A contest is called at {place} for the fair.
 R_CONTEST_WON,{who} won a contest at {place}.
+ch_p8_den_opened,{person} opened a gaming house in {place}.
+ch_p8_stews_opened,{person} opened a bathhouse in {place}.
+ch_p8_den_raided,The guards raided {person}'s gaming house in {place} and fined it {fine}.
+ch_p8_stews_raided,The guards raided {person}'s bathhouse in {place} and fined it {fine}.
+ch_p8_stews_sickness,"The flux ran through the bathhouse in {place}, {cases} cases in a month, and the lord had it shut."
+ch_p8_vice_patron,{person} was seen at the bathhouse in {place}.
+ch_crime_cheating,{doer} was caught cheating at the table in {place}.
+ch_crime_unlicensed_gaming,{doer} kept a gaming house in {place} against the law.
+ch_crime_unlicensed_stews,{doer} kept a bathhouse in {place} against the law.
+ch_why_vice_free,The law of {place} does not forbid it.
+ch_why_vice_licensed,The lord of {place} sells a licence for it.
+ch_why_vice_banned,The law of {place} forbids such houses.
+ch_why_vice_unlicensed,The house held no licence from the lord of {place}.
+ch_why_stews_sickness,Patrons of the house fell ill with the flux in {place}.
+ch_why_vice_patron,He took the baths in {place}.
+ch_note_ill_stews,Taken at the baths.
+R_DEN_OPENED,someone has opened a gaming house in {place}.
+R_STEWS_OPENED,"there is a new bathhouse in {place}, and the wives do not like it."
+R_DEN_RAIDED,the guards raided a gaming house in {place}.
+R_STEWS_RAIDED,the guards raided the bathhouse in {place}.
+R_STEWS_SICKNESS,"the flux is going round the bathhouse in {place}, and the lord has shut it."
+R_VICE_PATRON,a stranger of means was seen at the bathhouse in {place}.
+R_CHEATING,{who} was caught cheating at dice in {place}.
+vc_won,The dice fall your way: you take the stake.
+vc_lost,The dice fall against you: the stake is gone.
+vc_cheat_caught,The table saw your hand. The stake is forfeit and a cry goes up.
+vc_bad_stake,The table takes no stake above {0}.
+vc_no_place,There is no table to be had here.
+vc_banned_here,The law of this place forbids it.
+vc_no_opponent,He will not sit down with you.
+vc_cannot_afford,You have not the coin to stake.
+vc_they_poor,He has not the coin to match your stake.
+vc_no_pool,There is no such wager to be had.
+vc_pool_closed,The bout is decided: the betting is closed.
+vc_bet_placed,Your stake is laid.
+vc_law_set,Your order is given: the law of your fief is changed.
+vc_not_lord,That is not your fief to order.
+vc_no_house,There is no such house.
+vc_not_yours,That house is not yours.
+vc_no_licence_needed,The law of this place asks no licence.
+vc_licence_held,The licence for this season is paid.
+vc_licensed,The licence is bought from the lord's reeve.
+vc_licence_short,The house's box cannot pay the licence.
+vc_visited,You pay the fee and take the baths.
+vc_visited_ill,You pay the fee and take the baths. Within days you are taken with the flux.
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

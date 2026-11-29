@@ -51,4 +51,8 @@ public sealed record CultureDef : ContentDef
     public required List<string> Months { get; init; }
     /// <summary>P6-D1 (slavery 3): the culture's law of bondage: <c>none</c> (no slaves; owning or trading is the crime slaving), <c>debt</c> (bond for debt or a sentence, for a term), <c>war_captives</c> (thralls taken in war or raids; children free) or <c>chattel</c> (bought and sold; children follow the mother).</summary>
     public string Slavery { get; init; } = "none";
+    /// <summary>P8-LV-3 (gambling and the stews 1): the culture's law of gaming houses: <c>free</c> (nobody asks), <c>licensed</c> (a licence each season; an unlicensed house is raided) or <c>banned</c> (any house is raided).</summary>
+    public string Gaming { get; init; } = "licensed";
+    /// <summary>P8-LV-3: the culture's law of the baths (the stews): the same three values as <see cref="Gaming"/>.</summary>
+    public string Stews { get; init; } = "banned";
 }

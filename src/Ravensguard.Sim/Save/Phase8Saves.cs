@@ -10,9 +10,13 @@ public static class Phase8Saves
     public const string EndingSection = "ending";
     /// <summary>The second optional section (P8-HR-1): the run's hero id, written only when it is not the default Person 0.</summary>
     public const string HeroIdSection = "hero.id";
+    /// <summary>P8-LV-3: <c>vice</c>, the gaming houses and the baths, the lords' laws of them and the betting pools; written only while the book holds something.</summary>
+    public const string ViceSection = "vice";
+    /// <summary>P8-LV-5: <c>leisure</c>, the bee yards, the fair's contests and the minstrels; written only while one of its books holds something.</summary>
+    public const string LeisureSection = Ravensguard.Sim.Save.LeisureSave.SectionName;
 
     /// <summary>The optional sections of Phase 8.</summary>
-    public static readonly string[] SectionNames = [EndingSection, HeroIdSection];
+    public static readonly string[] SectionNames = [EndingSection, HeroIdSection, ViceSection, LeisureSection];
 
     /// <summary>The additive keys (existing section, what the new keys hold); each is absent while empty.</summary>
     public static readonly (string Section, string Keys)[] AdditiveKeys =

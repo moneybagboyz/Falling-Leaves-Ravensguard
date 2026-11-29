@@ -81,6 +81,8 @@ public enum HeroCommandKind : byte
     Soldier,
     /// <summary>Appended (Phase 7 ships): "nv:" commands.</summary>
     Naval,
+    /// <summary>Appended (P8-LV-3): gambling and the stews ("vc:dice|stake|cheat", tables, bet, law, licence, visit), applied by <see cref="Ravensguard.Sim.Vice.ViceDesk"/>.</summary>
+    Vice,
 }
 
 /// <summary>Where the hero crafts (built on the main thread from what is in reach, copied into the command).</summary>
@@ -554,6 +556,7 @@ public sealed class HeroDesk
                 HeroCommandKind.Industry => Ravensguard.Sim.Production.Industry.IndustryDesk.Apply(ctx, c),                    // P7-IN1: founding a works, crews, wages, routing, links, the works' cash
                 HeroCommandKind.Soldier => Ravensguard.Sim.Soldiers.SoldierDesk.Apply(ctx, c),                                   // P7-SC-A: enlist, fill from an armoury, re-equip a piece, strip, change role, discharge
                 HeroCommandKind.Coin => Ravensguard.Sim.Economy.CoinDesk.Apply(ctx, c),                                  // P7-CN1: sell metal at the mint, change money, melt coin (cn: is also construction's text prefix: routed by kind)
+                HeroCommandKind.Vice => Ravensguard.Sim.Vice.ViceDesk.Apply(ctx, c),                                    // P8-LV-3: dice, tables, bets, a lord's law, a house's licence, the baths
                 HeroCommandKind.Business or HeroCommandKind.Prospect => Ravensguard.Sim.Production.BusinessDesk.Apply(ctx, c),   // P5-F: businesses, stewards, stalls, prospecting
                 _ => R(c, HeroResultCode.Invalid, T("HERO_UNKNOWN_COMMAND")),
             };

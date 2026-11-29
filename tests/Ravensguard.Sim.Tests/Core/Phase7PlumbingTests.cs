@@ -57,7 +57,8 @@ public class Phase7PlumbingTests
     {
         Assert.Equal(Enum.GetValues<TransferReason>().Length, Ledger.TransferReasons);
         Assert.Equal(Enum.GetValues<DestroyReason>().Length, MassLedger.DestroyReasons);
-        Assert.Equal((int)TransferReason.Plunder + 1, Ledger.TransferReasons);
+        Assert.Equal((int)TransferReason.Wager + 1, Ledger.TransferReasons);                                  // P8-LV-3 appended Wager after Plunder
+        Assert.Equal((int)TransferReason.Plunder + 1, (int)TransferReason.Wager);
     }
 
     [Fact]

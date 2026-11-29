@@ -29,6 +29,8 @@ public sealed class BusinessKind
     public int PoweredLabourPm;
     /// <summary>P8-LW-5: the room type this kind is founded on (a harbour on a quay room) instead of stations; null for every other kind.</summary>
     public string? Room;
+    /// <summary>P8-LV-3: the vice this kind keeps ("gaming" or "stews"), null for every other kind.</summary>
+    public string? Vice;
     /// <summary>P7-IN1: the stage kind a business of this kind is a stage of (a works' stage, run by <c>IndustryWorld</c>, never by Phase 2's planner); null for every ordinary kind.</summary>
     public Industry.StageKind? Stage;
     public int StaffCapacity => Slots.Sum(s => s.Count);
@@ -84,7 +86,7 @@ public sealed class ProductionContent
         BusinessKind Make(BusinessDef d)
         {
             var k = new BusinessKind { Index = (ushort)kinds.Count, Id = d.Id, Trader = d.Trader, Salaried = d.Salaried || d.Trader, OwnerOccupation = Enum.Parse<Occupation>(d.OwnerOccupation), FoundedOnly = d.FoundedOnly, LabourPm = Math.Clamp(d.LabourPm, 1, 1000), PoweredLabourPm = Math.Clamp(d.PoweredLabourPm, 0, 1000) };
-            k.Room = d.Room;
+            k.Room = d.Room; k.Vice = d.Vice;
             if (d.LotUse.Length > 0) k.Lot = Enum.Parse<LotUse>(d.LotUse);
             foreach (var s in d.Stations) if (Array.IndexOf(RecipeBook.StationKinds, s.Kind) < 0) throw new InvalidDataException($"business '{d.Id}': unknown station kind '{s.Kind}'");
             k.Stations = [.. d.Stations.Select(s => (s.Kind, s.Count))];
@@ -94,9 +96,9 @@ public sealed class ProductionContent
             k.Extractions = [.. d.Extractions.Select(id => ext.FirstOrDefault(e => e.Id == id) ?? throw new InvalidDataException($"business '{d.Id}': unknown extraction '{id}'"))];
             return k;
         }
-        foreach (var d in db.All<BusinessDef>().Where(b => !b.Late).OrderBy(b => b.Id, StringComparer.Ordinal)) kinds.Add(Make(d));
+        foreach (var d in db.All<BusinessDef>().Where(b => !b.Late && b.Vice == null).OrderBy(b => b.Id, StringComparer.Ordinal)) kinds.Add(Make(d));
         // P7-LB2: the large buildings' kinds come right after the ordinary ones (by id), so no ordinary index moves; the stage kinds follow them
-        foreach (var d in db.All<BusinessDef>().Where(b => b.Late).OrderBy(b => b.Id, StringComparer.Ordinal)) kinds.Add(Make(d));
+        foreach (var d in db.All<BusinessDef>().Where(b => b.Late && b.Vice == null).OrderBy(b => b.Id, StringComparer.Ordinal)) kinds.Add(Make(d));
         var industry = Industry.IndustryContent.Load(db, cat);
         foreach (var sk in industry.Stages)
         {
@@ -104,6 +106,8 @@ public sealed class ProductionContent
             var bk = new BusinessKind { Index = (ushort)kinds.Count, Id = sk.Id, OwnerOccupation = Occupation.Lord, FoundedOnly = true, Stage = sk, Slots = [(sk.Primary, sk.Tiers[^1].CrewMax, sk.Wage)] };
             sk.Business = bk; kinds.Add(bk);
         }
+        // P8-LV-3: the houses of the vices come last (after the stage kinds), so no earlier business-kind index moves
+        foreach (var d in db.All<BusinessDef>().Where(b => b.Vice != null).OrderBy(b => b.Id, StringComparer.Ordinal)) kinds.Add(Make(d));
         var cfg = db.All<ResourceSettingsDef>().OrderBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault() ?? new ResourceSettingsDef { Id = "resources" };
         var scale = db.All<ScaleSettingsDef>().OrderBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault() ?? new ScaleSettingsDef { Id = "default" };
         foreach (var r in book.Recipes)

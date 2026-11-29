@@ -57,5 +57,10 @@
   {"type": "deed", "id": "church_penance_done", "entry": "church_penance_done", "religion_pm": 900},
   {"type": "deed", "id": "grace_granted",      "entry": "grace_granted",      "religion_pm": 900},
   {"type": "deed", "id": "monster_head_shown", "entry": "monster_head_shown", "settlement_pm": 100, "religion_pm": 40},
-  {"type": "deed", "id": "knight_dubbed", "entry": "knight_dubbed", "fief_pm": 100}
+  {"type": "deed", "id": "knight_dubbed", "entry": "knight_dubbed", "fief_pm": 100},
+  // P8-LV-3 (gambling and the stews)
+  {"type": "deed", "id": "cheating", "entry": "cheating", "settlement_pm": -80, "fief_pm": -30},
+  {"type": "deed", "id": "unlicensed_gaming", "entry": "unlicensed_gaming", "settlement_pm": -20, "fief_pm": -40},
+  {"type": "deed", "id": "unlicensed_stews", "entry": "unlicensed_stews", "settlement_pm": -40, "fief_pm": -60, "religion_pm": -30},
+  {"type": "deed", "id": "vice_patron", "entry": "vice_patron", "settlement_pm": -10, "religion_pm": -40}
 ]

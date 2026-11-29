@@ -318,7 +318,7 @@ public class IndustryTests
     public void StageKinds_AreBusinessKindsAfterEveryOrdinaryKind()
     {
         var kinds = ProdKit.Content.Kinds; int firstStage = Array.FindIndex(kinds, k => k.Stage != null);
-        Assert.True(firstStage > 0); Assert.True(kinds.Skip(firstStage).All(k => k.Stage != null)); Assert.True(kinds.Take(firstStage).All(k => k.Stage == null));
+        Assert.True(firstStage > 0); Assert.True(kinds.Skip(firstStage).All(k => k.Stage != null || k.Vice != null)); Assert.True(kinds.Take(firstStage).All(k => k.Stage == null && k.Vice == null));      // P8-LV-3: the vices' houses come after the stage kinds
         Assert.All(kinds.Where(k => k.Stage != null), k => Assert.True(k.FoundedOnly));
     }
 

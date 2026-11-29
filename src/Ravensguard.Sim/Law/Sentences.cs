@@ -23,7 +23,7 @@ public static class Sentences
     public static string Alias(string kind) => kind switch
     {
         "burglary" or "pickpocketing" or "embezzlement" => "theft",
-        "unlicensed_mining" or "smuggling" => "poaching",
+        "unlicensed_mining" or "smuggling" or "cheating" or "unlicensed_gaming" or "unlicensed_stews" => "poaching",
         "grave_robbing" or "sacrilege" => "heresy",
         "debt_default" => "debt",
         "jailbreak" or "bribery" or "harbouring" or "slaving" or "trespass" or "squatting" => "assault",

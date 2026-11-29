@@ -54,7 +54,9 @@ public static class SystemOrder
     public const int DailyGlobalsFarming = 4_900, DailyGlobalsPopulation = 5_000, DailyGlobalsSpoilage = 5_020, DailyGlobalsParish = 5_030, DailyGlobalsLabour = 5_040,
         DailyGlobalsMarkets = 5_100, DailyGlobalsProduction = 5_150, DailyGlobalsTaxes = 5_200,
         // Phase 7 (overview 8.4), H5 after taxes: the mint's queue, the soldiers' day, the sieges' day
-        MintDaily = 5_210, SoldiersDaily = 5_230, SiegesDaily = 5_240;
+        MintDaily = 5_210, SoldiersDaily = 5_230, SiegesDaily = 5_240,
+        // P8-LV-3 (gambling and the stews): the vice houses' day and the pools' hour, after the sieges' day
+        ViceDaily = 5_245;
     // H6 seasonal steps S1..S9 (overview section 4 table); several systems may share a step and then order by name
     public const int S1Farming = 6_100, S2Grazing = 6_200, S3Extraction = 6_300, S4Taxes = 6_400, S5Businesses = 6_450, S5MintPrices = 6_500, S6Population = 6_600, S6Growth = 6_650, S7Migration = 6_700,
         S8Caravans = 6_800, S9Summary = 6_900,

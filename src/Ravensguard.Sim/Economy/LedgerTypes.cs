@@ -62,6 +62,8 @@ public enum TransferReason : byte
     Scutage,
     /// <summary>P7 (armies): coin robbed by an army or a warband (the Phase 4 alias maps it to <see cref="Fine"/> until P7-0B).</summary>
     Plunder,
+    /// <summary>P8-LV-3 (gambling and the stews): a stake paid to a winner, a betting pool's shares, a gaming house's takings from its patrons. Appended: older saves load with the count padded.</summary>
+    Wager,
 }
 
 /// <summary>The only faucets: the one-off seed money of world creation, silver struck at a mint, and the coin a household brings across a region border (the other region's ledger holds the matching <see cref="SinkReason.Emigrate"/>).</summary>

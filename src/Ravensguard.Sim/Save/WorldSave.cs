@@ -196,6 +196,8 @@ public sealed class WorldState
     public Ravensguard.Sim.Endings.EndingBook? Ending { get; set; }
     /// <summary>P8-LV-5: the bee yards, the fair's contests and the minstrels (bees-contests-minstrels 2 to 4), in the optional "leisure" section once any holds something (no format bump).</summary>
     public Ravensguard.Sim.Leisure.LeisureBook? Leisure { get; set; }
+    /// <summary>P8-LV-3: the gaming houses and the baths, the lords' own laws of them, the betting pools and pits (gambling-and-stews 3), in the optional "vice" section once any exists (no format bump).</summary>
+    public Ravensguard.Sim.Vice.ViceBook? Vice { get; set; }
     /// <summary>P7-SG-B: the siege engines (crew, aim, reload clock, what burns; sieges-and-engines 4.2, 7), in the optional "sieges" section once any exists (no format bump). Wall damage is in the chunks (SG-A), the engines' parts in the vehicle rows.</summary>
     public Ravensguard.Sim.Siege.EngineBook? Engines { get; set; }
     /// <summary>P7-AM-A: the standing warbands of the lords, the errands they escort, the bandit bands, the news of robberies and raids and the log of tasks (armies-on-the-map 3), in the optional "armies" section once any exists (no format bump).</summary>
@@ -557,6 +559,7 @@ public static partial class WorldSave
             Contracts = w.Contracts is { IsEmpty: false } ctb ? ContractSave.Capture(ctb) : null,                                      // P6-C2
             Heists = w.Heists is { IsEmpty: false } hjb ? HeistSave.Capture(hjb) : null,                                               // P6-D3
             Bonds = w.Bonds is { IsEmpty: false } bdb ? BondSave.Capture(bdb) : null,                                                 // P6-D1
+            Vice = w.Vice is { IsEmpty: false } vcb ? ViceSave.Capture(vcb) : null,                                                   // P8-LV-3
             Family = w.Family is { IsEmpty: false } fmb ? FamilySave.Capture(fmb) : null,                                             // P6-B3
             FaithPol = w.FaithPol is { IsEmpty: false } fpb ? FaithPoliticsSave.Capture(fpb) : null,                                  // P6-E2
             Church = w.Church is { IsEmpty: false } chb ? FaithSave.Capture(chb) : null,                                              // P6-B4
@@ -759,6 +762,7 @@ public static partial class WorldSave
             Contracts = file.Sections.ContainsKey(ContractSave.SectionName) ? Decode<ContractSave>(file, ContractSave.SectionName, compressed: true).Restore() : null,   // P6-C2
             Heists = file.Sections.ContainsKey(HeistSave.SectionName) ? Decode<HeistSave>(file, HeistSave.SectionName, compressed: true).Restore(Ravensguard.Sim.Heists.HeistRules.From(content), meta.Seed) : null,   // P6-D3
             Bonds = file.Sections.ContainsKey(BondSave.SectionName) ? Decode<BondSave>(file, BondSave.SectionName, compressed: true).Restore() : null,                       // P6-D1
+            Vice = file.Sections.ContainsKey(ViceSave.SectionName) ? Decode<ViceSave>(file, ViceSave.SectionName, compressed: true).Restore() : null,                         // P8-LV-3
             Family = file.Sections.ContainsKey(FamilySave.SectionName) ? Decode<FamilySave>(file, FamilySave.SectionName, compressed: true).Restore() : null,                 // P6-B3
             Disease = file.Sections.ContainsKey(Ravensguard.Sim.Disease.DiseaseSave.SectionName) ? Decode<Ravensguard.Sim.Disease.DiseaseSave>(file, Ravensguard.Sim.Disease.DiseaseSave.SectionName, compressed: true).Restore() : null,   // P6-C4
             FaithPol = file.Sections.ContainsKey(FaithPoliticsSave.SectionName) ? Decode<FaithPoliticsSave>(file, FaithPoliticsSave.SectionName, compressed: true).Restore() : null,   // P6-E2
@@ -1030,6 +1034,7 @@ public sealed class LiveCapture
     internal ContractSave? Contracts { get; init; }                                                                          // P6-C2
     internal HeistSave? Heists { get; init; }                                                                                // P6-D3
     internal BondSave? Bonds { get; init; }                                                                                  // P6-D1
+    internal ViceSave? Vice { get; init; }                                                                                   // P8-LV-3
     internal FamilySave? Family { get; init; }                                                                               // P6-B3
     internal FaithPoliticsSave? FaithPol { get; init; }                                                                      // P6-E2
     internal FaithSave? Church { get; init; }                                                                                // P6-B4
@@ -1128,6 +1133,7 @@ public sealed class LiveCapture
         if (Contracts != null) sections.Add(new(ContractSave.SectionName, SaveCodec.SerializeCompressed(Contracts)));        // P6-C2 (optional, no bump)
         if (Heists != null) sections.Add(new(HeistSave.SectionName, SaveCodec.SerializeCompressed(Heists)));                // P6-D3 (optional, no bump)
         if (Bonds != null) sections.Add(new(BondSave.SectionName, SaveCodec.SerializeCompressed(Bonds)));                    // P6-D1 (optional, no bump)
+        if (Vice != null) sections.Add(new(ViceSave.SectionName, SaveCodec.SerializeCompressed(Vice)));                      // P8-LV-3 (optional, no bump)
         if (Family != null) sections.Add(new(FamilySave.SectionName, SaveCodec.SerializeCompressed(Family)));                // P6-B3 (optional, no bump)
         if (FaithPol != null) sections.Add(new(FaithPoliticsSave.SectionName, SaveCodec.SerializeCompressed(FaithPol)));          // P6-E2 (optional, no bump)
         if (Church != null) sections.Add(new(FaithSave.SectionName, SaveCodec.SerializeCompressed(Church)));                // P6-B4 (optional, no bump)

@@ -61,6 +61,12 @@ public sealed partial class OwnershipWorld
             if (kind.Room == "harbour" && Ravensguard.Sim.Naval.HarbourBook.WarehouseNear(rwh!, roomFound) == null) return OwnResult.No("hb_no_warehouse");
             stations = new Dictionary<string, int>();
         }
+        else if (kind.Vice != null)
+        {
+            // P8-LV-3 (gambling and the stews): a house of a vice needs no stations, only a building he may use and a law that does not ban it (licensed: the season's licence is paid from its box)
+            if (ViceStanceAt?.Invoke(settlement, kind.Vice) == 2) return OwnResult.No("vc_banned_here");
+            stations = new Dictionary<string, int>();
+        }
         else if (!KindsFor(stations).Contains(kind)) return OwnResult.No("bz_no_stations", kindId);
         if (capital < 0 || HeroCoin < capital) return new OwnResult(false, "bz_cannot_afford", [M(capital)], capital, CannotAfford: true);
         var b = Prod.NewBusiness(kind, settlement, lot, row);
