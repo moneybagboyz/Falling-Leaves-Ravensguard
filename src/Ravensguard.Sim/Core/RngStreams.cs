@@ -571,6 +571,18 @@ public static class RngStreams
     public const uint WarReturn = 0x881;
     /// <summary>P8-EA-1: the economy and growth audit: a prospector's find of a new ore body (key the game year and the mineral; draw 0 the find, 1 the settlement, 2 the tonnage, 8 and up the tiles).</summary>
     public const uint ProspectFind = 0x8A0;
+    /// <summary>P8-LV-1: living wildlife: a game cell's herd species (key the cell and the year-season).</summary>
+    public const uint WildHerdSpecies = 0x8C0;
+    /// <summary>P8-LV-1: living wildlife: whether a cell holds a wolf pack, and its size (key the cell and the year).</summary>
+    public const uint WildWolfPack = 0x8C1;
+    /// <summary>P8-LV-1: living wildlife: a herd's waypoint for a ten-minute block (key the herd id and the block).</summary>
+    public const uint WildWaypoint = 0x8C2;
+    /// <summary>P8-LV-1: living wildlife: a member's fixed offset in its herd, and a settlement's yard layout (key the animal id).</summary>
+    public const uint WildMemberOffset = 0x8C3;
+    /// <summary>P8-LV-1: living wildlife: the hunter's shot at a stalked animal (key the animal id and the game minute).</summary>
+    public const uint WildShot = 0x8C4;
+    /// <summary>P8-LV-1: living wildlife: a wolf pack's kill (key the pack id and the six-hour block).</summary>
+    public const uint WildPredation = 0x8C5;
     // 0x8F0..0x8FF is the Phase 8 reserve (overview 6): nothing is assigned there.
 
     /// <summary>Stream ids that two named uses share on purpose, with why their draws never meet.</summary>
