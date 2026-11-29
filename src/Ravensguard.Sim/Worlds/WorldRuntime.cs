@@ -53,6 +53,12 @@ public sealed class WorldRuntime : IDisposable
     /// <summary>Called on the tick worker right after each hour is stepped, before the barrier's snapshot is swapped in (the hero's command desk hangs here).</summary>
     public event Action<long>? AfterHour;
 
+    /// <summary>
+    /// P8-PF-3: called on the tick worker at the start of each hour, before anything of it is stepped: the records are as hours up to the one before left them, with the hero's commands of those hours applied and none of this hour's
+    /// (a command asked in hour h waits for the end of hour h). The same state at the same hour whatever live tick the barrier fell at, so the replay's worker hash is taken here (<see cref="Ravensguard.Sim.Diagnostics.WorkerTrail"/>).
+    /// </summary>
+    public event Action<long>? BeforeHour;
+
     // ---- P7-0B (review finding G1): the hourly links of Phase 6 (talk, law, family, contracts) belong to the runtime, not to the Godot street view
     private readonly Dictionary<Type, object> _links = [];
     private ContentDatabase? _linkContent;
@@ -286,6 +292,7 @@ public sealed class WorldRuntime : IDisposable
     private void RunHour(long h, RegionCoord ring)
     {
         var sw = Stopwatch.StartNew();
+        BeforeHour?.Invoke(h);
         long s0 = Stopwatch.GetTimestamp();
         var report = Scheduler.Update(GameTime.FromGameHours(h), ring);
         Ravensguard.Sim.Diagnostics.PfClock.Add("(scheduler)", Stopwatch.GetTimestamp() - s0);
