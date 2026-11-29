@@ -180,6 +180,7 @@ public class AuditProbeTests(ITestOutputHelper output)
         ("Sim/Caravans/ContinentDesk.cs", 1, "Immigrate: the border desk pays for a glut it carries off, within PayBudgetMites"),
         ("Sim/People/Vital/Demography.cs", 1, "Immigrate: an immigrant household's stake"),
         ("Sim/Diagnostics/Phase6Trail.cs", 1, "Seed: the Phase 6 trail's fixture"),
+        ("Sim/Diagnostics/Phase7Trail.cs", 1, "Seed: the Phase 7 trail's fixture (P8-PF-3), as the Phase 6 trail's; diagnostics only"),
         ("Sim/Diagnostics/WarLoadIndustry.cs", 2, "Seed: the war-load harness's scripted L3 works, its founding bill and working capital (P7-EA3b, diagnostics only)"),
         ("Sim/Trade/AbroadDealing.cs", 2, "CoinIn: the hero's dealing abroad, the same coin leaves by CoinOut (Sink Emigrate) on the other call"),
         ("Sim/Hero/StartingEstate.cs", 1, "Seed: the hero's estate at the start"),
