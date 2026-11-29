@@ -83,7 +83,7 @@ public sealed class ReportBuilder(ConsentStore consent, Redactor redactor, strin
 
     private IEnumerable<Part> Collect(ReportRequest r, List<string> notes)
     {
-        string T(string s) => redactor.Redact(s);
+        string T(string s) => redactor.RedactReport(s);
         byte[] U(string s) => Encoding.UTF8.GetBytes(T(s));
         yield return new Part("session.json", U(JsonSerializer.Serialize(r.Session, SessionHeader.Json)));
         yield return new Part("system.json", U(JsonSerializer.Serialize(r.Session.System, SessionHeader.Json)));
@@ -185,7 +185,7 @@ public sealed class ReportBuilder(ConsentStore consent, Redactor redactor, strin
     private string BuildReportJson(ReportRequest r, string id, DateTime now, List<ReportFile> files, List<string> notes)
     {
         // every free-text field is capped before it is serialised (review finding 10: the whole JSON was cut by characters, which left it unparseable)
-        string T(string s, int n = FieldMaxChars) => Trim(redactor.Redact(s), n);
+        string T(string s, int n = FieldMaxChars) => Trim(redactor.RedactReport(s), n);
         var c = consent.Current;
         var where = new JsonObject();
         foreach (var kv in r.Where.OrderBy(k => k.Key, StringComparer.Ordinal).Take(WhereMaxEntries)) where[T(kv.Key, 200)] = JsonValue.Create(T(kv.Value));
@@ -258,8 +258,8 @@ public sealed class ReportBuilder(ConsentStore consent, Redactor redactor, strin
             Directory.CreateDirectory(logDir);
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
             string txt = Path.Combine(logDir, $"crash-{stamp}.txt");
-            File.WriteAllText(txt, redactor.Redact(r.CrashText ?? "crash"));
-            if (r.LogPath != null) File.WriteAllText(Path.Combine(logDir, $"crash-{stamp}-log_tail.txt"), redactor.Redact(LogService.TailOf(r.LogPath, LogTailLines)));
+            File.WriteAllText(txt, redactor.RedactReport(r.CrashText ?? "crash"));
+            if (r.LogPath != null) File.WriteAllText(Path.Combine(logDir, $"crash-{stamp}-log_tail.txt"), redactor.RedactReport(LogService.TailOf(r.LogPath, LogTailLines)));
             return (logDir, false);
         }
         catch (Exception) { return (logDir, false); }

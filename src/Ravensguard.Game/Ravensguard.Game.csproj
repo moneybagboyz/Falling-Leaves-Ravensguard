@@ -8,4 +8,7 @@
     <ProjectReference Include="../Ravensguard.Sim/Ravensguard.Sim.csproj" />
     <ProjectReference Include="../Ravensguard.Content/Ravensguard.Content.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Steamworks.NET" Version="2024.8.0" />
+  </ItemGroup>
 </Project>
