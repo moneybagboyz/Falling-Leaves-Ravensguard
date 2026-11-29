@@ -221,7 +221,7 @@ public class Phase7PlumbingTests
         var skills = Ravensguard.Sim.Characters.HeroRecord.SkillIds.ToDictionary(x => x, _ => 0, StringComparer.Ordinal);
         var hero = new Ravensguard.Sim.Characters.HeroRecord { Name = "H", Origin = "x", Attributes = [50, 50, 50, 50, 50], Skills = skills };
         var save = hero.ToSave();
-        Assert.Equal(Ravensguard.Sim.Characters.HeroRecord.SkillIds.Count - 2, save.SkillIds.Length);              // the two Phase 7 skills are not written while 0
+        Assert.Equal(Ravensguard.Sim.Characters.HeroRecord.SkillIds.Count - 4, save.SkillIds.Length);              // the two Phase 7 skills and the two of P8-LV-5 (Beekeeping, Minstrelsy) are not written while 0
         Assert.DoesNotContain("seamanship", save.SkillIds);
         Assert.Equal(0, Ravensguard.Sim.Characters.HeroRecord.FromSave(save).Skill("engineering"));
         skills["seamanship"] = 30;
