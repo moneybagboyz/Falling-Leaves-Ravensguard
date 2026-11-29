@@ -25,7 +25,7 @@ namespace Ravensguard.Game.World;
 public partial class StreetView
 {
     HintEngine? _hints; HintBar? _hintToast; Button? _helpButton;
-    Action<string, string, long>? _hintSink; int _hintSynced; double _hintSyncClock; Task<DefeatView?>? _dfTask;
+    Action<string, string, long>? _hintSink; int _hintSynced; double _hintSyncClock; Task<DefeatChainView?>? _dfTask;
     double _obReal, _obPoll, _obNear, _obIdleGame; long _obLastClock = -1;
     readonly bool[] _obStepSeen = new bool[OnboardingBook.StepCount];
     bool _obJobHeld, _obMentorToast, _obCompleteShown, _obSecondShown;
@@ -178,7 +178,7 @@ public partial class StreetView
 
     // ------------------------------------------------------------------ defeat v2 and the Ambitions tab (P8-CX-2)
 
-    sealed record DefeatView(ChronicleView View, IReadOnlyList<DefeatLink> Links);
+    sealed record DefeatChainView(ChronicleView View, IReadOnlyList<DefeatLink> Links);
 
     /// <summary>A defeat's "why" (codex spec 3.4): the cause chain behind it, three to six links with a lesson line and a manual page each. The chain is read at a barrier; the screen opens when it is ready.</summary>
     void OpenDefeatChain()
@@ -188,11 +188,11 @@ public partial class StreetView
         _dfTask = Bar(rt, () =>
         {
             var view = ChronicleView.Of(rt.State, at);
-            return (DefeatView?)new DefeatView(view, DefeatChain.Build(rt.State.Chronicle, view.Mine, DefeatChain.Lessons(content)));
+            return (DefeatChainView?)new DefeatChainView(view, DefeatChain.Build(rt.State.Chronicle, view.Mine, DefeatChain.Lessons(content)));
         });
     }
 
-    void ShowDefeat(DefeatView d)
+    void ShowDefeat(DefeatChainView d)
     {
         if (_router == null || _source?.Content is not { } db) return;
         _chTypes ??= ChronicleTypes.From(db);
@@ -209,7 +209,7 @@ public partial class StreetView
     void OpenAmbitions()
     {
         if (_router == null) return;
-        _router.Push(new AmbitionsScreen(_router, () => _ambView, RefreshAmbitions, OpenJournal, OpenWork));
+        _router.Push(new AmbitionsScreen(_router, () => _ambView, RefreshAmbitions, () => OpenJournal(), OpenWork));
     }
 
     void RefreshAmbitions()

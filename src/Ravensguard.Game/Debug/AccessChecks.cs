@@ -154,6 +154,20 @@ public static class AccessChecks
             ControlsOverlay.Open(router, "world"); await Frames(tree, 3);
             controls += Clipped(router.Top!, new Vector2(960, 540), bad); pages++;
             router.Pop(); await Frames(tree, 1);
+            // P8-CX-2: the defeat screen with six links and the Journal's Ambitions tab, at the floor size with the largest text
+            var links = Enumerable.Range(1, 6).Select(i => new Ravensguard.Sim.Onboarding.DefeatLink(new Ravensguard.Sim.Core.EntityId((ulong)i), "wounded", i % 2 == 0 ? Ravensguard.Sim.Core.CauseKind.Wound : Ravensguard.Sim.Core.CauseKind.Famine, i % 2 == 0 ? "lesson_wound" : "lesson_famine", i % 2 == 0 ? "man.bandages" : "man.famine")).ToList();
+            var defeat = new DefeatScreen(router, links, id => "A line of the chronicle that is long enough to wrap onto a second line when the text is large, number " + id.Value, id => id, _ => { }, () => { });
+            router.Push(defeat); await Frames(tree, 3);
+            controls += Clipped(defeat, new Vector2(960, 540), bad); pages++;
+            Need(defeat.LinkCount is >= 3 and <= 6, "CX-11: the defeat screen shows " + defeat.LinkCount + " links");
+            router.Pop(); await Frames(tree, 1);
+            var tab = new Ravensguard.Sim.Characters.AmbitionTabView(true, "regain_honour", "Regain your honour", "Win back the name you lost, in front of the people who took it.", "start",
+                [new("a", "Find a patron", "Someone with a banner must vouch for you.", 1000, Ravensguard.Sim.Characters.AmbitionStepState.Done, "", false), new("b", "Earn a warhorse", "", 400, Ravensguard.Sim.Characters.AmbitionStepState.Current, "has_item", true), new("c", "Be knighted", "", 0, Ravensguard.Sim.Characters.AmbitionStepState.Later, "", false)],
+                [("earn_a_fief", "Earn a fief")], [("x", "A first ambition")]);
+            var amb = new AmbitionsScreen(router, () => tab, () => { }, () => { }, () => { });
+            router.Push(amb); await Frames(tree, 3);
+            controls += Clipped(amb, new Vector2(960, 540), bad); pages++;
+            router.Pop(); await Frames(tree, 1);
             Need(bad.Count == 0, "AX-3: clipped labels at 960 x 540 with the largest text: " + string.Join(" | ", bad.Take(8)));
             GD.Print($"access smoke: ok (AX-2 live changes; AX-3 {controls} text controls on {pages} pages at 960x540, largest text, {bad.Count} clipped)");
         }
