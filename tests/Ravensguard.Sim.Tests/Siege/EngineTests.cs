@@ -89,7 +89,7 @@ public class EngineTests(ITestOutputHelper output)
             Assert.NotNull(cat.Find(id)); Assert.NotNull(table.Stat(id));
             output.WriteLine($"{id}: {cat.Get(id).Parts.Count} parts, {cat.Get(id).Stats.MassKg} kg, {cat.Get(id).Stats.WidthCells} x {cat.Get(id).Stats.LengthCells}");
         }
-        Assert.All(table.All, s => Assert.NotNull(cat.Find(s.Id)));
+        Assert.All(table.All.Where(s => !s.Mounted), s => Assert.NotNull(cat.Find(s.Id)));          // P8-TW-1: a wall engine stands on the wall as a build piece, no vehicle
         Assert.InRange(cat.Get("ram_covered").Stats.MassKg, 2300, 2700);                       // "2.5 t"
         Assert.InRange(cat.Get("siege_tower").Stats.MassKg, 8500, 9800);                       // "9 t"
         Assert.InRange(cat.Get("trebuchet").Stats.MassKg, 11500, 13000);                       // "12 t" (its counterweight box included)

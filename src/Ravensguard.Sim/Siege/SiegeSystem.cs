@@ -79,7 +79,21 @@ public static class SiegeWiring
         if (cw != null)
         {
             var walls = new WallWorld(state.Chunks, content, state.Seed) { Construction = cw, Chronicle = sw.Writer };
-            sw.WallsOf = new BuiltWalls(sw, cw, walls).Of;                                                                     // the hero's built wall pieces; the generator places no civic walls
+            sw.WallsOf = new BuiltWalls(sw, cw, walls).Of;                                                                     // the hero's built wall pieces
+            if (state.Population is { } wpop && wpop.Region.TownWallVersion >= 1 && wpop.Region.TownWalls is { Count: > 0 })   // P8-TW-1: a new world's towns have generated circuits (older worlds have none)
+            {
+                var generated = new TownWallWalls(walls, wpop.Region, Ravensguard.Sim.WorldGen.Chunks.ChunkGenerator.For(wpop.Region, wpop, content));
+                var builtOnly = sw.WallsOf;
+                sw.WallsOf = place => generated.Of(place) ?? builtOnly(place);
+                sw.PrepareWalls = generated.Prepare;
+                sw.TownWalls = generated;
+                if (home.Economy is { } mew && state.Economy is { } mecon)                                                        // murage: each walled town's market takes the toll while its wall needs mending or building (a pure function of the walls)
+                    foreach (var tw in wpop.Region.TownWalls)
+                    {
+                        var book = mew.Markets.BookForSettlement(tw.Settlement); var fund = mecon.Ledger.Open(Ravensguard.Sim.Economy.PurseKind.Settlement, wpop.Region.Settlements[tw.Settlement].Id); int place = tw.Settlement;
+                        book.Murage = () => (generated.MurageOf(place, cw), fund);
+                    }
+            }
         }
         sw.KitOf = new SiegeKits(state, content, sw).Of;                                                                         // the engine kit: baggage, camp store, yard; goods bought or carted, never made
         sw.Assaults = new SiegeAssaults(sw); sw.OpenAssault = sw.Assaults.Open;                                                  // the live storm: a battle bubble with the assault layer when the siege is in the hero's bubble

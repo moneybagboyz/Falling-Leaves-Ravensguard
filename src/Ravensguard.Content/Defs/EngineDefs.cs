@@ -15,6 +15,8 @@ public sealed record EngineStatDef : ContentDef
     /// <summary>People who push it (0: it is not pushed); <see cref="Carry"/> people who carry it (a springald), 0 if none.</summary>
     public int Push { get; init; }
     public int Carry { get; init; }
+    /// <summary>P8-TW-1: a wall engine: it stands on a tower or wall platform as a build piece of the same id (<c>mount_</c> and the id) and has no vehicle template.</summary>
+    public bool Mounted { get; init; }
     /// <summary>The ammunition good one shot uses up (empty: none), and its mass in grams; the shot's mass and speed.</summary>
     public string Ammo { get; init; } = "";
     public int ShotG { get; init; }

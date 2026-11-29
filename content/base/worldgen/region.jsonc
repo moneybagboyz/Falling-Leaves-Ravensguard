@@ -51,6 +51,8 @@
     // P8-LW-5: new worlds get a generated harbour in each coastal town (placer v1); a save without the key stays on Phase 7's seeded harbours
     "harbour_placer": 1,
     // P8-LM-4: new worlds put unique NPCs and lairs into regions generated later (a save without the key stays on the home-only world)
-    "outside_content": 1
+    "outside_content": 1,
+    // P8-TW-1: new worlds give every town a generated wall circuit (placer v1, walls from the history); a save without the key has none
+    "town_walls": 1
   }
 ]
