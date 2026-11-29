@@ -1098,6 +1098,7 @@ public partial class StreetView : Control, IHandlesBack
         if (far) _ambient.Size = new Vector2(_vp.Size.X, _vp.Size.Y);
 
         SyncCaravans(s);
+        SyncWildlife();
         SyncPeople(alpha);
         if (s.Tick != _shownTick) { _shownTick = s.Tick; UpdateWorld(s); UpdateLight(s); UpdateHud(s); }
         _wover.Update(GetProcessDeltaTime(), _wx, _vp.Size, _band == Band.Close ? 2 : 1);
@@ -1137,6 +1138,7 @@ public partial class StreetView : Control, IHandlesBack
     {
         if (Runtime is not { } rt || _world.Streamer == null) return;
         FeedFollowers(rt);
+        StepWildlife();                                             // P8-LV-1: the animals of the bubble (StreetView.Wildlife.cs)
         if (_lod.Count == 0) return;
         _lod.Step(_world.Clock.Now.Seconds, LodGround(), LodCentres());
         var folds = _lod.TakeFolds();

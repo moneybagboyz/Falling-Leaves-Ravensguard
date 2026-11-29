@@ -2114,6 +2114,14 @@ HUNT_NO_GAME,There is no game about.
 HUNT_JOB,Hunting
 HUNT_MISSED,You tracked for an hour and saw nothing close enough.
 HUNT_GOT,"You bring down a {0}: {1}."
+WILD_TRACKS,"Fresh sign: a {0}, {1} m off to the {2}."
+WILD_DIR_N,north
+WILD_DIR_S,south
+WILD_DIR_E,east
+WILD_DIR_W,west
+WILD_SHOT_MISSED,Your shot goes wide and the herd is away.
+WILD_RUNNING,It is running; you cannot get a shot.
+WILD_WOLF_CLOSE,Wolves have been pacing you through the snow and are closing in.
 SNARE_SET,You set a snare. Come back within the day.
 SNARE_MAX,You are watching as many snares as you can.
 SNARE_GOT,"The snare held a {0}: {1}."

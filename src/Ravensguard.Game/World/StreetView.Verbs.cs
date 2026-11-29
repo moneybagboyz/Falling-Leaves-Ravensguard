@@ -43,6 +43,7 @@ public partial class StreetView
     {
         var t = _travel; var layer = Runtime?.State.Production?.Resources;
         if (t == null || layer == null || t.PackStore?.Invoke() is not { } pack || _source?.Region is not { } rg) { _router?.ShowToast(L.T("HUNT_NONE")); return; }
+        if (HuntLive()) return;                                    // P8-LV-1: a real animal near is tracked and stalked first
         int tile = HeroTile();
         if (t.AnimalsNear(layer, tile) <= 0) { _router?.ShowToast(L.T("HUNT_NO_GAME")); return; }
         _rec.Action(Ravensguard.Sim.Diagnostics.HeroAction.Hunt, tile, _world.Clock.Now.Seconds);
