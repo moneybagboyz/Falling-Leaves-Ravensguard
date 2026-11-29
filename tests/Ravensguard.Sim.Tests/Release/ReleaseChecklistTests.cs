@@ -74,7 +74,7 @@ public class ReleaseChecklistTests
         {
             var open = items.Where(m => m.Groups["t"].Value == " " && !m.Groups["rest"].Value.StartsWith("~~")).Select(m => m.Groups["id"].Value).ToList();
             Assert.True(open.Count == 0, "unticked at the tag: " + string.Join(", ", open));
-            Assert.Empty(NotYetWritten.Where(p => !File.Exists(Path.Combine(Root(), p))));
+            Assert.True(NotYetWritten.All(p => File.Exists(Path.Combine(Root(), p))), "documents still pending at the tag");
         }
     }
 
@@ -83,7 +83,7 @@ public class ReleaseChecklistTests
     {
         string root = Root();
         string tp = Read("THIRD_PARTY.md");
-        var tbd = tp.Split('\n').Where(l => l.Contains("TBD")).ToList(); // the Steamworks row is the one named gap until P8-RL-1 chooses the binding
+        var tbd = tp.Split('\n').Where(l => l.StartsWith("|") && l.Contains("TBD")).ToList(); // the Steamworks row is the one named gap until P8-RL-1 chooses the binding
         Assert.True(tbd.Count == 0 || (tbd.Count == 1 && tbd[0].Contains("Steamworks")), "rows still TBD: " + string.Join(" / ", tbd));
         foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "src", "Ravensguard.Game", "assets", "fonts"), "*.*").Where(f => !f.EndsWith(".import")))
         {
