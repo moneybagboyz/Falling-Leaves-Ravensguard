@@ -21,6 +21,7 @@ public static class Phase6Links
         Ravensguard.Sim.Law.LawLink.Attach(rt);                                    // P6-B2: reports and bounties at a day's start, NPC crime at hour 4
         var family = FamilyLink.Attach(rt);                                        // P6-B3: birthdays, weddings, births, lessons and the kidnappers
         Ravensguard.Sim.Contracts.ContractLink.Attach(rt);                         // P6-C2: the contracts hour
+        Ravensguard.Sim.Leisure.LeisureLink.Attach(rt);                            // P8-LV-5: the bee yards, the fair's contests and the minstrels
         return rt.Phase6 = new Phase6LinkSet(talk, family);
     }
 }

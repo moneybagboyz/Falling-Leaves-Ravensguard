@@ -74,7 +74,10 @@ public sealed partial class FightWorld
     public int AiAimTicks(Fighter f) => K.AimFullTicks;
 
     /// <summary>Aim sigma in millidegrees: <c>3 x (1 - skill / 120)</c> at full draw and a full second of aim; x2 released early, x3 a quick shot, x1.5 moving, x1.4 one eye.</summary>
-    public int AimSigmaMdeg(int skill, bool early, int aimedTicks, bool moving, bool oneEye, int baseMdeg = 0)
+    public int AimSigmaMdeg(int skill, bool early, int aimedTicks, bool moving, bool oneEye, int baseMdeg = 0) => AimSigmaFor(K, skill, early, aimedTicks, moving, oneEye, baseMdeg);
+
+    /// <summary>The aim cone of <see cref="AimSigmaMdeg"/> for any tuning, without a fight: the one aim rule the live shot, the abstract tier and the fair's archery butts (P8-LV-5, Leisure/Contests.cs) all read.</summary>
+    public static int AimSigmaFor(Ravensguard.Content.MeleeTuningDef K, int skill, bool early, int aimedTicks, bool moving, bool oneEye, int baseMdeg = 0)
     {
         long s = (long)(baseMdeg > 0 ? baseMdeg : K.AimSigmaMdeg) * Math.Max(0, K.AimSkillDivisor - Math.Clamp(skill, 0, 100)) / K.AimSkillDivisor;
         if (early) s = s * K.AimEarlyPm / 1000;

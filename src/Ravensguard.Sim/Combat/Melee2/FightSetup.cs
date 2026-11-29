@@ -215,6 +215,22 @@ public sealed record FightSetup(FightKind Kind, IReadOnlyList<FighterKit> Kits, 
     }
 
     /// <summary>
+    /// A wrestling bout at a fair (P8-LV-5, Leisure/Contests.cs): two people 1 m apart, bare hands (no weapon, no shield, no launcher; only their own clothes), blunted, the practice rules of
+    /// <see cref="Practice"/>: first to three clean falls, and a fighter who reaches the pain knock-out yields. It is the same fight as every other, and the skill that counts is Melee (the bare-handed family).
+    /// <paramref name="heroIndex"/> is the kit the player steers (-1 when both are fought by the brain).
+    /// </summary>
+    public static FightSetup Wrestling(FightContent c, FighterKit a, FighterKit b, ulong seed, long gameSec, ulong ringId, int heroIndex = -1)
+    {
+        FighterKit Bare(FighterKit k, int team, int x, int faceX) => k with
+        {
+            Team = team, X = x, Y = 0, FaceX = faceX, FaceY = 0, Weapon = null, Shield = null, Launcher = null, Ammo = null, AmmoCount = 0, Throwables = [], Improvised = null,
+            Blunted = true, Stance = "balanced", Worn = [.. k.Worn.Where(w => w.ShapeId is "tunic" or "shirt" or "braies" or "hose")],
+        };
+        var kits = new List<FighterKit> { Bare(a, 0, 0, FightMath.One), Bare(b, 1, 1000, -FightMath.One) };
+        return new FightSetup(FightKind.Practice, kits, seed ^ 0x5772_0000UL, ringId * 4096 + (ulong)(gameSec / 300 & 4095), gameSec, "wrestling", PlayerIndex: heroIndex);
+    }
+
+    /// <summary>
     /// A tournament bout (plan 4A.3): the hero against an entrant 3 m apart, both with their own weapons blunted (x0.5 momentum, edges and points count as blunt), yielding at the pain
     /// knock-out. The purse is paid from the town treasury by <see cref="TournamentPurse.Pay"/> (coin moves, none is made).
     /// </summary>

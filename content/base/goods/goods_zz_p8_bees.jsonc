@@ -1,0 +1,21 @@
+// P8-LV-5 (bees, contests and minstrels; docs/specs/phase8/21-bees-contests-minstrels.md): the goods of the bee yard and the minstrel's kit. Kept in their own file, after the others, so the
+// ids of every earlier good stay as they were. The raw goods (honey, beeswax, yeast, the instruments) are priced by the R1 rule (economy-audit 4.8: the class wage a day x 1.25 / the kilograms
+// one worker brings in a day): honey 8 kg from a hive in 1.5 days of tending is 5.3 kg a day at the unskilled 150 = 35 (36 set); the wax, rendered out of the comb at 0.8 kg a hive in half a day,
+// is 1.6 kg a day = 117; yeast skimmed from the vats, 15 kg a day = 12.5; an instrument is the skilled 350 a day for the days it takes (fiddle 4, lute 5, harp 8) x 1.25 (the instruments are
+// pieces: the price is for one). Mead and wax candles come from craft recipes (crafting/recipes_zz_p8_bees.jsonc), priced at what their inputs and labour cost.
+// Honey carries no "relish" tag and no food measure on purpose: the households' needs book eats by those, and the economy's tuning is not changed; the household larder takes its honey
+// in Leisure/Beekeeping.cs (the winter's sweetening).
+[
+  { "type": "good", "id": "honey",       "name": "Honey",       "class": "sweet",     "state": "liquid", "bulk_litres_per_kg": 0.72, "base_price_mites_per_kg": 36, "spoil_class": "inert", "target_cover_days": 60, "tags": ["food", "sweetener"] },
+  { "type": "good", "id": "beeswax",     "name": "Beeswax",     "class": "material",  "state": "solid",  "bulk_litres_per_kg": 1.1,  "base_price_mites_per_kg": 117, "spoil_class": "inert", "target_cover_days": 60, "tags": ["material"] },
+  { "type": "good", "id": "yeast",       "name": "Barm",        "class": "ale",       "state": "liquid", "bulk_litres_per_kg": 1.0,  "base_price_mites_per_kg": 12.5, "spoil_class": "cheese", "target_cover_days": 10, "tags": ["material"] },
+  { "type": "good", "id": "mead",        "name": "Mead",        "class": "ale",       "state": "liquid", "unit": "litre", "litre_mass_g": 1060, "bulk_litres_per_kg": 0.94, "base_price_mites_per_kg": 27, "spoil_class": "ale", "target_cover_days": 10, "tags": ["food", "drink"] },
+  { "type": "good", "id": "wax_candles", "name": "Wax candles", "class": "household", "state": "solid",  "bulk_litres_per_kg": 2.0,  "base_price_mites_per_kg": 165, "spoil_class": "cheese", "target_cover_days": 30, "tags": ["material"] },
+  { "type": "good", "id": "fiddle",      "name": "Fiddle",      "class": "instrument", "state": "solid", "unit": "piece", "piece_mass_g": 500,  "bulk_litres_per_kg": 6.0, "base_price_mites_per_kg": 1750, "spoil_class": "planks", "target_cover_days": 90, "tags": ["instrument"] },
+  { "type": "good", "id": "lute",        "name": "Lute",        "class": "instrument", "state": "solid", "unit": "piece", "piece_mass_g": 800,  "bulk_litres_per_kg": 6.0, "base_price_mites_per_kg": 2190, "spoil_class": "planks", "target_cover_days": 90, "tags": ["instrument"] },
+  { "type": "good", "id": "harp",        "name": "Harp",        "class": "instrument", "state": "solid", "unit": "piece", "piece_mass_g": 3000, "bulk_litres_per_kg": 8.0, "base_price_mites_per_kg": 3500, "spoil_class": "planks", "target_cover_days": 90, "tags": ["instrument"] },
+  // what a hand with the instrument can do (a craft quality, like the prospector's pan): any one of the three is the minstrel's kit
+  { "type": "craft_tool", "id": "fiddle", "name": "Fiddle", "qualities": { "minstrelsy": 1 }, "wear_pm_per_hour": { "minstrelsy": 1 } },
+  { "type": "craft_tool", "id": "lute",   "name": "Lute",   "qualities": { "minstrelsy": 1 }, "wear_pm_per_hour": { "minstrelsy": 1 } },
+  { "type": "craft_tool", "id": "harp",   "name": "Harp",   "qualities": { "minstrelsy": 1 }, "wear_pm_per_hour": { "minstrelsy": 1 } }
+]

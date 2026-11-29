@@ -1,0 +1,7 @@
+// P8-LV-5 (docs/specs/phase8/21-bees-contests-minstrels.md): the bee yard's two pieces, built hands-on like every piece (P5-B's "build" block). The skep is a straw hive coiled on a hackle of twine
+// and set on a stone or a board; a hive of bees (Leisure/Bees.cs) is kept in a skep that stands. The bee garden is a hurdled plot of flowering herbs and fruit trees close to the skeps:
+// every garden within reach of a keeper's skeps lengthens the bees' season (BeeRules.GardenPm). Own file, after the others, so the numbers of every earlier piece stay as they were.
+[
+  { "type": "build_piece", "id": "skep",        "name": "Skep",        "kind": "furniture", "glyph": "k", "tags": ["beehive", "skep"], "kg": 6,   "build": { "skill": "none", "worker_hours": 3, "materials": [{ "good": "straw", "kg": 6 }, { "good": "twine", "kg": 0.3 }], "hp": 20, "salvage_pm": 300, "outdoor_work": true } },
+  { "type": "build_piece", "id": "bee_garden",  "name": "Bee garden",  "kind": "furniture", "glyph": "g", "tags": ["bee_garden", "garden"], "kg": 40, "build": { "skill": "none", "worker_hours": 8, "materials": [{ "good": "logs", "kg": 25 }, { "good": "straw", "kg": 10 }], "hp": 40, "salvage_pm": 200, "outdoor_work": true } }
+]

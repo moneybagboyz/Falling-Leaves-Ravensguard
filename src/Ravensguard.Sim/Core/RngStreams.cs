@@ -585,6 +585,17 @@ public static class RngStreams
     public const uint WildShot = 0x8C4;
     /// <summary>P8-LV-1: living wildlife: a wolf pack's kill (key the pack id and the six-hour block).</summary>
     public const uint WildPredation = 0x8C5;
+    // 0x8B0..0x8DF belong to other Phase 8 parts. P8-LV-5 (bees, contests and minstrels) takes 0x8E0 upward.
+    /// <summary>P8-LV-5: bees: swarming, catching and the winter (key the year and the hive or swarm; draw 1 the swarm, 2 the winter, 100 and up a neighbour's catch, 1000 and up the hero's).</summary>
+    public const uint BeeWinter = 0x8E0;
+    /// <summary>P8-LV-5: bees: who takes up the keeping of bees, and his skill and skeps (key the year and the settlement or the person).</summary>
+    public const uint BeeKeeping = 0x8E1;
+    /// <summary>P8-LV-5: minstrels: who takes up the lute, his instrument and his skill (key the year and the settlement or the person).</summary>
+    public const uint MinstrelRecruit = 0x8E2;
+    /// <summary>P8-LV-5: contests: an arrow's miss at the butts (key the contest and the person; draw the end, the arrow and the axis).</summary>
+    public const uint ArcheryMiss = 0x8E3;
+    /// <summary>P8-LV-5: contests: the wrestling bracket and the rating draw of a bout (key the contest and the round).</summary>
+    public const uint ContestBracket = 0x8E4;
     // 0x8F0..0x8FF is the Phase 8 reserve (overview 6): nothing is assigned there.
 
     /// <summary>Stream ids that two named uses share on purpose, with why their draws never meet.</summary>

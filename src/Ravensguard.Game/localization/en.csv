@@ -8044,6 +8044,29 @@ pp_px_copy_row,"({0}, {1}) {2}: about {3}, grade {4}%, {5}% sure, {6}"
 pp_px_copy_head,"Survey, day {0}"
 pp_px_copied,The survey is on the clipboard.
 pp_res_caption,What you know of the ground
+ch_p8_honey_year,"The bees gave {kg} kg of honey from {hives} hives: {year_kind}."
+bees_year_poor,a poor year for honey
+bees_year_fair,a fair year for honey
+bees_year_good,a rich year for honey
+ch_note_bees_poor,"The summer left the bees little to gather: too cold or wet to fly, or too dry to flower."
+ch_note_bees_fair,The summer was about as usual for the bees.
+ch_note_bees_good,A warm summer with flowers and fair flying days.
+ch_p8_hive_lost,{lost} hives did not see the spring.
+ch_note_bees_cold,A hard winter killed the weak colonies.
+ch_note_bees_starved,The colonies went into the winter short of honey.
+ch_p8_swarm_taken,{person} took a swarm of bees into a skep at {place}.
+ch_note_bees_swarm,A strong hive cast a swarm in the spring.
+ch_p8_contest_announced,"A contest of {kind} is called at {place} for the fair on day {fair}: a purse of {purse}."
+contest_kind_archery,archery
+contest_kind_wrestling,wrestling
+ch_note_contest_treasury,The lord's treasury put up the purse.
+ch_note_contest_patron,A rich neighbour put up the purse.
+ch_p8_contest_won,"{winner} won the {kind} at {place} and took {purse}."
+ch_note_contest_final,The contest was fought and recorded.
+ch_p8_minstrel_kept,{person} was taken into a lord's hall to play.
+ch_note_minstrel_hall,The hall wanted a minstrel.
+R_CONTEST,A contest is called at {place} for the fair.
+R_CONTEST_WON,{who} won a contest at {place}.
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

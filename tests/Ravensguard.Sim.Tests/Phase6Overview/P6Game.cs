@@ -49,6 +49,7 @@ internal static class P6Game
         LawLink.Attach(rt);
         var family = FamilyLink.Attach(rt);
         ContractLink.Attach(rt);
+        Ravensguard.Sim.Leisure.LeisureLink.Attach(rt);                                       // P8-LV-5: the game's links include the bee yards, the contests and the minstrels (Phase6Links.AttachAll)
         return family;
     }
 
