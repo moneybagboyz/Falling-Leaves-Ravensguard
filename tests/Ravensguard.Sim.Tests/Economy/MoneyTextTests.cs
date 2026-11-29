@@ -103,7 +103,7 @@ public class MoneyTextTests
         var bad = rows.Where(r => old.IsMatch(r.Value) && r.Key != "ch_dp_succession").Select(r => r.Key + ": " + r.Value).ToList();
         Assert.True(bad.Count == 0, "rows that still say mites, crowns or cr: " + string.Join(" | ", bad));
         // every money-bearing row uses the money kind: the 22 rows that were rewritten
-        foreach (var k in new[] { "AP_CROWNS_DAY", "AP_CROWNS", "ONB_DEBT", "vd_commissioned", "fm_gift_given", "fm_wed", "fam_courting", "fam_talk_state", "fam_talk_gift", "fa_btn_charm", "fm_dowry_range", "fam_match_betrothed", "fam_match_alliance", "fam_arrange_line", "fam_arrange_line_alliance", "fam_arrange_line_consent", "co_sold_metal", "co_changed" })
+        foreach (var k in new[] { "AP_CROWNS_DAY", "AP_CROWNS", "vd_commissioned", "fm_gift_given", "fm_wed", "fam_courting", "fam_talk_state", "fam_talk_gift", "fa_btn_charm", "fm_dowry_range", "fam_match_betrothed", "fam_match_alliance", "fam_arrange_line", "fam_arrange_line_alliance", "fam_arrange_line_consent", "co_sold_metal", "co_changed" })
             Assert.Contains(":money}", rows[k]);
     }
 

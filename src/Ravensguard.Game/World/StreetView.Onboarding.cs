@@ -369,10 +369,10 @@ public partial class StreetView
             return reason switch { "too early" => L.T("YARD_TOO_EARLY"), "too late" => L.T("YARD_TOO_LATE"), "outgrown" => L.T("YARD_OUTGROWN"), _ => L.T("YARD_GOOD") };
         }
         // P4-F (overview 3): the bout is a real fight with the rack's blunted weapons; on a fair day a tournament pays its purse from the town treasury
-        string trainerName = trainer && _yard.TrainerPerson >= 0 ? rt.State.Population.People.Given[_yard.TrainerPerson] : L.T("wm_trainer");
+        string trainerName = trainer && _yard.TrainerPerson >= 0 ? rt.State.Population.People.Given[_yard.TrainerPerson] : L.T("YARD_TRAINER_NAME");
         int doy = _world.Clock.Now.DayOfYear;
         long purse = Ravensguard.Sim.Travel.FairCalendar.IsFairDay(doy) ? 100L * Ravensguard.Sim.Travel.FairBook.From(_source!.Content!).ContestPurse(rt.State.Seed, (ulong)(_yard.Settlement + 1), _world.Clock.Now.Seconds / 86400, doy, "tournament") : 0;
-        (string, Func<bool>)? tourney = purse > 0 ? (L.F("wm_tourney_button", UiKit.Money(purse)), () => StartTournamentBout(purse)) : null;
+        (string, Func<bool>)? tourney = purse > 0 ? (L.F("YARD_TOURNEY_BUTTON", UiKit.Money(purse)), () => StartTournamentBout(purse)) : null;
         _router.Push(new PracticeYardScreen(_router, Gain, Melee, Wait, trainer, FightContentOf() != null ? () => StartPracticeBout(trainerName) : null, tourney));
         return true;
     }

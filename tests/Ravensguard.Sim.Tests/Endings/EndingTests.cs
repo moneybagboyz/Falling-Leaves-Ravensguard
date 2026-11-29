@@ -443,7 +443,7 @@ public class EndingTests(ITestOutputHelper output)
         foreach (var k in new[] { "ep_title", "ep_subtitle", "ep_back", "ep_chronicle", "ep_ended_readonly", "ep_save_text", "ep_saved_text", "ep_save_failed", "ep_tales_title", "ep_card_legends", "ep_tales_empty", "ep_tales_help", "ep_tales_open", "ACTION_MENU_TALES", "ACTION_MENU_SAVE_TEXT" })
             Assert.True(en.ContainsKey(k), "missing " + k);
         // the pseudo form keeps every template fillable
-        Assert.Equal("{n.plural|one:á|other:{n} ƀ}", PseudoLocale.Wrap("{n.plural|one:a|other:{n} b}"));
+        Assert.Equal("{n.plural|one:á|other:{n} þ}", PseudoLocale.Wrap("{n.plural|one:a|other:{n} b}"));
     }
 
     /// <summary>The pseudo-locale's grammar: English plurals, and a possessive that is not English (a language's own forms come from its grammar, never from the code).</summary>

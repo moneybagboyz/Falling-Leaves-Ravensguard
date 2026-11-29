@@ -4,7 +4,6 @@ MENU_SUBTITLE,A medieval simulation
 MENU_NEW_GAME,New Game
 MENU_SETTINGS,Settings
 MENU_QUIT,Quit
-TOAST_COMING_PHASE_1,Coming in Phase 1
 UI_BACK,Back
 SETTINGS_TITLE,Settings
 SETTINGS_TAB_CONTROLS,Controls
@@ -21,15 +20,12 @@ CONTROLS_RESET_DONE,Controls reset to defaults.
 CONTROLS_UNBOUND,Unbound
 CONTROLS_PRESS_KEY,Press a key...
 CONTROLS_CANCEL_HINT,Press the new key. Esc cancels.
-CONTROLS_CONFLICT,Warning: {0} is also used by: {1}
 DISPLAY_UI_SCALE,UI scale
 DISPLAY_SCREEN_SHAKE,Screen shake
 DISPLAY_FLASHES,Flashes
 DISPLAY_SLOW_MOTION,Slow motion
 CONSOLE_PROMPT,Type a command (help)
 CONSOLE_WELCOME,Dev console. Type help.
-CONSOLE_UNKNOWN,Unknown command: {0}
-CONSOLE_HELP_HELP,List commands
 CONSOLE_HELP_ECHO,Print the arguments
 CONSOLE_HELP_FPS,Show frames per second
 CONSOLE_HELP_QUIT,Quit the game
@@ -223,7 +219,6 @@ ACTION_MENU_SAVE_TEXT,Save as text
 ACTION_MENU_START_MODE,Start mode
 hr_start_legend,"Start: after the legend of {0} ({1}, year {2})"
 hr_start_first,Start: from the first day
-hr_start_help,"A world with a legend can take a new character after it: the old hero stays in the world as a person, and the world is as the ending left it."
 hr_not_ended,This run has not ended: a new character cannot start after its legend.
 MENU_LEGENDS,Legends
 MENU_WORLDS,Worlds
@@ -251,7 +246,6 @@ QS_IRONMAN,Ironman: {0}
 QS_IRONMAN_HELP,"One save, no reloading. If you die, you carry on as a companion or heir."
 QS_ADVANCED,Advanced world settings
 QS_ADVANCED_OPEN,Hide advanced settings
-QS_ADVANCED_LOCKED,Advanced (library worlds are fixed)
 QS_CHOOSE_REGION,Choose region
 QS_START,Start
 QS_NEED_NAME,Give your character a name.
@@ -420,7 +414,6 @@ MAP_LEGEND_UNKNOWN,Not yet seen
 MAP_LEGEND_YOU,You
 CODEX_TITLE,Codex
 CODEX_SEARCH,"Search the Codex"
-CODEX_CATEGORY,Category: {0}
 CODEX_COUNT,You know {0} of {1}
 CODEX_LOCKED,Not yet heard of
 CODEX_LOCKED_TEXT,"You have not heard of this yet. Entries open as you meet people, places and landmarks, and as you learn the history of the lands around you."
@@ -446,12 +439,6 @@ CODEX_BASICS_TITLE,How to play
 CODEX_BASICS_TEXT,"You walk the lands of a world that already has a long history. Talk to people, visit landmarks and read the signs of what happened where you stand. Open your character with {0}, this Codex with {1} and the map with {2}. The Codex fills as you learn: legends of the realms around you, the places and people they name, and the landmarks you find."
 CODEX_CONTROLS,Controls: {0}
 CHAR_ATTRIBUTES,Attributes
-CHAR_SKILLS,Skills
-CHAR_NO_SKILLS,No trained skills yet.
-CHAR_UNTRAINED,{0} more skills untrained
-CHAR_KIT,Kit
-CHAR_NO_KIT,You carry nothing.
-CHAR_AMBITION,Ambition
 CHAR_AMBITION_DONE,Every step is done.
 CHAR_NO_AMBITION,You have no ambition yet.
 CHAR_CLOSE_HINT,{0} closes this page
@@ -744,7 +731,6 @@ CRAFT_PAUSE,Pause
 CRAFT_RESUME,Resume
 CRAFT_UNFINISHED,"Unfinished: {0}, step {1} of {2}"
 CRAFT_KEYS,"/ search  F can make now  Enter craft  Esc pauses"
-CRAFT_HINT,"N opens crafting; green recipes can be made now."
 Q_CRUDE,Crude
 Q_POOR,Poor
 Q_COMMON,Common
@@ -775,7 +761,6 @@ RIDE_TEAM,Pull {0} / {1} N  team {2} of {3}
 RIDE_NEEDS,Needs {0} {1} on this {2}
 RIDE_NEEDS_OK,Enough: {0} {1} on this {2}
 RIDE_NEEDS_MORE,Too heavy even for {0} {1}
-RIDE_STUCK,"STUCK! Push, dig, unload, or add a team"
 RIDE_HEAVY,Too heavy for this ground
 RIDE_LOAN_DUE,The loaned horse has gone home
 RIDE_HINT_FIRST,"{0} to dismount, {1} to gallop, {2} to walk. Horses tire."
@@ -835,7 +820,6 @@ TRADE_MOVES_UP,Buying this much moves the price up as you go.
 TRADE_MOVES_DOWN,Selling this much moves the price down as you go.
 TRADE_HEARD,Last heard in {0}: {1}
 TRADE_COIN_AFTER,Purse {0} -> {1}
-TRADE_CONFIRM,Deal (Enter)
 TRADE_DEAL,Deal
 TRADE_NO_PRICE,No price for this here.
 TRADE_NO_STOCK,They do not have that much.
@@ -1456,7 +1440,6 @@ R_MINE,"the mine at {place} has collapsed, with men inside."
 R_VAGUE_PLACE,somewhere in the east
 R_UNKNOWN_PLACE,a place I cannot name
 R_WHO_TRAVELLER,a traveller
-R_HEDGE_VAGUE,though I could not tell you where
 D_CM_INTRO,"You have the look of someone who wants to be somewhere else. I am Marta Voss, and I run the wagons out of {place}. What do you want?"
 D_CM_ASK_WORK,I need work.
 D_CM_ASK_WHO,Who are you?
@@ -1521,14 +1504,6 @@ TALK_TIER_HATED,hated
 TALK_MOOD_LOW,low spirits
 TALK_MOOD_MID,even
 TALK_MOOD_HIGH,good spirits
-TALK_NO_WORK_MENU,You have no time for that now.
-TALK_CHILD,The child hides behind a skirt.
-TALK_LOCKED,Needs {0}
-TALK_NOTHING_NEW,They have nothing new to tell.
-TALK_LOG_FILTER,Nearby talk
-TALK_HIRE_ASK,How much a day?
-TALK_RECRUIT_ASK,Would you join me?
-TALK_ASK_PERSON,Who is talked of in town?
 JOURNAL_TITLE,Journal
 JOURNAL_TAB_RUMOURS,Rumours
 JOURNAL_RUMOURS_EMPTY,"You have heard no rumours yet. Talk to people, or linger where they gather."
@@ -1541,7 +1516,6 @@ JOURNAL_CONF_HEARSAY,Hearsay
 JOURNAL_CONF_GARBLED,Garbled
 JOURNAL_HOW,How do you know?
 JOURNAL_HIDE,Hide
-JOURNAL_PIN,Pin to map
 JOURNAL_PARTLY,partly true
 JOURNAL_CLOSE_HINT,{0} closes · Tab changes tab
 JOURNAL_TAB_WORK,Work
@@ -1551,7 +1525,6 @@ TRACE_WITNESS,{0} saw it (day {1})
 TRACE_TRAVELLER,{0} had it from a traveller out of {1} (day {2})
 TRACE_CHRONICLE,Chronicle: {0} (day {1})
 TRACE_CAUSE,cause: {0}
-TRACE_YOU,You
 TRACE_HEARD_FROM,You heard it from {0} (day {1})
 HINT_TALK,E beside a person to talk
 LOG_BARK,{0}: {1}
@@ -1600,9 +1573,6 @@ JOB_LORD,lord
 JOB_STEWARD,steward
 JOB_MAYOR,mayor
 JOB_GUILDMASTER,guildmaster
-TALK_RUMOUR_NONE,Nothing new.
-TALK_HERO_OVERHEARD,You overhear {0} telling someone: {1}
-TALK_TOLD_YOU,{0}
 TALK_LEGEND,"It is an old tale, but they still tell it: {0}"
 D_NEED_PLAIN,Forgive me; I am not quite myself today.
 D_HOST_PLAIN,"Keep your distance, {title}."
@@ -1993,15 +1963,12 @@ ONB_AMBITION,Your ambition: {0}
 ONB_MENTOR_TOAST,Press {0} on the person near you.
 ONB_PIN,Pin the mentor to the map?
 ONB_PINNED,Pinned: the map now marks {0}.
-ONB_WHERE,Where to go: {0}
 ONB_RETURNED,You hand the animal back. {0} is pleased.
 ONB_LOAN_DUE,The animal you borrowed is due back today.
 ONB_LOAN_OVERDUE,You kept the animal past its day. {0} wants it back.
 ONB_LOAN_ANGRY,{0} is angry: the animal was kept too long.
 ONB_LOAN_LOST,"The animal is lost. You owe its price, {0}."
-ONB_DEBT,You owe {0:money} for the lost animal.
 ONB_NOSTART,No safe start of this kind in the region; choose another region.
-ONB_SAFE_DAYS,The first two days are quiet: no ambushes within 10 km.
 YARD_TITLE,Practice yard
 YARD_HINT,Strike when the bar is in the gold. {0} swings.
 YARD_DUMMY,Strike the dummy
@@ -2011,7 +1978,6 @@ YARD_TOO_LATE,too late
 YARD_GOOD,good hit
 YARD_OUTGROWN,you have outgrown this
 YARD_SKILL,Melee {0}
-YARD_TRAINER,The trainer is here from 08:00 to 16:00.
 YARD_NO_TRAINER,The trainer is not here.
 YARD_SPAR_WAIT,Rest a little: another bout in {0} minutes.
 YARD_SPAR_WON,You landed three clean hits: the trainer yields.
@@ -2031,7 +1997,6 @@ HUD_HEATSTROKE,Heatstroke {0}!
 HUD_WARMTH,"warmth {0} clo, need {1} clo"
 HUD_HOURS,{0} h
 HUD_MINUTES,{0} min
-AUTOPLAY_TITLE,Autoplay: first hour
 CODEX_RULE_TALK_TITLE,Talking
 CODEX_RULE_TALK_TEXT,"Press the act key beside a person to talk. Ask for work, news and the road; people tell what they have heard, and a rumour is only as good as its chain: the Journal shows how they know."
 CODEX_RULE_JOBS_TITLE,Odd jobs
@@ -2437,8 +2402,6 @@ MC_FIRST_CAPTIVE,"Watch the guards, look for something to pick the lock with, or
 MC_FIRST_ROAD,The road goes on when you are ready.
 MC_SUCCESSION,Who continues
 MC_SUCCESSION_NONE,"Nobody is left to continue. The run ends; the world persists for a new life."
-MC_SUCCESSION_HEIR,{0} continues ({1}).
-MC_SUCCESSION_OTHER,or {0} ({1})
 MC_WORLD_PERSISTS,"Your estate stays where you fell: the coin goes to the heir, less the funeral."
 MC_RULE_CHILD,your child
 MC_RULE_SPOUSE,your spouse
@@ -2449,7 +2412,6 @@ MC_RULE_COMPANION,your companion
 MC_RULE_FOLLOWER,your follower
 MC_BTN_GET_UP,Get up
 MC_BTN_CAPTIVITY,Look around
-MC_BTN_MENU,Back to the library
 MC_DARKNESS,Darkness...
 MC_ROBBED_TOAST,"Robbed of {0}. The road waits."
 MC_LEFT_TOAST,You pick yourself up.
@@ -2580,15 +2542,15 @@ wm_protect_none,Nobody
 wm_stance_note,"The AI fighting for you is the same one every other fighter uses: it can be outflanked and make mistakes, and what happens stands."
 wm_speed_drop,The fight is too heavy for this speed: {0}x.
 wm_hero_unnamed,The traveller
-wm_trainer,The trainer
-wm_entrant,An entrant
-wm_bout_begin,"A bout with blunted weapons: first to three clean hits."
-wm_tourney_begin,"A tournament bout: blunted weapons, and a yield ends it."
-wm_tourney_button,Enter the tournament ({0})
-wm_tourney_won,You win the bout and the purse of {0}.
-wm_tourney_lost,You lose the bout.
-wm_prize_paid,The town pays the purse: {0}.
-wm_prize_none,The town treasury has nothing to pay.
+YARD_TRAINER_NAME,The trainer
+YARD_ENTRANT,An entrant
+YARD_BOUT_BEGIN,"A bout with blunted weapons: first to three clean hits."
+YARD_TOURNEY_BEGIN,"A tournament bout: blunted weapons, and a yield ends it."
+YARD_TOURNEY_BUTTON,Enter the tournament ({0})
+YARD_TOURNEY_WON,You win the bout and the purse of {0}.
+YARD_TOURNEY_LOST,You lose the bout.
+YARD_PRIZE_PAID,The town pays the purse: {0}.
+YARD_PRIZE_NONE,The town treasury has nothing to pay.
 wm_set,Combat stance kept.
 wm_bad,That watch setting is not known.
 wm_chron_watched,{name} fought {n} (watched; stance {stance}).
@@ -2808,7 +2770,6 @@ ab_weapon_thrown,a thrown javelin
 ab_weapon_unarmed,bare hands
 ab_weapon_lance,a lance
 ab_weapon_club,a club
-ab_chron_report,"Word reached {settlement} that {a} and {b} fought on {place}; {a} lost {lost_a}, {b} lost {lost_b}."
 ab_rumour_report,"word came of a fight near {place}: {number} fell on one side, they say."
 ab_demo_place,the Oakford road
 ab_demo_town,Oakford
@@ -2850,9 +2811,7 @@ tr_not_bleeding,Not bleeding
 tr_collapse,collapse in {0} s
 tr_dead,{0} is dead: there is nothing to treat.
 tr_nothing_here,Nothing is wrong with this part.
-tr_waiting,Looking at the wounds...
 tr_no_wounds_at_all,{0} has no wounds that need treating.
-tr_wounds,Wounds
 tr_kind_cut,cut
 tr_kind_crush,crush
 tr_kind_burn,burn
@@ -2917,7 +2876,6 @@ tr_step,{0} ({1}) in {2} s
 tr_log_done,{0}: done
 tr_log_failed,{0}: {1}
 tr_keys,"{0} part, {1} verb, {2} do it, {3} dress all, {4} next patient, {5} back"
-tr_patient,Patient {0} of {1}: {2}
 tr_quote_head,"{0} would do, for the fees shown (a pick is marked, none picked means all):"
 tr_quote_total,Total {0}; you hold {1}.
 tr_quote_empty,He sees nothing he can do.
@@ -2945,10 +2903,8 @@ tr_q_refuses,{0} will not let a stranger touch him
 tr_q_not_hurt,not hurt
 tr_char_btn,Treat
 tr_after_bleeding,{0} wounds still bleed.
-tr_after_btn,Treat the wounds
 tr_stop_moved,You stop treating: you moved.
 tr_stop_fight,You stop treating: a fight has begun.
-tr_stop_hit,You stop treating: you were hit.
 ACTION_TREATMENT_UP,Previous part
 ACTION_TREATMENT_DOWN,Next part
 ACTION_TREATMENT_LEFT,Previous verb
@@ -4403,12 +4359,6 @@ ch_note_fire_fought,He was at the buckets.
 ch_note_death_fire,Died in a fire.
 FIRE_HUD_ALARM,Fire! {0}
 FIRE_HUD_ALARM_NEAR,Fire! Close by
-FIRE_HUD_BLUE_FLAME,The flame burns blue.
-FIRE_VERB_SET,Set fire
-FIRE_VERB_FETCH,Fetch water
-FIRE_VERB_PULL,Pull down thatch
-FIRE_LEDGER_ALERT,Your {0} is burning.
-FIRE_LEAKS,The thatch is rotten and the roof leaks.
 FIRE_DIR_N,to the north
 FIRE_DIR_NE,to the north-east
 FIRE_DIR_E,to the east
@@ -4417,7 +4367,6 @@ FIRE_DIR_S,to the south
 FIRE_DIR_SW,to the south-west
 FIRE_DIR_W,to the west
 FIRE_DIR_NW,to the north-west
-FIRE_SMOKE_ROOM,The room fills with smoke.
 ch_crime_theft,{doer} stole goods worth {value} at {place}.
 ch_crime_burglary,{doer} broke into a house at {place} and took goods worth {value}.
 ch_crime_pickpocketing,{doer} picked a pocket at {place} and took {value}.
@@ -4721,10 +4670,8 @@ hw_q_clear_status,"The acre: {0}% cleared, {1} of {2} trees down"
 hw_q_head,Holdings
 hw_q_no_claim,Stake a claim first
 hw_q_not_here,Not in your claim
-hw_q_coppice,Cut the coppice
 hw_q_buy_deliver,Buy and deliver what is missing
 hw_q_post_haul,Post haul jobs
-hw_panel_clearing,"Clearing: {0}% ({1} of {2} trees felled, {3} stumps out, {4} hands)"
 hw_soil_no_field,There is no field there.
 hw_soil_not_yours,That field is not your household's.
 hw_soil_busy,A job or an improvement already stands on that field.
@@ -4745,8 +4692,6 @@ hw_q_soil_status,"Soil job: the field's fertility {0}, {1}% done"
 hw_q_no_field,Not at one of your fields
 hw_q_offer_at,Offer {0} for this house
 hw_q_no_house,No house with a holder here
-hw_soil_row,"Field {0}: fertility {1}, {2}% done"
-hw_soil_field_row,"Field {0}: fertility {1}"
 ch_note_homestead_acre,An acre cleared for a homestead.
 ch_justice_arrested,{doer} was taken by the guards at {place}.
 ch_justice_pronounced,{doer} was sentenced at {place}: {punishment}.
@@ -4768,9 +4713,6 @@ ch_justice_bribe_taken,{official} took {amount} from {doer} and looked the other
 ch_justice_bribe_refused,{official} refused a bribe from {doer} at {place}.
 ch_note_crime_escape,broke out of the gaol
 jl_why_unfed,the fief could not feed them
-jl_why_served,the sentence was served
-jl_why_acquitted,the court found no proof
-jl_why_paid,the fine was paid
 jl_step_fine,a fine
 jl_step_stocks,the stocks
 jl_step_flogging,flogging
@@ -5039,7 +4981,6 @@ in_not_yours,That works is not yours.
 in_crew_set,The crew target is now {0}.
 in_wage_set,The wage on offer is now {0} per cent of the class wage.
 in_route_set,The stage's output is routed.
-in_route_later,That way of selling is not yet open to the works.
 in_link_set,The link between the stages is set.
 in_cash_in,{0} put into the works' cash box.
 in_cash_out,{0} taken out of the works' cash box.
@@ -5374,7 +5315,6 @@ ct_state_expired,Lapsed
 ct_state_cancelled,Called off
 ct_evidence,How it went
 ct_bond,Bond {0}
-ct_bounty_of,"Bounty on {0}"
 ct_lie,"A lie, told by {0}."
 ct_lie_tag,[a lie]
 ct_criminal,A word from someone who trusts you.
@@ -5428,7 +5368,6 @@ hj_q_vault,Slip into the guild vault
 hj_q_undercroft,Slip into the undercroft
 hj_q_drain,Go down the drain
 hj_q_camp,Creep into the camp
-hj_title,The heist
 hj_none,No heist.
 hj_site_gaol,The gaol
 hj_site_strongroom,The strongroom
@@ -5908,19 +5847,6 @@ ch_ur_concession,{lord} {action} at {place}.
 ch_ur_riot_joined,{doer} joined the crowd at {place}.
 ch_ur_riot_guards,{doer} stood with the guards at {place}.
 ch_ur_riot_mediated,{doer} talked the crowd at {place} home.
-ch_t_unrest_rung,Unrest
-ch_t_unrest_grumbling,Grumbling
-ch_t_riot_rises,Riot
-ch_t_riot_ends,End of a riot
-ch_t_revolt_rises,Revolt
-ch_t_revolt_won,Revolt won
-ch_t_revolt_lost,Revolt put down
-ch_t_slave_rising_won,Rising of the bonded won
-ch_t_slave_rising_lost,Rising of the bonded put down
-ch_t_unrest_concession,A lord's answer to unrest
-ch_t_riot_joined,Joined a riot
-ch_t_riot_guards,Stood with the guards
-ch_t_riot_mediated,Mediated a riot
 ch_note_ur_hunger,{count} households were hungry
 ch_note_ur_tax,{count} households were taxed beyond bearing
 ch_note_ur_levy,{count} households paid a levy
@@ -6633,7 +6559,6 @@ bcmd_side_you,"You: {0} standing, {1} down"
 bcmd_side_foe,"Foe: {0} standing, {1} down"
 bcmd_morale,morale {0}%
 bcmd_hint,{0} select | {1} orders | {2} tactical pause
-bcmd_hint_squad,{0} the squad | {1} orders
 bcmd_card_men,{0}/{1}
 bcmd_card_stats,coh {0}%  mor {1}%
 bcmd_more,{0} more (Tab in the overlay)
@@ -6684,7 +6609,6 @@ bcmd_tip_off,{0}: not available here
 bcmd_wheel_target,To: {0}
 bcmd_wheel_none,nothing selected: formation 1
 bcmd_wheel_hint,Mouse or arrows pick | {0} next ring | release {1} or {2} issues | {3} cancels
-bcmd_ov_title,Tactical pause
 bcmd_ov_paused,"PAUSED - orders go out when you resume, and each one's delay runs from then"
 bcmd_ov_list,Formations
 bcmd_ov_captain,"Captain {0}, Tactics {1}"
@@ -6841,7 +6765,6 @@ bcmd_assault_hold,Hold the breach
 bcmd_assault_push,Push ladders
 bcmd_assault_man,Man the breach
 bcmd_assault_sally,Sally
-bcmd_assault_pick,Draw the stretch of wall on the ground (4 m or more)
 lg_tab_army,Army
 lg_empty_army,"No warbands, hosts or retinue: the men you pay and those who march for your realm show here."
 lg_col_army,Force
@@ -8056,7 +7979,6 @@ pp_next_leave,Leave
 pp_next_why_treat,You carry no wounds to treat.
 pp_next_why_loot,Nothing was left on the field.
 pp_next_why_prisoners,No one yielded.
-pp_next_title,Next
 pp_next_why_here,Not from this screen.
 pp_horse_title,Mount
 pp_tip_edge,Edge {0}% of new
@@ -8228,7 +8150,6 @@ lesson_warflight,A rout kills more than the battle. Keep the line together and t
 lesson_warreturn,A man who returns from a war is not always safe at home. Keep your hands clean and your name paid.
 lesson_monsterlair,"A beast defends its lair. Ask the herdsmen before you go, bring more than one bow, and leave a path behind you."
 JOURNAL_TAB_AMBITIONS,Ambitions
-amb_tab_title,Your ambition
 amb_tab_none,You have no ambition at present. When one is done you are offered the next; the choices wait here.
 amb_tab_tier_start,A beginning
 amb_tab_tier_middle,A middle road
