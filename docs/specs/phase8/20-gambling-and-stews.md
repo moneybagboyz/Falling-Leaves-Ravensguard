@@ -1,0 +1,31 @@
+# P8-LV-3: gambling and the stews
+
+Part of the 28 Nov 2026 additions (overview 2.6). Decided with the user: **grounded and off-screen**. Gambling is a pastime with a house edge and a crime of cheating. The stews are a licensed, taxed or raided business, a source of rumours and disease, with nothing explicit shown (one line of text, as the slave trade is shown). Money stays closed: every stake is a transfer between real purses, the house's edge is a transfer, and nothing is minted or burned (no `Mint` call is added).
+
+## 1. Rules
+
+**The law.** Each culture names a stance for each vice (`gaming`, `stews` in `cultures.jsonc`): `free` (nobody asks), `licensed` (the lord's licence is bought each season; an unlicensed house is raided) or `banned` (any house is raided). A fief's lord may differ from his culture: an AI lord's stance is drawn once from his fief (stream 0x8D0, keyed on the fief and the vice), tightened one step when his religion's doctrine `vice_view` is `condemn`; a hero lord sets his own fief's stance by command. The effective stance of a place is read by `ViceLaw.StanceAt`.
+
+**Gaming (pure play).** The hero sits at a tavern or den against a townsman: `dice` (luck: even odds), `tables` (skill: the odds follow the two players' Wits, 350 to 650 permille) or a cockfight pit. Stakes go purse to purse (`TransferReason.Wager`). Loaded dice raise the hero's odds by 150 permille and are a crime, `cheating`: the opponent and the table (the den's staff and up to three other patrons, in id order) see it when the opponent's Perception (Wits for a table) beats the hero's Stealth plus 20 on a draw (stream 0x8D1, keyed on the day and the two ids). A seen cheat is committed through `CrimeSystem.Commit` with those witnesses, so the hue, report, bounty and sentence machinery of Phase 6 apply (the culture's own punishment key, else a fine). An unseen cheat writes nothing.
+
+**Betting.** A bout of a fair's tournament, a cockfight in a pit, or any contest a later part registers is a **pool** (parimutuel): each bettor's stake goes into the pool's own purse; townsfolk add stakes by rating (stream 0x8D3); when the bout is decided the pool, less a 5 percent rake that goes to the town's treasury (the betting duty), is shared among the winning side's stakes by size. A pool with no winner stake returns its stakes. Nothing is created: stakes in, shares and the rake out.
+
+**The gaming house** (business kind `gambling_den`, founded by the hero or opened by an NPC innkeeper in a town that does not ban it). Each day a few patrons of the town (stream 0x8D2: by household, richest first among those drawn) sit down; one of the table wins the pot, and the house keeps its rake (4 percent of the pot) in the den's purse. Staff are paid by the ordinary salaried-business rules. A season's takings are taxed where the stance is `licensed` (a licence fee to the fief treasury, `TransferReason.Fee`).
+
+**The stews** (business kind `bathhouse`, shown as "the baths" in the UI). Patrons pay a fee into its purse each day. Licensed houses pay the licence and the lord's tax each season. Where the law is `banned`, or `licensed` and unpaid, the guards raid it (weekly chance by the guards of the place, stream 0x8D4): the box is fined to the treasury, the owner is charged `unlicensed_stews` and the house closes on a second raid. Each day a patron may fall ill with the bloody flux (existing illness; stream 0x8D5; chance falls with a physician in town); three cases in a month in one house closes it by the lord's order. The chronicle names each step; rumours follow (`stews_opened`, `stews_raided`, `stews_sickness`, `den_raided`, `cheat_caught`).
+
+**The faith.** The doctrine's `vice_view` (`accept`, `frown`, `condemn`) sets the piety cost of the hero's patronage and the standing deed `vice_patron` (religion standing). A `condemn` religion's lords tighten their stance.
+
+**The hero.** Commands (tag `vc:`): `dice`, `tables`, `bet`, `law` (a lord sets his fief's stance), `licence` (buy the season's licence for his house), `visit` (patronise the baths: the fee, a draw for illness, the piety and standing cost, one line of text). Founding goes through the ordinary business founding with the new kinds (they need no stations, only a building he may use and a stance that allows it).
+
+## 2. Existing parts reused
+Tavern lots and the business system (`gambling_den`, `bathhouse` are `late`, `founded_only`, salaried kinds); the ledger; `CrimeSystem.Commit` and the culture's punishment keys; tournaments' bouts (`ContractBook.Tournaments`); the disease book (`IllnessKind.Flux`); the chronicle and rumour rows; the faith's doctrine and deed table. Nothing is placed at generation, so the continent, region and history hashes do not move; NPC houses open at run time.
+
+## 3. State and saves
+One optional section `vice` (absent while empty; the format stays v8): per house row (business, vice, licence season, raids, sick cases, takings), fief stance overrides, pools and bets, cockfight pits, counters. Never saved: the stance of a place (derived).
+
+## 4. RNG streams (0x8D0 to 0x8D7)
+0x8D0 lord's stance, 0x8D1 cheat sight, 0x8D2 den patrons and pot winner, 0x8D3 pool stakes, 0x8D4 raids, 0x8D5 illness, 0x8D6 cockfight (birds, winner), 0x8D7 NPC house opening.
+
+## 5. Cut or deferred
+A Game screen for the tables (the command surface and strings are complete); wrestling and archery pools wait for P8-LV-5's contest events (a pool is registered by id, so they plug in); the minstrel's and the church's sermons against the stews.
