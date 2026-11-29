@@ -167,7 +167,7 @@ public static class ViceDesk
         if (led.Balance(ctx.Purse).Mites < ViceEngine.BathFee) return R(c, HeroResultCode.CannotAfford, "vc_cannot_afford", ViceEngine.BathFee);
         led.Transfer(ctx.Purse, bz.Purse, new Coin(ViceEngine.BathFee), TransferReason.Wager);
         var place = region.Settlements[row.Settlement].Id;
-        var e = new ChronicleEntry(st.Ids.Allocate(IdKind.Event), new GameTime(c.IssuedSec), "vice_patron", [hero, place], [Why.Of(CauseKind.Other, "ch_why_vice_patron", ChronParam.Place("place", place))],
+        var e = new ChronicleEntry(st.Ids.Allocate(IdKind.Event), new GameTime(c.IssuedSec), "vice_patron", [hero, place], [Why.Of(CauseKind.Trade, "ch_why_vice_patron", ChronParam.Place("place", place))],
             new Dictionary<string, string> { ["settlement"] = region.Settlements[row.Settlement].Name, ["doer"] = ctx.Hero?.Name ?? "" }, TextKey: "ch_p8_vice_patron", Params: [ChronParam.Person("person", hero), ChronParam.Place("place", place)]);
         st.Chronicle.Add(e);
         var view = ViceLaw.ViewAt(book, region.Settlements[row.Settlement].Culture);

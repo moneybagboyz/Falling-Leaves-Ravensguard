@@ -219,7 +219,9 @@ public static class ViceEngine
         var ps = new List<ChronParam> { ChronParam.Place("place", place), ChronParam.Mites("fine", fine) };
         var subj = new List<EntityId> { place, bz.Id };
         if (owner != EntityId.None) { ps.Insert(0, ChronParam.Person("person", owner)); subj.Insert(0, owner); }
-        c.Ob.Chronicle(c.Now, type, "ch_p8_" + type, ps, subj, [cause], ("settlement", c.Region.Settlements[s].Name), ("closed", close ? "1" : "0"), ("fine", fine.ToString()));
+        var data = new (string, string)[] { ("settlement", c.Region.Settlements[s].Name), ("closed", close ? "1" : "0"), ("fine", fine.ToString()) };
+        if (row.Kind == ViceKind.Gaming) c.Ob.Chronicle(c.Now, "den_raided", "ch_p8_den_raided", ps, subj, [cause], data);
+        else c.Ob.Chronicle(c.Now, "stews_raided", "ch_p8_stews_raided", ps, subj, [cause], data);
         c.Ob.Count(type);
         // the crime of keeping the house, with a guard to swear to it, goes through the law's own machinery (report, arrest, trial)
         if (owner != EntityId.None && c.B.LawFactory() is { } law && c.B.Crimes() is { } crimes && FirstGuard(c, s) is { } guard)
@@ -262,8 +264,10 @@ public static class ViceEngine
                 c.B.Houses[bz.Id.Value] = row;
                 if (stance == ViceStance.Licensed) PayLicence(c, row, bz);
                 var place = c.Region.Settlements[s].Id; var who = pt.IdOf(owner); string type = kind == ViceKind.Gaming ? "den_opened" : "stews_opened";
-                c.Ob.Chronicle(c.Now, type, "ch_p8_" + type, [ChronParam.Person("person", who), ChronParam.Place("place", place)], [who, place, bz.Id],
-                    [Why.Of(CauseKind.Trade, stance == ViceStance.Free ? "ch_why_vice_free" : "ch_why_vice_licensed", ChronParam.Place("place", place))], ("settlement", c.Region.Settlements[s].Name));
+                var why = Why.Of(CauseKind.Trade, stance == ViceStance.Free ? "ch_why_vice_free" : "ch_why_vice_licensed", ChronParam.Place("place", place));
+                var ps = new[] { ChronParam.Person("person", who), ChronParam.Place("place", place) }; var subj = new[] { who, place, bz.Id };
+                if (kind == ViceKind.Gaming) c.Ob.Chronicle(c.Now, "den_opened", "ch_p8_den_opened", ps, subj, [why], ("settlement", c.Region.Settlements[s].Name));
+                else c.Ob.Chronicle(c.Now, "stews_opened", "ch_p8_stews_opened", ps, subj, [why], ("settlement", c.Region.Settlements[s].Name));
                 c.Ob.Count(type);
             }
         }

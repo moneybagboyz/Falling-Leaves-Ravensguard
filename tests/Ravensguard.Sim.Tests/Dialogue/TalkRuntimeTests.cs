@@ -100,7 +100,7 @@ public class TalkRuntimeTests
         for (long t = start; t <= end; t += 4) rt.Pump(new GameTime(t), home.OriginXM + 16000, home.OriginYM + 16000);
         while (rt.HourDone < end / 3600) { rt.Pump(new GameTime(end), home.OriginXM + 16000, home.OriginYM + 16000); Thread.Sleep(2); }
         rt.Quiesce();
-        var teller = rt.AtBarrier(() => s.Talk!.Rumours.Held.Keys.OrderBy(k => k).First(k => s.Talk.Rumours.HeldBy(k).Count > 0)).GetAwaiter().GetResult();
+        var teller = rt.AtBarrier(() => s.Talk!.Rumours.Held.Keys.OrderBy(k => k).First(k => s.Talk.Rumours.HeldBy(k).Any(r => s.Talk.Rumours.Get(r)?.TypeId == "outbreak"))).GetAwaiter().GetResult();
         var id = s.Population.People.IdOf(teller);
         var speaker = link.Speaker(id).GetAwaiter().GetResult()!;
         Assert.Equal(teller, speaker.Index); Assert.InRange(speaker.Mood, -100, 100);
