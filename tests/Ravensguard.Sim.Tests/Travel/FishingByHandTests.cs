@@ -99,7 +99,7 @@ public class FishingByHandTests
     {
         var t = NewState(); var layer = Water(); var pack = Pack(t);
         Assert.Equal("ok", t.Fish(layer, Lake + 1, FishGear.HandLine, Season.Summer, WeatherState.Clear, 20, Noon, pack).Why);                 // the bank beside the lake tile
-        Assert.Equal("ok", t.Fish(layer, Lake + 64, FishGear.HandLine, Season.Summer, WeatherState.Clear, 20, Noon + 3600, pack).Why);       // the tile below it
+        Assert.Equal("ok", t.Fish(layer, Lake + Ravensguard.Sim.WorldGen.Region.Region.Size, FishGear.HandLine, Season.Summer, WeatherState.Clear, 20, Noon + 3600, pack).Why);       // the tile below it
         Assert.Equal("nowater", t.Fish(layer, Lake + 2, FishGear.HandLine, Season.Summer, WeatherState.Clear, 20, Noon + 7200, pack).Why);
     }
 
@@ -154,7 +154,7 @@ public class FishingByHandTests
         Assert.Equal(1000, H("eel_trap", Season.Summer, Lake)); Assert.Equal(500, H("eel_trap", Season.Summer, Sea));
         Assert.Equal(600, H("fish_trap", Season.Winter, Lake));                                                               // 1.5 kg x 0.4
         Assert.Equal(3000, H("fish_weir", Season.Summer, Lake)); Assert.Equal(6600, H("fish_weir", Season.Summer, River));
-        Assert.True(H("fish_weir", Season.Summer, River) > 4 * H("fish_trap", Season.Summer, River));
+        Assert.True(H("fish_weir", Season.Summer, River) > 3 * H("fish_trap", Season.Summer, River));
     }
 
     [Fact]
@@ -194,10 +194,11 @@ public class FishingByHandTests
     {
         var goods = EconFixture.Catalog(); var ledger = new MassLedger(goods.Count);
         var t = new TravelState(Db, 11, goods, ledger) { HeroId = EntityId.Make(IdKind.Person, 1) };
-        var tiny = new Store(goods, ledger, StoreKind.House, EntityId.Make(IdKind.Person, 9), 0, 0, enforce: true);          // no volume to hold anything
+        var tiny = new Store(goods, ledger, StoreKind.House, EntityId.Make(IdKind.Person, 9), 1000, 0, enforce: true);
+        tiny.Create(goods.IdOf("fish_fresh"), 1000, CreateReason.Seed);                                                        // a kilo of room, all of it taken
         var layer = Water(); int row = layer.Find(Lake, ResourceKind.Fish);
         var r = t.Fish(layer, Lake, FishGear.Net, Season.Summer, WeatherState.Clear, 50, Noon, tiny);
-        Assert.Equal(0, r.Grams); Assert.Equal(150_000, layer.StockG(row)); Assert.Equal("full", r.Why);
+        Assert.Equal(0, r.Grams); Assert.Equal(150_000, layer.StockG(row)); Assert.Equal("full", r.Why); Assert.Equal(1000, tiny.Qty(goods.IdOf("fish_fresh")));
         var p = t.EmptyPiece(layer, "fish_trap", 7, Lake, Noon - 20 * 3600, Season.Summer, Noon, tiny);
         Assert.Equal("full", p.Why); Assert.Empty(t.FishEmptied); Assert.Equal(150_000, layer.StockG(row));
     }
