@@ -109,6 +109,10 @@ public sealed class MarketBook
     public List<ImportRequest> ImportRequests { get; } = [];
     /// <summary>P7-EA1 (army-economy 4.8): a besieged town's book takes no imports and sends no exports (caravans, the regional carters and the export desk skip it). Set by <c>HostSupply.SiegeBlockade</c>; saved in the <c>warsupply</c> section, not here.</summary>
     public bool Blockaded { get; set; }
+    /// <summary>P8-TW-1 (town walls 8): the murage the town may take now, as (permille of a merchant's sale, the wall fund's purse); null or 0 permille: none. Set by the walls' wiring, a pure function of the walls as they stand, so a load resumes it.</summary>
+    public Func<(int Pm, PurseId Fund)>? Murage { get; set; }
+    /// <summary>The murage this book has collected since it was made (a diagnostic, not saved).</summary>
+    public long MurageCollected { get; private set; }
     /// <summary>Open minutes: sessions run at hours open..close-1.</summary>
     public bool IsOpen(int hour) => hour >= Money.MarketOpenHour && hour < Money.MarketCloseHour;
 
@@ -306,6 +310,11 @@ public sealed class MarketBook
                 if (!Econ.Ledger.Transfer(buyer.Purse, lot.Owner.Purse, new Coin(gross), TransferReason.Trade)) throw new InvalidOperationException("buyer could not pay a quote it could afford");
                 long toll = (long)(((Int128)gross * Money.MarketTollPermille + 500) / 1000);
                 if (toll > 0 && Econ.Ledger.Transfer(lot.Owner.Purse, TollPurse, new Coin(toll), TransferReason.MarketToll)) tollTotal += toll;
+                if (lot.IsMerchant && Murage?.Invoke() is { } mur && mur.Pm > 0)                                                       // P8-TW-1: murage, the walls' toll on what merchants sell into the town (a real transfer to the town's wall fund)
+                {
+                    long m = (long)(((Int128)gross * mur.Pm + 500) / 1000);
+                    if (m > 0 && Econ.Ledger.Transfer(lot.Owner.Purse, mur.Fund, new Coin(m), TransferReason.Toll)) MurageCollected += m;
+                }
             }
             else if (gross > 0) { /* own lot: pay nothing, coin stays put */ }
             paidSoFar += gross;

@@ -87,6 +87,12 @@ public static class SiegeWiring
                 sw.WallsOf = place => generated.Of(place) ?? builtOnly(place);
                 sw.PrepareWalls = generated.Prepare;
                 sw.TownWalls = generated;
+                if (home.Economy is { } mew && state.Economy is { } mecon)                                                        // murage: each walled town's market takes the toll while its wall needs mending or building (a pure function of the walls)
+                    foreach (var tw in wpop.Region.TownWalls)
+                    {
+                        var book = mew.Markets.BookForSettlement(tw.Settlement); var fund = mecon.Ledger.Open(Ravensguard.Sim.Economy.PurseKind.Settlement, wpop.Region.Settlements[tw.Settlement].Id); int place = tw.Settlement;
+                        book.Murage = () => (generated.MurageOf(place, cw), fund);
+                    }
             }
         }
         sw.KitOf = new SiegeKits(state, content, sw).Of;                                                                         // the engine kit: baggage, camp store, yard; goods bought or carted, never made

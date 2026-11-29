@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Ravensguard.Sim.Construction;
 using Ravensguard.Sim.Save;
 using Ravensguard.Sim.WorldGen.Chunks;
 using Ravensguard.Sim.WorldGen.Region;
@@ -17,7 +18,7 @@ public static class TownWallTiers
 
     private sealed class Key
     {
-        public readonly List<(int Ring, List<(int X, int Y, string Piece)> Cells)> Units = [];
+        public readonly List<(int Index, int Ring, List<(int X, int Y, string Piece)> Cells)> Units = [];
     }
     private static readonly ConditionalWeakTable<PlacedTownWall, Key> Keys = new();
 
@@ -33,7 +34,7 @@ public static class TownWallTiers
             var (bx, by, bw, _) = TownWallUnits.BoxOf(w, u);
             var cells = new List<(int, int, string)>();
             for (int i = 0; i < lv.Structure.Length; i++) if (lv.Structure[i] is { } p && Defensive.Contains(p)) cells.Add((bx + i % bw, by + i / bw, p));
-            k.Units.Add((u.Ring, cells));
+            k.Units.Add((u.Index, u.Ring, cells));
         }
         return k;
     });
@@ -42,7 +43,7 @@ public static class TownWallTiers
     public static int Recognise(PlacedTownWall tw, Func<int, int, string?> pieceAt)
     {
         var total = new int[4]; var stand = new int[4];
-        foreach (var (ring, cells) in KeyOf(tw).Units)
+        foreach (var (_, ring, cells) in KeyOf(tw).Units)
         {
             total[ring]++;
             if (cells.Count == 0) continue;
@@ -56,6 +57,20 @@ public static class TownWallTiers
         }
         bool Ring(int r) => total[r] > 0 && stand[r] * 100 >= total[r] * StandPct;
         return Ring(3) && Ring(2) ? 4 : Ring(2) ? 3 : Ring(1) && Ring(0) ? 2 : Ring(0) ? 1 : 0;
+    }
+
+    /// <summary>The unit indices (of <see cref="TownWallUnits.All"/>, the ditch apart) that stand: 60 per cent or more of their defensive cells hold the piece named.</summary>
+    public static HashSet<int> UnitsStanding(PlacedTownWall tw, Func<int, int, string?> pieceAt)
+    {
+        var set = new HashSet<int>();
+        foreach (var (index, _, cells) in KeyOf(tw).Units)
+        {
+            if (cells.Count == 0) continue;
+            int ok = 0;
+            foreach (var (x, y, piece) in cells) { var at = pieceAt(x, y); if (at == piece || (piece is "gate_wood" or "gate_iron" && at is "gate_wood" or "gate_iron")) ok++; }
+            if (ok * 100 >= cells.Count * StandPct) set.Add(index);
+        }
+        return set;
     }
 
     /// <summary>The cells a circuit is generated with, as (x, y) to the ground-level piece (ruin as rubble): what stands at a place nobody has visited.</summary>
@@ -86,17 +101,44 @@ public sealed class TownWallWalls(WallWorld walls, RegionData region, ChunkGener
 
     public PlacedTownWall? Circuit(int place) => region.TownWalls?.FirstOrDefault(t => t.Settlement == place);
 
-    /// <summary>The tier standing at a place (0 when it has no circuit or none stands).</summary>
-    public int TierOf(int place)
+    /// <summary>What stands at a ground cell of a circuit: the chunk store and the construction book where the place was visited, the generated map where nobody has been.</summary>
+    public string? PieceAt(PlacedTownWall tw, int x, int y)
     {
-        var tw = Circuit(place); if (tw == null) return 0;
-        var gm = _generated.TryGetValue(place, out var m) ? m : _generated[place] = TownWallTiers.GeneratedMap(tw, region.Seed);
-        return TownWallTiers.Recognise(tw, (x, y) =>
-        {
-            if (walls.Visited(x, y)) return walls.Construction?.BuiltAt(x, y, 0)?.Piece ?? walls.StructureAt(x, y, 0);
-            return gm.GetValueOrDefault(TownWallTiers.Pack(x, y));
-        });
+        if (walls.Visited(x, y)) return walls.Construction?.BuiltAt(x, y, 0)?.Piece ?? walls.StructureAt(x, y, 0);
+        var gm = _generated.TryGetValue(tw.Settlement, out var m) ? m : _generated[tw.Settlement] = TownWallTiers.GeneratedMap(tw, region.Seed);
+        return gm.GetValueOrDefault(TownWallTiers.Pack(x, y));
     }
+
+    /// <summary>The tier standing at a place (0 when it has no circuit or none stands).</summary>
+    public int TierOf(int place) => Circuit(place) is { } tw ? TownWallTiers.Recognise(tw, (x, y) => PieceAt(tw, x, y)) : 0;
+
+    /// <summary>The units of a place's circuit that stand now (see <see cref="TownWallTiers.UnitsStanding"/>).</summary>
+    public HashSet<int> Standing(PlacedTownWall tw) => TownWallTiers.UnitsStanding(tw, (x, y) => PieceAt(tw, x, y));
+
+    /// <summary>The label a lord's wall site carries (so the planner and the murage find a town's open works).</summary>
+    public static string SiteLabel(PlacedTownWall tw, WallUnit u) => $"town_wall_{tw.Index}_{u.Index}";
+
+    private int _murageKey = -1; private readonly Dictionary<int, int> _murage = [];
+
+    /// <summary>
+    /// The murage a town may take (permille of a merchant's sale into its market): <see cref="MuragePm"/> while its wall stands below the tier it was generated at (a breach or a ruin to mend) or a lord's works on it are open, else 0. A pure function of the chunk store and
+    /// the construction book (cached on their version), so a loaded world resumes it exactly.
+    /// </summary>
+    public int MurageOf(int place, ConstructionWorld? cw)
+    {
+        int key = unchecked(walls.Version * 31 + (cw?.Book.Built.Count ?? 0) * 17 + (cw?.Book.Sites.Count ?? 0));
+        if (key != _murageKey) { _murage.Clear(); _murageKey = key; }
+        if (_murage.TryGetValue(place, out var hit)) return hit;
+        var tw = Circuit(place); int pm = 0;
+        if (tw != null)
+        {
+            bool works = cw != null && cw.Book.Sites.Values.Any(s => s.Open && s.Blueprint.StartsWith($"town_wall_{tw.Index}_", StringComparison.Ordinal));
+            if (works || TierOf(place) < tw.Tier) pm = MuragePm;
+        }
+        return _murage[place] = pm;
+    }
+
+    public const int MuragePm = 10;
 
     public SiegeWalls? Of(int place)
     {
