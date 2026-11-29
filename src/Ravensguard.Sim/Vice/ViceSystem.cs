@@ -11,20 +11,20 @@ using RegionData = Ravensguard.Sim.WorldGen.Region.Region;
 namespace Ravensguard.Sim.Vice;
 
 /// <summary>
-/// Gambling and the stews on the abstract tick (P8-LV-3, docs/specs/phase8/20-gambling-and-stews.md): at hour 0 of each day the gaming houses and the baths take their patrons' coin, pay their upkeep, are licensed, taxed
+/// Gambling and the stews on the abstract tick (P8-LV-3, docs/specs/phase8/20-gambling-and-stews.md): at hour 0 of each day (the daily phase) the gaming houses and the baths take their patrons' coin, pay their upkeep, are licensed, taxed
 /// or raided, and spread the flux; on a season's first day the lords' houses are licensed, innkeepers open new houses where the law allows and the towns hold cockfights; every hour the fairs' bouts and the pits are
 /// bet on and settled. A no-op in a world with no <see cref="ViceBook"/> installed. Nothing here mints or burns: every stake, takings, upkeep, licence, fine and share is a ledger transfer between real purses.
 /// </summary>
 [AbstractSystem]
 public sealed class ViceSystem : AbstractSystem
 {
-    public ViceSystem() : base("vice", TickPhase.H5DailyGlobals, SystemOrder.ViceDaily) { }
+    public ViceSystem() : base("vice", TickPhase.H4DailySlice | TickPhase.H5DailyGlobals, SystemOrder.ViceDaily) { }
 
     public override void Step(TickContext ctx)
     {
         var book = ctx.World.Get<ViceBook>(); if (book == null) return;
         var ew = ctx.World.Get<EconomyWorld>(); if (ew == null) return;
-        ViceEngine.Hour(ctx.World, ew, book, ctx.Hour, ctx.Outbox);
+        ViceEngine.Hour(ctx.World, ew, book, ctx.Hour, ctx.Outbox, ctx.Phase == TickPhase.H5DailyGlobals);
     }
 }
 
@@ -49,11 +49,11 @@ public static class ViceEngine
 
     public static int SeasonOf(int day) => day / TimeConst.DaysPerSeason;
 
-    /// <summary>The hour's work: at hour 0 the day, then the pools and the pits.</summary>
-    public static void Hour(SimWorld w, EconomyWorld ew, ViceBook b, long hour, RegionOutbox ob)
+    /// <summary>The hour's work: in the daily phase (hour 0 only) the day; in the slice phase (every hour, before the day's own at hour 0) the pools and the pits.</summary>
+    public static void Hour(SimWorld w, EconomyWorld ew, ViceBook b, long hour, RegionOutbox ob, bool dailyPhase)
     {
         int day = (int)(hour / 24), hod = (int)(hour % 24); var now = GameTime.FromGameHours(hour);
-        if (hod == 0 && b.LastDay != day) { Daily(w, ew, b, day, now, ob); b.LastDay = day; }
+        if (dailyPhase) { if (hod == 0 && b.LastDay != day) { Daily(w, ew, b, day, now, ob); b.LastDay = day; } return; }
         if (b.Pools.Count > 0 || b.Pits.Count > 0 || b.Contracts()?.Tournaments.Count > 0) PoolsHour(w, ew, b, day, hod, now, ob);
     }
 

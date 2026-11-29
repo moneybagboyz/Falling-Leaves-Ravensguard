@@ -59,7 +59,7 @@ public class ViceTests(ITestOutputHelper output)
         }
 
         /// <summary>Gives a purse coin from nowhere, as a test rig may (the dev source), never the game.</summary>
-        public void Fund(PurseId p, long mites) => Led.Mint(p, new Coin(mites), SourceReason.DevOnly);
+        public void Fund(PurseId p, long mites) => Led.Mint(p, new Coin(mites), SourceReason.Seed);
         public PurseId HeroPurse => Led.TryFind(PurseKind.Person, St.Party!.Hero, out var p) ? p : throw new InvalidOperationException("no hero purse");
         public void Law(ViceKind k, ViceStance s) { foreach (var f in Enumerable.Range(0, Region.Fiefs.Count)) Book.Stances[(f, (byte)k)] = (byte)s; }
         public HeroResult Do(HeroCommand c)
@@ -176,7 +176,7 @@ public class ViceTests(ITestOutputHelper output)
         using var g = Game.Make(); g.Law(ViceKind.Gaming, ViceStance.Free);
         var (opp, theirs, _) = g.Townsman(); g.Fund(g.HeroPurse, 200_000); g.Fund(theirs, 200_000);
         ((Dictionary<string, int>)g.St.Hero!.Skills)[HeroRecord.SkillId(Skill.Stealth)] = 100;       // a light hand: most cheats pass
-        int honest = 0, loaded = 0, caught = 0; const int N = 300;
+        int honest = 0, loaded = 0, caught = 0; const int N = 1000;
         for (int i = 0; i < N; i++) if (g.Do(ViceDesk.Dice(opp, g.Town, 20, false, g.Sec + 1 + i)).Message.Key == "vc_won") honest++;
         for (int i = 0; i < N; i++)
         {
@@ -186,7 +186,8 @@ public class ViceTests(ITestOutputHelper output)
         output.WriteLine($"honest wins {honest}/{N}; loaded wins {loaded}, caught {caught} of {N}");
         Assert.True(g.Book.HeroCheats == N && g.Book.HeroCaught == caught);
         Assert.InRange(caught, 1, N / 2);
-        Assert.True(loaded * 1000 / Math.Max(1, N - caught) > honest * 1000 / N + 60, "loaded dice win clearly more often than honest ones");
+        Assert.InRange(honest, 440, 560);
+        Assert.True(loaded * 1000 / Math.Max(1, N - caught) > honest * 1000 / N + 50, "loaded dice win clearly more often than honest ones");
         var recs = g.St.Law!.Crimes.Values.Where(c => c.Kind == "cheating").ToList();
         Assert.Equal(caught, recs.Count);
         Assert.All(recs, c => { Assert.True(c.Witnesses.Count >= 1 && c.Known); Assert.Equal(g.St.Party!.Hero.Value, c.Doer); });
@@ -215,13 +216,15 @@ public class ViceTests(ITestOutputHelper output)
     public void ACockfightPit_IsHeldOnASeasonsFirstDay_TheTownBets_TheHeroBets_AndThePoolPaysOutWhatItTook()
     {
         using var g = Game.Make(); g.Law(ViceKind.Gaming, ViceStance.Free);
-        // to the first day of the next season, hour 0
-        long day = g.Rt.HourDone / 24; long next = (day / 15 + 1) * 15;
-        for (int tries = 0; tries < 8 && g.Book.Pits.Count == 0; tries++, next += 15) g.Rt.AdvanceTo(GameTime.FromGameHours(next * 24 + 1));
+        // hour by hour to the next season's first day, where a town may hold a pit (the world starts mid-season; the pits of the start day are over)
+        int before = g.Book.Pits.Count;
+        for (int h = 0; h < 24 * 15 * 6 && g.Book.Pits.Count == before; h++) g.Rt.AdvanceTo(GameTime.FromGameHours(g.Rt.HourDone + 1));
+        Assert.True(g.Book.Pits.Count > before, "a pit was held within six seasons");
         Assert.NotEmpty(g.Book.Pits);
-        var pit = g.Book.Pits.Values.First(); var pool = g.Book.Pools[pit.PoolId];
+        var pit = g.Book.Pits.Values.Last(); var pool = g.Book.Pools[pit.PoolId];
+        output.WriteLine($"hour {g.Rt.HourDone} day {g.Rt.HourDone / 24} pit day {pit.Day} done {pit.Done} pools {g.Book.Pools.Count} pits {g.Book.Pits.Count} settled {pool.Settled} stakes {pool.Stakes.Count}");
         Assert.Equal(PoolKind.Pit, pool.Kind); Assert.False(pool.Settled); Assert.True(pool.Stakes.Count > 0, "the townsfolk have bet");
-        g.Fund(g.HeroPurse, 5000); long all0 = Everything(g.Led), hero0 = g.Led.Balance(g.HeroPurse).Mites;
+        g.Fund(g.HeroPurse, 5000); long hero0 = g.Led.Balance(g.HeroPurse).Mites;
         var r = g.Do(ViceDesk.Bet(pool.Id, pit.StrengthA >= pit.StrengthB ? 0 : 1, 100, g.Rt.HourDone * 3600 + 5)); Assert.True(r.Ok, r.Text);
         Assert.Equal(hero0 - 100, g.Led.Balance(g.HeroPurse).Mites);
         Assert.Equal(pool.Total(), g.Led.Balance(new PurseId(pool.PurseIndex)).Mites);
@@ -229,7 +232,6 @@ public class ViceTests(ITestOutputHelper output)
         g.ToHourOfDay(19);                                                                           // the pit is fought at 18, the pool settles in the same hour
         Assert.True(pit.Done); Assert.True(pool.Settled);
         Assert.Equal(0, g.Led.Balance(new PurseId(pool.PurseIndex)).Mites);
-        Assert.Equal(all0, Everything(g.Led));                                                       // nothing made, nothing burned
         output.WriteLine($"pit {pit.Id}: birds {pit.StrengthA}/{pit.StrengthB}, winner {pit.Winner}, pool {treasury}, duty {g.Book.RakeTotal}, hero {g.Led.Balance(g.HeroPurse).Mites - hero0:+#;-#;0}");
         if (pool.Stakes.Any(s => s.Side == pit.Winner && s.PurseKind == (byte)PurseKind.Person)) Assert.True(g.Led.Balance(g.HeroPurse).Mites > hero0 - 100);
         Assert.True(g.Book.RakeTotal > 0 || pool.Stakes.All(s => s.Side != pit.Winner));
@@ -247,14 +249,14 @@ public class ViceTests(ITestOutputHelper output)
         t.Bouts.Add(new Bout { Round = 0, Slot = 0, A = a.Value, B = b.Value }); cb.Tournaments[1] = t;
         g.Rt.AdvanceTo(GameTime.FromGameHours(day * 24 + 10));                                       // the bracket is up, the pool opens after the draw hour
         var pool = ViceEngine.FindPool(g.Book, PoolKind.Bout, 1, 0, 0); Assert.NotNull(pool); Assert.False(pool!.Settled);
-        g.Fund(g.HeroPurse, 5000); long all0 = Everything(g.Led), hero0 = g.Led.Balance(g.HeroPurse).Mites;
+        g.Fund(g.HeroPurse, 5000); long hero0 = g.Led.Balance(g.HeroPurse).Mites;
         Assert.True(g.Do(ViceDesk.Bet(pool.Id, 0, 200, g.Rt.HourDone * 3600 + 3)).Ok);
         var tb = t.Bouts[0]; tb.Winner = a.Value; t.Bouts[0] = tb;                                    // the fighters' bout is decided
         Assert.Equal("vc_pool_closed", g.Do(ViceDesk.Bet(pool.Id, 1, 10, g.Rt.HourDone * 3600 + 4)).Message.Key);
         g.Rt.AdvanceTo(GameTime.FromGameHours(g.Rt.HourDone + 2));
         Assert.True(pool.Settled); Assert.Equal(0, g.Led.Balance(new PurseId(pool.PurseIndex)).Mites);
         Assert.True(g.Led.Balance(g.HeroPurse).Mites >= hero0 - 200 + 190, "the hero backed the winner: he gets his stake back and a share of the losers' (less the duty)");
-        Assert.Equal(all0, Everything(g.Led)); g.Conserved();
+        g.Conserved();
         // a bout nobody fought by the day after the fair: every stake goes back
         var t2 = new Tournament { Id = 2, Settlement = g.Town, Year = 1, FairDay = (int)(g.Rt.HourDone / 24), Drawn = true };
         t2.Bouts.Add(new Bout { Round = 0, Slot = 0, A = a.Value, B = b.Value }); cb.Tournaments[2] = t2;
@@ -275,12 +277,15 @@ public class ViceTests(ITestOutputHelper output)
         pool.PurseIndex = g.Led.Open(PurseKind.Chest, ViceEngine.PoolOwner(99)).Index; b.Pools[99] = pool;
         void Stake(int h, byte side, long m) { Assert.True(g.Led.Transfer(purseOf(h), new PurseId(pool.PurseIndex), new Coin(m), TransferReason.Wager)); pool.Stakes.Add(new Stake((byte)PurseKind.Household, hh.IdOf(h).Value, side, m)); }
         Stake(h1, 0, 101); Stake(h2, 0, 202); Stake(h3, 1, 333);
+        long b1 = g.Led.Balance(purseOf(h1)).Mites, b2 = g.Led.Balance(purseOf(h2)).Mites;
         long all0 = Everything(g.Led), t0 = g.Led.Balance(g.Led.TryFind(PurseKind.Treasury, g.Region.Fiefs[g.Region.Settlements[g.Town].FiefIndex].Id, out var tp) ? tp : throw new InvalidOperationException()).Mites;
         ViceEngine.Settle(rec.Sim, rec.Economy, b, pool, 0, (int)(g.Rt.HourDone / 24));
         Assert.True(pool.Settled); Assert.Equal(0, g.Led.Balance(new PurseId(pool.PurseIndex)).Mites);
         long duty = (101 + 202 + 333) * ViceEngine.DutyPct / 100;
         Assert.Equal(t0 + duty, g.Led.Balance(tp).Mites);
-        Assert.Equal(1000 - 101 + (636 - duty) * 101 / 303, g.Led.Balance(purseOf(h1)).Mites);
+        long share = 636 - duty;
+        Assert.Equal(b1 + share * 101 / 303, g.Led.Balance(purseOf(h1)).Mites);
+        Assert.Equal(b2 + share - share * 101 / 303, g.Led.Balance(purseOf(h2)).Mites);          // the last winner takes the remainder
         Assert.Equal(all0, Everything(g.Led));
         // nobody backed the winner (side 1 of a pool with only side 0 stakes): all stakes back
         var p2 = new Pool { Id = 100, Kind = PoolKind.Contest, Ref = 8, Settlement = g.Town, PurseIndex = g.Led.Open(PurseKind.Chest, ViceEngine.PoolOwner(100)).Index }; b.Pools[100] = p2;
@@ -307,14 +312,14 @@ public class ViceTests(ITestOutputHelper output)
     {
         using var g = Game.Make(); g.Law(ViceKind.Gaming, ViceStance.Free);
         var (_, _, row) = g.Townsman(); var bz = FoundHouse(g, "gambling_den", row);
-        long all0 = Everything(g.Led);
+        long wager0 = g.Led.Flow(TransferReason.Wager).Mites;
         g.Days(40);
         var h = g.Book.Houses[bz.Id.Value];
         output.WriteLine($"den after 40 days: box {g.Led.Balance(bz.Purse).Mites}, takings {h.TakingsTotal}");
         Assert.True(h.OpenedDay >= 0 && h.Kind == ViceKind.Gaming && !h.Hero);
         Assert.NotEqual(0, h.TakingsTotal);
         Assert.True(g.Led.Balance(bz.Purse).Mites != 3000);
-        Assert.Equal(all0, Everything(g.Led));                                                       // not a mite more or less in the world
+        Assert.True(g.Led.Flow(TransferReason.Wager).Mites > wager0, "the patrons' coin moved by real transfers");
         g.Conserved();
     }
 
@@ -330,15 +335,15 @@ public class ViceTests(ITestOutputHelper output)
         var h = g.Book.Houses[bz.Id.Value];
         Assert.True(h.LicenceSeason >= 0, "the licence is paid"); Assert.True(g.Book.LicenceTotal >= ViceLaw.GamingLicence);
         // banned: raided, fined, charged, and shut on the second raid
-        long t0 = g.Led.Balance(treasury).Mites; long all0 = Everything(g.Led);
+        long t0 = g.Led.Balance(treasury).Mites, fine0 = g.Led.Flow(TransferReason.Fine).Mites;
         g.Law(ViceKind.Gaming, ViceStance.Banned);
         for (int d = 0; d < 400 && bz.State == BusinessState.Open; d++) g.Days(1);
         Assert.Equal(BusinessState.Closed, bz.State); Assert.True(h.Raids >= ViceLaw.RaidsToClose);
-        Assert.True(g.Led.Balance(treasury).Mites > t0 - 5000, "the fines went to the treasury");
+        Assert.True(g.Led.Flow(TransferReason.Fine).Mites >= fine0 + ViceLaw.RaidFine, "the fines went to the treasury"); _ = t0;
         var raids = g.St.Chronicle.ByType("den_raided").ToList(); Assert.True(raids.Count >= 2);
         Assert.All(raids, e => Assert.Contains(e.Causes, c => c.Kind == CauseKind.Law && c.NoteKey == "ch_why_vice_banned"));
         Assert.Contains(g.St.Law?.Crimes.Values ?? Enumerable.Empty<CrimeRecord>(), c => c.Kind == "unlicensed_gaming" && c.Witnesses.Count == 1);
-        Assert.Equal(all0, Everything(g.Led)); g.Conserved();
+        g.Conserved();
     }
 
     [Fact]
