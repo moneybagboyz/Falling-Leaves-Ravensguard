@@ -25,8 +25,11 @@ public sealed class Acquaintance
 /// </summary>
 public sealed class HeroParty
 {
-    public EntityId Hero { get; init; } = EconomyState.HeroOwner;
-    public Carried Carried { get; init; } = new(EconomyState.HeroOwner);
+    /// <summary>The run's hero id (P8-HR-1): <see cref="EconomyState.HeroOwner"/> (Person 0) unless the run began after a legend, when it is a fresh Person id. Saved as <see cref="HeroPartySave.HeroId"/>.</summary>
+    public EntityId Hero { get; }
+    public Carried Carried { get; }
+    public HeroParty() : this(EconomyState.HeroOwner) { }
+    public HeroParty(EntityId hero) { Hero = hero; Carried = new Carried(hero); }
     public PriceNotebook Notebook { get; } = new();
     public Squad Squad { get; } = new();
     public SortedDictionary<EntityId, Acquaintance> Known { get; } = [];
@@ -53,9 +56,9 @@ public sealed class HeroParty
     /// condition, worn where they go; with <paramref name="dressAtSec"/> the clothes of their origin's class for that season are added and worn (<see cref="HeroOutfit"/>);
     /// a belt pouch and a satchel are added; nothing else changes.
     /// </summary>
-    public static HeroParty Create(EconomyState e, ContentDatabase db, IdAllocator ids, HeroRecord hero, long dressAtSec = -1)
+    public static HeroParty Create(EconomyState e, ContentDatabase db, IdAllocator ids, HeroRecord hero, long dressAtSec = -1, EntityId? heroId = null)
     {
-        var party = new HeroParty();
+        var party = new HeroParty(heroId ?? EconomyState.HeroOwner);
         var rules = new ContainerRules(db, e.Goods);
         var f = new ItemFactory(db, e.Goods);
         var c = party.Carried;
@@ -134,12 +137,13 @@ public sealed class HeroPartySave
         };
     }
 
-    public HeroParty Restore()
+    /// <summary>The party of the save; <paramref name="heroId"/> is the run's hero id from the optional <see cref="HeroIdSave"/> section (0: Person 0, <see cref="EconomyState.HeroOwner"/>).</summary>
+    public HeroParty Restore(ulong heroId = 0)
     {
         if (EquipItem.Length != EquipSlot.Length || StackGood.Length != StackIn.Length || QuickBar.Length > 8 || NoteBook.Length != NoteGood.Length || NoteBook.Length != NoteDay.Length
             || KnownId.Length != KnownTrust.Length || WorkedJob.Length != WorkedSec.Length || AttrMilli.Length > 5)
             throw new Save.SaveException("Corrupt 'party' section in save.");
-        var p = new HeroParty();
+        var p = new HeroParty(heroId == 0 ? EconomyState.HeroOwner : new EntityId(heroId));
         for (int i = 0; i < EquipItem.Length; i++) p.Carried.Equip[new EntityId(EquipItem[i])] = (EquipSlot)EquipSlot[i];
         for (int i = 0; i < StackGood.Length; i++) p.Carried.GoodIn[StackGood[i]] = new EntityId(StackIn[i]);
         for (int i = 0; i < QuickBar.Length; i++) p.Carried.QuickBar[i] = new EntityId(QuickBar[i]);
@@ -154,6 +158,18 @@ public sealed class HeroPartySave
         p.LastWalkVisitDay = LastWalkVisitDay; p.LastSeq = LastSeq;
         return p;
     }
+}
+
+/// <summary>
+/// P8-HR-1: the optional <c>hero.id</c> section, written only when the run's hero is not the default Person 0 (a run begun after a legend): the hero's id. A run with the default id writes no section, so its
+/// bytes are what they always were, and a save without the section reads as Person 0. No version bump.
+/// </summary>
+[MessagePackObject]
+public sealed class HeroIdSave
+{
+    public const string SectionName = Save.Phase8Saves.HeroIdSection;
+    [Key(0)] public ulong Id { get; set; }
+    public static HeroIdSave? Capture(HeroParty? p) => p == null || p.Hero == EconomyState.HeroOwner ? null : new HeroIdSave { Id = p.Hero.Value };
 }
 
 [MessagePackObject]

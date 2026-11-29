@@ -220,6 +220,11 @@ ACTION_MENU_FOLLOW_EFFECT,Follow consequence
 ACTION_MENU_OPEN_HERE,Open selected
 ACTION_MENU_TALES,Tales
 ACTION_MENU_SAVE_TEXT,Save as text
+ACTION_MENU_START_MODE,Start mode
+hr_start_legend,"Start: after the legend of {0} ({1}, year {2})"
+hr_start_first,Start: from the first day
+hr_start_help,"A world with a legend can take a new character after it: the old hero stays in the world as a person, and the world is as the ending left it."
+hr_not_ended,This run has not ended: a new character cannot start after its legend.
 MENU_LEGENDS,Legends
 MENU_WORLDS,Worlds
 UI_CANCEL,Cancel
@@ -6988,6 +6993,7 @@ ch_p8_ambition_chosen,"{person} set their heart on a great undertaking."
 ch_p8_ambition_done,"{person} fulfilled an ambition."
 ch_p8_great_ambition_done,"{person} fulfilled a great ambition."
 ch_p8_ending_taken,"{person} came to the end of their tale."
+ch_p8_after_legend,"{person} came to the world after the legend of {legend}."
 ch_p8_lair_rumoured,"A lair is whispered of near {place}."
 ch_t_monster_slain,"A monster was slain."
 ch_p8_war_flight,"{count} fled the war from {place}."

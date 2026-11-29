@@ -6,11 +6,13 @@ namespace Ravensguard.Sim.Save;
 /// </summary>
 public static class Phase8Saves
 {
-    /// <summary>The one new optional section: <c>ending</c>, written only after an ending is taken.</summary>
+    /// <summary>The first optional section: <c>ending</c>, written only after an ending is taken.</summary>
     public const string EndingSection = "ending";
+    /// <summary>The second optional section (P8-HR-1): the run's hero id, written only when it is not the default Person 0.</summary>
+    public const string HeroIdSection = "hero.id";
 
     /// <summary>The optional sections of Phase 8.</summary>
-    public static readonly string[] SectionNames = [EndingSection];
+    public static readonly string[] SectionNames = [EndingSection, HeroIdSection];
 
     /// <summary>The additive keys (existing section, what the new keys hold); each is absent while empty.</summary>
     public static readonly (string Section, string Keys)[] AdditiveKeys =

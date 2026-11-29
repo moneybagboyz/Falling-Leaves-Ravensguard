@@ -659,7 +659,7 @@ public sealed class EstateWorld
     public int Daily(int day, long sec)
     {
         var dead = new SortedSet<EntityId>();
-        var hero = EconomyState.HeroOwner;
+        var hero = State.HeroId;
         void Note(EntityId id) { if (id == hero || id.Kind != IdKind.Person) return; int r = Pt.IndexOf(id); if (r >= 0 && Pt.Status[r] == PersonStatus.Dead) dead.Add(id); }
         // a light pass over the books for dead holders (no valuation); the index is built only on a day someone died holding something
         if (State.Land is { } land) { foreach (var d in land.Deeds.Values) Note(d.Holder); foreach (var c in land.Claims) if (c.State == ClaimState.Open) Note(c.Claimant); foreach (var c in land.Charters) if (c.State == CharterState.Granted) Note(c.Grantee); }

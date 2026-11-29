@@ -194,6 +194,7 @@ public static class InputDefs
         A(U, "ironman", K(Key.I));
         A(U, "sex", K(Key.X));
         A(U, "world_cycle", K(Key.G));
+        A(U, "start_mode", K(Key.U));   // P8-HR-1: after the legend / from the first day
         A(U, "reroll_name", K(Key.R));
         A(U, "reroll_seed", K(Key.Y));
         A(U, "delete", K(Key.Delete));

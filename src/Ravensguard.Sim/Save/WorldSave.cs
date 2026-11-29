@@ -204,6 +204,8 @@ public sealed class WorldState
     public Ravensguard.Sim.Naval.NavalBook? Naval { get; set; }
     /// <summary>The hero's side of the records (trade-inventory-character spec): worn slots and where each stack sits, the price notebook, the party, the people known (saved in the "party" section when present). The things themselves are item rows, the pack store and the purse in the <see cref="Economy"/>.</summary>
     public Ravensguard.Sim.Trade.HeroParty? Party { get; set; }
+    /// <summary>P8-HR-1: the run's hero id: the party's, else the default (<see cref="Ravensguard.Sim.Economy.EconomyState.HeroOwner"/>, Person 0). Systems read this, never the constant.</summary>
+    public Ravensguard.Sim.Core.EntityId HeroId => Party?.Hero ?? Ravensguard.Sim.Economy.EconomyState.HeroOwner;
     /// <summary>
     /// The hero's commands waiting for the barrier of their hour (review finding 6): read from a save into <see cref="HeroPending"/> for the desk to take up; while a desk runs, <see cref="HeroPendingSource"/>
     /// (the desk's own queue, read under its lock) is what a save writes. Saved in the "hero.pending" section when any wait.
@@ -226,7 +228,7 @@ public sealed class WorldState
     public Ravensguard.Sim.Abstract.AbstractState? Abstract { get; set; }
     /// <summary>Live play state restored from a save made with <see cref="WorldSave.CaptureLive"/> (hero position, torch, explored tiles...), null for a save without it.
     /// <c>new LiveWorld(streamer, state.Live, ...)</c> resumes there; <see cref="Clock"/> already holds the saved live clock.</summary>
-    public LiveResume? Live { get; init; }
+    public LiveResume? Live { get; set; }
     public ulong Seed => ContinentSettings.Seed;
     /// <summary>
     /// The content id tables this world saves (the "tables" section, <see cref="IdTablesSave"/>) when <see cref="Content"/> is not set: a restored world gets the tables of the content it was
@@ -573,6 +575,7 @@ public static partial class WorldSave
             Difficulty = w.Difficulty.IsDefault && w.DifficultyLog.Count == 0 ? null : DifficultySave.Capture(w),                    // P6-A4
             Ownership = w.Ownership is { IsEmpty: false } owb ? OwnershipSave.Capture(owb, w.Economy?.Goods.Hash() ?? "") : null,         // P5-F
             Party = w.Party == null ? null : Ravensguard.Sim.Trade.HeroPartySave.Capture(w.Party),
+            HeroId = Ravensguard.Sim.Trade.HeroIdSave.Capture(w.Party),                                                                // P8-HR-1 (optional: only a hero with a fresh id)
             HeroPending = (w.HeroPendingSource?.Invoke() ?? w.HeroPending) is { Count: > 0 } hp ? Ravensguard.Sim.Trade.HeroPendingSave.Capture(hp) : null,
             Production = w.Production == null ? null : ProductionSave.Capture(w.Production), Markets = w.Markets == null ? null : MarketsSave.Capture(w.Markets),
             ContinentSt = w.ContinentState == null ? null : ContinentSave.Capture(w.ContinentState),                                // the abstract continent and its caravans (resume-drift fix 1: it was never written)
@@ -769,7 +772,7 @@ public static partial class WorldSave
             Holdings = file.Sections.ContainsKey(HoldingsSave.SectionName) ? Decode<HoldingsSave>(file, HoldingsSave.SectionName, compressed: true).Restore() : null,          // P6-B6
             Soil = landWorks is { Works.Length: > 0 } or { Effects.Length: > 0 } or { SoilNextSerial: > 1 } ? landWorks.RestoreSoil() : null,                                      // P6-D4
             Ownership = file.Sections.ContainsKey(OwnershipSave.SectionName) ? Decode<OwnershipSave>(file, OwnershipSave.SectionName, compressed: true).Restore() : null,          // P5-F
-            Party = file.Sections.ContainsKey(PartySection) ? Decode<Ravensguard.Sim.Trade.HeroPartySave>(file, PartySection, compressed: true).Restore() : null,
+            Party = file.Sections.ContainsKey(PartySection) ? Decode<Ravensguard.Sim.Trade.HeroPartySave>(file, PartySection, compressed: true).Restore(file.Sections.ContainsKey(Ravensguard.Sim.Trade.HeroIdSave.SectionName) ? Decode<Ravensguard.Sim.Trade.HeroIdSave>(file, Ravensguard.Sim.Trade.HeroIdSave.SectionName, compressed: true).Id : 0) : null,   // P8-HR-1: the run's hero id (absent: Person 0)
             HeroPending = file.Sections.ContainsKey(Ravensguard.Sim.Trade.HeroPendingSave.SectionName) ? Decode<Ravensguard.Sim.Trade.HeroPendingSave>(file, Ravensguard.Sim.Trade.HeroPendingSave.SectionName, compressed: true).Restore() : [],
             Hero = hero, Codex = codex, Live = resume, Economy = economy, Abstract = abstractState,
             Farming = file.Sections.ContainsKey(FarmingSection) ? Decode<FarmingSave>(file, FarmingSection, compressed: true).Restore(region) : null,
@@ -1044,6 +1047,7 @@ public sealed class LiveCapture
     internal DesignsSave? Designs { get; init; }                                                                             // P5-C
     internal OwnershipSave? Ownership { get; init; }                                                                         // P5-F
     internal Ravensguard.Sim.Trade.HeroPartySave? Party { get; init; }
+    internal Ravensguard.Sim.Trade.HeroIdSave? HeroId { get; init; }                                                         // P8-HR-1
     internal Ravensguard.Sim.Trade.HeroPendingSave? HeroPending { get; init; }
     internal MarketsSave? Markets { get; init; }
     internal ContinentSave? ContinentSt { get; init; }
@@ -1139,6 +1143,7 @@ public sealed class LiveCapture
         if (Difficulty != null) sections.Add(new(DifficultySave.SectionName, SaveCodec.SerializeCompressed(Difficulty)));   // P6-A4 (optional, no bump)
         if (Ownership != null) sections.Add(new(OwnershipSave.SectionName, SaveCodec.SerializeCompressed(Ownership)));       // P5-F (optional, no bump)
         if (Party != null) sections.Add(new(WorldSave.PartySection, SaveCodec.SerializeCompressed(Party)));
+        if (HeroId != null) sections.Add(new(Ravensguard.Sim.Trade.HeroIdSave.SectionName, SaveCodec.SerializeCompressed(HeroId)));   // P8-HR-1 (optional, no bump)
         if (HeroPending != null) sections.Add(new(Ravensguard.Sim.Trade.HeroPendingSave.SectionName, SaveCodec.SerializeCompressed(HeroPending)));
         if (Production != null) sections.Add(new(WorldSave.ProductionSection, SaveCodec.SerializeCompressed(Production)));
         if (Markets != null) sections.Add(new(WorldSave.MarketsSection, SaveCodec.SerializeCompressed(Markets)));

@@ -79,7 +79,7 @@ public static class ConstructionWiring
     private static void Hook(ConstructionWorld cw, WorldState state, ContentDatabase content, LandWorld? land, RegionWeather? weather, Population pop, Func<WoundLedger?> wounds)
     {
         var econ = cw.Econ;
-        var hero = EconomyState.HeroOwner;
+        var hero = state.HeroId;
         if (land != null) HookLand(cw, land, pop);
         var region = pop.Region;
         ChunkGenerator? gen = null;

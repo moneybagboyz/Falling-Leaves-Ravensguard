@@ -41,8 +41,8 @@ public static class AbroadDealing
         return R(c, HeroResultCode.Ok, T("HERO_MARKET", b.Name));
     }
 
-    private static (PurseId Purse, Store Store) Visitor(Economy.EconomyState e)
-        => (e.Ledger.Open(PurseKind.Person, EconomyState.HeroOwner), e.OpenStore(StoreKind.Open, EconomyState.HeroOwner));
+    private static (PurseId Purse, Store Store) Visitor(Economy.EconomyState e, EntityId hero)
+        => (e.Ledger.Open(PurseKind.Person, hero), e.OpenStore(StoreKind.Open, hero));
 
     /// <summary>Takes <paramref name="mites"/> from the home purse to the visitor purse over the border (false: cannot afford).</summary>
     private static bool CoinOver(HeroContext ctx, Economy.EconomyState there, PurseId visitor, long mites)
@@ -74,9 +74,9 @@ public static class AbroadDealing
         if (c.Limit > 0 && q.TotalMites > c.Limit) return R(c, HeroResultCode.PriceMoved, T("ABROAD_PRICES_MOVED_NOW_COSTS", Quotes.Money(q.TotalMites)), q.TotalMites);
         long bring = c.Limit > 0 ? c.Limit : q.TotalMites;
         if (ctx.Coin < bring) return R(c, HeroResultCode.CannotAfford, T("HERO_CANNOT_AFFORD_HAVE", Quotes.Money(q.TotalMites), Quotes.Money(ctx.Coin)), q.TotalMites);
-        var (vp, vs) = Visitor(there); long pre = there.Ledger.Balance(vp).Mites;
+        var (vp, vs) = Visitor(there, ctx.Party.Hero); long pre = there.Ledger.Balance(vp).Mites;
         if (!CoinOver(ctx, there, vp, bring)) return R(c, HeroResultCode.CannotAfford, T("ABROAD_CANNOT_AFFORD"), q.TotalMites);
-        var party = new MarketParty(EconomyState.HeroOwner, vp, vs, PartyKind.Household, int.MaxValue);
+        var party = new MarketParty(ctx.Party.Hero, vp, vs, PartyKind.Household, int.MaxValue);
         var r = b.Buy(party, g, c.Qty, b.Money.PriceClampMaxPermille, (int)(c.IssuedSec / 86400), bring);
         long got = vs.Qty(g);
         if (got > 0) { vs.Destroy(g, got, DestroyReason.Export); ctx.Pack.Create(g, got, CreateReason.Import); ctx.Party.Carried.Stow(ctx.Econ, ctx.Rules, g); ctx.Party.Traded.Add(g); }
@@ -100,7 +100,7 @@ public static class AbroadDealing
         long bid = ItemPricing.Bid(valueMites, b.Money.SpreadHalfPermille, ctx.Party.Inspected.Contains(c.Item), ctx.Trade.SellUnknownConditionPm);
         if (bid <= 0) return R(c, HeroResultCode.Refused, T("HERO_WORTH_NOTHING_THEM"));
         if (c.Limit > 0 && bid < c.Limit) return R(c, HeroResultCode.PriceMoved, T("HERO_THEY_NOW_OFFER", Quotes.Money(bid)), bid);
-        var (vp, _) = Visitor(there); long pre = there.Ledger.Balance(vp).Mites;
+        var (vp, _) = Visitor(there, ctx.Party.Hero); long pre = there.Ledger.Balance(vp).Mites;
         foreach (var m in b.Merchants)
         {
             if (there.Ledger.Balance(m.Purse).Mites < bid) continue;
@@ -130,9 +130,9 @@ public static class AbroadDealing
         b.Sync(g);
         var q = Quotes.Sell(b, g, c.Qty);
         if (c.Limit > 0 && q.NetMites < c.Limit) return R(c, HeroResultCode.PriceMoved, T("HERO_PRICES_MOVED_THEY_NOW", Quotes.Money(q.NetMites)), q.NetMites);
-        var (vp, vs) = Visitor(there); long pre = there.Ledger.Balance(vp).Mites;
+        var (vp, vs) = Visitor(there, ctx.Party.Hero); long pre = there.Ledger.Balance(vp).Mites;
         ctx.Pack.Destroy(g, c.Qty, DestroyReason.Export); vs.Create(g, c.Qty, CreateReason.Import);
-        var party = new MarketParty(EconomyState.HeroOwner, vp, vs, PartyKind.Household, int.MaxValue);
+        var party = new MarketParty(ctx.Party.Hero, vp, vs, PartyKind.Household, int.MaxValue);
         var r = b.SellToMerchants(party, g, c.Qty, (int)(c.IssuedSec / 86400));
         long unsold = vs.Qty(g);                                              // what no merchant could pay for goes back in the pack
         if (unsold > 0) { vs.Destroy(g, unsold, DestroyReason.Export); ctx.Pack.Create(g, unsold, CreateReason.Import); }

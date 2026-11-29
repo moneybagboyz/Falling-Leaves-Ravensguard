@@ -73,7 +73,7 @@ public static class ArmsPlay
         var e = st.Economy; if (e == null) return null;
         var id = new EntityId(lord);
         PurseId purse;
-        if (st.Party != null && id == st.Party.Hero) { if (!e.Ledger.TryFind(PurseKind.Person, EconomyState.HeroOwner, out purse)) return null; }
+        if (st.Party != null && id == st.Party.Hero) { if (!e.Ledger.TryFind(PurseKind.Person, id, out purse)) return null; }
         else if (!e.Ledger.TryFind(PurseKind.Treasury, id, out purse)) return null;
         var region = st.Population.Region; var (x, y, _) = Ravensguard.Sim.Building.RoomWorld.Unpack(armoury);
         int best = -1; long bd = long.MaxValue;

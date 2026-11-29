@@ -43,7 +43,7 @@ public static class ContractWiring
     {
         var e = st.Economy; if (e == null) return null;
         var hero = st.Party?.Hero ?? EntityId.None;
-        if (p == hero) return e.Ledger.TryFind(PurseKind.Person, EconomyState.HeroOwner, out var hp) ? hp : null;
+        if (p == hero) return e.Ledger.TryFind(PurseKind.Person, hero, out var hp) ? hp : null;
         var pop = st.Population; int row = pop.People.IndexOf(p); int hh = row >= 0 ? pop.People.Household[row] : -1;
         return hh >= 0 && hh < e.HouseholdCount ? e.HouseholdPurse[hh] : null;
     }

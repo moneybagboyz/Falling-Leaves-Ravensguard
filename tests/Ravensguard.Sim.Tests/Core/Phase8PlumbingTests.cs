@@ -57,9 +57,9 @@ public class Phase8PlumbingTests
     [Fact]
     public void SaveRegistry_HasTheEndingSection_AndTrailIsEmptyUntilFilled()
     {
-        Assert.Equal(["ending"], Phase8Saves.SectionNames);
+        Assert.Equal(["ending", "hero.id"], Phase8Saves.SectionNames);
         Assert.Equal(10, Phase8Saves.AdditiveKeys.Length);
-        Assert.True(Phase8Saves.HasAnySection(["meta", "ending"])); Assert.False(Phase8Saves.HasAnySection(["meta"]));
+        Assert.True(Phase8Saves.HasAnySection(["meta", "ending"])); Assert.True(Phase8Saves.HasAnySection(["meta", "hero.id"])); Assert.False(Phase8Saves.HasAnySection(["meta"]));
         Assert.Equal("", Ravensguard.Sim.Diagnostics.Phase8Trail.Hash(1));
         Assert.Empty(Ravensguard.Sim.Diagnostics.Phase8Trail.Parts(1234));
     }

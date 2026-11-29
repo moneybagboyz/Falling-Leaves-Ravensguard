@@ -51,7 +51,7 @@ public static class FaithOps
     public static PurseId PurseOf(WorldState st, EntityId id)
     {
         var e = st.Economy; if (e == null) return PurseId.None;
-        if (st.Party != null && id == st.Party.Hero) return e.Ledger.TryFind(PurseKind.Person, EconomyState.HeroOwner, out var hp) ? hp : PurseId.None;
+        if (st.Party != null && id == st.Party.Hero) return e.Ledger.TryFind(PurseKind.Person, id, out var hp) ? hp : PurseId.None;
         int row = st.Population.People.IndexOf(id); int hh = row >= 0 ? st.Population.People.Household[row] : -1;
         return hh >= 0 && hh < e.HouseholdCount ? e.HouseholdPurse[hh] : PurseId.None;
     }

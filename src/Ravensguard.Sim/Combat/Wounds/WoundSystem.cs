@@ -61,7 +61,7 @@ public sealed class WoundSystem : AbstractSystem
             }
         }
         if (gone != null) foreach (var k in gone) l.Books.Remove(k);
-        PruneDead(l, key => { int row = pt.IndexOf(new EntityId(key)); return row >= 0 && pt.Status[row] == PersonStatus.Alive; });
+        PruneDead(l, key => { int row = pt.IndexOf(new EntityId(key)); return row >= 0 && pt.Status[row] is PersonStatus.Alive or PersonStatus.Hero; });
     }
 
     /// <summary>

@@ -32,7 +32,7 @@ public enum HouseholdTier : byte { Profit, Buffer, Survive }
 public sealed class EconomyState
 {
     public const short FullNutritionCd = 3000;
-    /// <summary>Owner of the hero's purse until the hero is a table person (counter 0 is never allocated).</summary>
+    /// <summary>The default hero id (Person 0; counter 0 is never allocated): the owner of the hero's purse in a new game and in every save that names no other. A run's own hero id is <c>HeroParty.Hero</c> (<c>WorldState.HeroId</c>), a fresh Person id after a legend (P8-HR-1).</summary>
     public static readonly EntityId HeroOwner = EntityId.Make(IdKind.Person, 0);
 
     public GoodCatalog Goods { get; }
@@ -207,9 +207,9 @@ public sealed class EconomyState
     }
 
     /// <summary>Opens the hero's person purse and seeds it with the hero's starting crowns (a one-off Seed creation). Returns the purse.</summary>
-    public PurseId SeedHero(int crowns)
+    public PurseId SeedHero(int crowns, EntityId? hero = null)
     {
-        var p = Ledger.Open(PurseKind.Person, HeroOwner);
+        var p = Ledger.Open(PurseKind.Person, hero ?? HeroOwner);
         if (crowns > 0) Ledger.Mint(p, Coin.FromCrowns(crowns), SourceReason.Seed);
         return p;
     }

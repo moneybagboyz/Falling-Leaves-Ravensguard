@@ -226,7 +226,7 @@ public partial class CraftingScreen : Control
         sb.Append("  ").Append(r.Skill == Ravensguard.Sim.People.Skill.None ? "-" : $"{r.Skill} {_s.SkillLevel(r)}  ({L.T("CRAFT_DIFFICULTY")} {r.Difficulty})").Append('\n');
         foreach (var u in r.Profs)
         {
-            int pm = _s.State.Know.Pm(CraftingSession.HeroId, u.Prof);
+            int pm = _s.State.Know.Pm(_s.HeroId, u.Prof);
             sb.Append("  ").Append(L.F("CRAFT_PROF", _s.Db.Prof(u.Prof).Name, pm / 10, CraftMath.ProfTimePm(u.TimeMultPm, pm) / 10, CraftMath.ProfSkillPenalty(u.SkillPenalty, pm))).Append('\n');
         }
         // time, quality, risk

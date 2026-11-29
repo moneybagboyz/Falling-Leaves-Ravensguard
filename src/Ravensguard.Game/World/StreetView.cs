@@ -1174,7 +1174,8 @@ public partial class StreetView : Control, IHandlesBack
         if (_lod.Queued > 0) _lod.Promote(now, LodGround());
     }
 
-    static readonly Ravensguard.Sim.Core.EntityId HeroId = Ravensguard.Sim.Economy.EconomyState.HeroOwner;
+    /// <summary>P8-HR-1: the run's hero id (the party's; Person 0 in the dev hamlet and any run with the default id), read at each use, never kept.</summary>
+    Ravensguard.Sim.Core.EntityId HeroId => Runtime?.State.HeroId ?? Ravensguard.Sim.Economy.EconomyState.HeroOwner;
 
     /// <summary>Every second of real time: hands the people's claims and the hero's to the tick worker, gets copies of the jobs back, and sends the live ones to the people who work them. A hero who strays far from the work of his job loses it.</summary>
     void PumpJobs()

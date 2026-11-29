@@ -29,7 +29,7 @@ public sealed class ContractsView
     {
         var content = ContractContent.From(db); var pop = st.Population; var region = pop.Region;
         var v = new ContractsView { Day = day, Settlement = settlement, PlaceName = settlement >= 0 && settlement < region.Settlements.Count ? region.Settlements[settlement].Name : "" };
-        if (st.Economy?.Ledger is { } led && led.TryFind(Ravensguard.Sim.Economy.PurseKind.Person, Ravensguard.Sim.Economy.EconomyState.HeroOwner, out var hp)) v.CoinMites = led.Balance(hp).Mites;
+        if (st.Economy?.Ledger is { } led && led.TryFind(Ravensguard.Sim.Economy.PurseKind.Person, hero, out var hp)) v.CoinMites = led.Balance(hp).Mites;
         var book = st.Contracts;
         string PlaceOf(int s) => s >= 0 && s < region.Settlements.Count ? region.Settlements[s].Name : "";
         (long, long) XY(int s) => s >= 0 && s < region.Settlements.Count ? (region.Settlements[s].CenterX * 1000L, region.Settlements[s].CenterY * 1000L) : (0, 0);

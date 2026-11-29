@@ -435,7 +435,7 @@ public partial class StreetView
     /// <summary>At the barrier: the preview of an ask (nothing changes; the placement's own checks).</summary>
     static BuildAnswer? Answer(ConstructionWorld cw, Ravensguard.Sim.Save.WorldState st, BuildAsk a)
     {
-        var hero = st.Party?.Hero ?? EconomyState.HeroOwner; int hh = ConstructionDesk.HouseholdOf(st);
+        var hero = st.HeroId; int hh = ConstructionDesk.HouseholdOf(st);
         var lot = cw.LotAt?.Invoke(a.X, a.Y);
         if (!a.Plan) return new BuildAnswer(a, cw.Preview(hero, PurseKind.Person, hh, a.Cells), lot, null, 0, 0, 0, a.Cells);
         var lib = cw.Plans(a.Extra is { } e ? [e] : null);
@@ -567,7 +567,7 @@ public partial class StreetView
     public async Task<bool> DebugMayBuild(int x, int y)
     {
         if (Runtime is not { } rt || BuildWorld is not { } cw) return false;
-        return await Bar(rt, () => cw.May == null || cw.May(rt.State.Party?.Hero ?? EconomyState.HeroOwner, ConstructionDesk.HouseholdOf(rt.State), Ravensguard.Sim.Land.LandAction.Build, x, y).Allowed);
+        return await Bar(rt, () => cw.May == null || cw.May(rt.State.HeroId, ConstructionDesk.HouseholdOf(rt.State), Ravensguard.Sim.Land.LandAction.Build, x, y).Allowed);
     }
 
     /// <summary>Screenshot hook (dev only): the hero set down on a region cell (as auto-travel places him; the window follows).</summary>

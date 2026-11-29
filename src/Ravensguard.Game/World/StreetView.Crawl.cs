@@ -82,7 +82,7 @@ public partial class StreetView
         int torches = (int)(_heroLink?.View?.Goods.Where(g => g.Id == "torch").Sum(g => g.Qty) ?? 3);
         var m = new CrawlMember
         {
-            Person = EconomyState.HeroOwner.Value, Name = kit.Name, Kit = kit, Perception = perception, Lockpicking = Sk(Skill.Lockpicking), Athletics = Sk(Skill.Athletics), Stealth = Sk(Skill.Stealth),
+            Person = HeroId.Value, Name = kit.Name, Kit = kit, Perception = perception, Lockpicking = Sk(Skill.Lockpicking), Athletics = Sk(Skill.Athletics), Stealth = Sk(Skill.Stealth),
             SpareTorches = torches, Bandages = (int)(_heroLink?.View?.Goods.Where(g => g.Id == "bandage").Sum(g => g.Qty) ?? 1),
             GearG = (int)Math.Min(int.MaxValue, _heroLink?.View?.MassG ?? 8000), CapacityG = sc.K.CarryBaseKg * 1000 + 2500 * kit.Strength / 125,   // 15 kg + 2.5 kg a strength point (the fight's rule)
         };
@@ -182,7 +182,7 @@ public partial class StreetView
             _ = Bar(rt2, () =>
             {
                 foreach (var (type, data) in entries)
-                    rt2.State.Chronicle.Add(new ChronicleEntry(rt2.State.Ids.Allocate(IdKind.Event), when, type, [EconomyState.HeroOwner], [new Cause(CauseKind.Other, null, type)], data));
+                    rt2.State.Chronicle.Add(new ChronicleEntry(rt2.State.Ids.Allocate(IdKind.Event), when, type, [HeroId], [new Cause(CauseKind.Other, null, type)], data));
                 return entries.Count;
             });
         }

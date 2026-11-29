@@ -31,7 +31,8 @@ public sealed partial class CraftingSession
     public CraftSite Site { get; }
     public CraftSiteSpec SiteSpec { get; }
     public long NowSec { get; set; }
-    public static readonly EntityId HeroId = EconomyState.HeroOwner;
+    /// <summary>The run's hero id (P8-HR-1): the world's, else the default (Person 0) in the dev hamlet.</summary>
+    public EntityId HeroId { get; }
     /// <summary>The running world's hero link; null in the dev hamlet.</summary>
     public HeroWorld? World { get; }
     /// <summary>The world clock now (game seconds), and a way to set the world's speed for x1 / x2 / x4 while crafting.</summary>
@@ -40,8 +41,9 @@ public sealed partial class CraftingSession
     HeroView? _seen;
     readonly IdAllocator _ids = new();
 
-    public CraftingSession(ContentDatabase content, HeroRecord hero, long nowSec, bool starterPack, string[] stations, int light, HeroWorld? world = null, ReachScan? reach = null)
+    public CraftingSession(ContentDatabase content, HeroRecord hero, long nowSec, bool starterPack, string[] stations, int light, HeroWorld? world = null, ReachScan? reach = null, EntityId? heroId = null)
     {
+        HeroId = heroId ?? EconomyState.HeroOwner;
         Hero = hero; NowSec = nowSec; World = world; Reach = reach;
         Econ = EconomyState.FromContent(content, 1, 1);
         Db = RecipeDb.Build(content, Econ.Goods);

@@ -23,7 +23,9 @@ public partial class QuickStartScreen : Control
     readonly Dictionary<string, Button> _cards = new();
     int _worldIdx; // 0 = new world, 1.. = library
     LineEdit _name = null!;
-    Button _sex = null!, _ironman = null!, _world = null!, _advanced = null!;
+    Button _sex = null!, _ironman = null!, _world = null!, _advanced = null!, _startMode = null!, _choose = null!;
+    List<(string Run, WorldLibrary.RunInfo Info)> _legends = [];   // P8-HR-1: the ended runs of the chosen world, newest first
+    int _startIdx;                                                // 0.. = after that legend (the default: the newest), _legends.Count = from the first day
     RichTextLabel _detail = null!;
     Label _worldInfo = null!, _warn = null!, _ironHelp = null!;
     VBoxContainer _advBox = null!, _worldBox = null!;
@@ -109,6 +111,9 @@ public partial class QuickStartScreen : Control
         right.AddChild(_world);
         _worldInfo = UiKit.Body("");
         right.AddChild(_worldInfo);
+        _startMode = UiKit.Key("", "menu.start_mode", 0, 36);
+        _startMode.Pressed += CycleStart;
+        right.AddChild(_startMode);
         _ironman = UiKit.Key("", "menu.ironman", 0, 36);
         _ironman.Pressed += ToggleIronman;
         right.AddChild(_ironman);
@@ -130,7 +135,7 @@ public partial class QuickStartScreen : Control
         bottom.AddThemeConstantOverride("separation", 8);
         var back = UiKit.Key(L.T("UI_BACK"), "menu.back", 180);
         back.Pressed += _router.Pop;
-        var choose = UiKit.Key(L.T("QS_CHOOSE_REGION"), "menu.choose_region", 260);
+        var choose = _choose = UiKit.Key(L.T("QS_CHOOSE_REGION"), "menu.choose_region", 260);
         choose.Pressed += () => Go(true);
         var start = UiKit.Key(L.T("QS_START"), "menu.accept", 260);
         start.Pressed += () => Go(false);
@@ -229,8 +234,18 @@ public partial class QuickStartScreen : Control
         ApplyWorld();
     }
 
+    /// <summary>P8-HR-1: cycles the start of a world with legends: after the newest legend (the default), after each older one, then from the first day.</summary>
+    void CycleStart()
+    {
+        if (_legends.Count == 0) return;
+        _startIdx = (_startIdx + 1) % (_legends.Count + 1);
+        RefreshToggles();
+    }
+
     void ApplyWorld()
     {
+        _legends = _worldIdx == 0 ? [] : [.. NewGameServices.Library.Legends(_library[_worldIdx - 1].Id).AsEnumerable().Reverse()];
+        _startIdx = 0;
         if (_worldIdx == 0)
         {
             _d.LibraryWorldId = null;
@@ -254,6 +269,16 @@ public partial class QuickStartScreen : Control
         _sex.Text = L.T(_d.Female ? "QS_SEX_FEMALE" : "QS_SEX_MALE");
         _ironman.Text = L.F("QS_IRONMAN", L.T(_d.Ironman ? "UI_ON" : "UI_OFF"));
         bool lib = _worldIdx != 0;
+        bool after = _legends.Count > 0 && _startIdx < _legends.Count;
+        _d.AfterLegendRun = after ? _legends[_startIdx].Run : null;
+        _startMode.Visible = _legends.Count > 0;
+        if (after)
+        {
+            var info = _legends[_startIdx].Info;
+            _startMode.Text = L.F("hr_start_legend", info.CharacterName, L.T("ep_name_" + info.EndingId), (info.EndDay ?? 0) / Ravensguard.Sim.Core.TimeConst.DaysPerYear);
+        }
+        else _startMode.Text = L.T("hr_start_first");
+        _choose.Disabled = after;      // after a legend the character starts in the world as it stands: there is no embark to choose
         _advanced.Text = L.T(_advOpen ? "QS_ADVANCED_OPEN" : "QS_ADVANCED");   // a library world's generation settings are fixed, but its difficulty is still chosen per run
         _advScroll.Visible = _advOpen;
         _worldBox.Visible = !lib;
@@ -294,7 +319,7 @@ public partial class QuickStartScreen : Control
     {
         if (string.IsNullOrWhiteSpace(_d.Name)) { _warn.Text = L.T("QS_NEED_NAME"); _name.GrabFocus(); return; }
         _d.Name = _d.Name.Trim();
-        _d.ChooseRegion = chooseRegion;
+        _d.ChooseRegion = chooseRegion && _d.AfterLegendRun == null;
         NewGameFlow.Begin(_router, _d);
     }
 
@@ -315,6 +340,7 @@ public partial class QuickStartScreen : Control
         else if (Actions.Pressed(e, "menu.ironman")) ToggleIronman();
         else if (Actions.Pressed(e, "menu.advanced")) ToggleAdvanced();
         else if (Actions.Pressed(e, "menu.world_cycle")) CycleWorld();
+        else if (Actions.Pressed(e, "menu.start_mode")) CycleStart();
         else if (Actions.Pressed(e, "menu.reroll_name")) RerollName();
         else if (Actions.Pressed(e, "menu.reroll_seed") && _worldIdx == 0) RerollSeed();
         else if (Actions.Pressed(e, "menu.choose_region")) Go(true);

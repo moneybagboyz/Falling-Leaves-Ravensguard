@@ -2,8 +2,10 @@ using Ravensguard.Content;
 using Ravensguard.Sim.Autopilot;
 using Ravensguard.Sim.Characters;
 using Ravensguard.Sim.Core;
+using Ravensguard.Sim.Economy;
 using Ravensguard.Sim.Endings;
 using Ravensguard.Sim.People;
+using Ravensguard.Sim.Succession;
 using Ravensguard.Sim.Save;
 using Ravensguard.Sim.Tests.Autopilot;
 using Ravensguard.Sim.Trade;
@@ -161,7 +163,7 @@ public class EndingTests(ITestOutputHelper output)
         Assert.True(again.Sections[EndingSave.SectionName].Span.SequenceEqual(file.Sections[EndingSave.SectionName].Span));
         Assert.True(again.Sections[WorldSave.HeroSection].Span.SequenceEqual(file.Sections[WorldSave.HeroSection].Span));
         Assert.Null(EndingDesk.Take(w.State, "dynasty", w.Sec));                              // final: no second ending
-        Assert.Equal([EndingSave.SectionName], Phase8Saves.SectionNames);                      // the registry's one section is the one P8-0A named
+        Assert.Equal([EndingSave.SectionName, HeroIdSave.SectionName], Phase8Saves.SectionNames);   // the registry: the ending section P8-0A named, and P8-HR-1's hero id
     }
 
     [Fact]
@@ -318,9 +320,75 @@ public class EndingTests(ITestOutputHelper output)
         Assert.NotNull(back.Ending); Assert.Equal(w.Hero.Value, back.Ending!.HeroPerson);
         Assert.Contains(back.Chronicle.All, e => e.TypeId == "ending_taken" && e.Subjects.Contains(w.Hero));
         Assert.Equal(st.Chronicle.All.Count, back.Chronicle.All.Count);
-        // the ended world takes no second ending: it is read-only (the start "after the legend" is a ratchet, see the overview's Built (P8-EN-2) note)
+        // the ended world takes no second ending of the old hero: it is read-only until a new character starts in it
         Assert.True(EndingDesk.IsEnded(back));
         Assert.Null(EndingDesk.Take(back, "crown", w.Sec));
+    }
+
+    [Fact]
+    public void EN7_AfterTheLegend_ANewCharacterGetsAFreshId_TheOldHeroKeepsHisIdRowDeedsAndCoin_AndTheWorldGoesOnWithBoth()
+    {
+        var (w, book) = Scripted(); using var _ = w;
+        var st = w.State; var pt = st.Population.People; var oldId = w.Hero;
+        int oldRow = st.Hero!.PersonIndex; var oldRowId = pt.IdOf(oldRow);
+        long oldCoin = w.Ctx.Coin; int chron = st.Chronicle.All.Count; int people = pt.Count;
+        Assert.Equal(EconomyState.HeroOwner, oldId);
+        var origin = w.Content.All<OriginDef>().OrderBy(o => o.Order).Last();
+        var hero = HeroRecord.FromOrigin("Newcomer Vane", true, origin);
+        long sec = w.Sec;
+        var newId = AfterTheLegend.Begin(st, w.Content, hero, sec, sim: w.Headless.World);
+        Assert.NotNull(newId);
+        Assert.NotEqual(oldId, newId!.Value); Assert.NotEqual(EntityId.None, newId.Value); Assert.Equal(IdKind.Person, newId.Value.Kind);
+        Assert.NotEqual(oldRowId, newId.Value);
+        Assert.Equal(newId.Value, st.HeroId); Assert.Equal(newId.Value, st.Party!.Hero); Assert.Equal(newId.Value, st.Party.Carried.Owner);
+        // the new hero: a row of his own with his id, the status Hero, a purse and a pack that are his
+        int nrow = hero.PersonIndex; Assert.True(nrow >= people);
+        Assert.Equal(newId.Value, pt.IdOf(nrow)); Assert.Equal(nrow, pt.IndexOf(newId.Value)); Assert.Equal(PersonStatus.Hero, pt.Status[nrow]);
+        Assert.Equal(nrow, HeroPerson.RowOf(pt, st.Hero, st.HeroId)); Assert.Equal("Newcomer", pt.Given[nrow]);
+        Assert.True(st.Economy!.Ledger.TryFind(PurseKind.Person, newId.Value, out var np));
+        Assert.Equal(st.Difficulty.ScaleOriginCoin(hero.Coin), (int)(st.Economy.Ledger.Balance(np).Mites / Coin.MitesPerCrown));
+        Assert.NotEmpty(st.Party.Carried.Equip);
+        // the old hero is exactly as the ending left him: his id, his row, an ordinary person, his purse, his chronicle
+        Assert.Equal(oldRowId, pt.IdOf(oldRow)); Assert.Equal(PersonStatus.Alive, pt.Status[oldRow]);
+        Assert.True(st.Economy.Ledger.TryFind(PurseKind.Person, oldId, out var op)); Assert.Equal(oldCoin, st.Economy.Ledger.Balance(op).Mites);
+        Assert.Contains(st.Chronicle.All, e => e.TypeId == "ending_taken" && e.Subjects.Contains(oldId));
+        var entry = Assert.Single(st.Chronicle.All, e => e.TypeId == "hero_after_legend");
+        Assert.Contains(newId.Value, entry.Subjects); Assert.Contains(oldId, entry.Subjects); Assert.Equal(chron + 1, st.Chronicle.All.Count);
+        // the ending is the old run's: this world is a live one again, and the new hero can be offered an ending of his own
+        Assert.Null(st.Ending); Assert.False(EndingDesk.IsEnded(st)); Assert.Null(st.Hero!.EndedAt); Assert.False(st.Succession!.RunEnded);
+        Assert.Null(AfterTheLegend.Begin(st, w.Content, HeroRecord.FromOrigin("Another", false, origin), sec));       // a live world takes no second newcomer
+        // the world goes on a week with both of them: nobody is lost and the new hero stays the hero
+        w.Ticker.AdvanceHours(24 * 7);
+        Assert.True(pt.Count >= people + 1);
+        Assert.Equal(PersonStatus.Hero, pt.Status[nrow]); Assert.Equal(PersonStatus.Alive, pt.Status[oldRow]);
+        // it saves and loads with the same hero id
+        var bytes = SaveCodec.Encode(WorldSave.Capture(st, "h", "0.1"));
+        var back = WorldSave.Restore(SaveCodec.Decode(bytes), w.Content, "h", null, st.Continent, st.History);
+        Assert.Equal(newId.Value, back.HeroId); Assert.Equal(newId.Value, back.Party!.Carried.Owner);
+        Assert.Equal(PersonStatus.Hero, back.Population.People.Status[back.Hero!.PersonIndex]); Assert.Null(back.Ending);
+        Assert.Equal(oldRowId, back.Population.People.IdOf(oldRow));
+        // an ending of the new hero's own: the book names him, the old legend is untouched
+        Assert.True(EndingDesk.Offer(back.Hero!, "dynasty"));
+        var book2 = EndingDesk.Take(back, "dynasty", sec + 7 * 86400L);
+        Assert.NotNull(book2); Assert.Equal(newId.Value.Value, book2!.HeroPerson); Assert.NotEqual(book.HeroPerson, book2.HeroPerson);
+        Assert.Contains(back.Chronicle.All, e => e.TypeId == "ending_taken" && e.Subjects.Contains(oldId));
+        Assert.Contains(back.Chronicle.All, e => e.TypeId == "ending_taken" && e.Subjects.Contains(newId.Value));
+    }
+
+    [Fact]
+    public void HR1_TheDefaultHeroIsPerson0_ASaveWithoutTheKeyRestoresToIt_AndANewIdIsSaved()
+    {
+        var party = new HeroParty();
+        Assert.Equal(EconomyState.HeroOwner, party.Hero); Assert.Equal(EconomyState.HeroOwner, party.Carried.Owner);
+        Assert.Null(HeroIdSave.Capture(party));                                                                    // a default run writes no section: its bytes are what they always were (the golden trails stand)
+        Assert.Equal(EconomyState.HeroOwner, new HeroPartySave().Restore().Hero);                                  // a save without the section reads as Person 0
+        var other = new HeroParty(EntityId.Make(IdKind.Person, 9_001));
+        var saved = HeroIdSave.Capture(other)!;
+        Assert.Equal(other.Hero.Value, saved.Id);
+        var back = MessagePack.MessagePackSerializer.Deserialize<HeroIdSave>(MessagePack.MessagePackSerializer.Serialize(saved));
+        var again = HeroPartySave.Capture(other).Restore(back.Id);
+        Assert.Equal(other.Hero, again.Hero); Assert.Equal(other.Hero, again.Carried.Owner);
+        Assert.Equal(0UL, EconomyState.HeroOwner.Value);                                                           // the default equals None: why the constant stayed the default, not "nobody"
     }
 
     [Fact]
