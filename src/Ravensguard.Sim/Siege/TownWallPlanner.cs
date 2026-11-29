@@ -52,7 +52,6 @@ public static class TownWallPlanner
         if (want.Count == 0) return 0;
         int goal = mending ? tw.Tier : tier + 1;
         var sites = new List<EntityId>();
-        void Undo() { for (int i = 0; i < sites.Count; i++) cw.UndoLast(owner, hh, sec); sites.Clear(); }
         long budget = led.Balance(fund).Mites + led.Balance(purse).Mites / 3, cost = 0;
         for (int i = 0; i < want.Count && sites.Count < MaxUnitsPerBatch; i++)
         {
