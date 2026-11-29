@@ -22,6 +22,9 @@ public sealed class OnboardingBook
     public long StartX, StartY, MentorX, MentorY;
     public EntityId FirstJob = EntityId.None, ErrandJob = EntityId.None;
     public bool HasFirstJob, HasErrandJob;
+    /// <summary>P8-CX-2 (codex spec 3.3): the mentor's second contract, posted once the errand is delivered and the animal is home; <see cref="SecondDone"/> when the hero has been paid for it. It is the one authored link into the start ambition (<see cref="OnboardingChain"/>).</summary>
+    public EntityId SecondJob = EntityId.None;
+    public bool HasSecondJob, SecondDone;
     public int ErrandSettlement = -1;
     public long ErrandX, ErrandY;
     /// <summary>Game second each step was done, -1 while it is not.</summary>
@@ -68,6 +71,7 @@ public sealed class OnboardingBook
         if (HasFirstJob && job == FirstJob && paidMites >= minWageMites) n |= Mark(OnboardingStep.FinishJob, nowSec);
         else if (!HasFirstJob && paidMites > 0) n |= Mark(OnboardingStep.FinishJob, nowSec);
         if (HasErrandJob && job == ErrandJob) n |= Mark(OnboardingStep.Deliver, nowSec);
+        if (HasSecondJob && job == SecondJob && paidMites > 0 && !SecondDone) { SecondDone = true; n = true; }
         return n;
     }
 

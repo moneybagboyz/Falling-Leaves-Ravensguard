@@ -8174,6 +8174,78 @@ HINT_CONTESTS,"A fair has contests: archery and wrestling, with a purse for the 
 HINT_MINSTRELS,A minstrel plays here. Tales travel with minstrels from town to town.
 HINT_TOWN_WALLS,"This town has a wall. Its stretches differ in condition, and a siege will find the weak ones."
 HINT_HARBOURS,A harbour has berths and dues. A ship that does not pay its duty is held.
+lesson_fire,"Fire runs where thatch and timber meet. Keep water by the hearth, clear the roof edge and do not sleep beside an open flame."
+lesson_raid,"A raid takes what is not guarded. Keep a watch, keep your coin and goods where a rider cannot reach them, and know the road to the nearest wall."
+lesson_battle,"A battle is lost when the line breaks. Keep your men fed, paid and rested, fight where the ground helps you, and withdraw before the rout."
+lesson_crime,"A crime is remembered by its witnesses. Do it unseen or not at all, and know what the law of this town does to a man who is caught."
+lesson_wound,"A bandage stops bleeding: carry linen, and treat the worst wound first. Rest and clean cloth do the rest."
+lesson_death,A man who falls is not always dead: an ally who reaches him in time can bind him. Fight beside friends and keep your wounds treated.
+lesson_law,The law of a place is the lord's. Know what is forbidden here and whom you can ask for mercy before the court sits.
+lesson_famine,"A hungry winter follows a thin harvest. Lay in grain while it is cheap, and do not rely on the road to bring food."
+lesson_mineflood,"A mine floods where the water has a way in. Prop and pump as you dig, and leave a working when the water rises."
+lesson_war,"War reaches whoever stands near a quarrel. Watch the lords' temper, and keep your coin and your kin out of reach of the march."
+lesson_weather,"Cold and wet kill slowly. Wear wool, find a roof or a fire before dark, and do not cross a river in flood."
+lesson_marketdrift,"Prices drift with the harvest and the roads. Buy what is cheap, sell where it is dear, and do not stake all your coin on one cargo."
+lesson_unknown,"Most fights are lost before the first blow. Choose the ground, count the enemy, and keep an exit."
+lesson_other,"Most fights are lost before the first blow. Choose the ground, count the enemy, and keep an exit."
+lesson_tax,"A tax unpaid becomes a debt, and a debt becomes a bailiff. Pay what is owed on the day it falls due, or ask for time first."
+lesson_trade,"A market turns against a man who needs to sell today. Carry what keeps, and wait for the better town."
+lesson_disease,"Plague follows crowds and carts. Leave a town where the sick are shut in, and keep clean water and a rested body."
+lesson_migration,People leave a place that is hungry or ill governed. A lord who feeds and protects his people keeps them.
+lesson_justice,"An outlaw may be killed by anyone. Settle a charge before it is sworn, or pay the fine while it can still be paid."
+lesson_faith,"A faith defends itself. Learn what the church of this place forbids, and keep your doubts among friends."
+lesson_slavery,"A captive has a price. Do not be taken, or have a ransom and a friend ready who can pay it."
+lesson_family,"A house survives by its heirs. Make a will, and keep the line safe before you risk your own life."
+lesson_unrest,A hungry or overtaxed town riots. Do not be the visible agent of the lord when it does.
+lesson_diplomacy,"A treaty holds only while both sides gain by it. Give hostages or oaths, and do not rely on a lord whose price has changed."
+lesson_office,"An office is held by favour. Keep your name good with those who gave it, and do not rely on a lord who owes you nothing."
+lesson_illness,"A sickness that is rested through often ends well. Eat, rest, keep warm, and see a physician before the fever rises."
+lesson_industry,"A works fails when one link fails. Keep the inputs stocked, the crew paid and the stores ahead of the demand."
+lesson_supply,"An army is its food. Count the days of baggage before a march, and turn back before the stores are gone."
+lesson_campaign,"A campaign ends where the supply ends. Plan the march by the roads and the harvest, not by hope."
+lesson_desertion,"Men leave when they are unpaid or hungry. Pay on the day, and do not hold a line you cannot feed."
+lesson_siege,"A siege is won by patience. Lay in stores, mend the wall, and treat before the assault, not after."
+lesson_naval,"A ship is lost in a storm it did not respect. Reef early, keep sea room, and make harbour before the weather."
+lesson_warflight,A rout kills more than the battle. Keep the line together and the retreat route open.
+lesson_warreturn,A man who returns from a war is not always safe at home. Keep your hands clean and your name paid.
+lesson_monsterlair,"A beast defends its lair. Ask the herdsmen before you go, bring more than one bow, and leave a path behind you."
+JOURNAL_TAB_AMBITIONS,Ambitions
+amb_tab_title,Your ambition
+amb_tab_none,You have no ambition at present. When one is done you are offered the next; the choices wait here.
+amb_tab_tier_start,A beginning
+amb_tab_tier_middle,A middle road
+amb_tab_tier_great,A great ambition
+amb_tab_step_done,Done
+amb_tab_step_current,Now
+amb_tab_step_later,Later
+amb_tab_progress,{0} of 100 of this step is done.
+amb_tab_held_by,Held back by: {0}
+amb_tab_needs_you,No one can do this for you. It needs you yourself.
+amb_tab_offered,You may choose one of these next
+amb_tab_done,Done so far
+amb_tab_nothing_offered,Nothing is on offer yet.
+amb_cond_has_coin_at_least,coin in your purse
+amb_cond_has_followers_at_least,too few followers
+amb_cond_completed_contract_count,too few contracts finished
+amb_cond_has_proficiency,a skill not yet high enough
+amb_cond_has_item,an item you do not have
+amb_cond_has_reputation_at_least,a name not yet good enough here
+amb_cond_has_rank,a rank you do not hold
+amb_cond_owns_building,a building you do not own
+amb_cond_is_in_place_kind,not yet in the right kind of place
+amb_cond_knows_person,a person who does not yet trust you enough
+amb_cond_holds_fief_rank,a rank of land you do not hold
+amb_cond_rules_realm,a realm that does not yet answer to you
+amb_cond_founded_faction,a faction that no realm yet recognises
+amb_cond_dynasty_generations,too few generations of your line
+amb_cond_slew_monster,a beast of that strength not yet slain
+amb_cond_owns_works_tier,a works of that size you do not own
+amb_cond_holds_guild_office,an office in a guild you do not hold
+amb_cond_holds_church_office,an office in the church you do not hold
+amb_cond_owns_relic,a relic you do not own
+amb_cond_wealth_at_least,wealth not yet great enough
+amb_cond_leads_men_at_least,too few men under your command
+amb_cond_won_battles,too few battles won
 fl_after_broke_armour_buckled1,"{target}'s {armour_piece} buckles under the blow."
 fl_after_broke_armour_buckled2,"The {armour} caves in where the blow fell."
 fl_after_broke_armour_burst1,"Rings burst from {target}'s {armour_piece}, leaving a hole."

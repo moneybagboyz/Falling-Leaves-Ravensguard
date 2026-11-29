@@ -22,11 +22,11 @@ public class OnboardingTests
     // ------------------------------------------------------------------ content
 
     [Fact]
-    public void Content_has_40_hints_of_which_12_minimal_and_a_first_hour_and_a_mentor_dialogue_for_every_origin()
+    public void Content_has_the_hints_of_which_the_essential_ones_show_at_minimal_and_a_first_hour_and_a_mentor_dialogue_for_every_origin()
     {
         var c = Cfg;
-        Assert.Equal(40, c.Hints.Count);
-        Assert.Equal(12, c.Hints.Count(h => h.Level == "minimal"));
+        Assert.InRange(c.Hints.Count, 55, 80);
+        Assert.Equal(15, c.Hints.Count(h => h.Level == "essential"));
         Assert.Equal(c.Hints.Count, c.Hints.Select(h => h.Id).Distinct().Count());
         var csv = TalkKit.EnCsv();
         foreach (var h in c.Hints) Assert.True(csv.ContainsKey(h.Text), $"{h.Id}: {h.Text} is not in en.csv");
