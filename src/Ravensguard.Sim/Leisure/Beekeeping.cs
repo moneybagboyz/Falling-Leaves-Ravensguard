@@ -357,6 +357,19 @@ public static class Beekeeping
 
     // ------------------------------------------------------------------ the winter
 
+    /// <summary>The honey a household eats over a winter as sweetener, at most (grams).</summary>
+    public const long HouseholdUseG = 600;
+
+    /// <summary>The winter's sweetening: each household of a place with a keeper eats up to <see cref="HouseholdUseG"/> of the honey in its store (<see cref="DestroyReason.Eaten"/>), so what was bought at the door is used and not hoarded for ever.</summary>
+    public static void Larder(LeisureWorld w, BeeBook book)
+    {
+        if (w.GoodId("honey") is not { } honey) return;
+        var seen = new HashSet<Store>(ReferenceEqualityComparer.Instance);
+        foreach (int place in book.Keepers.Values.Select(k => k.Place).Distinct().Order())
+            foreach (var p in w.Adults(place))
+                if (p != w.HeroId && w.StoreOf(p) is { } s && seen.Add(s) && s.Qty(honey) > 0) s.DestroyUpTo(honey, HouseholdUseG, DestroyReason.Eaten);
+    }
+
     /// <summary>
     /// Day 60, the winter check: the cold days of days 46 to 60 (mean at or under -5) and each colony's stores give its chance of seeing the spring (<see cref="BeeRules.WinterSurvivePm"/>), drawn on stream 0x8E0 keyed on the
     /// year and the hive. A survivor eats its winter's stores and gains 200 pm of strength; the rest are lost, and the year's chronicle entry says how many and why.
@@ -377,6 +390,7 @@ public static class Beekeeping
             else { h.State = HiveState.Dead; h.DiedYear = year; lost++; if (h.StoresG < BeeRules.WinterNeedG) starved++; }
         }
         if (book.YearOf(year) is { } y) { y.Wintered = wintered; y.Lost = lost; }
+        Larder(w, book);
         if (lost > 0)
         {
             bool hunger = starved * 2 >= lost;
