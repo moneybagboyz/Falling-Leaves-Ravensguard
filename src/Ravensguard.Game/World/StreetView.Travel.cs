@@ -143,7 +143,7 @@ public partial class StreetView
             _rec.TravelPlace(x, y, Math.Abs(hx) >= Math.Abs(hy) ? (hx < 0 ? Facing.West : Facing.East) : (hy < 0 ? Facing.North : Facing.South));
             if (t.PendingEncounter is { } ev)
             {
-                t.Current = ev; t.CurrentOpen = true; t.PendingEncounter = null; _router?.ShowToast(ev.Bark.Length > 0 ? ev.Bark : ev.Id, 3f);
+                t.Current = ev; t.CurrentOpen = true; t.PendingEncounter = null; WildRoadBegin(ev); _router?.ShowToast(ev.Bark.Length > 0 ? ev.Bark : ev.Id, 3f);
                 _encOptions = t.Table.Defs.FirstOrDefault(d => d.Id == ev.Id) is { } def ? EncounterOptionsFor(def, ev, _heroLink?.View?.CoinMites ?? 0) : [];      // P4-F: the Fight button carries the odds
             }
         }
@@ -275,6 +275,7 @@ public partial class StreetView
     void FinishEncounter(EncounterOutcome o, long now, bool screen)
     {
         var t = _travel!; t.CurrentOpen = false; _encOptions = [];
+        WildRoadEnd();
         if (screen) { t.ScreenPending = true; return; }       // the clock stays held while the trade or talk window is open
         EncounterOutcomes.Settle(t, o, now);
         var allowed = t.Bus.AllowedSpeed(_world.WantedSpeed, now); _rec.SetSpeed(allowed == SimSpeed.Paused ? SimSpeed.X1 : allowed);
