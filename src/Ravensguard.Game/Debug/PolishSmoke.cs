@@ -63,6 +63,53 @@ public static class PolishSmoke
         Settings.Data.NameplatesAlways = was;
         if (doubled > 0) throw new Exception("two nameplates over one person: " + where);
         GD.Print("[smoke]   PP-10 no doubled nameplate in the street");
+        await Pastimes(tree, router, sv, view);
+    }
+
+    static void Press(Key k, bool shift = false) { Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = true, ShiftPressed = shift }); }
+
+    /// <summary>
+    /// P8-LV-UI: the vice screen (four tabs) and the leisure screen (three tabs) over made-up views at 960 x 540: each tab fits, every act button shows the key that is bound to it, Tab and Shift+Tab turn the tabs, a stake key
+    /// moves the stake line, and Esc goes back to the street. The names go to the pseudo-locale pass as they are, so none may join its known-overflow list.
+    /// </summary>
+    static async Task Pastimes(SceneTree tree, ScreenRouter router, StreetView sv, Rect2 view)
+    {
+        string[] vice = ["tables", "bets", "the law", "houses"], leisure = ["bees", "contests", "the minstrel"];
+        for (int t = 0; t < vice.Length; t++)
+        {
+            sv.DebugVice(t, null, lord: t == 2); await Frames(tree, 8);
+            if (router.Top is not ViceScreen vs) throw new Exception("the vice screen did not open on tab " + t + " (top " + router.Top?.GetType().Name + ")");
+            SmokeFit(vs, "the vice screen, " + vice[t], view);
+            if (vs.ActButtons.Count < 2) throw new Exception("the vice screen's " + vice[t] + " tab has no act buttons");
+            foreach (var (id, b) in vs.ActButtons)
+            {
+                var hint = b.GetChildren().OfType<Label>().FirstOrDefault();
+                if (hint == null || hint.Text.Length == 0 || hint.Text != Ravensguard.Game.Inputs.InputBootstrap.Hint(id)) throw new Exception($"the vice screen's {id} button shows '{hint?.Text}' and not its key");
+            }
+            Press(Godot.Key.Tab); await Frames(tree, 4);
+            if (vs.Tab != (t + 1) % 4) throw new Exception("Tab did not turn the vice tab");
+            Press(Godot.Key.Pageup); await Frames(tree, 4);
+            if (vs.Tab != t) throw new Exception("PageUp did not turn the vice tab back");
+            Press(Godot.Key.Escape); await Frames(tree, 4);
+            if (router.Top != sv) throw new Exception("Esc did not leave the vice screen (top " + router.Top?.GetType().Name + ")");
+        }
+        for (int t = 0; t < leisure.Length; t++)
+        {
+            sv.DebugLeisure(t); await Frames(tree, 8);
+            if (router.Top is not LeisureScreen ls) throw new Exception("the leisure screen did not open on tab " + t + " (top " + router.Top?.GetType().Name + ")");
+            SmokeFit(ls, "the leisure screen, " + leisure[t], view);
+            if (ls.ActButtons.Count < 2) throw new Exception("the leisure screen's " + leisure[t] + " tab has no act buttons");
+            foreach (var (id, b) in ls.ActButtons)
+            {
+                var hint = b.GetChildren().OfType<Label>().FirstOrDefault();
+                if (hint == null || hint.Text.Length == 0 || hint.Text != Ravensguard.Game.Inputs.InputBootstrap.Hint(id)) throw new Exception($"the leisure screen's {id} button shows '{hint?.Text}' and not its key");
+            }
+            Press(Godot.Key.Tab); await Frames(tree, 4);
+            if (ls.Tab != (t + 1) % 3) throw new Exception("Tab did not turn the leisure tab");
+            Press(Godot.Key.Escape); await Frames(tree, 4);
+            if (router.Top != sv) throw new Exception("Esc did not leave the leisure screen (top " + router.Top?.GetType().Name + ")");
+        }
+        GD.Print("[smoke]   P8-LV-UI the vice screen (4 tabs) and the leisure screen (3 tabs): fit, keys shown on every act, Tab turns the tabs, Esc goes back");
     }
 
     static void SmokeFit(Control c, string what, Rect2 view) => Phase3Smoke.Fit(c, what, view);

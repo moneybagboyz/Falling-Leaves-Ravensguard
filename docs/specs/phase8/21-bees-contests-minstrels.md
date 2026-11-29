@@ -51,7 +51,7 @@ New content: goods `honey`, `beeswax`, `yeast`, `mead`, `wax_candles`, `fiddle`,
 
 ## 6. Cut or deferred
 
-- The Game front end (the hero's skep placement UI, the butts and the ring on screen, the minstrel's hat): the sim commands and snapshots are in place and tested; the screens are left to the P8-PP and P8-UX passes.
+- The Game front end is built in P8-LV-UI: `UI/LeisureScreen.cs` (the hives and the harvest, the fair's contests with entry and the round at the butts, the minstrel's tavern, fair, hall and circuit), opened from the Q menu with its own Leisure input context. Placing skeps and bee gardens stays in build mode. Left out: the butts and the ring drawn on screen (the round is scored by the sim and shown as a number), and the hero's wrestling bouts, which the sim fights at the day's end.
 - Betting (P8-LV-3).
 - NPC brewers' mead: the recipe is for the hero and any crafter; no business recipe was added (it would move the economy's tuning).
 - A bees-in-the-wild model beyond the swarm: wild colonies come only as swarms.

@@ -31,4 +31,4 @@ Streams 0x8D0 to 0x8D7:
 0x8D0 lord's stance, 0x8D1 cheat sight, 0x8D2 den patrons, their rolls and the hero's games, 0x8D3 pool stakes, 0x8D4 raids, 0x8D5 illness, 0x8D6 cockfight (birds, winner), 0x8D7 NPC house opening.
 
 ## 5. Cut or deferred
-A Game screen for the tables (the command surface and strings are complete); wrestling and archery pools wait for P8-LV-5's contest events (a pool is registered by id, so they plug in); the minstrel's and the church's sermons against the stews.
+The Game screens (the tables, the bets, the law and the houses) are built in P8-LV-UI: `UI/ViceScreen.cs`, opened from the Q menu (Dice, bets and the baths), with its own Vice input context. Wrestling and archery pools wait for P8-LV-5's contest events (a pool is registered by id, so they plug in); the minstrel's and the church's sermons against the stews.

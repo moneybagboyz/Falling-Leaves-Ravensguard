@@ -210,6 +210,17 @@ public static class SelfTest
             Check(!ContextRules.ActiveTogether(InputContext.Armoury, o), $"WS-1: Armoury is modal but lives beside {o}");
         foreach (var a in InputDefs.All.Where(a => a.Context == InputContext.Armoury)) Check(keys.Contains(a.LocKey), "WS-1: en.csv lacks " + a.LocKey);
         foreach (var c in new[] { "CONTEXT_ARMOURY", "OVERLAY_ARMOURY", "ACTION_WORLD_PANEL_ARMOURY", "lg_tab_army", "lg_empty_army", "hm_title" }) Check(keys.Contains(c), "WS-1: en.csv lacks " + c);
+        // P8-LV-UI: the vice and leisure screens are modal (alone with Global), and every action, context and page title is in the table
+        foreach (var scr in new[] { InputContext.Vice, InputContext.Leisure })
+        {
+            foreach (var o in Enum.GetValues<InputContext>().Where(o => o != scr && o != InputContext.Global)) Check(!ContextRules.ActiveTogether(scr, o), $"LV-UI: {scr} is modal but lives beside {o}");
+            foreach (var a in InputDefs.All.Where(a => a.Context == scr)) Check(keys.Contains(a.LocKey), "LV-UI: en.csv lacks " + a.LocKey);
+            Check(keys.Contains("CONTEXT_" + scr.ToString().ToUpperInvariant()) && keys.Contains("OVERLAY_" + scr.ToString().ToUpperInvariant()), "LV-UI: en.csv lacks the context or page title of " + scr);
+        }
+        // the two screens draw their made-up views' rows from the table: every key they name is a row
+        var viceDemo = UI.ViceScreen.Demo(true);
+        Check(viceDemo.Opponents.Count >= 2 && viceDemo.Pools.Count >= 2 && viceDemo.Houses.Count >= 2, "LV-UI: the vice demo view is empty");
+        Check(Ravensguard.Sim.Vice.ViceScreenView.PayoutIfWin(viceDemo.Pools[0], 0, 100) > 0 && Ravensguard.Sim.Vice.ViceScreenView.PayoutIfWin(viceDemo.Pools[0], 0, 100) < viceDemo.Pools[0].StakedA + viceDemo.Pools[0].StakedB + 100, "LV-UI: a pool's payout is more than nothing and less than the whole pool");
         var helm = new Ravensguard.Sim.Naval.HelmView(250, 9, 340, 3600, 60, 1100, Ravensguard.Sim.Naval.HelmView.SeaKeyOf(1100), 140, [Ravensguard.Sim.Naval.CrewOrder.Row, Ravensguard.Sim.Naval.CrewOrder.Board]);
         var hl = Ravensguard.Game.UI.HelmHud.Lines(helm);
         Check(hl.Length == 7 && hl[0].Contains("250") && hl[1].Contains("340") && hl[6].Contains(L.T("hm_order_row")), "WS-1: the helm HUD's lines carry the view's wind, heading and orders");

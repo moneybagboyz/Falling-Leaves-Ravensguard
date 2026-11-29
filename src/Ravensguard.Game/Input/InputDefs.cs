@@ -271,7 +271,7 @@ public static class InputDefs
         A(Vc, "less", K(Key.Left));
         A(Vc, "more", K(Key.Right));
         A(Vc, "next_tab", K(Key.Tab));
-        A(Vc, "prev_tab", K(Key.Tab, Mods.Shift));
+        A(Vc, "prev_tab", K(Key.Pageup));
         A(Vc, "dice", K(Key.D));
         A(Vc, "tables", K(Key.T));
         A(Vc, "cheat", K(Key.C));
@@ -286,7 +286,7 @@ public static class InputDefs
         A(Ls, "up", K(Key.Up));
         A(Ls, "down", K(Key.Down));
         A(Ls, "next_tab", K(Key.Tab));
-        A(Ls, "prev_tab", K(Key.Tab, Mods.Shift));
+        A(Ls, "prev_tab", K(Key.Pageup));
         A(Ls, "catch_swarm", K(Key.C));
         A(Ls, "buy_swarm", K(Key.B));
         A(Ls, "enter", K(Key.E));
