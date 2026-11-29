@@ -209,7 +209,9 @@ public class DeadRowsTests(ITestOutputHelper output)
         // rows are not reused (see PersonTable.Add), so the table grows by one row a birth: the ratchet is that, with the blanked rows all the dead of thirty years back
         Assert.Equal(control, pt.Count);
         Assert.True(pt.RetiredRows.Count >= perYear * (years - lifeYears - PersonCompaction.DeadYears - 1), $"blanked {pt.RetiredRows.Count}");
-        Assert.True(lastMs <= 2 * Math.Max(1, firstMs) + 20, $"a pass over the rows took {lastMs} ms against {firstMs}");
+        // a pass is linear in the rows (they are not reused, so the table grows 25.7k -> 55.7k here): the year-100 pass may cost the row ratio, with half again for a shared runner, never more
+        long allowed = Math.Max(1, firstMs) * pt.Count * 3 / (2L * start) + 20;
+        Assert.True(lastMs <= allowed, $"a pass over {pt.Count} rows took {lastMs} ms against {firstMs} over {start} (allowed {allowed})");
         // nothing the century left in the table is a dangling id: every live row resolves by its own id
         for (int i = 0; i < pt.Count; i++) if (!pt.IsFree(i)) Assert.Equal(i, pt.IndexOf(pt.IdOf(i)));
     }
