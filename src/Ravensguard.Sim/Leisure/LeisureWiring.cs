@@ -24,7 +24,7 @@ namespace Ravensguard.Sim.Leisure;
 public static class LeisureWiring
 {
     /// <summary>The world as the leisure systems read it at a barrier. <paramref name="weather"/> and <paramref name="construction"/> may be null (a world without them has the temperate year and no standing pieces).</summary>
-    public static LeisureWorld From(WorldState st, ContentDatabase? db, RegionWeather? weather, ConstructionWorld? construction)
+    public static LeisureWorld From(WorldState st, ContentDatabase? db, RegionWeather? weather, ConstructionWorld? construction, int nowDay)
     {
         var pop = st.Population; var region = pop.Region; var e = st.Economy!; var people = pop.People;
         var hero = st.Party?.Hero ?? EntityId.None; var cs = st.Crafting ??= new CraftState();
@@ -38,7 +38,7 @@ public static class LeisureWiring
             if (adults != null) return;
             int n = Math.Max(1, region.Settlements.Count); var lists = new List<int>[n]; counts = new int[n];
             for (int i = 0; i < n; i++) lists[i] = [];
-            int day = (int)st.Clock.Now.TotalDays;
+            int day = nowDay;                                                                            // the hour's own day: the live clock is the game's, and a resumed world's may stand elsewhere
             for (int i = 0; i < people.Count; i++)
             {
                 int s = people.HomeSettlement[i];
@@ -138,7 +138,7 @@ public static class LeisureWiring
         var book = st.Leisure;
         bool contestToday = book != null && book.Contests.Contests.Values.Any(c => !c.Paid && !c.Cancelled && c.FairDay == day);
         if (hod != 0 && !contestToday) return;
-        var w = From(st, db, weather, construction);
+        var w = From(st, db, weather, construction, day);
         book ??= new LeisureBook();
         LeisureSystem.OnHour(w, book, hour);
         if (!book.IsEmpty) st.Leisure = book;

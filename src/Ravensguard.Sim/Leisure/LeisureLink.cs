@@ -19,7 +19,7 @@ public sealed class LeisureLink
     public Task<T> Do<T>(Func<LeisureDesk, T> job) => Runtime.AtBarrier(() =>
     {
         var st = Runtime.State; var cw = Runtime.Records.HomeWorld?.Sim.Get<ConstructionWorld>();
-        var w = LeisureWiring.From(st, st.Content, Runtime.Services.Weather, cw);
+        var w = LeisureWiring.From(st, st.Content, Runtime.Services.Weather, cw, (int)(Runtime.HourDone / 24));
         var book = st.Leisure ??= new LeisureBook();
         return job(new LeisureDesk(w, book, (int)(Runtime.HourDone / 24)));
     });
