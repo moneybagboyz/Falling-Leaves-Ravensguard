@@ -497,7 +497,7 @@ public sealed partial class ProductionSystem : IStructuralDemandSource
         int owner = pm > 0 && row >= 0 ? TimberOwner?.Invoke(Resources.TileOf(row)) ?? -1 : -1;
         if (owner < 0) { StumpageFreeG += grams; return 0; }
         StumpageOwnedG += grams;
-        long micro = Markets != null ? Markets.BookForSettlement(b.Settlement).MidMicro(good) : Econ.Goods.BasePriceMilliMites(good);      // micro-mites a gram
+        long micro = Markets != null ? Markets.BookForSettlement(b.Settlement).Goods[good].RefMicro : Econ.Goods.BasePriceMilliMites(good);      // micro-mites a gram: the customary price of the log (P8-EA-1e: the book's reference, not the day's mid, which carries its dearth: the owner's rate of the wood did not rise with a short week's timber)
         long due = (long)((Int128)grams * micro * pm / 1_000_000_000);
         long pay = Math.Min(due, Econ.Ledger.Balance(b.Purse).Mites);
         if (pay <= 0 || !Econ.Ledger.Transfer(b.Purse, Econ.HouseholdPurse[owner], new Coin(pay), TransferReason.Royalty)) return 0;

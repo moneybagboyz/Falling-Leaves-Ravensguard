@@ -172,7 +172,6 @@ public class AuditProbeTests(ITestOutputHelper output)
     public static readonly (string File, int Calls, string Reason)[] MintSites =
     [
         ("Sim/Economy/EconomyState.cs", 1, "Seed: the starting purse of a new owner (world creation)"),
-        ("Sim/Economy/Markets/ContinentTrade.Sea.cs", 1, "Immigrate: what a sea caravan's exports fetch, minted to its account within the neighbour's PayBudgetMites (P8-LW-5b)"),
         ("Sim/Economy/MoneySeeder.cs", 1, "Seed: the region's seed money, once (decision I33)"),
         ("Sim/Economy/MintMath.cs", 1, "Mint: struck silver (no caller in the world yet, S-3; CN1 wires it from mined metal)"),
         ("Sim/Worlds/RegionTransfer.cs", 1, "CoinIn: a household crossing a region border; the other ledger's Sink(Emigrate) is the counterpart"),
