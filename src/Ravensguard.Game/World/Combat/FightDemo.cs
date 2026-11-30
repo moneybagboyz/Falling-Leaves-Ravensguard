@@ -81,6 +81,12 @@ public partial class FightDemo : Node2D
             Name = "Aldric", Team = 0, Weapon = new WeaponInstance("arming_sword", "steel"), Shield = "heater", Skill = 55, X = -1800, FaceX = 1024,
             Worn = [new("shirt", "linen"), new("gambeson", "linen"), new("mail_hauberk", "iron"), new("helm", "iron")],
         }, player: true);
+        if (CmdArg("--monster", "") is { Length: > 0 } mon)                                    // P8-PP-1f (dev): the bandit is a creature of the bestiary (draugr, cave_beast, bog_thing, barghest, lindworm); --night puts the barghest's eyes aflame
+        {
+            w.Add(FightSetup.Roll(c, FightSetup.KitDef(c, mon, mon), _seed, 99, mon, 1, 1800, 0, -1024, 0));
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--night") >= 0) w.NightNow = () => true;
+            return w;
+        }
         w.Add(new FighterKit
         {
             Name = "Bandit", Team = 1, Weapon = new WeaponInstance("axe", "iron"), Skill = 40, X = 1800, FaceX = -1024, Stance = "aggressive",
@@ -261,6 +267,7 @@ public partial class FightDemo : Node2D
             }
         }
         if (_shotWhat == "wounded") _view.ClearCallouts();
+        if (_shotWhat != "hit") _view.Feedback.Update(0.2);               // the processing is off while the scene is staged, so the white hit flash and the red wound tint of the last blow would otherwise stay on one fighter for the whole shot
         _view.QueueRedraw();
         await Frames(6);
         var img = GetViewport().GetTexture().GetImage();
