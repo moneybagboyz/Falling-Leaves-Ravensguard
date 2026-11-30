@@ -105,35 +105,37 @@ public sealed class ClothingFeed
     /// <summary>The rig layers a person's worn clothes draw (a cloak or hood only if one is worn), their tints, and which baked outline to draw with.</summary>
     public readonly record struct Look(string Outfit, string[] Layers, Dictionary<string, Color> Tints, string Key);
 
-    static readonly string[] BaseLayers = ["body", "hose", "linen", "tunic"];
+    static readonly string[] BaseLayers = ["body", "hose", "linen", "tunic"], DressLayers = ["body", "hose", "linen", "dress"];
 
     /// <summary>
     /// The look of a person from what they wear: the base layers of a peasant (body, hose, shirt, tunic), plus the cloak, hood or gambeson layers of the pieces actually worn, each tinted by the piece's dye or,
     /// undyed, by its material. The outline is the traveller's when a cloak is worn (its silhouette is bigger), else the peasant's. A person with no clothes record gets the plain peasant.
     /// </summary>
-    public Look LookOf(Tracked? t, Occupation occ)
+    public Look LookOf(Tracked? t, Occupation occ, bool female = false)
     {
         if (occ == Occupation.Guard) return new Look("spearman", [], new(), "spearman");
-        var layers = new List<string>(BaseLayers); var tints = new Dictionary<string, Color>(); var key = new System.Text.StringBuilder();
+        var layers = new List<string>(female ? DressLayers : BaseLayers); var tints = new Dictionary<string, Color>(); var key = new System.Text.StringBuilder();
         bool cloak = false;
         if (t != null)
         {
             foreach (var w in t.Worn)
             {
                 var g = Book.GarmentOf(w); if (g.RigLayer == "") continue;
+                string rl = female && g.RigLayer == "tunic" ? "dress" : g.RigLayer;                     // a woman's tunic is drawn as a dress
                 ref var row = ref Book.Items.Get(w); var ex = Book.ExtraOf(w);
                 string mat = Book.Items.Component(row.ComponentStart).Material;
-                if (!layers.Contains(g.RigLayer)) layers.Add(g.RigLayer);
-                if (g.RigLayer == "cloak") cloak = true;
+                if (!layers.Contains(rl)) layers.Add(rl);
+                if (rl == "cloak") cloak = true;
                 if (g.RigLayer == "linen") { key.Append(g.Id).Append(','); continue; }                  // the shirt keeps its baked linen
                 var c = ex.Dye != 0 ? FromRgb(ex.Dye) : MaterialColour(mat);
                 // a piece of the same rig layer over another (a gambeson over a tunic): the outer wins the colour; a threadbare piece is drawn paler
-                if (g.RigLayer != "gambeson" || !tints.ContainsKey("gambeson")) tints[g.RigLayer] = row.ConditionPermille < 400 ? c.Lerp(new Color(0.55f, 0.52f, 0.48f), 0.35f) : c;
+                if (rl != "gambeson" || !tints.ContainsKey("gambeson")) tints[rl] = row.ConditionPermille < 400 ? c.Lerp(new Color(0.55f, 0.52f, 0.48f), 0.35f) : c;
                 key.Append(g.Id).Append(ex.Dye).Append(row.ConditionPermille < 400 ? 'x' : '.').Append(',');
             }
         }
         if (!tints.ContainsKey("hose")) tints["hose"] = new Color(0.32f, 0.27f, 0.22f);
-        return new Look(cloak ? "traveller" : "peasant", [.. layers], tints, key.ToString());
+        if (female) key.Append('F');
+        return new Look(female ? (cloak ? "woman_traveller" : "woman") : cloak ? "traveller" : "peasant", [.. layers], tints, key.ToString());
     }
 
     static Color FromRgb(uint rgb) => new(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f);

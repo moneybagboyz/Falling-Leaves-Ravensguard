@@ -44,7 +44,10 @@ public sealed class WalkerSprites
             if (!_nodes.TryGetValue(w.Id, out var f) || f.Skilled != w.Skilled)
             {
                 if (f != null) f.Actor.QueueFree();
-                f = new Figure { Actor = new RigActor(_rig, w.Skilled ? "traveller" : "peasant"), Skilled = w.Skilled, X = tx - WalkerStep.ArriveFromPx, Y = ty };
+                string outfit = w.Skilled ? "traveller" : "peasant";
+                var app = Ravensguard.Sim.People.Appearance.Of(w.Id.Value, Ravensguard.Sim.People.Sex.Male, -1);
+                f = new Figure { Actor = new RigActor(_rig, outfit, PeopleLooks.WithHair(_rig.Outfits[outfit], app)), Skilled = w.Skilled, X = tx - WalkerStep.ArriveFromPx, Y = ty };
+                f.Actor.Paint(app);
                 _nodes[w.Id] = f; _parent.AddChild(f.Actor);
             }
             bool walking = WalkerStep.Move(ref f.X, ref f.Y, tx, ty, (float)dt, out float dx, out float dy);

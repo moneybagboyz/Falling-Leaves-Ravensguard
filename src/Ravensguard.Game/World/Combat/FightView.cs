@@ -716,7 +716,7 @@ public partial class FightView : Node2D
     /// <summary>The rig layers a kit shows (clothing view of plan 2.7: what is worn), the stance it holds its weapon in, and the outfit whose outline ring fits best.</summary>
     public static (List<string> Layers, string Stance, string Outfit) LookOf(Fighter f)
     {
-        var l = new List<string> { "body", "hose", "linen" };
+        var l = new List<string> { "body", "hair_short", "hose", "linen" };
         foreach (var w in f.Kit.Worn)
         {
             string layer = w.ShapeId switch
@@ -831,7 +831,10 @@ public partial class FightView : Node2D
         void Piece(RigAtlas.Piece p) =>
             DrawTextureRectRegion(_rig.Atlas, new Rect2((p.Ox - ax) * z, (p.Oy - 64) * z, p.W * z, p.H * z), new Rect2(p.X, p.Y, p.W, p.H), tint);
         if (missing == 0)
+        {
             foreach (var p in _rig.Get("outline." + outfit, view, stance, action, frame)) if (p.Plane == 0) Piece(p);
+            foreach (var hl in all) if (hl.StartsWith("hair_", System.StringComparison.Ordinal)) foreach (var p in _rig.Get("outline." + hl, view, stance, action, frame)) if (p.Plane == 0) Piece(p);
+        }
         string[] order = RigAtlasOrder();
         for (int depth = 0; depth < 3; depth++)
             foreach (var layer in order)

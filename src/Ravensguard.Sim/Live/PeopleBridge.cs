@@ -56,7 +56,7 @@ public sealed class LiveActor
 }
 
 /// <summary>What the street view draws of one promoted person this tick.</summary>
-public readonly record struct LivePerson(EntityId Id, string Name, Occupation Occupation, Sex Sex, SocialClass Class, JobKind Action, long XMm, long YMm, long PrevXMm, long PrevYMm, int HeadX, int HeadY, int Bubble, int Z = 0, bool Walking = false, ActionKind Intent = ActionKind.Idle, int JobStep = -1, int LieAxis = 0, Tracked? Body = null, ExposureState State = ExposureState.Normal);
+public readonly record struct LivePerson(EntityId Id, string Name, Occupation Occupation, Sex Sex, SocialClass Class, JobKind Action, long XMm, long YMm, long PrevXMm, long PrevYMm, int HeadX, int HeadY, int Bubble, int Z = 0, bool Walking = false, ActionKind Intent = ActionKind.Idle, int JobStep = -1, int LieAxis = 0, Tracked? Body = null, ExposureState State = ExposureState.Normal, int AgeYears = -1);
 
 /// <summary>How a live person's body is doing, for the view (a shiver, a wet hem) and the HUD.</summary>
 public enum ExposureState : byte { Normal, Chilled, Cold, Severe, Hot }
@@ -144,7 +144,7 @@ public sealed partial class PeopleBridge
         {
             if (_dirty)
             {
-                _snapshot = [.. _live.Values.Select(a => new LivePerson(a.Binding.Person, a.A.Name, a.A.Occupation, a.A.Sex, a.A.Class, a.Action, a.X, a.Y, a.PrevX, a.PrevY, a.HeadX, a.HeadY, a.Binding.Bubble, a.Z, a.Walking, a.Intent, a.JobSnap != null ? a.JobStep : -1, a.A.BedAxis, a.Body, a.Body == null ? ExposureState.Normal : StateOfBody(a.Body.State)))];
+                _snapshot = [.. _live.Values.Select(a => new LivePerson(a.Binding.Person, a.A.Name, a.A.Occupation, a.A.Sex, a.A.Class, a.Action, a.X, a.Y, a.PrevX, a.PrevY, a.HeadX, a.HeadY, a.Binding.Bubble, a.Z, a.Walking, a.Intent, a.JobSnap != null ? a.JobStep : -1, a.A.BedAxis, a.Body, a.Body == null ? ExposureState.Normal : StateOfBody(a.Body.State), a.A.AgeYears))];
                 _dirty = false;
             }
             return _snapshot;
