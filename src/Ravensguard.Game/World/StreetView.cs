@@ -1330,10 +1330,12 @@ public partial class StreetView : Control, IHandlesBack
 
     void RebuildHeroSprite(ClothingFeed.Look look)
     {
-        var layers = new System.Collections.Generic.List<string> { "body", "hose", "linen", "gambeson" };
+        var layers = new System.Collections.Generic.List<string> { "body", "hair_short", "hose", "linen", "gambeson" };
         foreach (var l in new[] { "cloak", "hood" }) if (System.Array.IndexOf(look.Layers, l) >= 0) layers.Add(l);
         layers.Add("sword");
-        var neu = new RigActor(_rig, look.Layers.Length > 0 && System.Array.IndexOf(look.Layers, "cloak") >= 0 ? "traveller" : "hero", layers);
+        var heroApp = Ravensguard.Sim.People.Appearance.Of(PeopleLooks.StableId(_hero?.Name ?? ""), (_hero?.Female ?? false) ? Ravensguard.Sim.People.Sex.Female : Ravensguard.Sim.People.Sex.Male, 25);
+        var neu = new RigActor(_rig, look.Layers.Length > 0 && System.Array.IndexOf(look.Layers, "cloak") >= 0 ? "traveller" : "hero", PeopleLooks.WithHair(layers, heroApp));
+        neu.Paint(heroApp);
         var tints = new System.Collections.Generic.Dictionary<string, Color>();
         foreach (var l in new[] { "cloak", "hood" }) if (look.Tints.TryGetValue(l, out var c)) tints[l] = c;
         neu.Dress(tints);

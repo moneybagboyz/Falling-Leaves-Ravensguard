@@ -17,6 +17,9 @@ public sealed class RigAtlas
     public readonly Dictionary<string, string> OutfitStance = new();
     public readonly Dictionary<string, int> Frames = new();
     public readonly int[] AnchorX = { 16, 16, 15 }; // front, back, side
+    /// <summary>The baked reference ramps and the hair colours and skin tones a person's look swaps them for (dark to light, 4 colours each), from the index's <c>looks</c>.</summary>
+    public Color[] HairRef = System.Array.Empty<Color>(), SkinRef = System.Array.Empty<Color>();
+    public readonly Dictionary<string, Color[]> HairRamps = new(), SkinRamps = new();
     ImageTexture _tex = null!;
     /// <summary>The atlas texture (the fight view draws pieces itself, by region).</summary>
     public Texture2D Atlas => _tex;
@@ -38,6 +41,13 @@ public sealed class RigAtlas
         var anc = r.GetProperty("anchorX");
         a.AnchorX[0] = anc.GetProperty("front").GetInt32(); a.AnchorX[1] = anc.GetProperty("back").GetInt32(); a.AnchorX[2] = anc.GetProperty("side").GetInt32();
         foreach (var f in r.GetProperty("actions").EnumerateObject()) a.Frames[f.Name] = f.Value.GetInt32();
+        if (r.TryGetProperty("looks", out var lk))
+        {
+            static Color[] Ramp(JsonElement e) => e.EnumerateArray().Select(x => Color.FromHtml(x.GetString()!)).ToArray();
+            a.HairRef = Ramp(lk.GetProperty("hairRef")); a.SkinRef = Ramp(lk.GetProperty("skinRef"));
+            foreach (var h in lk.GetProperty("hair").EnumerateObject()) a.HairRamps[h.Name] = Ramp(h.Value);
+            foreach (var h in lk.GetProperty("skin").EnumerateObject()) a.SkinRamps[h.Name] = Ramp(h.Value);
+        }
         foreach (var o in r.GetProperty("outfits").EnumerateObject())
         {
             a.Outfits[o.Name] = o.Value.GetProperty("layers").EnumerateArray().Select(e => e.GetString()!).ToArray();
@@ -94,6 +104,7 @@ public sealed partial class RigActor : Node2D
             => _sprites.Add((layer, plane, MakeSprite()));
         Sprite2D MakeSprite() { var s = new Sprite2D { Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest, Visible = false }; _flip.AddChild(s); return s; }
         Add("outline." + outfit, 0);
+        foreach (var l in rig.Order) if (l.StartsWith("hair_", System.StringComparison.Ordinal) && layers.Contains(l)) Add("outline." + l, 0);     // the ring the hair pushes the silhouette out by
         for (int p = 0; p < 3; p++)
             foreach (var l in rig.Order)
                 if (layers.Contains(l)) Add(l, p);
@@ -106,6 +117,32 @@ public sealed partial class RigActor : Node2D
         _tintShader ??= new Shader { Code = "shader_type canvas_item;\nuniform vec4 tint : source_color = vec4(1.0);\nvoid fragment() { vec4 t = texture(TEXTURE, UV); float l = dot(t.rgb, vec3(0.3, 0.59, 0.11)); COLOR = vec4(clamp(l * 2.2 * tint.rgb, 0.0, 1.0), t.a); }" };
         foreach (var (layer, plane, node) in _sprites)
             if (tints.TryGetValue(layer, out var c)) { var m = new ShaderMaterial { Shader = _tintShader }; m.SetShaderParameter("tint", c); node.Material = m; }
+    }
+
+    static Shader? _swapShader;
+    /// <summary>A person's own hair colour and skin tone (P8-PP-1b): the baked brown hair ramp and fair skin ramp are swapped, colour for colour, for the given ramps (4 colours, dark to light). Colours not in the baked ramp (brows, the eyes) are kept.</summary>
+    public void Paint(Color[] hairFrom, Color[] hairTo, Color[] skinFrom, Color[] skinTo)
+    {
+        _swapShader ??= new Shader { Code = "shader_type canvas_item;\nuniform vec3 s0; uniform vec3 s1; uniform vec3 s2; uniform vec3 s3;\nuniform vec3 d0; uniform vec3 d1; uniform vec3 d2; uniform vec3 d3;\nvoid fragment() { vec4 t = texture(TEXTURE, UV); vec3 c = t.rgb; vec3 o = c;\nif (distance(c, s0) < 0.02) o = d0; else if (distance(c, s1) < 0.02) o = d1; else if (distance(c, s2) < 0.02) o = d2; else if (distance(c, s3) < 0.02) o = d3;\nCOLOR = vec4(o, t.a); }" };
+        ShaderMaterial Make(Color[] from, Color[] to)
+        {
+            var m = new ShaderMaterial { Shader = _swapShader };
+            for (int i = 0; i < 4; i++) { m.SetShaderParameter("s" + i, new Vector3(from[i].R, from[i].G, from[i].B)); m.SetShaderParameter("d" + i, new Vector3(to[i].R, to[i].G, to[i].B)); }
+            return m;
+        }
+        ShaderMaterial? hair = hairFrom.Length == 4 && hairTo.Length == 4 ? Make(hairFrom, hairTo) : null, skin = skinFrom.Length == 4 && skinTo.Length == 4 ? Make(skinFrom, skinTo) : null;
+        foreach (var (layer, _, node) in _sprites)
+        {
+            if (layer.StartsWith("hair_", System.StringComparison.Ordinal) && hair != null) node.Material = hair;
+            else if (layer == "body" && skin != null) node.Material = skin;
+        }
+    }
+
+    /// <summary>Paints the figure with a look (see <see cref="Paint(Color[], Color[], Color[], Color[])"/>), by the atlas's ramps.</summary>
+    public void Paint(Ravensguard.Sim.People.Appearance.Look look)
+    {
+        _rig.HairRamps.TryGetValue(look.ColourName, out var h); _rig.SkinRamps.TryGetValue(look.SkinName, out var s);
+        Paint(_rig.HairRef, h ?? System.Array.Empty<Color>(), _rig.SkinRef, s ?? System.Array.Empty<Color>());
     }
 
     readonly record struct Slot(bool Visible, Texture2D? Tex, Vector2 Pos);

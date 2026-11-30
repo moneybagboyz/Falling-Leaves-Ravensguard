@@ -34,11 +34,11 @@ public sealed class PeopleSprites
     }
 
     /// <summary>Which rig outfit stands for a person (art stand-ins until the clothing spec dresses people by what they own).</summary>
-    public static string OutfitOf(Occupation o, SocialClass c) => o switch
+    public static string OutfitOf(Occupation o, SocialClass c, Sex sex = Sex.Male) => o switch
     {
         Occupation.Guard => "spearman",
-        Occupation.Lord or Occupation.Steward or Occupation.Mayor or Occupation.GuildMaster or Occupation.Merchant or Occupation.Priest => "traveller",
-        _ => c == SocialClass.Gentry ? "traveller" : "peasant",
+        Occupation.Lord or Occupation.Steward or Occupation.Mayor or Occupation.GuildMaster or Occupation.Merchant or Occupation.Priest => sex == Sex.Female ? "woman_traveller" : "traveller",
+        _ => c == SocialClass.Gentry ? (sex == Sex.Female ? "woman_traveller" : "traveller") : sex == Sex.Female ? "woman" : "peasant",
     };
 
     static readonly Color[] PeasantTunic = { new(0.60f, 0.46f, 0.32f), new(0.52f, 0.51f, 0.48f), new(0.60f, 0.32f, 0.22f), new(0.75f, 0.68f, 0.52f), new(0.44f, 0.46f, 0.28f), new(0.40f, 0.33f, 0.27f) };
@@ -55,7 +55,7 @@ public sealed class PeopleSprites
         var d = new Dictionary<string, Color>
         {
             ["tunic"] = tunics[(int)(h % (ulong)tunics.Length)], ["hose"] = Hose[(int)((h >> 8) % (ulong)Hose.Length)],
-            ["hood"] = tunics[(int)((h >> 16) % (ulong)tunics.Length)], ["cloak"] = tunics[(int)((h >> 24) % (ulong)tunics.Length)],
+            ["dress"] = tunics[(int)(h % (ulong)tunics.Length)], ["hood"] = tunics[(int)((h >> 16) % (ulong)tunics.Length)], ["cloak"] = tunics[(int)((h >> 24) % (ulong)tunics.Length)],
             ["body"] = Skin[(int)((h >> 32) % (ulong)Skin.Length)],
         };
         return d;
@@ -76,8 +76,9 @@ public sealed class PeopleSprites
         {
             _seen.Add(p.Id);
             // what the person wears decides the figure: the layers of the pieces on them (a cloak or hood only if one is worn), tinted by each piece's dye or material (clothing spec, plan 2.7)
-            ClothingFeed.Look? look = _clothes != null && p.Body != null ? _clothes.LookOf(p.Body, p.Occupation) : null;
-            string outfit = look?.Outfit ?? OutfitOf(p.Occupation, p.Class);
+            bool female = p.Sex == Sex.Female;
+            ClothingFeed.Look? look = _clothes != null && p.Body != null ? _clothes.LookOf(p.Body, p.Occupation, female) : null;
+            string outfit = look?.Outfit ?? OutfitOf(p.Occupation, p.Class, p.Sex);
             string lookKey = look?.Key ?? "";
             if (_nodes.TryGetValue(p.Id, out var f) && (f.Outfit != outfit || f.Look != lookKey))
             {
@@ -86,7 +87,11 @@ public sealed class PeopleSprites
             }
             if (f == null)
             {
-                f = new Figure { Actor = look is { } lk && lk.Layers.Length > 0 ? new RigActor(_rig, outfit, lk.Layers) : new RigActor(_rig, outfit), Outfit = outfit, Look = lookKey };
+                // the person's own hair, colour and skin from their id, sex and age (Appearance: the same every time)
+                var app = Appearance.Of(p.Id.Value, p.Sex, p.AgeYears);
+                var worn = look is { } lk && lk.Layers.Length > 0 ? lk.Layers : _rig.Outfits[outfit];
+                f = new Figure { Actor = new RigActor(_rig, outfit, PeopleLooks.WithHair(worn, app)), Outfit = outfit, Look = lookKey };
+                f.Actor.Paint(app);
                 var tints = look is { } l2 ? l2.Tints : Clothes(p); tints.Remove("body");
                 if (look != null && lookKey != "spearman") tints.Remove("linen");
                 f.Actor.Dress(tints);

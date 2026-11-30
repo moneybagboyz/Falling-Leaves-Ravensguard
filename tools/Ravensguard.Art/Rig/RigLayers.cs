@@ -138,7 +138,7 @@ sealed class StanceLayer : RigLayer
 public static class RigLayers
 {
     public static readonly string[] Order =
-        { "body", "hose", "linen", "tunic", "gambeson", "mail", "plate", "surcoat", "cloak", "hood", "helm",
+        { "body", "hair_cropped", "hair_short", "hair_tied", "hair_long", "hair_braided", "hair_bald", "hose", "linen", "tunic", "dress", "gambeson", "mail", "plate", "surcoat", "cloak", "hood", "helm",
           // P4-C wound overlays (plan 2.7): drawn over the clothes, under the shield and weapon; the game adds the ones a fighter's wound book calls for
           "blood_head", "blood_torso", "blood_arm_l", "blood_arm_r", "blood_leg_l", "blood_leg_r",
           "bandage_head", "bandage_torso", "bandage_arm_l", "bandage_arm_r", "bandage_leg_l", "bandage_leg_r",
@@ -221,8 +221,8 @@ public static class RigLayers
         // belt at the waist (torso row 12) with a gold buckle in front
         Over Belt(Func<Cell, bool>? buckle = null) => (in Cell k) => k.J == 12 ? (buckle != null && buckle(k) ? P["au3"] : P["br1"]) : null;
 
-        // ---- body: skin, face, hair
-        var hair = Rp(pal, "br1", "hbr", "br3", "br4");
+        // ---- body: skin and face. Hair is a layer of its own per style (hair_*), baked in the brown reference ramp and swapped per person.
+        var hair = pal.R["hair_brown"];
         // rounded head: insets 2,1 at the crown and 1,2 at the chin
         Ext headExt = (j, w) => { int i = j < 2 ? 2 - j : j >= 7 ? j - 6 : 0; return (i, w - 1 - i); };
         l.Add(new PieceLayer("body", c =>
@@ -266,14 +266,14 @@ public static class RigLayers
                 }
                 return null;
             }));
-            // hair: a rounded cap one row above the crown; the back view covers the whole back of the head down to the nape
-            Ext cap = (j, w) => j == 0 ? (2, 5) : j == 1 ? (1, 6) : (0, 7);
-            c.P(Bone.Head, new(-4, -12, 4, -8), Pc(hair, cap));
-            if (back)
-                c.P(Bone.Head, new(-4, -8, 4, -3), Pc(hair, (j, w) => j >= 4 ? (1, 6) : (0, 7)));
-            else if (side)
-                c.P(Bone.Head, new(-4, -8, 1, -4), Pc(hair, (j, w) => j >= 3 ? (0, 3) : (0, 4)));
         }));
+
+        foreach (var style in RigHair.Styles)
+            l.Add(new PieceLayer("hair_" + style, c =>
+            {
+                foreach (var (m, plane, tex) in RigHair.Shape(style, c.V))
+                    c.P(Bone.Head, m.Box, RigHair.Shade(m, hair, tex), m.Box, plane);
+            }));
 
         // ---- under layer: hose and boots, linen shirt
         l.Add(new PieceLayer("hose", c =>
@@ -293,6 +293,45 @@ public static class RigLayers
             // the skirt flares: 12 wide, then 14
             c.P(Bone.Pelvis, new(-7, 0, 7, 8), Pc(tun, Cen((j, w) => w >= 14 ? (j < 4 ? 12 : 14) : (j < 4 ? 8 : 10))), new Box(-5, 0, 5, 8));
             Arm(c, tun, None, 0);
+        }));
+        // a woman's dress: a bodice with a neckline and a waist seam, long sleeves, and a skirt that flares from the hip to the ankle. The skirt hangs from the pelvis; the legs swing under it
+        // and, seen from the side, the hem is drawn out toward the leading and the trailing foot so the cloth follows the stride
+        var drs = R["red"];
+        l.Add(new PieceLayer("dress", c =>
+        {
+            bool front = c.V == View.Front, side = c.V == View.Side;
+            Torso(c, drs, None, (in Cell k) =>
+            {
+                if (front && k.W == 12 && ((k.J == 0 && k.I >= 4 && k.I <= 7) || (k.J == 1 && k.I >= 5 && k.I <= 6))) return 0u;     // the neckline shows the shirt
+                if (k.J == 10) return drs[1];                                                                                       // the waist seam
+                if (k.J == 11 && front && k.I >= 5 && k.I <= 6) return P["au3"];                                                    // a clasp on the girdle
+                return null;
+            });
+            Arm(c, drs, None, 8);
+            const int Rows = 23;
+            static int Wd(int j) => j < 6 ? 10 : j < 12 ? 12 : j < 18 ? 14 : 16;
+            if (!side)
+                c.P(Bone.Pelvis, new(-8, 0, 8, Rows), Pc(drs, Cen((j, w) => Wd(j)), None, (in Cell k) =>
+                {
+                    if (k.J < 3) return null;
+                    int ww = Wd(k.J);
+                    foreach (int p in new[] { -5, -2, 1, 4 })
+                        if (k.I - k.W / 2 == (int)MathF.Round(p * ww / 16f)) return drs[1];
+                    return k.J == Rows - 2 ? drs[3] : null;                                                                          // a trim above the hem
+                }));
+            else
+            {
+                float lead = Math.Max(c.S.P.LegL.Swing, c.S.P.LegR.Swing), trail = Math.Max(-c.S.P.LegL.Swing, -c.S.P.LegR.Swing);
+                Ext se = (j, w) =>
+                {
+                    int hw = j < 6 ? 4 : j < 12 ? 5 : 6;
+                    float t = j / (float)(Rows - 1);
+                    int fw = (int)MathF.Round(Math.Max(0, lead) * 0.13f * t), bk = (int)MathF.Round(Math.Max(0, trail) * 0.13f * t);
+                    return (Math.Max(0, w / 2 - hw - bk), Math.Min(w - 1, w / 2 + hw - 1 + fw));
+                };
+                var sbox = new Box(-8, 0, 8, Rows);
+                c.P(Bone.Pelvis, sbox, Pc(drs, se, None, (in Cell k) => k.J == Rows - 2 ? drs[3] : null), sbox);
+            }
         }));
         l.Add(new PieceLayer("gambeson", c =>
         {
@@ -344,20 +383,48 @@ public static class RigLayers
             c.P(Bone.Pelvis, new(-6, 0, 6, 11), Pc(sur, Cen((j, w) => w >= 12 ? (j < 7 ? 10 : 12) : (j < 7 ? 6 : 8))), new Box(-4, 0, 4, 11));
         }));
         var cl = R["blue"];
+        // the cloak hangs from the shoulders and narrows to the hem; two folds run down it and the hem is darker. Seen from the front and the side it hangs behind the body
         l.Add(new PieceLayer("cloak", c =>
         {
-            Shader C(Ext e) => Pc(cl, e, None, (in Cell k) => k.J >= k.H - 1 ? cl[0] : ((k.I + k.J / 4) % 6 == 5 ? cl[1] : null));
-            if (c.V == View.Back)
+            bool back = c.V == View.Back, side = c.V == View.Side;
+            int half = back ? 8 : 9;
+            // width of the whole cloak at row r (0 = the shoulder line, 20 = the hip, 42 = the hem)
+            int Wd(int r) => r == 0 ? 2 * half - 6 : r == 1 ? 2 * half - 2 : r < 20 ? 2 * half : 2 * half - 2 * ((r - 20) / 6);
+            Shader Fold(int row0, Ext e) => Pc(cl, e, None, (in Cell k) =>
             {
-                c.P(Bone.Torso, new(-7, -20, 7, 0), C(plain), plane: 1);
-                c.P(Bone.Pelvis, new(-7, 0, 7, 20), C(plain), plane: 1);
+                int r = row0 + k.J;
+                if (row0 > 0 && k.J == k.H - 1) return cl[0];
+                if (r < 5) return null;
+                int ww = Wd(r), dx = k.I - k.W / 2;
+                int f1 = (int)MathF.Round(-3 * ww / 16f), f2 = (int)MathF.Round(2 * ww / 16f);
+                if (dx == f1 || dx == f2) return cl[1];
+                if (dx == f1 - 1 || dx == f2 - 1) return cl[3];
+                return null;
+            });
+            if (!side)
+            {
+                var tb = new Box(-half, -20, half, 0); var pb = new Box(-half, 0, half, 22);
+                Ext te = Cen((j, w) => Wd(j)), pe = Cen((j, w) => Wd(20 + j));
+                c.P(Bone.Torso, tb, Fold(0, te), null, back ? 1 : 0);
+                c.P(Bone.Pelvis, pb, Fold(20, pe), pb, back ? 1 : 0);
+                if (c.V == View.Front)
+                    // a short collar and shoulder cape in front, with the clasp
+                    c.P(Bone.Torso, new(-7, -20, 7, -15), Pc(cl, Cen((j, w) => j == 0 ? 8 : j == 1 ? 12 : j < 4 ? 14 : 12), None,
+                        (in Cell k) => k.J == 4 ? cl[0] : (k.J == 2 && (k.I == 6 || k.I == 7) ? P["au3"] : null)), null, 1);
             }
             else
             {
-                c.P(Bone.Torso, new(-8, -19, 8, 0), C(plain), new Box(-9, -19, 3, 0), plane: 0);
-                c.P(Bone.Pelvis, new(-8, 0, 8, 20), C(plain), new Box(-9, 0, 3, 20), plane: 0);
-                if (c.V == View.Front)
-                    c.P(Bone.Torso, new(-6, -20, 6, -16), Pc(cl, torso, None, (in Cell k) => k.J == 3 ? cl[0] : (k.I is 5 or 6 && k.J == 2 ? P["au3"] : null)), plane: 1);
+                // side: the back edge leaves the nape, bulges over the shoulder blades and comes in toward the hem; the front edge hides behind the body
+                int Back(int r) => r == 0 ? 5 : r == 1 ? 3 : r == 2 ? 2 : r < 9 ? 1 : r < 17 ? 2 : r < 27 ? 3 : r < 36 ? 4 : 5;
+                Shader Sd(int row0) => Pc(cl, (j, w) => (Back(row0 + j), w - 1), None, (in Cell k) =>
+                {
+                    if (k.J == k.H - 1 && row0 > 0) return cl[0];
+                    int r = row0 + k.J, o = k.I - Back(r);
+                    if (r < 5) return null;
+                    return o == 2 ? cl[1] : o == 1 ? cl[3] : o == 4 ? cl[1] : null;
+                });
+                c.P(Bone.Torso, new(-10, -20, 3, 0), Sd(0), new Box(-10, -20, 3, 0), 0);
+                c.P(Bone.Pelvis, new(-10, 0, 3, 22), Sd(20), new Box(-10, 0, 3, 22), 0);
             }
         }));
 
@@ -365,15 +432,9 @@ public static class RigLayers
         var hood = R["brown"];
         l.Add(new PieceLayer("hood", c =>
         {
-            bool side = c.V == View.Side, back = c.V == View.Back;
-            static (int, int) CapExt(int j, int w) { int ww = Math.Min(10 + 2 * (j - 10), w); int a = (w - ww) / 2; return (a, a + ww - 1); }
-            // rows: 0 = one above the crown .. 9 = chin, 10..15 = cape from the neck to just below the collar
-            Ext fe = (j, w) => j < 10 ? (j == 0 ? (w / 2 - 2, w / 2 + 1) : (w / 2 - 5, w / 2 + 4)) : CapExt(j, w);
-            c.P(Bone.Head, new(-9, -12, 9, 4), Pc(hood, fe, None, (in Cell k) =>
-            {
-                if (!back && !side && k.J >= 3 && k.J <= 9 && k.I >= 6 && k.I <= 11) return 0u;
-                return null;
-            }), new Box(-6, -12, 6, 4));
+            // a rounded cowl over the head, open to the face in front and to the profile at the side, running into a mantle on the shoulders
+            var m = RigHair.Cowl(c.V);
+            c.P(Bone.Head, m.Box, RigHair.Shade(m, hood, RigHair.Flat), m.Box, 1);
         }));
         l.Add(new PieceLayer("helm", c =>
         {

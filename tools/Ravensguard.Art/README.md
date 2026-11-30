@@ -128,3 +128,8 @@ Zoom bands Field (8 px/m) and Command (2 px/m) use their own sprites, not scaled
 ## Not yet
 Remaining actions (parry, stagger, crawl, carry, work), wound overlays on the rig, hair/skin variants beyond the recolour hook, horses and large
 animals, per-faction palette-row export for the shader, hat layer.
+
+## People looks (P8-PP-1b)
+Rig layers added: `dress` (a woman's bodice, sleeves and a skirt that flares to the ankle; the side view draws the hem out toward the leading and trailing foot), `hair_cropped|short|tied|long|braided|bald` (one layer per style, in `Rig/RigHair.cs`, baked in the `hair_brown` reference ramp; the body layer is bare skin now). The hood is a rounded cowl open to the face with a shoulder mantle; the cloak hangs from the shoulders and narrows to the hem with two folds. Outfits `woman` and `woman_traveller` use the dress; every other outfit carries `hair_short`.
+Looks: palette ramps `hair_{black,dark_brown,brown,auburn,red,blonde,grey,white}` and `skin_{pale,fair,olive,brown,dark}`; `rig_index.json` carries them under `looks`, and the game swaps the reference ramps per person (`RigActor.Paint`). `outline.<outfit>` is baked without hair; each hair layer has its own `outline.hair_<style>` ring (what the hair adds to the silhouette). The pick of style, colour and tone is `Ravensguard.Sim.People.Appearance.Of(id, sex, age)`.
+`rig-preview --looks hair[:outfit]` draws 6 styles x 8 colours; `--looks skin` draws the 5 tones.

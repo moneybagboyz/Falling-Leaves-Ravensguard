@@ -50,7 +50,20 @@
     "tc1": "#7a2e1e", "tc2": "#a2442a", "tc3": "#c4603a", "tc4": "#de8456",
     "sh1": "#3e362e", "sh2": "#564c40", "sh3": "#72665a", "sh4": "#90836f",
     "bk1": "#5e281e", "bk2": "#80382a", "bk3": "#a24c38", "bk4": "#bc6850",
-    "fv": "#7a4a9a", "fp": "#d88aa8"
+    "fv": "#7a4a9a", "fp": "#d88aa8",
+
+    // --- P8-PP-1b: people looks. Hair colours (the baked reference is hair_brown = br1 hbr br3 br4) and skin tones (the baked reference is the fair ramp k1-k4), swapped per person. ---
+    "hk1": "#100e12", "hk2": "#1c1a20", "hk3": "#2a2830", "hk4": "#3e3a46",
+    "hd1": "#1c120c", "hd2": "#2a1a10", "hd3": "#3c2616", "hd4": "#523620",
+    "ha1": "#3e160e", "ha2": "#60261a", "ha3": "#86391f", "ha4": "#a85428",
+    "hrd1": "#6a2410", "hrd2": "#8e3412", "hrd3": "#b44a18", "hrd4": "#d8702a",
+    "hy1": "#8a6a2e", "hy2": "#ac8a3c", "hy3": "#cfae54", "hy4": "#e8d07e",
+    "hgr1": "#4a4a50", "hgr2": "#6e6e76", "hgr3": "#94949c", "hgr4": "#b8b8be",
+    "hw1": "#8e8c88", "hw2": "#b0aea8", "hw3": "#cfcdc6", "hw4": "#ebe9e2",
+    "skp1": "#94624e", "skp2": "#bc8870", "skp3": "#deaa92", "skp4": "#f2cab4",
+    "sko1": "#6e4a30", "sko2": "#946a44", "sko3": "#b88c5c", "sko4": "#d4aa78",
+    "skb1": "#55342a", "skb2": "#764a36", "skb3": "#986646", "skb4": "#b88258",
+    "skd1": "#3e271e", "skd2": "#573726", "skd3": "#744c34", "skd4": "#906444"
   },
   "ramps": {
     "grass":   ["g1", "g2", "g3", "g4"],
@@ -68,6 +81,21 @@
     "iron":    ["m1", "m2", "m3", "m4", "m5"],
     "gold":    ["au1", "au2", "au3", "f4"],
     "leather": ["w1", "w2", "k1", "w4"],
+
+    // People looks (P8-PP-1b): 8 hair colours (hair_brown is the baked reference) and 5 skin tones (skin_fair is the baked reference, the same four colours as "skin").
+    "hair_brown":      ["br1", "hbr", "br3", "br4"],
+    "hair_black":      ["hk1", "hk2", "hk3", "hk4"],
+    "hair_dark_brown": ["hd1", "hd2", "hd3", "hd4"],
+    "hair_auburn":     ["ha1", "ha2", "ha3", "ha4"],
+    "hair_red":        ["hrd1", "hrd2", "hrd3", "hrd4"],
+    "hair_blonde":     ["hy1", "hy2", "hy3", "hy4"],
+    "hair_grey":       ["hgr1", "hgr2", "hgr3", "hgr4"],
+    "hair_white":      ["hw1", "hw2", "hw3", "hw4"],
+    "skin_pale":  ["skp1", "skp2", "skp3", "skp4"],
+    "skin_fair":  ["k1", "k2", "k3", "k4"],
+    "skin_olive": ["sko1", "sko2", "sko3", "sko4"],
+    "skin_brown": ["skb1", "skb2", "skb3", "skb4"],
+    "skin_dark":  ["skd1", "skd2", "skd3", "skd4"],
 
     // Seasonal families: <family>_<season>, 4 entries each, same index = same role, so a swap maps entry i to entry i.
     // The game picks the row by season (see tools/Ravensguard.Art/README.md, "Seasons"). Sprites are authored in *_summer.
