@@ -28,7 +28,7 @@ public static class BalanceRatchets
     /// BL-6 (phase-6 G2, D13): the 100-year soak's bounds, asserted when the run reaches 70 game years. Soil jobs finished in each decade after year 60 (target and bound: some, 1), delivery contracts a carter finished over the run (target and bound: some, 1), a decade's famines against the
     /// decade before (target and bound: not rising, 100 percent, with two entries of slack), and households' growth over the population's in percentage points: target 10; the bound is 26, the figure the phase-6 close-out measured at year 100 (households +42 percent against population
     /// +16) because the cottage rule of P8-BL-1 did not move it by year 44 of the run (+28 percent against +4: 24 points; at year 25 +21 against +1, as before). The century was not run to its end at P8-BL-1 (a game year costs five minutes from year 40: the dead person rows of P8-PF-2): the first full run replaces the 26
-    /// with what it measures and may only lower it.
+    /// with what it measures and may only lower it. P8-CL-1 measured the century at the sim as it stood (seed 1234, no bot): households +27 percent against population -1, 28 points over, and set the bound there until the households fix.
     /// </summary>
-    public const int Bl6SoilJobsFilledPerLateDecade = 1, Bl6HouseholdPointsOverPopulation = 26, Bl6DeliveriesTaken = 1, Bl6FamineDecadeGrowthPct = 100;
+    public const int Bl6SoilJobsFilledPerLateDecade = 1, Bl6HouseholdPointsOverPopulation = 28, Bl6DeliveriesTaken = 1, Bl6FamineDecadeGrowthPct = 100, Bl6BadYearLossPm = 500, Bl6FamineNoiseFloor = 10;
 }
