@@ -166,6 +166,9 @@ public sealed partial class FarLayer : Node2D
         int lcx = _streamer == null ? cx : cx - ChunkStreamer.FloorDiv(cx, ChunkStreamer.RegionChunks) * ChunkStreamer.RegionChunks;
         int lcy = _streamer == null ? cy : cy - ChunkStreamer.FloorDiv(cy, ChunkStreamer.RegionChunks) * ChunkStreamer.RegionChunks;
         var done = _done;
+        // P8-PP-1g: the roof sets follow the culture of the nearest settlement (its building style at middling and rich wealth)
+        void Styles(FarInput fi) { if (gen != null) { fi.StyleMid = gen.StyleNearChunk(lcx, lcy, 1); fi.StyleRich = gen.StyleNearChunk(lcx, lcy, 2); } }
+        if (input != null) Styles(input);
         Task.Run(() =>
         {
             try
@@ -177,6 +180,7 @@ public sealed partial class FarLayer : Node2D
                     var tmp = new LoadedChunk(cx, cy);
                     LoadedChunk.Decode(tmp, 0, gen.Generate(lcx, lcy));
                     inp = FarInput.FromChunk(tmp, gen);
+                    Styles(inp);
                 }
                 if (command) done.Enqueue(new Result((cx, cy), true, version, FarBake.BakeCommand(inp, art), null));
                 else { var (g, t) = FarBake.BakeField(inp, art); done.Enqueue(new Result((cx, cy), false, version, g, t)); }

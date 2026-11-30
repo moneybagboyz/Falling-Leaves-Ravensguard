@@ -119,6 +119,7 @@ public static class Catalog
             l.Add(new SpriteDef($"person.soldier_swap_{name}", SpriteKind.Person, "people_32x64", "person", 32, 64, () =>
                 pe.Person(red).Recolor(PixelBuffer.RampSwap(pal.R["red"], pal.R[tt]))));
         }
+        CatalogWar.Add(l, pal);          // P8-PP-1g: war machines, roofs and the logo of the v2 concept page
         CatalogV2.Add(l, pal);
         return l;
     }

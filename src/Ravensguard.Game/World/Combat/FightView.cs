@@ -628,8 +628,7 @@ public partial class FightView : Node2D
         foreach (var g in W.Ground) DrawCircle(Screen(g.X, g.Y), 3, new Color(0.5f, 0.4f, 0.3f));
         Feedback.DrawDecals(this, Screen, Ppm);
         if (HeroF is { Active: true } hero) DrawArcs(hero);
-        if (_crowd == null) foreach (var f in W.Fighters.OrderBy(f => (f.Act is FAct.Down or FAct.Dead ? -100000 : 0) + f.Y)) DrawFighter(f);
-        else DrawBattleMarks();                                                  // the crowd layer draws the soldiers; this draws the hero's ring and the selected formations' outlines
+        DrawFightersAndWar();                                                    // the soldiers (or, with the crowd layer, the hero's ring and the formations' outlines) and the war machines, back to front
         foreach (var p in W.Projectiles) if (!p.Done) DrawProjectile(p);
         if (_crowd == null) foreach (var f in W.Fighters) if (f.Act is not (FAct.Dead or FAct.Fled)) DrawBars(f);
         foreach (var c in _callouts)

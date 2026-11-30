@@ -717,6 +717,16 @@ public static class NewGameDebug
                     await Frames(tree, 6);
                     break;
                 }
+            case "title":
+                await Frames(tree, 6);                                     // P8-PP-1g: the main menu with the logo, as it opens
+                break;
+            case "loading":
+                {
+                    // P8-PP-1g: the loading screen on a save that does not exist (it shows the logo and the failure line)
+                    RunLoadScreen.Open(router, new RunEntry("shot", "Shot", System.IO.Path.Combine(tmp, "none.sav"), "none", DateTime.UtcNow, "Ada", false, false, 0, true));
+                    await Frames(tree, 8);
+                    break;
+                }
             case "embark":
             case "legends":
                 {

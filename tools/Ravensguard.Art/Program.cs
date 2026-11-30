@@ -18,6 +18,7 @@ if (args.Length == 0 || args[0] is "-h" or "--help")
 {
     Console.WriteLine("""
         Ravensguard.Art - sprite baker
+          brand    [--out dir]   write the logo (dark, light) and icon PNGs for the store page and press
           bake     [--out art/out] [--out-game dir] [--palette path]   write PNG atlases + index.json (--out-game also copies them to the game's assets/art)
           validate [--palette path]                    check palette use, sizes, outlines (exit 1 on failure)
           preview  [--out art/out/preview.png] [--set v2] [--filter id-prefix,..] [--scale 2] [--width 1500]   contact sheet (--set v2: tileset v2 only)
@@ -154,7 +155,20 @@ switch (args[0])
             foreach (var atlas in defs.Select(d => d.Atlas).Distinct()) File.Copy(Path.Combine(outDir, atlas + ".png"), Path.Combine(gd, atlas + ".png"), true);
             foreach (var f in new[] { "index.json", "season_ramps.json", "season_ramps.png" }) File.Copy(Path.Combine(outDir, f), Path.Combine(gd, f), true);
             Console.WriteLine($"copied sprite atlases + index.json to {gd}");
+            // P8-PP-1g: the window and app icon (project.godot config/icon), baked with the sprites so the committed copy is checked with them
+            Directory.CreateDirectory(Path.Combine(gd, "brand"));
+            Png.Write(Path.Combine(gd, "brand", "icon_32.png"), cache["logo.icon.dark"]);
         }
+        return 0;
+    }
+    case "brand":
+    {
+        // P8-PP-1g: the logo files for the store page and press (docs/release): the wordmark on dark and on light and the 32 x 32 icon, each with a 4x copy
+        var dir = Rel(Opt(args, "--out"), Path.Combine(root, "art", "out", "brand"));
+        Directory.CreateDirectory(dir);
+        foreach (var (id, file, k) in new[] { ("logo.dark", "logo_dark.png", 1), ("logo.light", "logo_light.png", 1), ("logo.icon.dark", "icon_dark_32.png", 1), ("logo.icon.light", "icon_light_32.png", 1), ("logo.icon.dark", "icon_dark_128.png", 4), ("logo.icon.light", "icon_light_128.png", 4) })
+            Png.Write(Path.Combine(dir, file), k == 1 ? cache[id] : cache[id].Scaled(k));
+        Console.WriteLine($"wrote the logo files to {dir}");
         return 0;
     }
     case "preview":

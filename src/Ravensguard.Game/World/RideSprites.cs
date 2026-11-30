@@ -4,6 +4,7 @@ using Godot;
 using Ravensguard.Sim.Animals;
 using Ravensguard.Sim.Carts;
 using Ravensguard.Sim.Core;
+using Ravensguard.Game.World.Combat;
 using Ravensguard.Sim.Live;
 
 namespace Ravensguard.Game.World;
@@ -84,6 +85,11 @@ public sealed class RideSprites
             var bp = book.Templates.At(v.Template); var st = bp.Stats;
             bool driven = driving != null && driving.Id == v.Id;
             if (driven) _face[v.Id] = heroFacing;
+            if (bp.Id is "war_wagon" or "war_chariot" && v.Finished && !HasBroken(v))
+            {
+                SyncWar(book, v, bp, st, driven, heroFacing, heroFeet, visible, ref lift, ref seated, ref seatFacing);      // P8-PP-1g
+                continue;
+            }
             var face = _face.GetValueOrDefault(v.Id, Facing.East);
             bool ns = face is Facing.North or Facing.South, west = face == Facing.West;
             bool loaded = book.Vehicles.CargoKg(v) > 0;
@@ -138,24 +144,73 @@ public sealed class RideSprites
             if (driven) { lift = BenchLift; seated = true; seatFacing = west ? Facing.West : Facing.East; }
             // the team stands in front: pairs side by side across the pole, further pairs one behind another ahead of them
             Vector2 fwd = composite ? new Vector2((float)Math.Cos(dir8 * Math.PI / 4), (float)Math.Sin(dir8 * Math.PI / 4))       // P5-G: a composite's team leads on its own facing, diagonals too
-                : face switch { Facing.West => new(-1, 0), Facing.North => new(0, -1), Facing.South => new(0, 1), _ => new(1, 0) }, side = new Vector2(-fwd.Y, fwd.X);
-            int n = 0;
-            foreach (var tid in v.Team)
-            {
-                if (book.Animals.Find(tid) is not { } t) continue;
-                var tn = Get(_animals, t.Id, book.Breeds.At(t.Breed).Def.Sprite);
-                tn.FlipH = west;
-                int slots = Math.Max(1, st.HitchSlots), pair = n / slots, k = n % slots;
-                float reach = st.HitchKind switch { "shafts" => front - 20f, "traces" => front + 16f, _ => front - 8f } + pair * PairGap;      // the animal's shoulder at the yoke, the horse's chest in the shafts
-                float across = slots == 1 ? 0f : (k - (slots - 1) / 2f) * 2f * Abreast;
-                tn.Position = pos + fwd * reach + side * across + new Vector2(0, 1);
-                tn.Visible = visible; n++;
-            }
+                : face switch { Facing.West => new(-1, 0), Facing.North => new(0, -1), Facing.South => new(0, 1), _ => new(1, 0) };
+            PlaceTeam(book, v, st, pos, fwd, front, west, visible);
         }
         foreach (var key in new List<EntityId>(_animals.Keys)) if (!_seen.Contains(key)) { _animals[key].QueueFree(); _animals.Remove(key); }
         foreach (var key in new List<EntityId>(_vehicles.Keys)) if (!_seen.Contains(key)) { _vehicles[key].QueueFree(); _vehicles.Remove(key); }
         foreach (var key in new List<EntityId>(_composites.Keys)) if (!_seen.Contains(key)) { _composites[key].QueueFree(); _composites.Remove(key); }
         return new HeroSeat(lift, seated, seatFacing);
+    }
+
+    /// <summary>The team stands in front: pairs side by side across the pole, further pairs one behind another ahead of them.</summary>
+    void PlaceTeam(RideBook book, VehicleRow v, VehicleStats st, Vector2 pos, Vector2 fwd, float front, bool west, bool visible)
+    {
+        var side = new Vector2(-fwd.Y, fwd.X);
+        int n = 0;
+        foreach (var tid in v.Team)
+        {
+            if (book.Animals.Find(tid) is not { } t) continue;
+            var tn = Get(_animals, t.Id, book.Breeds.At(t.Breed).Def.Sprite);
+            tn.FlipH = west;
+            int slots = Math.Max(1, st.HitchSlots), pair = n / slots, k = n % slots;
+            float reach = st.HitchKind switch { "shafts" => front - 20f, "traces" => front + 16f, _ => front - 8f } + pair * PairGap;      // the animal's shoulder at the yoke, the horse's chest in the shafts
+            float across = slots == 1 ? 0f : (k - (slots - 1) / 2f) * 2f * Abreast;
+            tn.Position = pos + fwd * reach + side * across + new Vector2(0, 1);
+            tn.Visible = visible; n++;
+        }
+    }
+
+    static readonly string[] Factions = { "red", "blue", "green" };
+    readonly Dictionary<EntityId, double> _roll = new();
+
+    /// <summary>
+    /// P8-PP-1g: a finished war wagon or war chariot from the war art (<c>war.*</c>): the wagon side on (its tongue points west; mirrored for east) or end on with its boards down while it is pulled or driven and up when it stands unhitched, in the
+    /// faction row of its owner; the chariot at one of eight facings with its team in the picture. The wheels turn with the distance rolled. The way it lies is the vehicle's own facing (the driver's, when driven).
+    /// </summary>
+    void SyncWar(RideBook book, VehicleRow v, VehicleBlueprint bp, VehicleStats st, bool driven, Facing heroFacing, Vector2 heroFeet, bool visible, ref float lift, ref bool seated, ref Facing seatFacing)
+    {
+        bool chariot = bp.Id == "war_chariot";
+        var pos = driven ? heroFeet + new Vector2(0, -1) : ToPx(v.XMm, v.YMm);
+        int facing = driven ? heroFacing switch { Facing.South => 64, Facing.West => 128, Facing.North => 192, _ => 0 } : v.Facing;
+        double a = (facing & 255) * Math.Tau / 256, hx = Math.Cos(a), hy = Math.Sin(a);
+        var moved = pos - _lastPos.GetValueOrDefault(v.Id, pos); _lastPos[v.Id] = pos;
+        double roll = _roll.GetValueOrDefault(v.Id) + moved.Length() / (chariot ? 1.9 : 2.4); _roll[v.Id] = roll;
+        string faction = Factions[(int)(v.Owner.Value % 3)];
+        string id; Vector2 foot; bool mirror;
+        if (chariot) { id = WarArt.ChariotId(facing, faction, (int)roll); foot = WarArt.ChariotAnchor; mirror = false; }
+        else
+        {
+            bool end = Math.Abs(hx) < Math.Abs(hy);
+            bool up = !driven && v.Team.Count == 0;
+            id = end ? $"war.wagon_end.{faction}" : up ? $"war.wagon.up.{faction}" : $"war.wagon.down.{faction}.{(int)roll % 4}";
+            foot = WarArt.WagonAnchor(end); mirror = !end && hx > 0;
+        }
+        if (!_art.Has(id)) return;
+        if (_composites.Remove(v.Id, out var oldc)) oldc.QueueFree();
+        var node = Get(_vehicles, v.Id, id);
+        var tex = _art.Texture(id);
+        if (node.Texture != tex) node.Texture = tex;
+        int tw = tex.GetWidth();
+        node.Position = pos + (v.Stuck ? new Vector2((float)Math.Round(Math.Sin(_t * 20) * 1.0), 0) : Vector2.Zero); node.Visible = visible;
+        node.FlipH = mirror;
+        node.Offset = new Vector2(mirror ? foot.X - tw : -foot.X, -foot.Y);
+        bool west = hx < 0;
+        if (driven) { lift = BenchLift; seated = true; seatFacing = west ? Facing.West : Facing.East; }
+        if (chariot) return;                                                      // the chariot's team is in its picture
+        float front = (st.LengthCells - SeatCell(st)) * Tile;
+        Vector2 fwd = Math.Abs(hx) >= Math.Abs(hy) ? new Vector2(hx > 0 ? 1 : -1, 0) : new Vector2(0, hy > 0 ? 1 : -1);
+        PlaceTeam(book, v, st, pos, fwd, front, west, visible);
     }
 
     /// <summary>The cell (counted from the rear, in metres) the vehicle is placed at: the middle of its seat, or of the whole vehicle when it has none.</summary>

@@ -199,6 +199,10 @@ public partial class FightDemo : Node2D
                 _view.SetProcess(true); await Frames(2); _view.SetProcess(false);
                 break;
             }
+            case "war":
+                StageWar(hero);                                       // P8-PP-1g
+                hero.Player = true;
+                break;
             case "charge" or "impact" or "brace" or "unhorsed":
                 StageMounted(_shotWhat!, hero);                     // [mounted-combat]
                 break;

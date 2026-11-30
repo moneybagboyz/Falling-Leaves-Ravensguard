@@ -16,13 +16,16 @@ public partial class MainMenu : Control
         AddChild(scroll);
         var center = new CenterContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         scroll.AddChild(center);
-        var v = new VBoxContainer();
+        var outer = new VBoxContainer();
+        outer.AddThemeConstantOverride("separation", 12);
+        center.AddChild(outer);
+        outer.AddChild(new LogoView(L.T("MENU_TITLE")));                               // P8-PP-1g: the wordmark (it spells the title)
+        outer.AddChild(new Label { Text = L.T("MENU_SUBTITLE"), ThemeTypeVariation = "HintLabel", HorizontalAlignment = HorizontalAlignment.Center });
+        outer.AddChild(new Control { CustomMinimumSize = new Vector2(0, 24) });
+        var v = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
         v.AddThemeConstantOverride("separation", 12);
         v.CustomMinimumSize = new Vector2(320, 0);
-        center.AddChild(v);
-        v.AddChild(new Label { Text = L.T("MENU_TITLE"), ThemeTypeVariation = "TitleLabel", HorizontalAlignment = HorizontalAlignment.Center });
-        v.AddChild(new Label { Text = L.T("MENU_SUBTITLE"), ThemeTypeVariation = "HintLabel", HorizontalAlignment = HorizontalAlignment.Center });
-        v.AddChild(new Control { CustomMinimumSize = new Vector2(0, 24) });
+        outer.AddChild(v);
 
         _continue = ScreenRouter.HintButton(L.T("MENU_CONTINUE"), "menu.continue");
         _continue.Pressed += DoContinue;
