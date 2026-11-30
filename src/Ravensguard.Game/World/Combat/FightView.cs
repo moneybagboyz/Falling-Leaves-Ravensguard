@@ -800,9 +800,24 @@ public partial class FightView : Node2D
         var pos = Screen(f.X, f.Y) + _riderLift;
         float z = Zoom;
         DrawSetTransform(pos, 0, new Vector2(1, 0.32f));
-        DrawCircle(Vector2.Zero, 11 * z, new Color(0, 0, 0, 0.28f));
+        // P8-PP-1f: the bestiary has its own sprites (MonsterSprites); the draugr is no longer the human rig tinted
+        bool beast = MonsterSprites.Has(f.Plan.Id);
+        bool holding = beast && W.Holds.Exists(h => h.Holder == f.Id);
+        bool coiled = beast && f.Plan.Id == "lindworm" && MonsterSprites.Coiled(f, holding);
+        DrawCircle(Vector2.Zero, (beast ? MonsterSprites.ShadowPx(f.Plan.Id, coiled) * 1.2f : 11) * z, new Color(0, 0, 0, 0.28f));
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-        if (f.Plan.Id is not ("human" or "draugr"))                         // P4-H: the draugr is the human rig, palette-shifted (overview 10)
+        if (beast)
+        {
+            var mt = Colors.White;
+            if (_hitAt.TryGetValue(f.Id, out var mh) && W.Tick - mh < 3) mt = new Color(1f, 0.55f, 0.55f);
+            if (f.Act == FAct.Dead) mt = new Color(0.55f, 0.5f, 0.5f);
+            if (f.Routing) mt = mt * new Color(1, 1, 0.75f);
+            mt = Feedback.Tint(f.Id, mt);
+            bool night = W.NightNow?.Invoke() ?? false;                      // the barghest's eyes flare in the dark of night (its fear shock)
+            MonsterSprites.Draw(this, f.Plan.Id, pos, z, f.FX, f.FY, night, coiled, f.Act is FAct.Down or FAct.Dead, mt);
+            return;
+        }
+        if (f.Plan.Id != "human")
         {
             var col = f.Plan.Id == "quadruped" ? new Color(0.45f, 0.42f, 0.38f) : new Color(0.32f, 0.24f, 0.18f);
             float r = f.Plan.Id == "quadruped" ? 9 * z : 16 * z;
@@ -834,7 +849,6 @@ public partial class FightView : Node2D
         if (f.Act == FAct.Dead) tint = new Color(0.55f, 0.5f, 0.5f);
         if (f.Routing) tint = tint * new Color(1, 1, 0.75f);
         tint = Feedback.Tint(f.Id, tint);                                  // the white flash and the wound's red tint (through the facade)
-        if (f.Plan.Id == "draugr") tint = tint * new Color(0.62f, 0.78f, 0.66f);   // P4-H: grave-pale, blue-green dead flesh
         var all = new List<string>(layers); all.AddRange(overlays);
         // west is the side view mirrored: the whole figure is drawn through a flipped transform about the feet (a negative rect size is not a flip in every renderer)
         DrawSetTransform(pos, 0, new Vector2(mirror ? -1 : 1, 1));
@@ -892,6 +906,7 @@ public partial class FightView : Node2D
         if (MountedBars(f)) return;                                             // [mounted-combat] a horse's panic and stamina
         var pos = Screen(f.X, f.Y) + BarLift(f);
         float z = Zoom, bw = 16 * z, x = pos.X - bw / 2, y = pos.Y - 60 * z;
+        if (MonsterSprites.Has(f.Plan.Id)) y = pos.Y - (MonsterSprites.Height(f.Plan.Id, f.Plan.Id == "lindworm" && MonsterSprites.Coiled(f, W.Holds.Exists(h => h.Holder == f.Id))) + 4) * z;
         if (f.Act == FAct.Down) y = pos.Y - 24 * z;
         float blood = Math.Clamp(1 - f.Book.LossPm / 500f, 0, 1);
         float stam = f.Stamina / 10000f;

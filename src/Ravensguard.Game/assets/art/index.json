@@ -90,6 +90,42 @@
         80
       ]
     },
+    "monsters_32x64": {
+      "file": "monsters_32x64.png",
+      "width": 96,
+      "height": 64,
+      "cell": [
+        32,
+        64
+      ]
+    },
+    "monsters_104": {
+      "file": "monsters_104.png",
+      "width": 208,
+      "height": 64,
+      "cell": [
+        104,
+        64
+      ]
+    },
+    "monsters_64": {
+      "file": "monsters_64.png",
+      "width": 320,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ]
+    },
+    "monsters_worm": {
+      "file": "monsters_worm.png",
+      "width": 784,
+      "height": 148,
+      "cell": [
+        392,
+        148
+      ]
+    },
     "vehicles_32": {
       "file": "vehicles_32.png",
       "width": 984,
@@ -4705,6 +4741,90 @@
       "y": 80,
       "w": 64,
       "h": 64
+    },
+    "monster.draugr.front": {
+      "atlas": "monsters_32x64",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 64
+    },
+    "monster.draugr.side": {
+      "atlas": "monsters_32x64",
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 64
+    },
+    "monster.bog_thing.front": {
+      "atlas": "monsters_32x64",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 64
+    },
+    "monster.bog_thing.side": {
+      "atlas": "monsters_104",
+      "x": 0,
+      "y": 0,
+      "w": 56,
+      "h": 64
+    },
+    "monster.cave_beast.side": {
+      "atlas": "monsters_104",
+      "x": 104,
+      "y": 0,
+      "w": 104,
+      "h": 64
+    },
+    "monster.cave_beast.front": {
+      "atlas": "monsters_64",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "monster.barghest.front": {
+      "atlas": "monsters_64",
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "monster.barghest.front_night": {
+      "atlas": "monsters_64",
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "monster.barghest.side": {
+      "atlas": "monsters_64",
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "monster.barghest.side_night": {
+      "atlas": "monsters_64",
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "monster.lindworm.stretch": {
+      "atlas": "monsters_worm",
+      "x": 0,
+      "y": 0,
+      "w": 392,
+      "h": 64
+    },
+    "monster.lindworm.coil": {
+      "atlas": "monsters_worm",
+      "x": 392,
+      "y": 0,
+      "w": 176,
+      "h": 148
     },
     "vehicle.wheelbarrow": {
       "atlas": "vehicles_32",

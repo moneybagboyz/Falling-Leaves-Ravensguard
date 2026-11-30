@@ -5,6 +5,7 @@ using System.Linq;
 using Godot;
 using Ravensguard.Game.Inputs;
 using Ravensguard.Game.UI;
+using Ravensguard.Game.World;
 using Ravensguard.Sim.Sites;
 using Ravensguard.Sim.Trade;
 
@@ -239,11 +240,26 @@ public partial class CrawlView : Node2D
             if (!seen) continue;
             var p = new Vector2(o.X + n.X / 1000f * Cell, o.Y + n.Y / 1000f * Cell);
             var col = n.State == InhabitantState.Dead ? new Color(0.35f, 0.3f, 0.28f) : n.Monster == "draugr" ? new Color("9cc0a0") : n.Monster.Length > 0 ? new Color("4a3a40") : n.Hostile ? new Color("c87038") : new Color("a0a070");
-            DrawCircle(p, Cell * 0.42f, new Color(0, 0, 0, 0.6f));
-            DrawCircle(p, Cell * 0.34f, col);
+            if (MonsterSprites.Has(n.Monster))
+            {
+                // P8-PP-1f: the bestiary's own sprites: the front view at rest, the side view (turned toward the hero) when it moves; a sleeping lindworm lies coiled, the barghest's eyes flare at night; the dead lie on their side
+                bool asleep = n.State is InhabitantState.Dormant or InhabitantState.Asleep or InhabitantState.Home;
+                bool moving = n.State is InhabitantState.Hunt or InhabitantState.Investigate or InhabitantState.Fighting or InhabitantState.Return;
+                int fx = moving ? (h.X < n.X ? -1 : 1) : 0, fy = moving ? 0 : 1;
+                var tint = n.State == InhabitantState.Dead ? new Color(0.55f, 0.5f, 0.5f) : Colors.White;
+                DrawSetTransform(p, 0, new Vector2(1, 0.4f));
+                DrawCircle(Vector2.Zero, Cell * 0.42f * Math.Max(1, MonsterSprites.ShadowPx(n.Monster, asleep) / 9f), new Color(0, 0, 0, 0.35f));
+                DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+                MonsterSprites.Draw(this, n.Monster, p, Cell / 32f, fx, fy, SiteCrawl.IsNight(C.DaySec), asleep, n.State == InhabitantState.Dead, tint);
+            }
+            else
+            {
+                DrawCircle(p, Cell * 0.42f, new Color(0, 0, 0, 0.6f));
+                DrawCircle(p, Cell * 0.34f, col);
+            }
             if (n.State is InhabitantState.Dormant or InhabitantState.Asleep) DrawString(_font, p + new Vector2(Cell * 0.3f, -Cell * 0.3f), "z", HorizontalAlignment.Left, -1, 12, PixelTheme.Dim);
             string label = n.State == InhabitantState.Dead ? "" : n.Name.Length > 0 ? n.Name : L.T("ex_folk_" + n.Role);
-            if (label.Length > 0 && Cell >= 12) DrawString(_font, p + new Vector2(-60, -Cell * 0.55f), label, HorizontalAlignment.Center, 120, 12, col.Lightened(0.3f));
+            if (label.Length > 0 && Cell >= 12) DrawString(_font, p + new Vector2(-60, -Cell * 0.55f - (MonsterSprites.Has(n.Monster) ? MonsterSprites.Height(n.Monster, false) * Cell / 32f : 0)), label, HorizontalAlignment.Center, 120, 12, col.Lightened(0.3f));
         }
         for (int i = C.Members.Count - 1; i >= 0; i--)
         {
