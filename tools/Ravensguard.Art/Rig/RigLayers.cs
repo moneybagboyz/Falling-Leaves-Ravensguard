@@ -5,6 +5,12 @@ public readonly record struct Cell(int I, int J, int W, int H, int Sx, int Sy, V
 
 public delegate uint Shader(in Cell c);
 
+/// <summary>Row extent (first and last filled cell column) of a part's row j in a box w wide.</summary>
+public delegate (int A, int B) Ext(int j, int w);
+
+/// <summary>Per-pixel detail drawn over a shaded part (null = leave the shading).</summary>
+public delegate uint? Over(in Cell c);
+
 /// <summary>Draws one layer of the paper-doll. Pieces are bone-local shapes sampled per pixel (nearest, never blurred).</summary>
 public sealed class Ctx
 {
@@ -143,6 +149,9 @@ public static class RigLayers
     public static readonly string[] Overlays = Order.Where(o => o.StartsWith("blood_", StringComparison.Ordinal) || o.StartsWith("bandage_", StringComparison.Ordinal)
         || o.StartsWith("splint_", StringComparison.Ordinal) || o.StartsWith("stump_", StringComparison.Ordinal)).ToArray();
 
+    /// <summary>True when the bone's outer side (away from the body axis) is the screen-left column of its box.</summary>
+    public static bool OuterLeft(Bone b, View v) => v == View.Front ? !Dims.IsLeft(b) : Dims.IsLeft(b);
+
     static uint[] Rp(Palette pal, params string[] n) => n.Select(x => pal.P[x]).ToArray();
 
     /// <summary>Standard block shading, same rule as PixelBuffer.Shade (light from the top left).</summary>
@@ -159,191 +168,227 @@ public static class RigLayers
     public static List<RigLayer> Build(Palette pal)
     {
         var P = pal.P; var R = pal.R;
-        var skin = R["skin"]; var brown = R["brown"]; var boots = Rp(pal, "w1", "w1", "w2", "w3"); var iron = R["iron"]; var linen = R["linen"];
+        var skin = R["skin"]; var brown = R["brown"]; var boots = Rp(pal, "w1", "br1", "br2", "br3"); var iron = R["iron"]; var linen = R["linen"];
         var l = new List<RigLayer>();
 
+        // ---- shape helpers: every part is a row-width table (centred or one-sided), shaded per part as in People.cs
+        // (lit left column, dark right column(s), lit top row, dark bottom row; mail is a checker, the gambeson is quilted)
+        const int None = 0, Mail = 1, Quilt = 2;
+        bool Cov(Ext e, int j, int i, int h, int w) { if (j < 0 || j >= h) return false; var (a, b) = e(j, w); return i >= a && i <= b; }
+        Shader Pc(uint[] r, Ext e, int pat = None, Over? over = null)
+            => (in Cell k) =>
+            {
+                var (a, b) = e(k.J, k.W);
+                if (k.I < a || k.I > b) return 0;
+                if (over != null) { var u = over(k); if (u.HasValue) return u.Value; }
+                int n = r.Length, w = b - a + 1, kk = n - 2;
+                if (k.I == a && w > 1) kk = n - 1;
+                if (k.I == b && w > 1) kk = n - 3; else if (k.I == b - 1 && w >= 6) kk = n - 3;
+                if (!Cov(e, k.J - 1, k.I, k.H, k.W)) kk = Math.Min(n - 1, kk + 1);
+                if (!Cov(e, k.J + 1, k.I, k.H, k.W)) kk = Math.Max(0, kk - 1);
+                if (pat == Mail && ((k.Sx + k.Sy) & 1) != 0) kk = Math.Max(0, kk - 1);
+                if (pat == Quilt && k.J % 3 == 2) kk = Math.Max(0, kk - 1);
+                return r[Math.Clamp(kk, 0, n - 1)];
+            };
+        // centred width tables
+        Ext Cen(Func<int, int, int> wf) => (j, w) => { int ww = Math.Min(wf(j, w), w); int a = (w - ww) / 2; return (a, a + ww - 1); };
+        // torso: a narrower top row (sloped shoulders), chest 12, tapering to a 10-wide waist, then 10-wide hips; side view two thirds
+        Ext torso = Cen((j, w) => w >= 12 ? (j == 0 ? 8 : j <= 9 ? 12 : 10) : (j == 0 ? 4 : j <= 9 ? 8 : 6));
+        Ext plain = (j, w) => (0, w - 1);
+        // limbs have an outer side: the arm's top row loses its outer pixel, the calf is a column narrower, hands and feet step outward
+        Ext OuterCut(Bone b, View v, Func<int, bool> cut) => (j, w) =>
+        {
+            if (v == View.Side || !cut(j)) return (0, w - 1);
+            return OuterLeft(b, v) ? (1, w - 1) : (0, w - 2);
+        };
+        Ext Foot(Bone b, View v) => (j, w) =>
+        {
+            if (v == View.Side) return j == 0 ? (1, w - 1) : (0, w - 1);
+            // 5 wide, the sole row sticks out one pixel on the outer side (turned out)
+            int inset = j == 0 ? 2 : j == 1 ? 1 : 0;
+            return OuterLeft(b, v) ? (inset, w - 1) : (0, w - 1 - inset);
+        };
+        Box FootBox(Bone b, View v) => v == View.Side ? new(-2, 0, 4, 3) : OuterLeft(b, v) ? new(-3, 0, 2, 3) : new(-2, 0, 3, 3);
+        Bone[] UArms = { Bone.UArmL, Bone.UArmR }, LArms = { Bone.LArmL, Bone.LArmR }, ULegs = { Bone.ULegL, Bone.ULegR }, LLegs = { Bone.LLegL, Bone.LLegR }, Feet = { Bone.FootL, Bone.FootR };
+        Box UA = new(-1.5f, 0, 1.5f, 11), LA = new(-1.5f, 0, 1.5f, 10), UL = new(-2, 0, 2, 11), LL = new(-2, 0, 2, 12), TB = new(-6, -20, 6, 0), TS = new(-4, -20, 4, 0);
+        void Arm(Ctx c, uint[] r, int pat = None, int lowerRows = 10)
+        {
+            foreach (var b in UArms) c.P(b, UA, Pc(r, OuterCut(b, c.V, j => j == 0), pat));
+            if (lowerRows > 0) foreach (var b in LArms) c.P(b, new(-1.5f, 0, 1.5f, lowerRows), Pc(r, plain, pat));
+        }
+        void Torso(Ctx c, uint[] r, int pat = None, Over? over = null, int rows = 20)
+            => c.P(Bone.Torso, new(-6, -20, 6, -20 + rows), Pc(r, torso, pat, over), new Box(-4, -20, 4, -20 + rows));
+        // belt at the waist (torso row 12) with a gold buckle in front
+        Over Belt(Func<Cell, bool>? buckle = null) => (in Cell k) => k.J == 12 ? (buckle != null && buckle(k) ? P["au3"] : P["br1"]) : null;
+
         // ---- body: skin, face, hair
-        var hairC = P["hbr"]; var hairD = P["hb"];
+        var hair = Rp(pal, "br1", "hbr", "br3", "br4");
+        // rounded head: insets 2,1 at the crown and 1,2 at the chin
+        Ext headExt = (j, w) => { int i = j < 2 ? 2 - j : j >= 7 ? j - 6 : 0; return (i, w - 1 - i); };
         l.Add(new PieceLayer("body", c =>
         {
-            Shader S(uint[] r, bool top = false) { var rr = r; return (in Cell k) => Std(rr, k, top); }
-            c.P(Bone.ULegL, new(-2, 0, 2, 9), S(skin)); c.P(Bone.ULegR, new(-2, 0, 2, 9), S(skin));
-            c.P(Bone.LLegL, new(-2, 0, 2, 8), S(skin)); c.P(Bone.LLegR, new(-2, 0, 2, 8), S(skin));
-            c.P(Bone.Pelvis, new(-6, 0, 6, 3), S(skin));
-            c.P(Bone.Torso, new(-6, -17, 6, 0), S(skin));
-            foreach (var b in new[] { Bone.UArmL, Bone.UArmR }) c.P(b, new(-1.5f, 0, 1.5f, 8), S(skin));
-            foreach (var b in new[] { Bone.LArmL, Bone.LArmR }) c.P(b, new(-1.5f, 0, 1.5f, 7), S(skin));
-            foreach (var b in new[] { Bone.HandL, Bone.HandR }) c.P(b, new(-1.5f, 0, 1.5f, 3), (in Cell k) => k.J == 2 ? skin[1] : skin[2]);
-            c.P(Bone.Head, new(-2, -3, 2, 0), (in Cell k) => k.J == 0 ? skin[0] : skin[1]);
+            Shader Sk(Ext e) => Pc(skin, e);
             bool side = c.V == View.Side, back = c.V == View.Back;
-            c.P(Bone.Head, new(-5, -15, 5, -3), (in Cell k) =>
-            {
-                if ((k.J == 0 || k.J == 11) && (k.I == 0 || k.I == 9)) return 0;
-                if (!back && !side && k.J == 6 && (k.I == 2 || k.I == 7)) return P["out"];
-                if (side && k.J == 6 && k.I == 7) return P["out"];
-                if (!back && !side && k.J == 9 && (k.I == 4 || k.I == 5)) return skin[0];
-                if (side && k.J == 9 && k.I >= 6) return skin[0];
-                return Std(skin, k, true);
-            });
-            if (back)
-                c.P(Bone.Head, new(-6, -16, 6, -5), (in Cell k) =>
-                {
-                    if ((k.J == 0) && (k.I < 2 || k.I > 9)) return 0;
-                    if (k.J >= 10 && (k.I == 0 || k.I == 11)) return 0;
-                    return k.J >= k.H - 2 || k.I >= k.W - 2 ? hairD : (((k.I + k.J) % 7 == 3) ? hairD : hairC);
-                });
-            else if (side)
-            {
-                c.P(Bone.Head, new(-5, -16, 5, -13), (in Cell k) => (k.J == 0 && (k.I == 0 || k.I == 9)) ? 0u : (k.J == 2 && k.I > 6 ? hairD : hairC));
-                c.P(Bone.Head, new(-6, -15, -1, -7), (in Cell k) => (k.J == 0 && k.I == 0) ? 0u : (k.I < 2 || k.J > 5 ? hairD : hairC));
-            }
-            else
-            {
-                c.P(Bone.Head, new(-5, -16, 5, -13), (in Cell k) => (k.J == 0 && (k.I == 0 || k.I == 9)) ? 0u : (k.J == 2 && (k.I < 2 || k.I > 7) ? hairD : hairC));
-                c.P(Bone.Head, new(-6, -15, -5, -10), (in Cell k) => hairD);
-                c.P(Bone.Head, new(5, -15, 6, -10), (in Cell k) => hairD);
-            }
+            foreach (var b in ULegs) c.P(b, UL, Sk(plain));
+            foreach (var b in LLegs) c.P(b, LL, Sk(OuterCut(b, c.V, j => j >= 1)));
+            c.P(Bone.Pelvis, new(-1, 0, 1, 2), Sk(plain), new Box(-2, 0, 2, 2));
+            Torso(c, skin);
+            foreach (var b in UArms) c.P(b, UA, Sk(OuterCut(b, c.V, j => j == 0)));
+            foreach (var b in LArms) c.P(b, LA, Sk(plain));
+            foreach (var b in new[] { Bone.HandL, Bone.HandR }) c.P(b, new(-1.5f, 0, 1.5f, 3), Sk(OuterCut(b, c.V, j => j == 2)));
+            c.P(Bone.Head, new(-2, -2, 2, 0), Sk(plain));
+            // ears (under hair, hood and helm)
             if (!side)
             {
-                c.P(Bone.Head, new(-6, -10, -5, -9), (in Cell k) => skin[2]);
-                c.P(Bone.Head, new(5, -10, 6, -9), (in Cell k) => skin[1]);
+                c.P(Bone.Head, new(-5, -7, -4, -5), (in Cell k) => k.J == 0 ? skin[2] : skin[1]);
+                c.P(Bone.Head, new(4, -7, 5, -5), (in Cell k) => k.J == 0 ? skin[1] : skin[0]);
             }
-            else
+            else c.P(Bone.Head, new(-1, -7, 1, -5), (in Cell k) => k.J == 0 ? skin[2] : skin[1]);
+            // head: brows (skin shade), 1-px eyes, a lit nose, a mouth. No face from behind.
+            c.P(Bone.Head, new(-4, -11, 4, -2), Pc(skin, headExt, None, (in Cell k) =>
             {
-                c.P(Bone.Head, new(5, -9, 6, -7), (in Cell k) => skin[1]);
-                c.P(Bone.Head, new(-2, -10, 0, -8), (in Cell k) => skin[0]);
-            }
+                if (back) return null;
+                if (!side)
+                {
+                    if (k.J == 4 && (k.I == 2 || k.I == 5)) return P["hb"];
+                    if (k.J == 3 && (k.I == 1 || k.I == 2 || k.I == 5 || k.I == 6)) return skin[1];
+                    if (k.J == 5 && k.I == 3) return skin[3];
+                    if (k.J == 6 && k.I == 4) return skin[1];
+                    if (k.J == 7 && (k.I == 3 || k.I == 4)) return skin[1];
+                }
+                else
+                {
+                    if (k.J == 4 && k.I == 6) return P["hb"];
+                    if (k.J == 3 && k.I >= 5 && k.I <= 6) return skin[1];
+                    if (k.J == 5 && k.I == 7) return skin[3];
+                    if (k.J == 6 && k.I == 6) return skin[1];
+                    if (k.J == 7 && k.I >= 5 && k.I <= 6) return skin[1];
+                }
+                return null;
+            }));
+            // hair: a rounded cap one row above the crown; the back view covers the whole back of the head down to the nape
+            Ext cap = (j, w) => j == 0 ? (2, 5) : j == 1 ? (1, 6) : (0, 7);
+            c.P(Bone.Head, new(-4, -12, 4, -8), Pc(hair, cap));
+            if (back)
+                c.P(Bone.Head, new(-4, -8, 4, -3), Pc(hair, (j, w) => j >= 4 ? (1, 6) : (0, 7)));
+            else if (side)
+                c.P(Bone.Head, new(-4, -8, 1, -4), Pc(hair, (j, w) => j >= 3 ? (0, 3) : (0, 4)));
         }));
 
         // ---- under layer: hose and boots, linen shirt
         l.Add(new PieceLayer("hose", c =>
         {
-            foreach (var b in new[] { Bone.ULegL, Bone.ULegR }) c.P(b, new(-2, 0, 2, 9), (in Cell k) => Std(brown, k));
-            foreach (var b in new[] { Bone.LLegL, Bone.LLegR })
-                c.P(b, new(-2, 0, 2, 8), (in Cell k) => k.J < 3 ? Std(brown, k) : Std(boots, k with { J = k.J - 3, H = 5 }));
-            foreach (var b in new[] { Bone.FootL, Bone.FootR })
-                c.P(b, new(-2, 0, 2, 5), (in Cell k) => Std(boots, k), new Box(-2, 0, 5, 5));
-            c.P(Bone.Pelvis, new(-6, 0, 6, 3), (in Cell k) => Std(brown, k));
+            foreach (var b in ULegs) c.P(b, UL, Pc(brown, plain));
+            foreach (var b in LLegs) c.P(b, LL, Pc(brown, OuterCut(b, c.V, j => j >= 1)));
+            foreach (var b in Feet) c.P(b, FootBox(b, c.V), Pc(boots, Foot(b, c.V)));
+            c.P(Bone.Pelvis, new(-1, 0, 1, 2), Pc(brown, plain), new Box(-2, 0, 2, 2));
         }));
-        l.Add(new PieceLayer("linen", c =>
-        {
-            bool front = c.V == View.Front;
-            c.P(Bone.Torso, new(-6, -17, 6, 0), (in Cell k) =>
-            {
-                if (front && ((k.J == 0 && k.I is >= 4 and <= 7) || (k.J == 1 && k.I is 5 or 6))) return 0;
-                return Std(linen, k);
-            });
-            c.P(Bone.Pelvis, new(-6, 0, 6, 2), (in Cell k) => Std(linen, k));
-            foreach (var b in new[] { Bone.UArmL, Bone.UArmR }) c.P(b, new(-1.5f, 0, 1.5f, 8), (in Cell k) => Std(linen, k));
-        }));
+        l.Add(new PieceLayer("linen", c => { Torso(c, linen); Arm(c, linen); }));
 
         // ---- over layer: tunic (recolour via ramp swap), gambeson
         var tun = R["green"];
         l.Add(new PieceLayer("tunic", c =>
         {
-            bool front = c.V == View.Front;
-            c.P(Bone.Torso, new(-6, -17, 6, 0), (in Cell k) =>
-            {
-                if (k.J == 15) return P["br1"];
-                if (front && k.J == 15 - 0 && k.I == 5) return P["au3"];
-                return Std(tun, k);
-            });
-            c.P(Bone.Pelvis, new(-6, 0, 6, 3), (in Cell k) => Std(tun, k));
-            foreach (var b in new[] { Bone.ULegL, Bone.ULegR }) c.P(b, new(-3, 0, 3, 6), (in Cell k) => k.J == 5 ? tun[0] : Std(tun, k));
-            foreach (var b in new[] { Bone.UArmL, Bone.UArmR }) c.P(b, new(-1.5f, 0, 1.5f, 8), (in Cell k) => Std(tun, k));
+            Torso(c, tun, None, Belt(k => c.V == View.Front && k.I == 6));
+            // the skirt flares: 12 wide, then 14
+            c.P(Bone.Pelvis, new(-7, 0, 7, 8), Pc(tun, Cen((j, w) => w >= 14 ? (j < 4 ? 12 : 14) : (j < 4 ? 8 : 10))), new Box(-5, 0, 5, 8));
+            Arm(c, tun, None, 0);
         }));
         l.Add(new PieceLayer("gambeson", c =>
         {
-            Shader Q = (in Cell k) => (k.J % 3 == 2 && k.J < k.H - 1) ? P["ln1"] : Std(linen, k);
-            c.P(Bone.Torso, new(-6, -17, 6, 1), Q);
-            c.P(Bone.Pelvis, new(-6, 0, 6, 3), Q);
-            foreach (var b in new[] { Bone.ULegL, Bone.ULegR }) c.P(b, new(-3, 0, 3, 7), Q);
-            foreach (var b in new[] { Bone.UArmL, Bone.UArmR }) c.P(b, new(-1.5f, 0, 1.5f, 8), Q);
-            foreach (var b in new[] { Bone.LArmL, Bone.LArmR }) c.P(b, new(-1.5f, 0, 1.5f, 7), Q);
+            Torso(c, linen, Quilt, Belt(k => c.V == View.Front && k.I == 6));
+            c.P(Bone.Pelvis, new(-6, 0, 6, 6), Pc(linen, Cen((j, w) => w), Quilt), new Box(-4, 0, 4, 6));
+            Arm(c, linen, Quilt);
         }));
 
         // ---- armour: mail, plate
         l.Add(new PieceLayer("mail", c =>
         {
-            Shader M = (in Cell k) =>
-            {
-                bool odd = ((k.Sx + k.Sy) & 1) != 0;
-                if (k.J == 0 && k.W >= 10) return P["m4"];
-                if (k.I == 0) return odd ? P["m4"] : P["m3"];
-                if (k.I >= k.W - 2) return odd ? P["m2"] : P["m1"];
-                return odd ? P["m3"] : P["m2"];
-            };
-            c.P(Bone.Torso, new(-6, -17, 6, 1), M);
-            c.P(Bone.Pelvis, new(-6, 0, 6, 3), M);
-            foreach (var b in new[] { Bone.ULegL, Bone.ULegR }) c.P(b, new(-3, 0, 3, 6), M);
-            foreach (var b in new[] { Bone.UArmL, Bone.UArmR }) c.P(b, new(-1.5f, 0, 1.5f, 8), M);
-            foreach (var b in new[] { Bone.LArmL, Bone.LArmR }) c.P(b, new(-1.5f, 0, 1.5f, 3), M);
+            Torso(c, iron, Mail, Belt(k => c.V == View.Front && k.I == 6));
+            c.P(Bone.Pelvis, new(-6, 0, 6, 8), Pc(iron, Cen((j, w) => w), Mail), new Box(-4, 0, 4, 8));
+            Arm(c, iron, Mail, 1);
         }));
         l.Add(new PieceLayer("plate", c =>
         {
             bool front = c.V == View.Front;
-            c.P(Bone.Torso, new(-6, -17, 6, -3), (in Cell k) =>
+            c.P(Bone.Torso, new(-6, -20, 6, -4), Pc(iron, torso, None, (in Cell k) =>
             {
-                if (k.J == 0) return k.I is 0 or 11 ? 0u : P["m4"];
                 if (k.J % 5 == 4) return P["m2"];
                 if (front && (k.I == 5 || k.I == 6)) return P["m5"];
-                return Std(iron, k);
-            });
-            foreach (var b in new[] { Bone.UArmL, Bone.UArmR })
-                c.P(b, new(-2.5f, -1, 2.5f, 5), (in Cell k) => (k.J == 0 && (k.I == 0 || k.I == 4)) ? 0u : (k.J == 5 ? P["m2"] : Std(iron, k, true)));
-            c.P(Bone.Pelvis, new(-6, 0, 6, 3), (in Cell k) => k.J == 2 ? P["m2"] : Std(iron, k));
-            foreach (var b in new[] { Bone.ULegL, Bone.ULegR }) c.P(b, new(-3, 0, 3, 4), (in Cell k) => Std(iron, k));
-            foreach (var b in new[] { Bone.LArmL, Bone.LArmR }) c.P(b, new(-1.5f, 0, 1.5f, 6), (in Cell k) => Std(iron, k));
+                return null;
+            }), new Box(-4, -20, 4, -4));
+            foreach (var b in UArms)
+                c.P(b, new(-2.5f, -1, 2.5f, 5), Pc(iron, (j, w) => j == 0 ? (1, w - 2) : (0, w - 1), None, (in Cell k) => k.J == 5 ? P["m2"] : null));
+            c.P(Bone.Pelvis, new(-6, 0, 6, 3), Pc(iron, Cen((j, w) => w), None, (in Cell k) => k.J == 2 ? P["m2"] : null), new Box(-4, 0, 4, 3));
+            foreach (var b in ULegs) c.P(b, new(-2, 0, 2, 5), Pc(iron, plain));
+            foreach (var b in LArms) c.P(b, new(-1.5f, 0, 1.5f, 6), Pc(iron, plain));
         }));
 
-        // ---- cover: surcoat (tabard hangs from the pelvis), cloak
+        // ---- cover: surcoat (narrower than the chest, tabard hangs from the pelvis), cloak
         var sur = R["red"];
         l.Add(new PieceLayer("surcoat", c =>
         {
             bool front = c.V == View.Front;
-            c.P(Bone.Torso, new(-5, -14, 5, 0), (in Cell k) =>
+            // chest 10 wide from the second row down, emblem in front
+            c.P(Bone.Torso, new(-5, -19, 5, 0), Pc(sur, plain, None, (in Cell k) =>
             {
-                if (front && ((k.I is 4 or 5 && k.J is >= 4 and <= 8) || (k.I is >= 2 and <= 7 && k.J is 5 or 6) || (k.I is 3 or 6 && k.J == 3))) return P["out"];
-                return Std(sur, k);
-            });
-            c.P(Bone.Pelvis, new(-5, 0, 5, 11), (in Cell k) => k.J == 0 ? P["br1"] : (k.J == 10 ? sur[0] : Std(sur, k)));
+                if (k.J == 11) return k.I == 5 && front ? P["au3"] : P["br1"];
+                if (!front) return null;
+                // emblem (rows relative to the torso top: 3 to 7)
+                int t = k.J + 1;
+                if (t == 3 && (k.I == 2 || k.I == 7)) return P["out"];
+                if (t == 4 && k.I is >= 3 and <= 6) return P["out"];
+                if (t >= 5 && t <= 7 && k.I is 4 or 5) return P["out"];
+                return null;
+            }), new Box(-3, -19, 3, 0));
+            c.P(Bone.Pelvis, new(-6, 0, 6, 11), Pc(sur, Cen((j, w) => w >= 12 ? (j < 7 ? 10 : 12) : (j < 7 ? 6 : 8))), new Box(-4, 0, 4, 11));
         }));
         var cl = R["blue"];
         l.Add(new PieceLayer("cloak", c =>
         {
-            Shader C = (in Cell k) => k.J >= k.H - 1 ? cl[0] : ((k.I + k.J / 4) % 6 == 5 ? cl[1] : Std(cl, k));
+            Shader C(Ext e) => Pc(cl, e, None, (in Cell k) => k.J >= k.H - 1 ? cl[0] : ((k.I + k.J / 4) % 6 == 5 ? cl[1] : null));
             if (c.V == View.Back)
             {
-                c.P(Bone.Torso, new(-7, -17, 7, 0), C, plane: 1);
-                c.P(Bone.Pelvis, new(-7, 0, 7, 19), C, plane: 1);
+                c.P(Bone.Torso, new(-7, -20, 7, 0), C(plain), plane: 1);
+                c.P(Bone.Pelvis, new(-7, 0, 7, 20), C(plain), plane: 1);
             }
             else
             {
-                c.P(Bone.Torso, new(-8, -16, 8, 0), C, new Box(-9, -16, 3, 0), plane: 0);
-                c.P(Bone.Pelvis, new(-8, 0, 8, 17), C, new Box(-9, 0, 3, 17), plane: 0);
+                c.P(Bone.Torso, new(-8, -19, 8, 0), C(plain), new Box(-9, -19, 3, 0), plane: 0);
+                c.P(Bone.Pelvis, new(-8, 0, 8, 20), C(plain), new Box(-9, 0, 3, 20), plane: 0);
                 if (c.V == View.Front)
-                    c.P(Bone.Torso, new(-6, -17, 6, -13), (in Cell k) => k.J == 3 ? cl[0] : (k.I is 5 or 6 && k.J == 2 ? P["au3"] : Std(cl, k)), plane: 1);
+                    c.P(Bone.Torso, new(-6, -20, 6, -16), Pc(cl, torso, None, (in Cell k) => k.J == 3 ? cl[0] : (k.I is 5 or 6 && k.J == 2 ? P["au3"] : null)), plane: 1);
             }
         }));
 
-        // ---- head gear: hood, kettle helm
+        // ---- head gear: hood (head ring plus a cape on the shoulders), kettle helm
         var hood = R["brown"];
         l.Add(new PieceLayer("hood", c =>
         {
             bool side = c.V == View.Side, back = c.V == View.Back;
-            c.P(Bone.Head, new(-7, -17, 7, 5), (in Cell k) =>
+            static (int, int) CapExt(int j, int w) { int ww = Math.Min(10 + 2 * (j - 10), w); int a = (w - ww) / 2; return (a, a + ww - 1); }
+            // rows: 0 = one above the crown .. 9 = chin, 10..15 = cape from the neck to just below the collar
+            Ext fe = (j, w) => j < 10 ? (j == 0 ? (w / 2 - 2, w / 2 + 1) : (w / 2 - 5, w / 2 + 4)) : CapExt(j, w);
+            c.P(Bone.Head, new(-9, -12, 9, 4), Pc(hood, fe, None, (in Cell k) =>
             {
-                if (k.J < 2 && (k.I < 3 || k.I > 10)) return 0;
-                if (k.J >= 5 && k.J <= 14 && k.I >= 3 && k.I <= 10 && !back && !side) return 0;
-                if (side && k.J >= 5 && k.J <= 14 && k.I >= 7) return 0;
-                return hood[k.I < 3 ? 3 : k.I > 10 ? 1 : 2];
-            }, new Box(-6, -17, 6, 5));
+                if (!back && !side && k.J >= 3 && k.J <= 9 && k.I >= 6 && k.I <= 11) return 0u;
+                return null;
+            }), new Box(-6, -12, 6, 4));
         }));
         l.Add(new PieceLayer("helm", c =>
         {
-            c.P(Bone.Head, new(-6, -18, 6, -12), (in Cell k) => (k.J == 0 && (k.I == 0 || k.I == 11)) ? 0u : (k.I == 2 && k.J == 1 ? P["m5"] : Std(iron, k, true)));
-            c.P(Bone.Head, new(-7, -12, 7, -11), (in Cell k) => P["m1"]);
-            if (c.V != View.Back) c.P(Bone.Head, new(-1, -11, 1, -5), (in Cell k) => P["m3"], new Box(4, -11, 6, -6));
+            bool back = c.V == View.Back, side = c.V == View.Side;
+            Ext he = (j, w) => j == 0 ? (3, 6) : j == 1 ? (1, 8) : (0, 9);
+            c.P(Bone.Head, new(-5, -12, 5, -7), (in Cell k) =>
+            {
+                var (a, b) = he(k.J, k.W);
+                if (k.I < a || k.I > b) return 0u;
+                if (k.J == 4) return P["m1"];
+                int kk = k.I < 2 ? 4 : k.I > 7 ? 1 : k.J < 2 ? 4 : 3;
+                return iron[(k.I + k.J + 1) % 5 == 0 ? Math.Min(4, kk) : kk - 1];
+            });
+            if (!back)
+                c.P(Bone.Head, new(-1, -8, 1, -5), (in Cell k) => k.J == 2 && k.I == 1 ? 0u : (k.J == 1 && k.I == 1 ? P["m2"] : P["m3"]), new Box(3, -8, 5, -5));
         }));
 
         // ---- wound overlays (P4-C, plan 2.7): blood, bandage, splint and the stump of a lost limb, one layer per body region
@@ -351,43 +396,43 @@ public static class RigLayers
         Shader Blood = (in Cell k) => ((k.Sx * 7 + k.Sy * 3) % 5) switch { 0 => b2, 4 => 0u, _ => b1 };
         Shader Wrap = (in Cell k) => k.J % 2 == 0 ? ln : lnD;
         void Region(string id, Action<Ctx> f) => l.Add(new PieceLayer(id, f));
-        Region("blood_head", c => c.P(Bone.Head, new(-4, -14, 2, -10), Blood));
-        Region("blood_torso", c => { c.P(Bone.Torso, new(-4, -12, 3, -5), Blood); c.P(Bone.Pelvis, new(-1, 0, 2, 3), (in Cell k) => k.I == 1 ? b1 : 0u); });
-        Region("blood_arm_l", c => { c.P(Bone.LArmL, new(-1.5f, 1, 1.5f, 6), Blood); c.P(Bone.HandL, new(-1, 0, 1, 2), (in Cell k) => b1); });
-        Region("blood_arm_r", c => { c.P(Bone.LArmR, new(-1.5f, 1, 1.5f, 6), Blood); c.P(Bone.HandR, new(-1, 0, 1, 2), (in Cell k) => b1); });
-        Region("blood_leg_l", c => { c.P(Bone.ULegL, new(-2, 2, 2, 8), Blood); c.P(Bone.LLegL, new(-1, 0, 1, 3), (in Cell k) => b1); });
-        Region("blood_leg_r", c => { c.P(Bone.ULegR, new(-2, 2, 2, 8), Blood); c.P(Bone.LLegR, new(-1, 0, 1, 3), (in Cell k) => b1); });
-        Region("bandage_head", c => c.P(Bone.Head, new(-6, -13, 6, -10), (in Cell k) => k.J == 1 && k.I == 3 ? b2 : Wrap(k)));
-        Region("bandage_torso", c => c.P(Bone.Torso, new(-6.5f, -11, 6.5f, -6), (in Cell k) => k.J == 2 ? 0u : (k.J == 1 && k.I == 4 ? b2 : Wrap(k))));
+        Region("blood_head", c => c.P(Bone.Head, new(-3, -10, 3, -6), Blood));
+        Region("blood_torso", c => { c.P(Bone.Torso, new(-4, -16, 3, -8), Blood); c.P(Bone.Pelvis, new(-1, 0, 2, 2), (in Cell k) => k.I == 1 ? b1 : 0u); });
+        Region("blood_arm_l", c => { c.P(Bone.LArmL, new(-1.5f, 2, 1.5f, 8), Blood); c.P(Bone.HandL, new(-1, 0, 1, 2), (in Cell k) => b1); });
+        Region("blood_arm_r", c => { c.P(Bone.LArmR, new(-1.5f, 2, 1.5f, 8), Blood); c.P(Bone.HandR, new(-1, 0, 1, 2), (in Cell k) => b1); });
+        Region("blood_leg_l", c => { c.P(Bone.ULegL, new(-2, 3, 2, 10), Blood); c.P(Bone.LLegL, new(-1, 1, 1, 4), (in Cell k) => b1); });
+        Region("blood_leg_r", c => { c.P(Bone.ULegR, new(-2, 3, 2, 10), Blood); c.P(Bone.LLegR, new(-1, 1, 1, 4), (in Cell k) => b1); });
+        Region("bandage_head", c => c.P(Bone.Head, new(-5, -8, 5, -5), (in Cell k) => k.J == 1 && k.I == 3 ? b2 : Wrap(k)));
+        Region("bandage_torso", c => c.P(Bone.Torso, new(-6.5f, -15, 6.5f, -10), (in Cell k) => k.J == 2 ? 0u : (k.J == 1 && k.I == 4 ? b2 : Wrap(k))));
         Region("bandage_arm_l", c => c.P(Bone.LArmL, new(-2, 1, 2, 6), (in Cell k) => k.J == 2 && k.I == 1 ? b2 : Wrap(k)));
         Region("bandage_arm_r", c => c.P(Bone.LArmR, new(-2, 1, 2, 6), (in Cell k) => k.J == 2 && k.I == 1 ? b2 : Wrap(k)));
-        Region("bandage_leg_l", c => c.P(Bone.LLegL, new(-2.5f, 0, 2.5f, 5), (in Cell k) => k.J == 2 && k.I == 2 ? b2 : Wrap(k)));
-        Region("bandage_leg_r", c => c.P(Bone.LLegR, new(-2.5f, 0, 2.5f, 5), (in Cell k) => k.J == 2 && k.I == 2 ? b2 : Wrap(k)));
+        Region("bandage_leg_l", c => c.P(Bone.LLegL, new(-2.5f, 2, 2.5f, 7), (in Cell k) => k.J == 2 && k.I == 2 ? b2 : Wrap(k)));
+        Region("bandage_leg_r", c => c.P(Bone.LLegR, new(-2.5f, 2, 2.5f, 7), (in Cell k) => k.J == 2 && k.I == 2 ? b2 : Wrap(k)));
         Shader Splint = (in Cell k) => k.J % 3 == 1 ? ln : (k.I == 0 || k.I == k.W - 1 ? (k.I == 0 ? wdD : wd) : 0u);
-        Region("splint_arm_l", c => c.P(Bone.LArmL, new(-2.5f, 0, 2.5f, 7), Splint));
-        Region("splint_arm_r", c => c.P(Bone.LArmR, new(-2.5f, 0, 2.5f, 7), Splint));
-        Region("splint_leg_l", c => c.P(Bone.LLegL, new(-3, 0, 3, 8), Splint));
-        Region("splint_leg_r", c => c.P(Bone.LLegR, new(-3, 0, 3, 8), Splint));
+        Region("splint_arm_l", c => c.P(Bone.LArmL, new(-2.5f, 1, 2.5f, 9), Splint));
+        Region("splint_arm_r", c => c.P(Bone.LArmR, new(-2.5f, 1, 2.5f, 9), Splint));
+        Region("splint_leg_l", c => c.P(Bone.LLegL, new(-3, 1, 3, 11), Splint));
+        Region("splint_leg_r", c => c.P(Bone.LLegR, new(-3, 1, 3, 11), Splint));
         Shader Stump = (in Cell k) => k.J >= k.H - 1 ? b1 : k.J >= k.H - 2 ? b2 : Wrap(k);
-        Region("stump_arm_l", c => c.P(Bone.UArmL, new(-2, 5, 2, 9), Stump));
-        Region("stump_arm_r", c => c.P(Bone.UArmR, new(-2, 5, 2, 9), Stump));
-        Region("stump_leg_l", c => c.P(Bone.ULegL, new(-3, 6, 3, 10), Stump));
-        Region("stump_leg_r", c => c.P(Bone.ULegR, new(-3, 6, 3, 10), Stump));
+        Region("stump_arm_l", c => c.P(Bone.UArmL, new(-2, 7, 2, 11), Stump));
+        Region("stump_arm_r", c => c.P(Bone.UArmR, new(-2, 7, 2, 11), Stump));
+        Region("stump_leg_l", c => c.P(Bone.ULegL, new(-3, 8, 3, 12), Stump));
+        Region("stump_leg_r", c => c.P(Bone.ULegR, new(-3, 8, 3, 12), Stump));
 
         // ---- round shield on the left forearm
         var shr = R["red"];
         l.Add(new PieceLayer("shield", c =>
         {
             var sk = c.S;
-            var (cx, cy) = sk.Screen(sk.HandLCentre + sk.TorsoM.Apply(new V3(1.0f, 3, 3.5f)));
+            var (cx, cy) = sk.Screen(sk.HandLCentre + sk.TorsoM.Apply(new V3(2.5f, 4, 6f)));
             var n = sk.TorsoM.Apply(new V3(0, 1, 0));
             float vis = c.V == View.Side ? MathF.Abs(n.X) : MathF.Abs(n.Y);
-            float rx = Math.Max(1.6f, 5.5f * vis), ry = 5.5f;
+            float rx = Math.Max(1.6f, 5.5f * vis), ry = 6f;
             int icx = (int)MathF.Floor(cx + 0.5f), icy = (int)MathF.Floor(cy + 0.5f);
             bool back = c.V == View.Back;
             int plane = c.V == View.Front ? 2 : 0;
-            for (int py = icy - 7; py <= icy + 7; py++)
-                for (int px = icx - 7; px <= icx + 7; px++)
+            for (int py = icy - 8; py <= icy + 8; py++)
+                for (int px = icx - 8; px <= icx + 8; px++)
                 {
                     float dx = (px + 0.5f - icx) / rx, dy = (py + 0.5f - icy) / ry;
                     float d = dx * dx + dy * dy;
@@ -418,9 +463,9 @@ public static class RigLayers
             var (o, m) = c.S.WeaponFrame();
             var fr = Frame(c.S, o, m);
             Shader noHand(Shader s) => (in Cell k) => c.InBone(Bone.HandR, k.Sx, k.Sy) ? 0u : s(k);
-            c.Free(2, fr, new(-1, -9, 1, 21), noHand((in Cell k) => k.I == 0 ? P["w4"] : P["w3"]));
-            c.Free(2, fr, new(-1, 20, 1, 21), (in Cell k) => P["au2"]);
-            c.Free(2, fr, new(-2, 21, 2, 28), (in Cell k) =>
+            c.Free(2, fr, new(-1, -9, 1, 19), noHand((in Cell k) => k.I == 0 ? P["w4"] : P["w3"]));
+            c.Free(2, fr, new(-1, 18, 1, 19), (in Cell k) => P["au2"]);
+            c.Free(2, fr, new(-2, 19, 2, 26), (in Cell k) =>
                 k.J switch { <= 2 => P["m4"], <= 4 => (k.I is 1 or 2 ? P["m4"] : 0u), 5 => (k.I == 1 ? P["m5"] : 0u), _ => 0u });
         }));
         return l;

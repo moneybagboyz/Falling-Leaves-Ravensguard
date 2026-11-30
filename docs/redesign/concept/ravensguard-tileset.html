@@ -244,47 +244,106 @@ const ITEMS={
 };
 
 /* ---------- characters 32x64 ---------- */
-function person(o){const key=JSON.stringify(o);if(OC[key])return OC[key];const b=new PB(32,64);
- const sk=RAMP.skin.map((c,i)=>o.dark?[P.br1,P.k1,P.k2,P.k3][i]:c);
- const LA=[7,22,3,15],RA=[22,22,3,15];
- const fem=o.fem;
- // legs + feet
- b.shade(11,38,4,18,o.legs||RAMP.brown);b.shade(17,38,4,18,o.legs||RAMP.brown);b.shade(10,55,5,5,[P.br1,P.br1,P.br2,P.br3]);b.shade(17,55,5,5,[P.br1,P.br1,P.br2,P.br3]);
- // arms (skin) & torso skin
- if(!o.noLeftArm){b.shade(LA[0],LA[1],LA[2],LA[3],sk);b.shade(7,37,3,3,sk);}
- b.shade(22,22,3,15,sk);b.shade(22,37,3,3,sk);b.shade(10,21,12,17,sk);
- // shirt
- const shirt=o.shirt||RAMP.linen;b.shade(10,21,12,17,shirt);if(!o.noLeftArm)b.shade(7,22,3,o.sleeve||12,shirt);b.shade(22,22,3,o.sleeve||12,shirt);
- if(fem&&!o.armor){b.shade(9,21,14,36,o.body||RAMP.green,{mask:(i,j)=>j<16?(i>0&&i<13):true});b.rect(10,35,12,1,P.br1);}
- if(o.body&&!fem){b.shade(10,21,12,24,o.body);if(!o.noLeftArm)b.shade(7,22,3,7,o.body);b.shade(22,22,3,7,o.body);b.rect(10,36,12,1,P.br1);b.set(15,36,P.au3);}
- if(o.apron){b.shade(12,27,8,22,RAMP.leather);b.rect(12,26,8,1,P.w1);b.set(11,27,P.w1);b.set(20,27,P.w1);}
- if(o.gambeson){b.shade(10,21,12,25,RAMP.linen);for(let j=24;j<45;j+=3)b.rect(10,j,12,1,P.ln1);if(!o.noLeftArm){b.shade(7,22,3,15,RAMP.linen);}b.shade(22,22,3,15,RAMP.linen);}
- if(o.mail){for(let j=21;j<48;j++)for(let i=9;i<23;i++){if(j>44&&(i<10||i>21))continue;b.set(i,j,((i+j)%2)?P.m3:P.m2);}for(let j=22;j<36;j++){if(!o.noLeftArm){b.set(7,j,(j%2)?P.m3:P.m2);b.set(8,j,(j%2)?P.m2:P.m4);b.set(9,j,P.m2);}b.set(22,j,(j%2)?P.m3:P.m2);b.set(23,j,(j%2)?P.m2:P.m3);b.set(24,j,P.m1);}b.rect(9,21,14,1,P.m4);}
- if(o.surcoat){const R=RAMP[o.surcoat];b.shade(11,23,10,26,R);b.rect(11,36,10,1,P.br1);if(o.emblem!==false){b.rect(15,27,2,5,P.out);b.rect(13,28,6,2,P.out);b.set(14,26,P.out);b.set(17,26,P.out);}}
- if(o.robe){const R=RAMP[o.robe];b.shade(9,21,14,37,R);if(!o.noLeftArm)b.shade(7,22,3,15,R);b.shade(22,22,3,15,R);b.rect(9,34,14,1,P.pl3);}
- if(o.fur){b.rect(9,21,14,3,P.pl4);for(let i=9;i<23;i+=2)b.set(i,23,P.pl2);}
- // neck + head
- b.shade(14,19,4,3,sk);b.shade(11,7,10,12,sk,{topHi:1});b.clr(11,7);b.clr(20,7);b.clr(11,18);b.clr(20,18);b.set(10,12,sk[2]);b.set(21,12,sk[1]);
- b.set(13,13,P.out);b.set(18,13,P.out);b.set(15,16,sk[0]);b.set(16,16,sk[0]);if(o.beard){b.rect(12,16,8,3,o.hair||P.hb);b.set(15,16,sk[0]);}
- const hair=o.hair||P.hb;if(!o.helm&&!o.hood&&!o.coif){b.rect(11,6,10,3,hair);b.rect(10,7,1,5,hair);b.rect(21,7,1,5,hair);if(fem){b.rect(10,8,1,13,hair);b.rect(21,8,1,13,hair);b.rect(9,12,1,8,hair);b.rect(22,12,1,8,hair);}}
- if(o.coif){for(let j=6;j<21;j++)for(let i=9;i<23;i++){if(j>=10&&j<=18&&i>=12&&i<=19)continue;if((i===9||i===22)&&(j<8))continue;b.set(i,j,((i+j)%2)?P.m3:P.m2);}}
- if(o.hood){const R=RAMP[o.hood];for(let j=4;j<22;j++)for(let i=9;i<23;i++){if(j>=9&&j<=18&&i>=12&&i<=19)continue;if(j<6&&(i<11||i>20))continue;b.set(i,j,R[i<11?3:i>20?1:2]);}}
- if(o.helm){b.shade(10,3,12,7,RAMP.iron,{topHi:1});b.rect(10,9,12,1,P.m1);b.rect(15,9,2,6,P.m3);b.set(13,4,P.m5);}
- if(o.hat){b.rect(8,6,16,2,P.au2);b.shade(11,2,10,5,[P.au1,P.au2,P.f3,P.f4]);}
- // held things
- if(o.spear){b.rect(5,0,2,60,P.w3);b.rect(5,0,1,60,P.w4);b.set(5,-1,P.m4);b.rect(4,0,4,4,P.m4);b.set(5,0,P.m5);b.rect(4,37,4,3,sk[2]);}
- if(o.sword){b.rect(7,39,2,1,P.au2);b.rect(5,40,6,1,P.au3);b.rect(7,41,2,14,P.m4);b.rect(8,41,1,14,P.m5);b.set(7,55,P.m3);}
- if(o.axe){b.rect(7,27,2,24,P.w3);b.shade(2,26,6,7,RAMP.iron);}
- if(o.hammer){b.rect(24,36,2,12,P.w3);b.shade(22,46,6,4,RAMP.iron);}
- if(o.bow){for(let y=18;y<52;y++){const x=4-Math.round(3*Math.sin((y-18)/34*Math.PI));b.set(x,y,P.w3);}b.line(4,18,4,51,P.pl3);}
- if(o.carry){b.shade(9,28,14,9,[P.k1,P.k2,P.k3,P.k4],{topHi:1});b.rect(9,32,14,1,P.k1);}
- if(o.shield){const R=RAMP[o.shield];for(let y=24;y<48;y++){const w=y<36?6:Math.max(0,6-Math.round((y-35)*.55));for(let x=26-w;x<26+w;x++)b.set(x,y,R[x<24?3:x>28?1:2]);}b.rect(25,25,2,20,P.au2);b.rect(21,30,10,2,P.au2);b.set(25,31,P.au3);}
+/* ---------- people: natural proportions (style sheet v2, option A) ---------- */
+const HAIRKEY={[P.hb]:'black',[P.hbr]:'brown',[P.hbl]:'blonde',[P.hr]:'red',[P.hg]:'grey'};
+function norm(o){o=Object.assign({},o);if(o.hair&&o.hair[0]==='#')o.hair=HAIRKEY[o.hair]||'brown';if(o.fem)o.long=1;return o;}
+/* ---------- people v2: built from a body, not boxes ---------- */
+const HAIR={black:[P.out,P.hb,P.br1,P.br2],brown:[P.br1,P.hbr,P.br3,P.br4],blonde:[P.au1,P.hbl,P.au3,P.f4],red:[P.r1,P.hr,P.lf2,P.lf3],grey:[P.s2,P.hg,P.s4,P.s5]};
+const SKIN={light:RAMP.skin,dark:[P.br1,P.k1,P.k2,P.k3]};
+const BOOT=[P.w1,P.br1,P.br2,P.br3];
+const VAR={
+ A:{H:9,W:8,T:12,waist:10,hip:10,leg:23,torso:20,arm:3,thigh:4},
+ B:{H:11,W:10,T:14,waist:12,hip:12,leg:20,torso:18,arm:3,thigh:5}};
+function fig(o,vk){o=norm(o);
+ const v=VAR[vk],key='F'+vk+JSON.stringify(o);if(OC[key])return OC[key];
+ const W=32,HH=64,feet=59,hipY=feet-2-v.leg,torsoTop=hipY-v.torso,neckTop=torsoTop-2,headTop=neckTop-v.H;
+ const part=[],mat=[],pat=[];for(let y=0;y<HH;y++){part.push(Array(W).fill(null));mat.push(Array(W).fill(null));pat.push(Array(W).fill(null));}
+ const put=(x,y,p,m,pt)=>{if(x<0||y<0||x>=W||y>=HH)return;part[y][x]=p;mat[y][x]=m;pat[y][x]=pt||null;};
+ const span=(y,x0,x1,p,m,pt)=>{for(let x=x0;x<=x1;x++)put(x,y,p,m,pt);};
+ const L=w=>Math.round(15.5-w/2+.5),R=w=>Math.round(15.5+w/2-.5);
+ const sk=o.dark?SKIN.dark:SKIN.light,hose=o.legs||RAMP.brown,hair=HAIR[o.hair||'brown'];
+ const even=w=>w-(w%2);
+ // legs and feet
+ const tl=L(v.hip),tr=R(v.hip),lL0=tl,lL1=tl+v.thigh-1,lR0=tr-v.thigh+1,lR1=tr;
+ for(let y=hipY;y<=feet-3;y++){const calf=(y-hipY)/(v.leg-3)>.55?1:0;span(y,lL0+calf,lL1,'legL',hose);span(y,lR0,lR1-calf,'legR',hose);if(y<hipY+2)span(y,lL1+1,lR0-1,'torso',hose);}
+ [[feet-2,1,0],[feet-1,0,0],[feet,-1,0]].forEach(([y,a])=>{span(y,lL0+a,lL1,'footL',BOOT);span(y,lR0,lR1-a,'footR',BOOT);});
+ // torso
+ const waistY=torsoTop+Math.round(v.torso*.62);
+ for(let i=0;i<v.torso;i++){const y=torsoTop+i,t=i/(v.torso-1);let w=i===0?v.T-4:t<.45?v.T:t<.7?even(Math.round(v.T+(v.waist-v.T)*((t-.45)/.25))):v.hip;span(y,L(w),R(w),'torso',sk);}
+ // arms and hands
+ const aL1=L(v.T)-1,aL0=aL1-v.arm+1,aR0=R(v.T)+1,aR1=aR0+v.arm-1,elbow=torsoTop+Math.round(v.torso*.5),wrist=hipY+1;
+ for(let y=torsoTop+1;y<=wrist;y++){const sh=y>elbow+1?1:0,top=y===torsoTop+1?1:0;if(!o.noLeftArm)span(y,aL0-sh+top,aL1-sh,'armL',sk);span(y,aR0+sh,aR1+sh-top,'armR',sk);}
+ for(let y=wrist+1;y<=wrist+3;y++){const last=y===wrist+3?1:0;if(!o.noLeftArm)span(y,aL0-1+last,aL1-1,'handL',sk);span(y,aR0+1,aR1+1-last,'handR',sk);}
+ // neck and head
+ for(let y=neckTop;y<neckTop+2;y++)span(y,L(4),R(4),'neck',sk);
+ const ins=[2,1];for(let r=0;r<v.H;r++){const i=r<2?ins[r]:r>=v.H-2?ins[v.H-1-r]:0;span(headTop+r,L(v.W)+i,R(v.W)-i,'head',sk);}
+ const eyeY=headTop+Math.floor(v.H*.5),chin=headTop+v.H-1;
+ const ears=!o.hood&&!o.helm&&!o.long;
+ // clothing helpers
+ const paint=(parts,y0,y1,ramp,pt,cond,np)=>{for(let y=y0;y<=y1;y++)for(let x=0;x<W;x++){const p=part[y][x];if(p&&parts.includes(p)&&(!cond||cond(x,y))){mat[y][x]=ramp;pat[y][x]=pt||null;if(np)part[y][x]=np;}}};
+ const skirt=(y0,y1,w0,flare,ramp,id,pt)=>{for(let y=y0;y<=y1;y++){const w=w0+2*Math.floor((y-y0)/flare);span(y,L(w),R(w),id,ramp,pt);}};
+ const linen=RAMP.linen;
+ if(o.shirt!==false){paint(['torso'],torsoTop,hipY-1,linen);paint(['armL','armR'],torsoTop,wrist,linen);}
+ if(o.body&&!o.fem){paint(['torso'],torsoTop,hipY-1,o.body);paint(['armL','armR'],torsoTop,elbow+1,o.body);skirt(hipY,hipY+Math.round(v.leg*.3),v.hip+2,4,o.body,'skirt');}
+ if(o.fem){paint(['torso'],torsoTop,hipY-1,o.body);paint(['armL','armR'],torsoTop,elbow+1,o.body);skirt(hipY,feet-3,v.hip+2,5,o.body,'skirt');}
+ if(o.robe){const R_=RAMP[o.robe];paint(['torso'],torsoTop,hipY-1,R_);paint(['armL','armR'],torsoTop,wrist,R_);skirt(hipY,feet-2,v.hip+2,5,R_,'skirt');}
+ if(o.gambeson){paint(['torso'],torsoTop,hipY-1,linen,'quilt');paint(['armL','armR'],torsoTop,wrist,linen,'quilt');skirt(hipY,hipY+5,v.hip+2,9,linen,'skirt','quilt');}
+ if(o.mail){paint(['torso'],torsoTop,hipY-1,RAMP.iron,'mail');paint(['armL','armR'],torsoTop,elbow+2,RAMP.iron,'mail');skirt(hipY,hipY+7,v.hip+2,9,RAMP.iron,'mskirt','mail');}
+ if(o.surcoat){const R_=RAMP[o.surcoat];paint(['torso'],torsoTop+1,hipY-1,R_,null,(x,y)=>x>=L(v.T-2)&&x<=R(v.T-2),'surcoat');skirt(hipY,hipY+Math.round(v.leg*.42),v.hip,7,R_,'surcoat');}
+ if(o.apron){const w=v.T-4;paint(['torso','skirt'],torsoTop+Math.round(v.torso*.3),hipY+Math.round(v.leg*.55),RAMP.leather,null,(x,y)=>x>=L(w)&&x<=R(w),'apron');for(let y=hipY;y<=hipY+Math.round(v.leg*.55);y++)if(!part[y][L(w)]||part[y][L(w)]!=='apron')span(y,L(w),R(w),'apron',RAMP.leather);}
+ if(o.fur){paint(['torso','armL','armR'],torsoTop,torsoTop+1,RAMP.linen.slice(1).concat([P.pl4]),null,null,'fur');}
+ // hair (under hats and hoods)
+ const hL=L(v.W),hR=R(v.W);
+ if(!o.hood&&!o.helm){
+  const hi=[1,0,0];for(let r=0;r<3;r++)span(headTop+r,hL+hi[r],hR-hi[r],'hair',hair);
+  span(headTop-1,hL+2,hR-2,'hair',hair);
+  for(let y=headTop+3;y<eyeY-(o.fem?0:1);y++){put(hL,y,'hair',hair);put(hR,y,'hair',hair);}
+  if(o.fem)for(let y=headTop+3;y<eyeY+1;y++){put(hL+1,y,'hair',hair);}
+  if(o.long){for(let y=headTop+2;y<=torsoTop+5;y++)for(const x of [hL-1,hL-2,hR+1,hR+2]){if(Math.abs(x-15.5)>v.W/2+1.6&&y<eyeY)continue;if(!part[y][x]||part[y][x]==='neck')put(x,y,x<16?'hairL':'hairR',hair);}}
+ }
+ if(o.hood){const R_=RAMP[o.hood];for(let y=headTop-1;y<=torsoTop+3;y++)for(let x=hL-1;x<=hR+1;x++){const face=y>=eyeY-2&&y<=chin&&x>=hL+1&&x<=hR-1;if(face)continue;if(y>chin+0&&y<torsoTop)continue;if(y===headTop-1&&(x<hL+2||x>hR-2))continue;put(x,y,'hood',R_);}
+  for(let y=neckTop;y<=torsoTop+3;y++){const w=Math.min(v.T+6,v.W+2+2*(y-neckTop));span(y,L(w),R(w),'hood',R_);}}
+ // shading
+ const out=new PB(32,64);
+ const SH=(x,y)=>{const p=part[y][x],m=mat[y][x],n=m.length,same=(a,b)=>a>=0&&b>=0&&a<W&&b<HH&&part[b][a]===p&&mat[b][a]===m;
+  let x0=x,x1=x;while(same(x0-1,y))x0--;while(same(x1+1,y))x1++;const w=x1-x0+1;
+  let k=n-2;if(x===x0&&w>1)k=n-1;if(x===x1&&w>1)k=n-3;else if(x===x1-1&&w>=6)k=n-3;
+  if(!same(x,y-1))k=Math.min(n-1,k+1);if(!same(x,y+1))k=Math.max(0,k-1);
+  if(pat[y][x]==='mail'&&(x+y)%2)k=Math.max(0,k-1);
+  if(pat[y][x]==='quilt'&&(y-torsoTop)%3===2)k=Math.max(0,k-1);
+  return m[Math.max(0,Math.min(n-1,k))];};
+ // held things behind the body
+ if(o.spear){for(let y=7;y<=feet;y++){out.set(aL0-1,y,P.w3);out.set(aL0,y,P.w2);}out.rect(aL0-2,3,4,4,P.m4);out.set(aL0-1,2,P.m5);out.set(aL0,2,P.m4);out.set(aL0-1,1,P.m5);}
+ if(o.bow){for(let y=torsoTop-2;y<=hipY+12;y++){const t=(y-torsoTop+2)/(hipY+14-torsoTop);out.set(aL0-2-Math.round(3*Math.sin(t*Math.PI)),y,P.w3);out.set(aL0-1,y,P.pl3);}}
+ for(let y=0;y<HH;y++)for(let x=0;x<W;x++)if(mat[y][x])out.set(x,y,SH(x,y));
+ if(ears){out.set(hL-1,eyeY,sk[2]);out.set(hR+1,eyeY,sk[1]);out.set(hL-1,eyeY+1,sk[1]);out.set(hR+1,eyeY+1,sk[0]);}
+ // belt
+ if(!o.robe&&!o.fem||o.fem){for(let x=0;x<W;x++){const p=part[waistY][x];if(p==='torso'||p==='surcoat')out.set(x,waistY,P.br1);}out.set(16,waistY,P.au3);}
+ // face
+ if(!o.helm||true){const brow=sk[1];out.set(14,eyeY,P.hb);out.set(17,eyeY,P.hb);out.set(14,eyeY-1,brow);out.set(17,eyeY-1,brow);out.set(13,eyeY-1,brow);out.set(18,eyeY-1,brow);
+  out.set(15,eyeY+1,sk[3]);out.set(16,eyeY+2,sk[1]);out.set(15,eyeY+3,sk[1]);out.set(16,eyeY+3,sk[1]);}
+ if(o.beard){for(let y=eyeY+2;y<=chin+1;y++)for(let x=hL;x<=hR;x++){if(y===eyeY+2&&x>hL+1&&x<hR-1)continue;if(y===chin+1&&(x<hL+2||x>hR-2))continue;if(part[y][x]==='head'||y===chin+1)out.set(x,y,hair[(x-hL)<2?2:(hR-x)<2?0:1]);}out.set(15,eyeY+3,hair[0]);out.set(16,eyeY+3,hair[0]);}
+ if(o.helm){for(let y=headTop-1;y<eyeY;y++){const ii=y===headTop-1?3:y===headTop?1:0;for(let x=hL-1+ii;x<=hR+1-ii;x++){const k=x<hL+1?4:x>hR-1?1:y<headTop+1?4:3;out.set(x,y,RAMP.iron[(x-hL+y)%5===0?Math.min(4,k):k-1]);}}
+  for(let x=hL-1;x<=hR+1;x++)out.set(x,eyeY-1,P.m1);out.set(15,eyeY-1,P.m3);out.set(16,eyeY-1,P.m3);out.set(15,eyeY,P.m3);out.set(16,eyeY,P.m2);out.set(15,eyeY+1,P.m3);out.set(14,eyeY,P.hb);out.set(17,eyeY,P.hb);}
+ if(o.hat){for(let x=hL-3;x<=hR+3;x++){out.set(x,headTop+1,x<hL?P.au3:P.au2);}for(let y=headTop-2;y<=headTop;y++)for(let x=hL+1;x<=hR-1;x++)out.set(x,y,[P.au1,P.au2,P.au3,P.f4][x===hL+1?3:x>=hR-2?1:2]);for(let x=hL+1;x<=hR-1;x++)out.set(x,headTop,P.br2);}
+ // emblem on surcoat
+ if(o.surcoat){const cy=torsoTop+4;[[15,cy],[16,cy],[15,cy+1],[16,cy+1],[14,cy],[17,cy],[13,cy-1],[18,cy-1],[15,cy+2],[16,cy+2],[15,cy+3],[16,cy+3]].forEach(q=>out.set(q[0],q[1],P.out));}
+ // held in front
+ if(o.sword){out.set(aL0-1,wrist+2,P.au3);out.set(aL0-3,wrist+3,P.au2);out.set(aL0-2,wrist+3,P.au3);out.set(aL0,wrist+3,P.au3);out.set(aL0+1,wrist+3,P.au2);for(let y=wrist+4;y<wrist+18;y++){out.set(aL0-1,y,P.m5);out.set(aL0,y,P.m3);}out.set(aL0-1,wrist+18,P.m4);}
+ if(o.axe){for(let y=wrist-14;y<=wrist+4;y++)out.set(aL0-1,y,P.w3);for(let y=wrist-15;y<wrist-9;y++)for(let x=aL0-6;x<aL0-1;x++){const e=(x===aL0-6);out.set(x,y,e?P.m5:(y===wrist-10?P.m2:P.m3));}}
+ if(o.hammer){for(let y=wrist+2;y<=wrist+11;y++)out.set(aR1+1,y,P.w3);for(let y=wrist+10;y<=wrist+13;y++)for(let x=aR1-1;x<=aR1+4;x++)out.set(x,y,y===wrist+10?P.m4:P.m3);}
+ if(o.carry){const x0=L(v.T)-1,x1=R(v.T)+1,y0=waistY-1,y1=waistY+5;for(let y=y0;y<=y1;y++)for(let x=x0+(y===y1?1:0);x<=x1-(y===y1?1:0);x++)out.set(x,y,(x+y)%2?P.au1:P.au2);for(let x=x0;x<=x1;x++)out.set(x,y0,P.f3);
+  for(let x=x0+2;x<=x1-2;x++)out.set(x,y0-5,P.au1);for(let y=y0-4;y<y0;y++){out.set(x0+1,y,P.au1);out.set(x1-1,y,P.au1);}
+  [[x0+3,y0-1,P.r3],[x0+5,y0-2,P.r4],[x0+7,y0-1,P.g4],[x0+9,y0-1,P.r3]].forEach(q=>{if(q[0]<x1){out.set(q[0],q[1],q[2]);out.set(q[0]+1,q[1],q[2]);}});
+  out.set(x0-1,y0+1,sk[2]);out.set(x1+1,y0+1,sk[1]);}
+ if(o.shield){const R_=RAMP[o.shield],cx=aR1-1,top=torsoTop+3;for(let y=top;y<top+24;y++){const w=y<top+12?6:Math.max(0,6-Math.round((y-top-11)*.55));for(let x=cx-w;x<cx+w;x++)out.set(x,y,R_[x===cx-w?3:x>=cx+w-2?1:2]);}for(let y=top;y<top+20;y++)out.set(cx,y,P.au2);for(let x=cx-4;x<cx+4;x++)out.set(x,top+6,P.au2);out.set(cx,top+6,P.au3);}
  // wounds
- if(o.blood){o.blood.forEach(q=>{b.set(q[0],q[1],P.bl3);b.set(q[0]+1,q[1],P.bl2);b.set(q[0],q[1]+1,P.bl2);b.set(q[0]+1,q[1]+2,P.bl1);b.set(q[0]-1,q[1]+1,P.bl2);});}
- if(o.bandageArm){b.rect(22,27,3,4,P.pl4);b.set(23,28,P.bl3);b.rect(22,29,3,1,P.pl2);}
- if(o.limp){for(let j=24;j<37;j++){b.set(8,j+(j>30?1:0),P.bl2);}b.set(7,39,P.bl3);b.set(8,40,P.bl2);}
- if(o.noLeftArm){b.set(8,22,P.bl3);b.set(9,22,P.bl2);b.set(8,23,P.bl2);b.set(9,23,P.bl1);}
- b.outline();return OC[key]=b.canvas();}
+ if(o.blood)o.blood.forEach(q=>{out.set(q[0],q[1],P.bl3);out.set(q[0]+1,q[1],P.bl2);out.set(q[0],q[1]+1,P.bl2);out.set(q[0]+1,q[1]+2,P.bl1);});
+ if(o.bandageArm){for(let y=elbow-2;y<=elbow+1;y++)for(let x=aR0;x<=aR1;x++)out.set(x,y,y===elbow?P.pl2:P.pl4);out.set(aR0+1,elbow-1,P.bl3);}
+ if(o.limp){for(let y=hipY+3;y<=hipY+12;y++)out.set(lL0,y,P.bl2);out.set(lL0+1,hipY+13,P.bl3);out.set(lL0,hipY+14,P.bl2);}
+ if(o.noLeftArm){const x=L(v.T);out.set(x,torsoTop+1,P.bl3);out.set(x+1,torsoTop+1,P.bl2);out.set(x,torsoTop+2,P.bl2);out.set(x+1,torsoTop+2,P.bl1);}
+ out.outline();return OC[key]=out.canvas();}
+function person(o){return fig(o,'A');}
 
 /* palette-swapped soldier helper */
 const soldier=(col,extra)=>person(Object.assign({mail:1,surcoat:col,helm:1,spear:1,shield:col,legs:RAMP.brown},extra||{}));

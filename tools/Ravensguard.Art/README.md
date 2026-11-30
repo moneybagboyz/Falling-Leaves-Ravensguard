@@ -18,6 +18,9 @@ dotnet run --project tools/Ravensguard.Art -- rig-preview --out art/out/rig.png 
 `--palette <path>` overrides `art/palette.jsonc`. `bake` validates first and refuses to write on failure.
 `art/out/` is gitignored.
 
+## People build
+People are built as natural proportions (style sheet v2 option A): head 9 px, neck 2, torso 20 rows (shoulders, chest 12, waist 10, hips 10), legs 26 rows, 3-wide arms with a 1 px outward step below the elbow and separate hands, rounded head with brows, eyes, nose and mouth, shading per part and material. `People.Person` is the static build; the rig uses the same measures (`Skeleton` constants, `Dims`, `RigLayers`), 57 rows from crown to sole.
+
 ## Layout
 - `PixelBuffer.cs` - RGBA buffer (0xAARRGGBB, 0 = transparent): `Set/Rect/Shade/Line/Ellipse/Outline`, `Scaled(k)` (nearest
   neighbour), `Recolor` (palette swap), plus `Noise` (hash/value-noise/mulberry32, bit-compatible with the JS).

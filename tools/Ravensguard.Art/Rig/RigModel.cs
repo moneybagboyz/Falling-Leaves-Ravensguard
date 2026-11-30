@@ -88,15 +88,15 @@ public static class Dims
 {
     public static (Box F, Box S) Of(Bone b) => b switch
     {
-        Bone.Pelvis => (new(-6, 0, 6, 3), new(-4, 0, 4, 3)),
-        Bone.Torso => (new(-6, -17, 6, 0), new(-4, -17, 4, 0)),
-        Bone.Head => (new(-5, -15, 5, -3), new(-5, -15, 5, -3)),
-        Bone.UArmL or Bone.UArmR => (new(-1.5f, 0, 1.5f, 8), new(-1.5f, 0, 1.5f, 8)),
-        Bone.LArmL or Bone.LArmR => (new(-1.5f, 0, 1.5f, 7), new(-1.5f, 0, 1.5f, 7)),
+        Bone.Pelvis => (new(-5, 0, 5, 2), new(-4, 0, 4, 2)),
+        Bone.Torso => (new(-6, -20, 6, 0), new(-4, -20, 4, 0)),
+        Bone.Head => (new(-4, -11, 4, -2), new(-4, -11, 4, -2)),
+        Bone.UArmL or Bone.UArmR => (new(-1.5f, 0, 1.5f, 11), new(-1.5f, 0, 1.5f, 11)),
+        Bone.LArmL or Bone.LArmR => (new(-1.5f, 0, 1.5f, 10), new(-1.5f, 0, 1.5f, 10)),
         Bone.HandL or Bone.HandR => (new(-1.5f, 0, 1.5f, 3), new(-1.5f, 0, 1.5f, 3)),
-        Bone.ULegL or Bone.ULegR => (new(-2, 0, 2, 9), new(-2, 0, 2, 9)),
-        Bone.LLegL or Bone.LLegR => (new(-2, 0, 2, 8), new(-2, 0, 2, 8)),
-        _ => (new(-2, 0, 2, 5), new(-2, 0, 5, 5)),
+        Bone.ULegL or Bone.ULegR => (new(-2, 0, 2, 11), new(-2, 0, 2, 11)),
+        Bone.LLegL or Bone.LLegR => (new(-2, 0, 2, 12), new(-2, 0, 2, 12)),
+        _ => (new(-2, 0, 2, 3), new(-2, 0, 4, 3)),
     };
     public static bool IsArm(Bone b) => b is Bone.UArmL or Bone.LArmL or Bone.HandL or Bone.UArmR or Bone.LArmR or Bone.HandR;
     public static bool IsLeft(Bone b) => b is Bone.UArmL or Bone.LArmL or Bone.HandL or Bone.ULegL or Bone.LLegL or Bone.FootL;
@@ -107,7 +107,8 @@ public static class Dims
 public sealed class Skeleton
 {
     public const float Tilt = 0.42f, SideDepth = 0.12f;
-    public const float UpperArm = 8, LowerArm = 7, HandLen = 3, UpperLeg = 9, LowerLeg = 8, TorsoLen = 17, ShoulderX = 7.5f, HipX = 3;
+    /// <summary>Natural proportions (style sheet v2 option A): head 9 + neck 2 + torso 20 + legs 26 = 57 rows. The elbow steps ElbowOut px outward below the upper arm.</summary>
+    public const float UpperArm = 11, LowerArm = 10, HandLen = 3, UpperLeg = 11, LowerLeg = 12, TorsoLen = 20, ShoulderX = 7.5f, HipX = 3, ShoulderDrop = 1, ElbowOut = 1;
     public readonly Dictionary<Bone, BoneFrame> F = new();
     public readonly View V;
     public readonly Pose P;
@@ -148,10 +149,10 @@ public sealed class Skeleton
 
     void Arm(int s, V3 ot, M3 mt, Limb l, Bone u, Bone lo, Bone h)
     {
-        var sh = ot + mt.Apply(new V3(s * ShoulderX, 0, TorsoLen - 2));
+        var sh = ot + mt.Apply(new V3(s * ShoulderX, 0, TorsoLen - ShoulderDrop));
         var mu = mt * M3.Ry(-s * l.Abd) * M3.Rx(l.Swing);
         Add(u, sh, mu);
-        var el = sh + mu.Apply(new V3(0, 0, -UpperArm));
+        var el = sh + mu.Apply(new V3(s * ElbowOut, 0, -UpperArm));
         var ml = mu * M3.Rx(l.Flex);
         Add(lo, el, ml);
         var wr = el + ml.Apply(new V3(0, 0, -LowerArm));
@@ -210,6 +211,12 @@ public sealed class Skeleton
             var bx = V == View.Side ? bs : bf;
             foreach (var (lx, ly) in new[] { (bx.X0, bx.Y0), (bx.X1, bx.Y0), (bx.X0, bx.Y1), (bx.X1, bx.Y1) })
                 maxY = Math.Max(maxY, ToScreen(fr, lx, ly).Y);
+        }
+        // an upright body does not rise more than half a pixel when a stride tilts the forward foot down the screen (the taller figure would clip the frame top)
+        if (P.Pitch == 0)
+        {
+            float neutral = Proj(new V3(0, P.Fwd, 0)).Y + UpperLeg + LowerLeg + 3 + 0.5f;
+            if (maxY > neutral) maxY = neutral;
         }
         GroundShift = 60 - 38 - maxY - P.Lift;
         foreach (var (b, fr) in F)

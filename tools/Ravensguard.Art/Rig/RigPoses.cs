@@ -14,12 +14,21 @@ public static class RigPoses
 
     static Pose Idle0() => new()
     {
-        ArmL = L(6, 6, 24), ArmR = L(5, 6, 14), LegL = L(0, 2), LegR = L(0, 2), WSwing = 14, WAbd = 8,
+        ArmL = L(4, 2, 10), ArmR = L(3, 2, 8), LegL = L(0, 2), LegR = L(0, 2), WSwing = 14, WAbd = 8,
     };
 
     public static Pose[] Frames(string action, Stance st)
     {
         var f = Blade(action);
+        if (action is "walk" or "jog")
+            // the limbs are longer than in the first rig (26 px legs, 24 px arms): the same stride in pixels needs smaller angles
+            f = f.Select(q =>
+            {
+                var r = q.Clone(); float lk = action == "jog" ? .55f : .85f, ak = action == "jog" ? .55f : .6f;
+                r.LegL.Swing *= lk; r.LegR.Swing *= lk; r.ArmL.Swing *= ak; r.ArmR.Swing *= ak;
+                if (action == "jog") { r.Tilt = .3f; r.TLean = 6; }
+                return r;
+            }).ToArray();
         if (st == Stance.Pole) f = f.Select((p, i) => Pole(action, i, p.Clone())).ToArray();
         return f;
     }
@@ -31,7 +40,7 @@ public static class RigPoses
             case "idle":
             {
                 var a = Idle0();
-                var b = Idle0(); b.UpperZ = -1; b.ArmL = L(8, 7, 26); b.ArmR = L(7, 7, 16); b.HPitch = 3;
+                var b = Idle0(); b.UpperZ = -1; b.ArmL = L(5, 3, 12); b.ArmR = L(4, 3, 10); b.HPitch = 3;
                 return new[] { a, b };
             }
             case "walk":
@@ -52,13 +61,13 @@ public static class RigPoses
             {
                 var c = new Pose
                 {
-                    Yaw = -7, TYaw = 12, TLean = 13, LegR = L(22, 2, 10, 14), LegL = L(-13, 2, 64, -38),
-                    ArmR = L(-14, 5, 70), ArmL = L(12, 5, 70), WSwing = 12, WAbd = 8, HPitch = -6,
+                    Yaw = -7, TYaw = 12, TLean = 13, LegR = L(22, 2, 10, 14), LegL = L(-13, 2, 52, -26),
+                    ArmR = L(-14, 5, 56), ArmL = L(12, 5, 42), WSwing = 12, WAbd = 8, HPitch = -6,
                 };
                 var p = new Pose
                 {
                     Yaw = 0, TYaw = 0, TLean = 13, LegR = L(4, 2, 12, 0), LegL = L(50, 2, 88, -25),
-                    ArmR = L(-6, 5, 66), ArmL = L(8, 5, 74), WSwing = 12, WAbd = 8, HPitch = -6,
+                    ArmR = L(-6, 5, 54), ArmL = L(8, 5, 44), WSwing = 12, WAbd = 8, HPitch = -6,
                 };
                 return new[] { c, p, c.Mirror(), p.Mirror() };
             }
@@ -117,9 +126,9 @@ public static class RigPoses
         switch (action)
         {
             case "idle": case "walk":
-                p.ArmR = L(20, 10, 40); p.WSwing = 176; p.WAbd = 3; break;
+                p.ArmR = L(14, 8, 30); p.WSwing = 176; p.WAbd = 3; break;
             case "jog":
-                p.ArmR = L(20, 10, 40); p.WSwing = 196; p.WAbd = 3; break;
+                p.ArmR = L(14, 8, 30); p.WSwing = 196; p.WAbd = 3; break;
             case "windup":
                 if (i == 0) { p.ArmR = L(12, 22, 70); p.WSwing = 112; p.WAbd = 0; }
                 else { p.ArmR = L(-8, 28, 58); p.WSwing = 96; p.WAbd = 0; }

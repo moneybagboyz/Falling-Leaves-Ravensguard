@@ -11,6 +11,7 @@ Carried in: hair, the apron layer and skin tones (phase-3); screenshots of follo
 ## 2. Rules
 
 ### 2.1 Art (PP-1)
+- **Style sheet v2, people (decided 30 Nov 2026):** the people of style sheet v2 were approved as option A, natural proportions (`docs/redesign/concept/ravensguard-townsfolk.html`: head 9 px, about 6 heads tall, rounded head on a neck, sloped shoulders, waist, separate hands, tapered legs, shading per part). Carried into `People.cs`, the rig (`rig_32x64`) and `ravensguard-tileset.html`. The rest of v2 (monsters, war art, roofs, logo, generative tools) still waits on the user.
 - **Characters:** hair in 6 styles and 8 colours, the apron layer, skin tones as 5 palette rows; all as rig parts, baked in 3 views.
 - **Monsters:** the draugr on its own rig (not a tinted human), the cave beast, and the new monsters of `03-landmarks-npcs-and-bestiary.md` (bog-thing, barghest, lindworm in segments), at 32x64 or 64x64 as their size needs.
 - **War:** the war wagon and its fort boards, the chariot in 8 facings with its wheels in 4 frames, `cheval_de_frise`, siege ladders raised and falling, the siege tower's drawbridge.
