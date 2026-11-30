@@ -23,11 +23,13 @@ public sealed class FarInput
     public readonly byte[] Variant = new byte[N * N];
     /// <summary>0 none, 1 building floor/door/window (roofed), 2 wall or post (roofed when a building floor is next to it, else a wall top).</summary>
     public readonly byte[] Piece = new byte[N * N];
-    /// <summary>0 timber, 1 wattle, 2 stone.</summary>
+    /// <summary>0 timber, 1 wattle, 2 stone, 3 brick.</summary>
     public readonly byte[] WallMat = new byte[N * N];
+    /// <summary>P8-PP-1g: the building style of the culture nearest the chunk, at middling and at rich wealth (empty when unknown): the roof set of a building follows it and the wealth its walls show.</summary>
+    public string StyleMid = "", StyleRich = "";
     public readonly List<FarProp> Props = new();
 
-    static byte Mat(string id) => id.EndsWith("stone") || id.EndsWith("brick") || id.EndsWith("crenellated") ? (byte)2 : id.EndsWith("wattle") ? (byte)1 : (byte)0;
+    static byte Mat(string id) => id.EndsWith("brick") ? (byte)3 : id.EndsWith("stone") || id.EndsWith("crenellated") ? (byte)2 : id.EndsWith("wattle") ? (byte)1 : (byte)0;
 
     static void Classify(FarInput f, int i, PieceKind? kind, string? id)
     {
@@ -128,13 +130,13 @@ public sealed class FarArt
         var imgs = new Dictionary<string, byte[]>();
         foreach (var (id, r) in art.All)
         {
-            if (r.Atlas != "field_8" && r.Atlas != "mini_16") continue;
+            if (r.Atlas != "field_8" && r.Atlas != "mini_16" && r.Atlas != "roof_cells_8") continue;
             if (!imgs.TryGetValue(r.Atlas, out var data)) { var im = art.Atlas(r.Atlas).GetImage(); im.Convert(Image.Format.Rgba8); imgs[r.Atlas] = data = im.GetData(); }
             int aw = art.Atlas(r.Atlas).GetWidth();
             var s = new Rgba(r.W, r.H);
             for (int y = 0; y < r.H; y++) Buffer.BlockCopy(data, ((r.Y + y) * aw + r.X) * 4, s.Data, y * r.W * 4, r.W * 4);
             f._spr[id] = s;
-            if (r.Atlas == "field_8") f._tri[id] = Tri(s);
+            if (r.Atlas is "field_8" or "roof_cells_8") f._tri[id] = Tri(s);
         }
         return f;
     }
@@ -164,6 +166,7 @@ public static class FarBake
 {
     public const int Field = 8, Pad = 12, FieldPx = 32 * Field, TopPx = FieldPx + 2 * Pad, CommandPx = 64;
     static readonly (byte R, byte G, byte B) Outline = (0x1a, 0x14, 0x18);
+    static readonly (byte R, byte G, byte B) GableLight = (0x9e, 0x6e, 0x3e), GableDark = (0x65, 0x3f, 0x24);     // the palette's w4 and w2
 
     static double Hash(int x, int y, int s)
     {
@@ -201,7 +204,22 @@ public static class FarBake
         _ => $"field.grass.{v & 3}",
     };
 
-    /// <summary>Roof cells of a chunk: building floors, and walls that stand next to a floor. Returns the mask and the roof material and part per cell.</summary>
+    /// <summary>
+    /// P8-PP-1g: the roof set of a building from its culture and its owner's wealth (the concept page's captions). The walls show the wealth the owner built at (wattle poor, timber middling, stone and brick rich) and the chunk's culture style says
+    /// where it stands. Poor: thatch everywhere. Middling timber: shingle in the north, the hills and on the coast, thatch (a third shingle) in the lowlands, clay tile in the south. Rich: brick is always clay tile; stone is slate in the north, the hills
+    /// and on the coast, and clay tile in the lowlands (a quarter slate) and the south. Nothing but the inputs decides: the same chunk always bakes the same roofs.
+    /// </summary>
+    public static string RoofMaterial(int wealth, string styleMid, string styleRich, bool brick, double h)
+    {
+        bool south = styleRich == "vale_brick";
+        if (wealth <= 0) return "thatch";
+        if (wealth == 1)
+            return south ? "tile" : styleMid is "common" or "" ? (h < .35 ? "shingle" : "thatch") : "shingle";
+        if (brick || south) return "tile";
+        return styleMid is "northern" or "hillfolk" or "coastal" ? "slate" : (h < .25 ? "slate" : "tile");
+    }
+
+    /// <summary>Roof cells of a chunk: building floors, and walls that stand next to a floor. Returns the mask and the roof material and part per cell (a part ending in <c>_v</c> is laid with its ridge running north to south).</summary>
     static void Roofs(FarInput f, bool[] roofed, string[] part, string[] mat)
     {
         const int N = FarInput.N;
@@ -225,13 +243,13 @@ public static class FarBake
         {
             if (!roofed[s] || seen[s]) continue;
             cells.Clear(); stack.Push(s); seen[s] = true;
-            int x0 = N, x1 = -1, y0 = N, y1 = -1, stone = 0, other = 0;
+            int x0 = N, x1 = -1, y0 = N, y1 = -1, wattle = 0, timber = 0, stone = 0, brick = 0;
             while (stack.Count > 0)
             {
                 int c = stack.Pop(); cells.Add(c);
                 int cx = c % N, cy = c / N;
                 x0 = Math.Min(x0, cx); x1 = Math.Max(x1, cx); y0 = Math.Min(y0, cy); y1 = Math.Max(y1, cy);
-                if (f.Piece[c] == 2) { if (f.WallMat[c] == 2) stone++; else other++; }
+                if (f.Piece[c] == 2) { switch (f.WallMat[c]) { case 3: brick++; break; case 2: stone++; break; case 1: wattle++; break; default: timber++; break; } }
                 for (int k = 0; k < 4; k++)
                 {
                     int nx = cx + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = cy + (k == 2 ? 1 : k == 3 ? -1 : 0);
@@ -241,18 +259,47 @@ public static class FarBake
                 }
             }
             double h = Hash(x0 + f.CX * N, y0 + f.CY * N, 77);
-            string m = stone > other ? (h < .5 ? "slate" : "tile") : (h < .6 ? "thatch" : "shingle");
+            int rich = stone + brick;
+            int wealth = rich > 0 && rich >= timber + wattle ? 2 : timber >= wattle && timber > 0 ? 1 : 0;
+            string m = RoofMaterial(wealth, f.StyleMid, f.StyleRich, brick > stone, h);
             bool horizontal = (x1 - x0) >= (y1 - y0);
             double cx2 = (x0 + x1) / 2.0, cy2 = (y0 + y1) / 2.0;
             int cross = horizontal ? y1 - y0 + 1 : x1 - x0 + 1;
             foreach (int c in cells)
             {
                 int cx = c % N, cy = c / N;
-                double d = horizontal ? cy - cy2 : cx - cx2;
-                string p = cross <= 2 || Math.Abs(d) <= 0.5 ? (horizontal ? "ridge" : "ridge_v") : d < 0 ? "hi" : "lo";
-                part[c] = p; mat[c] = m;
+                double d = horizontal ? cy - cy2 : cx - cx2, ad = Math.Abs(d);
+                string p = cross <= 1 || ad < .25 ? "ridge" : ad < .75 && cross % 2 == 0 ? (d < 0 ? "hi_r" : "lo_r") : d < 0 ? "hi" : "lo";
+                part[c] = horizontal ? p : p + "_v"; mat[c] = m;
             }
         }
+    }
+
+    /// <summary>The sprite of one roof cell: its set, its part and one of four variants chosen by the cell's place (so a long roof is not a repeated stamp).</summary>
+    static string RoofId(string mat, string part, int x, int y, FarInput f)
+    {
+        string p = part.EndsWith("_v", StringComparison.Ordinal) ? part[..^2] : part;
+        return $"field.roofv2.{mat}.{p}.{(int)(Hash(x + f.CX * FarInput.N, y + f.CY * FarInput.N, 55) * 4)}";
+    }
+
+    /// <summary>The verge boards of a gable end: one light or dark board line just inside the building outline, on the two ends of the ridge (the page's roofs have them at 8 px a metre).</summary>
+    static void Gables(Rgba g, bool[] roofed, string[] part)
+    {
+        const int N = FarInput.N;
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                int i = y * N + x;
+                if (!roofed[i] || part[i] == null) continue;
+                bool vert = part[i].EndsWith("_v", StringComparison.Ordinal);
+                bool Open(int nx, int ny) => (uint)nx >= N || (uint)ny >= N || !roofed[ny * N + nx];
+                bool lo = vert ? Open(x, y - 1) : Open(x - 1, y), hi = vert ? Open(x, y + 1) : Open(x + 1, y);
+                for (int k = 1; k < Field - 1; k++)
+                {
+                    if (lo) { if (vert) g.Set(x * Field + k, y * Field + 1, GableLight); else g.Set(x * Field + 1, y * Field + k, GableLight); }
+                    if (hi) { if (vert) g.Set(x * Field + k, y * Field + Field - 2, GableDark); else g.Set(x * Field + Field - 2, y * Field + k, GableDark); }
+                }
+            }
     }
 
     static string TreeSprite(FarProp p, FarInput f)
@@ -276,12 +323,13 @@ public static class FarBake
             {
                 int i = y * N + x;
                 string id;
-                if (roofed[i]) id = $"field.roof.{mat[i]}.{(part[i] == "ridge_v" ? "ridge" : part[i])}";
-                else if (f.Piece[i] == 2) id = f.WallMat[i] == 2 ? "field.wall.stone" : f.WallMat[i] == 1 ? "field.wall.wattle" : "field.wall.timber";
+                if (roofed[i]) id = RoofId(mat[i], part[i], x, y, f);
+                else if (f.Piece[i] == 2) id = f.WallMat[i] >= 2 ? "field.wall.stone" : f.WallMat[i] == 1 ? "field.wall.wattle" : "field.wall.timber";
                 else id = GroundTile(f.Ground[i], f.Variant[i]);
                 if (!art.Has(id)) id = "field.grass.0";
-                g.Blit(art.Get(id), x * Field, y * Field, part[i] == "ridge_v");
+                g.Blit(art.Get(id), x * Field, y * Field, roofed[i] && part[i].EndsWith("_v", StringComparison.Ordinal));
             }
+        Gables(g, roofed, part);
         // building outline: a dark line along every roof edge that borders open ground
         for (int y = 0; y < N; y++)
             for (int x = 0; x < N; x++)
@@ -329,8 +377,8 @@ public static class FarBake
             {
                 int i = y * N + x;
                 string id;
-                if (roofed[i]) id = $"field.roof.{mat[i]}.{(part[i] == "ridge_v" ? "ridge" : part[i])}";
-                else if (f.Piece[i] == 2) id = f.WallMat[i] == 2 ? "field.wall.stone" : f.WallMat[i] == 1 ? "field.wall.wattle" : "field.wall.timber";
+                if (roofed[i]) id = RoofId(mat[i], part[i], x, y, f);
+                else if (f.Piece[i] == 2) id = f.WallMat[i] >= 2 ? "field.wall.stone" : f.WallMat[i] == 1 ? "field.wall.wattle" : "field.wall.timber";
                 else id = GroundTile(f.Ground[i], f.Variant[i]);
                 if (!art.Has(id)) id = "field.grass.0";
                 var t = art.Triple(id);

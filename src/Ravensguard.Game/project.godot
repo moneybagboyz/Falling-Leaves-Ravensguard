@@ -3,6 +3,7 @@ config_version=5
 
 [application]
 config/name="Falling Leaves: Ravensguard"
+config/icon="res://assets/art/brand/icon_32.png"
 run/main_scene="res://scenes/App.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 

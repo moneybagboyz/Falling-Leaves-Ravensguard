@@ -194,6 +194,15 @@ public partial class StreetView
             var a = r.Animals.Create(palfrey, Ravensguard.Sim.Core.EntityId.None, 900, 0, x + 1500, y);
             if (what == "horse") { a.XMm = x; a.YMm = y; a.State = AnimalState.Ridden; r.Mounted = a.Id; }
         }
+        else if (what == "war")                                                               // P8-PP-1g: a war wagon with its boards up, one hitched to horses with its boards down, a wagon end on, and chariots at four facings beside the hero
+        {
+            var none = Ravensguard.Sim.Core.EntityId.None;
+            r.Vehicles.Create(r.Templates.Get("war_wagon"), none, x + 5000, y - 4000).Facing = 128;
+            var rolling = r.Vehicles.Create(r.Templates.Get("war_wagon"), none, x + 5000, y + 3000); rolling.Facing = 0;
+            for (int i = 0; i < 2; i++) r.Vehicles.Hitch(rolling, r.Animals.Create(r.Breeds.Get("horse_draught"), none, 900, 0, rolling.XMm, rolling.YMm));
+            r.Vehicles.Create(r.Templates.Get("war_wagon"), none, x - 4000, y - 9000).Facing = 192;
+            for (int i = 0; i < 4; i++) r.Vehicles.Create(r.Templates.Get("war_chariot"), none, x - 9000 + i * 4500, y + 2500 + (i % 2) * 2500).Facing = (byte)(i * 64 + 32 * (i / 2));
+        }
         else if (what.EndsWith("_beside"))                                                   // the hero on foot, level with the vehicle's seat, beside the vehicle and its team (screenshots for scale)
             BesideCart(r, r.Templates.Get(what.StartsWith("wagon") ? "ox_wagon" : "cart"), x, y, what.StartsWith("wagon") ? 4 : 1);
         else

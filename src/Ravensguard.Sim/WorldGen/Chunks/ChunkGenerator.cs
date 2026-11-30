@@ -219,6 +219,21 @@ public sealed partial class ChunkGenerator
         return st.Length > 0 ? st : _settlementStyle[settlement];
     }
 
+    /// <summary>
+    /// P8-PP-1g: the building style the nearest settlement's culture uses at a wealth (0 poor, 1 middling, 2 rich), for a chunk (local to the region): the far zooms choose a building's roof set from it. Read-only; the empty string
+    /// when the region has no settlement.
+    /// </summary>
+    public string StyleNearChunk(int chunkX, int chunkY, int wealth)
+    {
+        long cx = chunkX * (long)Size + Size / 2, cy = chunkY * (long)Size + Size / 2, best = long.MaxValue; int at = -1;
+        for (int s = 0; s < Region.Settlements.Count; s++)
+        {
+            long dx = Region.Settlements[s].CenterX - cx, dy = Region.Settlements[s].CenterY - cy, d = dx * dx + dy * dy;
+            if (d < best) { best = d; at = s; }
+        }
+        return at < 0 ? "" : StyleOf(at, wealth);
+    }
+
     /// <summary>Fallback building style id of a settlement: the culture's style where the content names one, else by landscape (hill stone, northern logs, clay brick, coastal planks).</summary>
     private string StyleFor(RegionSettlement s)
     {

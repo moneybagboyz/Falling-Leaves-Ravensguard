@@ -62,6 +62,7 @@ public partial class RunLoadScreen : Control
         var v = new VBoxContainer { CustomMinimumSize = new Vector2(480, 0) };
         v.AddThemeConstantOverride("separation", 10);
         center.AddChild(v);
+        v.AddChild(new LogoView(L.T("MENU_TITLE")));                  // P8-PP-1g: the wordmark on the loading screen
         v.AddChild(UiKit.Title(L.T("LOAD_TITLE")));
         v.AddChild(new Label { Text = RunCatalog.Title(_entry), ThemeTypeVariation = "GoldLabel" });
         for (int i = 0; i < Steps; i++) { _step[i] = new Label(); v.AddChild(_step[i]); }
