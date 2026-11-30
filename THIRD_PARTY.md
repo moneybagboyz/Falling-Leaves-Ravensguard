@@ -37,7 +37,7 @@ All art in `src/Ravensguard.Game/assets/art/` is made in this project by `tools/
 
 | Item | Source | Author | Licence | Notes |
 |---|---|---|---|---|
-| `src/Ravensguard.Game/assets/art/*.png` (atlases `terrain`, `terrain2`, `field`, `items`, `mini`, `objects`, `overlays`, `props`, `roofs`, `rig`, `people`, `vehicles`, `vparts`, `season_ramps`) | `tools/Ravensguard.Art` | the project's authors | project-owned | generated; not committed after build as baked atlases are build outputs (plan section 2.11) |
+| `src/Ravensguard.Game/assets/art/*.png` (atlases `terrain`, `terrain2`, `field`, `items`, `mini`, `objects`, `overlays`, `props`, `roofs`, `rig`, `people`, `vehicles`, `vparts`, `season_ramps`, `monsters`, `war`, `roofset`, `roof_cells`, `roof_houses`, `logo`; the icon `icon`) | `tools/Ravensguard.Art` | the project's authors | project-owned | generated; not committed after build as baked atlases are build outputs (plan section 2.11) |
 | `src/Ravensguard.Game/assets/spike/*.png` | `tools/Ravensguard.Art` | the project's authors | project-owned | Phase 0 spike art; removed from the release export if unused |
 
 ## Content and text
