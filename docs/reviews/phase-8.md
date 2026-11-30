@@ -19,3 +19,19 @@ Measured on seed 1234 unless a row says another; "ratchet" is decision D11 (a ga
 Tried and put back: the brick price at 1.5, 1.6 and 1.7 mites a kilogram (EA_F25's lever): 2, 5 and 2 of the 12 settling runs repay inside IN-20's band against 0 at 1.2, but at 1.6 IN-20's own clay works repays in 49 days (its floor is 100), and the founders' sheet and IN-22's iron sheet are pinned to the base price. Barrels on 30-day terms: the wood works of IN-20 stopped earning in its last quarter on this trajectory.
 
 Not met, kept as ratchets: BL-1 (the 12 settling runs: 0 of 12, target 10), BL-2 (1 of 5, target 3), BL-5 and WL-9 (619 permille, and 0 in the war-load world whose treasuries cannot pay for the order and whose books hold no bar), the BL-6 century (not run to its end: to year 49 the soak measured soil jobs finished at 437 to 1,410 a decade, deliveries done 101 to 298 a decade, famines 4 to 10 a decade and households 24 points over the population, against a bound of 10; the household bound is the phase-6 figure of 26 until a full run replaces it).
+
+## P8-CL-1, the century's households and famine trend
+
+Seed 1234, 100 years, the sim at 967458e run to the end (the first complete run of BL-6's households bound). No bot / bot.
+
+| Measure | Value |
+|---|---|
+| Households over the start | +27 percent / +27 |
+| Population at year 100 | -1 percent / -1 |
+| Households points over population (target 10) | 28 / 28 (ratchet now 28) |
+| Population peak over the start (ratchet 4) | +4 / +3 |
+| Famine entries a decade (ratchet 125) | 1 1 2 7 10 6 28 17 13 8 / 0 1 6 5 4 21 41 12 13 5 |
+
+- **Cause of the households drift.** The region is seeded with stem families (5.1 a household) and its weddings are neolocal (`Marriage.TryWed`, case c): a couple took a vacant dwelling and founded a hearth while the parents' household stayed. A household ends only when its last member dies, so the count climbs toward a neolocal mean (4.0) while the people stay level. Not the cause: lone old households (100 to 170 of 5,700, most with no living child) or empty households. The soak now logs the household shape.
+- **Famine trend: allowed for weather and the noise floor.** The years 61 to 64 step is the drought (`farm.yield_loss` 793, 605 and 696 permille of the yield, no bot). The gate excuses and logs a decade holding a failed harvest (`Bl6BadYearLossPm` 500) and a decade of ten entries or fewer (`Bl6FamineNoiseFloor`; 7 after 2 at decade 4 happens with no cause). Any other decade must still not rise.
+- **Tried and put back: stem weddings** (branch `p8-cl-1`, commit 9d2c2ce). A couple with a paid place joins the groom's or bride's household when it has a free bed and no young couple; `immigration_surplus_divisor` 4 to 32 holds the population peak at +3 and +4. Households fell to 15 points over in both runs, but the no-bot drought decade rose to 114 famine entries (from 28), three phase6/7 trail hashes moved, and three tests fell under their floors: `Ea1ResourceTests.EA8_F4_OvercutWoods_*` (both worlds' log price at 875 pm, was 824 and 905), `EconomySoakTests.OneYear_RealSystems_*` (cause coverage 0.8986, floor 0.9), `EconomySoakTests.HundredYears_RealSystems_*` (honest band 38 percent in year 62, floor 60). Left for the close-out.
