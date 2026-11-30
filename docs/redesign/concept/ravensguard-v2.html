@@ -70,7 +70,7 @@ footer{padding-block:32px 56px;color:var(--dim);font-size:.95rem;border-top:1px 
   <div class="scroll"><div class="row" id="m-barghest"></div></div></div>
 
   <div class="block"><h3>Lindworm · 1,800 kg · tier-3 deep caves</h3>
-  <p class="muted">Six segments of 64×64, chained head to tail in the game so the body can bend and coil: a northern wyrm with two small forelegs, no wings, no fire. Below, stretched out and coiled, with a person for scale. A segment is a straight piece, and the bake adds a bend piece for coiling (drawn here as the coil's corners).</p>
+  <p class="muted">Six segments of 64×64, chained head to tail in the game so the body can bend and coil: a northern wyrm with two small forelegs, no wings, no fire. Below, stretched out and coiled, with a person for scale. A segment is a straight piece, and the bake bends the same six segments into a spiral for coiling.</p>
   <div class="scroll"><div class="row" id="m-worm-s"></div></div>
   <div class="scroll"><div class="row top" id="m-worm-c"></div></div></div>
 </div></section>
@@ -360,27 +360,6 @@ function draugrF(){return mk(32,64,b=>{
  b.rect(11,9,10,1,P.m1);b.set(14,6,P.lf2);b.set(17,7,P.lf1);b.rect(16,10,1,4,P.m2);
  for(let y=10;y<=22;y++){if(y%3)b.set(10,y,P.sh1);if(y%4)b.set(22,y,P.sh1);}
 });}
-function draugrS(){return mk(32,64,b=>{
- // facing right, bent forward from the hips
- cap(b,14,41,11,57,2.7,1.9,DRY.map((c,i)=>DRY[Math.max(0,i-1)]));            // far leg
- cap(b,16,41,19,57,2.9,2,DRY);b.rect(8,57,6,2,DRY[0]);b.rect(17,57,7,2,DRY[1]);b.set(24,59,BONE[2]);
- b.rect(15,48,4,2,RAG[1]);b.rect(15,53,4,2,RAG[2]);
- poly(b,[[11,38],[19,38],[20,47],[17,44],[15,50],[12,44],[9,46]],(x,y)=>RAG[y<42?2:y<46?1:0]);
- // cloak of rags streaming behind
- poly(b,[[11,23],[8,26],[3,38],[6,36],[4,46],[8,43],[9,50],[12,40],[13,30]],(x,y)=>RAG[x<7?0:x<10?1:2]);
- cap(b,14,40,17,25,4.6,4,DRY);
- poly(b,[[12,25],[21,24],[22,29],[20,34],[17,31],[15,35],[13,31],[11,32]],(x,y)=>mailAt(x,y,14,18));
- b.rect(13,35,2,1,BONE[1]);
- cap(b,18,24,22,16,2.2,2.4,DRY);
- blob(b,24,14,4.6,5.2,DRY,{rim:1});
- b.rect(26,12,2,2,P.dk2);b.set(27,12,P.wa4);b.set(28,16,P.dk2);b.rect(25,17,4,1,P.dk2);b.set(26,17,BONE[3]);b.set(28,17,BONE[3]);b.rect(24,18,4,2,DRY[0]);
- blob(b,23,10,5,3,OLDM,{mask:(x,y)=>y<=11,tex:(x,y)=>hash(x,y,9)<.16?-1:0});b.rect(19,11,9,1,P.m1);b.set(21,8,P.lf1);
- for(let y=12;y<=21;y++)if(y%3)b.set(19,y,P.sh1);
- // reaching arm
- cap(b,19,25,25,33,2,1.6,DRY);cap(b,25,33,30,36,1.6,1.2,DRY);for(const dy of [-1,1,3])b.line(30,36,31,36+dy,BONE[2]);
- // sword dragging behind
- cap(b,13,31,9,34,1.6,1.3,DRY);for(let i=0;i<14;i++)b.set(8-Math.round(i*.25),34+i,i%5===3?P.lf1:P.m3);b.rect(5,33,7,1,P.au1);
-});}
 
 const HIDE=[P.sh1,P.sh2,P.sh3,P.sh4], HIDED=[P.dk2,P.sh1,P.sh2,P.sh3];
 const fur=(seed)=>(x,y)=>hash(x,y>>1,seed)<.24?-1:hash(x,y,seed+1)<.07?1:0;
@@ -416,40 +395,78 @@ function caveS(){return mk(104,64,b=>{const T={tex:fur(8)};
 function flipSide(c){return c;} // sprites are drawn facing the way noted in the caption
 /* side views: draugr and bog-thing face right; the beasts are drawn facing left and mirrored below so all four face right */
 
-const PEAT=[P.pt2,P.pt3,P.mu3,P.br2], MOSS=[P.mg1,P.mg2,P.gr2,P.gr3], REED=[P.rd1,P.rd2,P.rd3,P.ln2];
-const peatTex=(seed)=>(x,y)=>{const h=hash(x,y,seed);return h<.14?-1:h>.93?1:0;};
-function bogF(){return mk(32,64,b=>{const T={tex:peatTex(4)};
- // pool
- b.ell(16,58,15,4,P.wa1,true);b.ell(16,58,12,3,P.wa2,true);b.ell(13,57,5,1,P.wa3,true);b.set(9,57,P.wa4);b.set(10,57,P.wa4);b.ell(16,60,14,2,P.pt1,false);
- for(const x of [3,5,27,29])for(let y=40+((x*7)%9);y<=57;y++)b.set(x,y,y<44?REED[3]:REED[1+(x%2)]);
- // body: a heap of peat
- blob(b,16,44,10,14,PEAT,T);
- blob(b,16,29,13,8,PEAT,T);
- // arms, far too long, hands dragging in the pool
- cap(b,b,6,29,3,46.0,5.4,[P.pt1]);cap(b,6,29,3,45,4.4,3.2,PEAT,T);cap(b,3,45,5,57,3.2,2.6,PEAT,T);cap(b,b,26,29,29,46.0,5.4,[P.pt1]);cap(b,26,29,29,45,4.4,3.2,PEAT,T);cap(b,29,45,27,57,3.2,2.6,PEAT,T);
- for(const [x,y,d] of [[3,56,-1],[5,57,0],[7,56,1],[25,56,-1],[27,57,0],[29,56,1]])b.line(x,y,x+d*2,y+2,P.pt3);
- // head sunk between the shoulders
- blob(b,16,19,5.2,4.6,PEAT,T);
- b.rect(13,18,2,2,P.pl3);b.rect(18,18,2,2,P.pl3);b.set(14,19,P.dk2);b.set(19,19,P.dk2);b.set(13,18,P.pl4);b.set(18,18,P.pl4);
- b.rect(14,22,5,2,P.dk2);b.set(15,22,P.pl2);b.set(17,22,P.pl2);
- // moss, roots, reed hair and drip
- for(let i=0;i<22;i++){const x=7+(hash(i,3,2)*18|0),y=22+(hash(i,4,2)*28|0);if(PEAT.includes(b.d&&0))continue;b.set(x,y,MOSS[i%3]);b.set(x+1,y,MOSS[(i+1)%3]);}
- for(const x of [12,14,18,20]){for(let y=11;y<=16;y++)b.set(x,y,REED[(x+y)%2?1:2]);}b.set(13,10,REED[2]);b.set(19,10,REED[1]);
- for(const x of [8,12,20,24]){const h=3+hash(x,1,1)*5|0;for(let y=34;y<34+h;y++)b.set(x,y,MOSS[y%2?0:1]);b.set(x,34+h,P.wa3);}
- b.set(9,48,P.wa4);b.set(22,40,P.wa3);b.set(14,36,P.wa3);
+const PEAT=[P.pt1,P.pt2,P.pt3,P.mu3], MOSS=[P.mg1,P.mg2,P.gr2,P.gr3], REED=[P.rd1,P.rd2,P.rd3,P.ln2];
+/* a lumpy, uneven blob: the radius wobbles with the angle, so no two lumps are alike. o.moss = share of moss, o.wet = share of wet glints */
+function rough(b,cx,cy,rx,ry,ramp,seed,o){o=o||{};const n=ramp.length,wob=o.wob===undefined?.3:o.wob,R=Math.max(rx,ry)*(1+wob)+1;
+ for(let y=Math.floor(cy-R);y<=Math.ceil(cy+R);y++)for(let x=Math.floor(cx-R);x<=Math.ceil(cx+R);x++){
+  const dx=x-cx,dy=y-cy,a=Math.atan2(dy,dx),rr=1+wob*(vn(Math.cos(a)*1.7+seed,Math.sin(a)*1.7+seed*.7,seed)-.5)*2,nx=dx/(rx*rr),ny=dy/(ry*rr),d=nx*nx+ny*ny;
+  if(d>1)continue;if(o.mask&&!o.mask(x,y))continue;if(o.under&&b.a(x,y))continue;
+  const nz=Math.sqrt(1-d);let k=Math.floor(lit(nx,ny,nz)*n);const h=hash(x,y,seed+3);
+  if(h<.1)k-=1;else if(h>.95)k+=1;if(((x*2+(y>>1)*3+seed)%7)===0&&h<.6)k-=1;        // fibres
+  k=clamp(k,0,n-1);let c=ramp[k];
+  if(o.moss&&vn(x/3,y/3,seed+9)>1-o.moss)c=MOSS[clamp(k+(h<.3?-1:0),0,3)];
+  else if(o.wet&&k>=n-2&&h<o.wet)c=h<o.wet*.45?P.wa2:P.wa1;                              // wet dark glints
+  b.set(x,y,c);}}
+function lumpyCap(b,x0,y0,x1,y1,r0,r1,ramp,seed,o){const N=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/2.2));
+ for(let i=0;i<=N;i++){const t=i/N,r=r0+(r1-r0)*t,j=(hash(i,seed,1)-.5)*1.6;rough(b,x0+(x1-x0)*t+j*.5,y0+(y1-y0)*t+j,r,r,ramp,seed+i,Object.assign({wob:.22},o||{}));}}
+/* a trailing root: a random walk that keeps heading one way */
+function rootLine(b,x,y,ang,len,seed,w,wn){wn=wn||.8;let px=x,py=y,a=ang;for(let i=0;i<len;i++){const f=i/len,c=f<.5?PEAT[2]:PEAT[1];b.set(px,py,c);if(w&&f<.6){b.set(px+1,py,PEAT[0]);b.set(px-1,py,PEAT[2]);}
+  a+=(hash(i,seed,2)-.5)*wn;px+=Math.cos(a);py+=Math.sin(a);}
+ return[px,py];}
+function reed(b,x,y,h,lean,seed,head){const L=(i)=>Math.round(x+lean*Math.pow(i/h,1.7));
+ for(let i=0;i<h;i++){const px=L(i),top=i>h*.75;b.set(px,y-i,top?REED[2]:REED[1]);b.set(px+1,y-i,top?REED[1]:REED[0]);}
+ b.set(L(h),y-h,REED[3]);b.set(L(h)+1,y-h-1,REED[2]);                       // blade tip
+ if(head){const px=L(h-4);b.rect(px,y-h+1,2,4,P.br2);b.set(px,y-h+1,P.br3);b.rect(px,y-h+4,2,1,P.br1);}
+}
+function hollowFace(b,cx,cy,sideways){
+ b.ell(cx,cy,3,4,P.dk2,true);b.ell(cx,cy,2,3,P.dk1,true);
+ if(!sideways){b.set(cx-2,cy-1,P.pl2);b.set(cx+1,cy-1,P.pl3);b.set(cx-2,cy,P.wa2);b.rect(cx-1,cy+3,3,1,P.dk1);b.set(cx-1,cy+3,P.pt3);b.set(cx+1,cy+3,P.pt3);}}
+function bogPool(b,cx,w){
+ b.ell(cx,58,w,4,P.wa1,true);b.ell(cx,58,w-3,3,P.wa2,true);b.ell(cx-3,57,5,1,P.wa3,true);b.set(cx-7,57,P.wa4);b.set(cx-6,57,P.wa4);b.ell(cx,60,w-1,2,P.pt1,false);
+ for(let i=0;i<w*2;i++){const x=cx-w+hash(i,1,7)*w*2|0,y=55+hash(i,2,7)*7|0;if(b.a(x,y)&&hash(i,3,7)<.5)b.set(x,y,P.pt1);}}
+function bogF(){return mk(32,64,b=>{
+ bogPool(b,16,15);
+ for(const [x,h,l,s] of [[2,22,-2,1],[5,15,3,2],[28,19,2,3],[30,13,-3,4]])reed(b,x,57,h,l,s,s===3);
+ const W={wet:.08,moss:.14};
+ // lumpy body: a drowned heap, narrow at the water, heavy in the shoulders
+ rough(b,16,47,6.5,11,PEAT,3,W);rough(b,16,38,7.5,9,PEAT,4,W);rough(b,16,30,10.5,6,PEAT,5,W);
+ rough(b,8,28,5,4.5,PEAT,6,{wet:.08,moss:.3});rough(b,24,27,5.5,5,PEAT,7,{wet:.08,moss:.25});rough(b,17,24,4,3.5,PEAT,8,W);
+ // arms, too long: hands trail in the pool, fingers are roots
+ lumpyCap(b,6,29,3,42,3.8,3.3,PEAT,11,W);lumpyCap(b,3,42,4,56,3.4,2.4,PEAT,12,W);
+ lumpyCap(b,26,29,29,40,3.8,3.3,PEAT,13,W);lumpyCap(b,29,40,27,56,3.4,2.4,PEAT,14,W);
+ for(const [x,y,a] of [[4,56,1.9],[4,57,1.5],[5,57,1.1],[3,57,2.3]])rootLine(b,x,y,a,7,x*3+y,1);
+ for(const [x,y,a] of [[27,56,1.2],[27,57,1.6],[26,57,2.0],[28,57,.9]])rootLine(b,x,y,a,7,x*5+y,1);
+ // head: a knot sunk between the shoulders, no ears
+ rough(b,16,15,5.6,6,PEAT,15,{wet:.08,moss:.15,wob:.2});
+ hollowFace(b,16,16);
+ for(const [x,y,a] of [[10,14,1.7],[11,18,1.6],[21,15,1.5],[22,19,1.5]])rootLine(b,x,y,a,8+(x%3),x+y,0);   // root hair
+ reed(b,13,12,8,-2,5);reed(b,9,24,13,-3,6,1);reed(b,23,22,10,3,7);reed(b,28,28,7,5,8);reed(b,17,10,5,1,9);
+ // roots trailing off the shoulders and belly, and drips
+ for(const [x,y,a] of [[6,34,1.8],[12,48,1.6],[20,50,1.5],[26,36,1.3],[16,56,1.57]])rootLine(b,x,y,a,6+(x%5),x*7+y,0);
+ for(const [x,y] of [[9,40],[22,38],[15,44],[19,31]]){b.set(x,y,P.wa2);b.set(x,y+1,P.wa1);}
+ b.set(8,29,P.wa4);b.set(21,25,P.wa3);b.set(13,15,P.wa3);
 });}
-function bogS(){return mk(52,64,b=>{const T={tex:peatTex(6)};
- b.ell(22,58,20,4,P.wa1,true);b.ell(22,58,17,3,P.wa2,true);b.ell(19,57,6,1,P.wa3,true);b.set(14,57,P.wa4);
- for(const x of [2,4,6])for(let y=44+(x*5%7);y<=57;y++)b.set(x,y,y<48?REED[3]:REED[1+(x%2)]);
- blob(b,17,44,10,14,PEAT,T);blob(b,19,30,12,9,PEAT,T);blob(b,12,52,12,6,PEAT,T);
- // the grabbing arm, reaching for a man's chest
- cap(b,b,24,29,35,34.0,5.2,[P.pt1]);cap(b,24,29,35,33,4.2,3.4,PEAT,T);cap(b,35,33,46,35,3.4,2.6,PEAT,T);
- for(const dy of [-3,-1,1,3])b.line(46,35,50,35+dy,P.pt3);
- cap(b,b,20,32,26,46.0,4.4,[P.pt1]);cap(b,20,32,26,45,3.4,3,PEAT,T);cap(b,26,45,34,55,3,2.4,PEAT,T);
- blob(b,26,21,5.4,5,PEAT,T);b.rect(28,19,2,2,P.pl3);b.set(29,20,P.dk2);b.set(28,19,P.pl4);b.rect(28,24,5,2,P.dk2);b.set(29,24,P.pl2);b.set(31,24,P.pl2);
- for(const x of [22,24,26]){for(let y=12;y<=17;y++)b.set(x,y,REED[(x+y)%2?1:2]);}
- for(let i=0;i<22;i++){const x=8+(hash(i,7,2)*22|0),y=22+(hash(i,8,2)*28|0);b.set(x,y,MOSS[i%3]);b.set(x+1,y,MOSS[(i+1)%3]);}
- for(const x of [10,16,22]){const h=3+hash(x,1,1)*5|0;for(let y=40;y<40+h;y++)b.set(x,y,MOSS[y%2?0:1]);b.set(x,40+h,P.wa3);}
+function bogS(){return mk(56,64,b=>{
+ bogPool(b,24,21);
+ for(const [x,h,l,s] of [[2,20,-2,1],[5,13,-3,2],[8,17,2,3]])reed(b,x,57,h,l,s,s===3);
+ const W={wet:.08,moss:.14};
+ rough(b,16,47,8,12,PEAT,21,W);rough(b,13,53,9,6,PEAT,22,W);
+ rough(b,16,37,9,9,PEAT,23,W);rough(b,12,28,8,6.5,PEAT,24,{wet:.08,moss:.3});      // the hunched back
+ rough(b,20,26,6.5,5,PEAT,25,W);
+ // the reaching arm: long, knotted, root fingers spread
+ lumpyCap(b,21,30,33,32,3.7,3,PEAT,31,W);lumpyCap(b,33,32,45,34,3,2.1,PEAT,32,W);
+ for(const [dy,a] of [[-3,-.55],[-1,-.2],[1,.1],[3,.45]])rootLine(b,45,34+dy*.5,a,10,31+dy,0,.25);
+ // the other arm braced in the water
+ lumpyCap(b,19,34,25,46,3.3,2.9,PEAT,33,W);lumpyCap(b,25,46,33,56,2.9,2.4,PEAT,34,W);
+ for(const [x,y,a] of [[33,56,.2],[33,57,.6],[32,57,.9]])rootLine(b,x,y,a,6,x+y,1);
+ // head thrust forward, with a hollow face and a root jaw
+ rough(b,29,21,6,6,PEAT,35,{wet:.08,moss:.1,wob:.2});
+ b.ell(32,21,2,3,P.dk2,true);b.set(33,20,P.pl3);b.set(32,20,P.pl2);b.set(31,22,P.dk1);b.rect(31,25,5,1,P.dk1);b.set(32,26,P.pt3);b.set(34,26,P.pt3);
+ for(const [x,y,a] of [[26,17,2.6],[25,20,2.8],[27,28,1.8]])rootLine(b,x,y,a,7+(y%3),x+y,0);
+ reed(b,9,24,14,-4,36,1);reed(b,15,21,10,-2,37);reed(b,22,19,8,3,38);reed(b,28,17,6,-1,39);
+ for(const [x,y,a] of [[7,34,3.1],[8,40,3.0],[6,48,3.3],[12,56,1.5],[22,52,1.7],[30,36,1.9]])rootLine(b,x,y,a,7+(x%4),x*7+y,0);
+ for(const [x,y] of [[14,40],[24,40],[18,31]]){b.set(x,y,P.wa2);b.set(x,y+1,P.wa1);}
+ b.set(12,30,P.wa4);b.set(27,24,P.wa3);
 });}
 
 const BK=[P.dk1,P.dk2,P.m1,P.m2];
@@ -526,29 +543,62 @@ function lindStretch(){const b=new PB(392,64);
  for(let i=0;i<6;i++){if(i===4)wormLegs(b,i*64,0);wormSeg(b,i*64,0,'W','E',WR[i],WR[i+1],{spines:1,seed:i+2});}
  wormHead(b,5*64,0);b.outline();return b.canvas();}
 function mirrorInto(t,b,ox,oy,cw){for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){const i=(y*t.w+x)*4;if(!t.d[i+3])continue;const nx=ox+cw-1-x,ny=oy+y;if(nx<0||ny<0||nx>=b.w||ny>=b.h)continue;const j=(ny*b.w+nx)*4;for(let k=0;k<4;k++)b.d[j+k]=t.d[i+k];}}
-function lindCoil(){const b=new PB(208,128),OX=8;
- const plan=[[0,0,'W','E',0],[1,0,'W','E',1],[2,0,'W','S',2],[2,1,'N','W',3],[1,1,'E','W',4]];
- plan.forEach(p=>{if(p[4]===4)wormLegs(b,OX+p[0]*64,p[1]*64);wormSeg(b,OX+p[0]*64,p[1]*64,p[2],p[3],WR[p[4]],WR[p[4]+1],{spines:p[2]==='W'&&p[3]==='E'?1:0,seed:p[4]+2});});
- const t=new PB(80,64);wormSeg(t,0,0,'W','E',WR[5],WR[6],{spines:1,seed:7});wormHead(t,0,0);mirrorInto(t,b,OX,64,64);
+function lindCoil(){
+ /* the six segments bent into a spiral of 1.75 turns, tail outside; the last segment lifts out of the middle as a neck and carries the head */
+ const W=176,H=148,CX=84,CY=106,TURNS=1.75,SB=.82,N=260,SQ=.6,b=new PB(W,H);
+ const prof=s=>{const f=Math.min(5.999,s*6),i=Math.floor(f),u=f-i;return WR[i]+(WR[i+1]-WR[i])*u;};
+ const pts=[],th0=2.9,thE=th0+TURNS*2*Math.PI;
+ for(let i=0;i<=N;i++){const s=i/N;let X,Z,h;
+  if(s<=SB){const u=s/SB,R=64-42*Math.pow(u,.9),th=th0+TURNS*2*Math.PI*u;X=Math.cos(th)*R;Z=Math.sin(th)*R;h=30*u;}
+  else{const u=(s-SB)/(1-SB),e=u*u*(3-2*u),ex=Math.cos(thE)*22,ez=Math.sin(thE)*22;X=ex+(6-ex)*e;Z=ez*(1-e);h=30+38*u;}
+  pts.push({x:CX+X,y:CY+Z*SQ-h,z:Z,r:Math.max(.8,prof(s)),i});}
+ pts.slice().sort((p,q)=>p.z-q.z||p.i-q.i).forEach(p=>{
+  blob(b,p.x,p.y,p.r,p.r,WORM,{tex:(x,y)=>(hash(x,y,p.i%7+4)<.12?-1:0)+((p.i%6===0)?-1:0)});
+  if(p.i%8===3&&p.r>4&&p.i<N*SB){const h=Math.min(4,1+(p.r>>2)),x=Math.round(p.x),y=Math.round(p.y-p.r);for(let j=0;j<h;j++){b.set(x,y-j,WORM[1]);b.set(x-1,y-j+1,WORM[0]);}}});
+ const e=pts[N],t=new PB(80,64);wormHead(t,0,0);
+ const ox=Math.round(e.x)-28,oy=Math.round(e.y)-32;
+ for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){const i=(y*t.w+x)*4;if(!t.d[i+3])continue;const nx=ox+x,ny=oy+y;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=(ny*W+nx)*4;for(let k=0;k<4;k++)b.d[j+k]=t.d[i+k];}
  b.outline();return b.canvas();}
 /* ---- second pass on the monsters ---- */
 function draugrS(){return mk(32,64,b=>{
- const DD=[DRY[0],DRY[0],DRY[1],DRY[2]];
- cap(b,14,41,11,57,2.5,1.8,DD);cap(b,16,41,19,57,2.6,1.9,DRY);b.rect(8,57,6,2,DRY[0]);b.rect(17,57,7,2,DRY[1]);b.set(24,59,BONE[2]);
- b.rect(15,48,4,2,RAG[1]);b.rect(15,53,4,2,RAG[2]);
- poly(b,[[12,38],[19,38],[20,46],[17,44],[15,49],[12,44]],(x,y)=>RAG[y<42?2:y<46?1:0]);
- poly(b,[[12,24],[9,27],[6,38],[8,36],[7,46],[10,42],[12,34]],(x,y)=>RAG[x<8?0:1]);
- cap(b,14,40,17,26,3.2,3.4,DRY);
- for(const y of [31,33,36])b.rect(13,y,3,1,BONE[2]);
- poly(b,[[13,25],[20,24],[21,28],[19,32],[17,30],[15,33],[13,30]],(x,y)=>mailAt(x,y,14,18));
- cap(b,18,25,22,17,2,2.2,DRY);
- blob(b,24,14,4.6,5,DRY,{rim:1});
- b.rect(26,12,2,2,P.dk2);b.set(27,12,P.wa4);b.set(28,16,P.dk2);b.rect(25,17,4,1,P.dk2);b.set(26,17,BONE[3]);b.set(28,17,BONE[3]);b.rect(24,18,4,2,DRY[0]);
- blob(b,23,10,5,3,OLDM,{mask:(x,y)=>y<=11,tex:(x,y)=>hash(x,y,9)<.16?-1:0});b.rect(19,11,9,1,P.m1);b.set(21,8,P.lf1);
- for(let y=12;y<=21;y++)if(y%3)b.set(19,y,P.sh1);
- cap(b,18,27,24,34,1.9,1.5,DRY);cap(b,24,34,29,38,1.5,1.2,DRY);for(const dy of [-1,1,3])b.line(29,38,30,38+dy,BONE[2]);
- cap(b,13,31,9,34,1.5,1.2,DRY);for(let i=0;i<14;i++)b.set(8-Math.round(i*.25),34+i,i%5===3?P.lf1:P.m3);b.rect(5,33,7,1,P.au1);
+ // gaunt, stooped profile facing right: head and shoulders thrust forward of the hips, knees bent
+ const DD=[DRY[0],DRY[0],DRY[1],DRY[2]],TP=t=>[13+7*t,38-12*t];
+ // far leg, in shadow
+ cap(b,12,39,15,48,2.1,1.7,DD);cap(b,15,48,11,57,1.7,1.3,DD);b.rect(7,57,6,2,DD[1]);b.set(14,48,BONE[1]);
+ // rags hanging behind
+ poly(b,[[11,38],[16,38],[17,46],[14,44],[12,50],[9,43],[7,46]],(x,y)=>RAG[y<42?2:y<46?1:0]);
+ // cloak scraps streaming off the shoulders
+ poly(b,[[16,26],[13,27],[7,38],[9,37],[6,46],[10,43],[9,49],[13,40],[15,33]],(x,y)=>RAG[x<8?0:x<11?1:2]);
+ // near leg: thigh, bony knee, thin shin, long flat foot
+ cap(b,14,39,19,48,2.4,1.8,DRY);cap(b,19,48,19,57,1.8,1.4,DRY);b.rect(18,57,8,2,DRY[1]);for(const x of [23,25])b.set(x,59,BONE[2]);
+ blob(b,19,48,2,1.9,[DRY[1],DRY[2],DRY[3],BONE[1]]);b.rect(17,52,4,1,RAG[1]);b.rect(17,54,4,1,RAG[2]);
+ // far arm, hanging behind
+ cap(b,16,28,17,37,1.6,1.3,DD);cap(b,17,37,19,45,1.3,1.1,DD);
+ // trunk: a thin curved spine, a sunken belly, a cage of ribs
+ cap(b,13,38,16,33,2.9,2.8,DRY);cap(b,16,33,20,27,2.8,2.8,DRY);
+ for(let y=32;y<=38;y++){const cx=Math.round(13+7*(38-y)/12);b.rect(cx-1,y,5,1,y%2?P.dk2:BONE[y===34?3:2]);if(y%2===0)b.set(cx+3,y,BONE[1]);}
+ b.rect(14,38,4,1,P.dk2);
+ for(let i=0;i<6;i++){const p=TP(i/5.5);b.set(p[0]-3.3-(i>3?.5:0),p[1]+(i>3?-1:0),BONE[i%2?2:1]);}      // knuckles of the spine
+ // rotten mail, short and ragged, over the shoulders
+ poly(b,[[14,25],[21,23],[23,27],[22,31],[21,31],[19,33],[17,30],[15,32],[13,29],[12,28],[12,26]],(x,y)=>mailAt(x,y,14,19));
+ // thin neck and a long, forward-hung head
+ cap(b,19,26,22,21,1.7,1.7,DRY);b.set(19,24,DRY[0]);b.set(20,22,BONE[1]);
+ blob(b,25,16,4.6,4.8,DRY,{rim:1});
+ poly(b,[[24,19],[29,19],[31,23],[30,25],[26,24],[24,22]],(x,y)=>DRY[y<21?1:y<23?0:0]);                       // jaw, jutting
+ b.rect(27,21,4,1,P.dk2);for(const x of [27,29,30])b.set(x,22,BONE[3]);b.set(28,20,BONE[3]);b.set(31,24,BONE[1]);b.rect(26,24,4,1,DRY[0]);
+ b.rect(26,14,3,2,P.dk2);b.set(27,14,P.wa4);b.set(26,13,DRY[0]);                                           // hollow eye, cold light
+ b.rect(29,17,2,2,P.dk2);b.set(29,19,DRY[0]);b.set(28,18,DRY[0]);b.set(24,18,DRY[0]);                       // nose pit, cheek
+ blob(b,24,11,5,3,OLDM,{mask:(x,y)=>y<=12,tex:(x,y)=>hash(x,y,9)<.16?-1:0});b.rect(20,12,9,1,P.m1);b.set(22,9,P.lf1);b.set(26,9,P.lf2);
+ for(let y=12;y<=22;y++)if(y%3)b.set(20,y,P.sh1);for(let y=13;y<=18;y++)if(y%2)b.set(19,y,P.sh1);
+ // near arm: a bony reach down and forward to the sword grip
+ cap(b,21,28,25,36,1.9,1.5,DRY);cap(b,25,36,27,44,1.5,1.3,DRY);blob(b,25,36,1.8,1.6,[DRY[1],DRY[2],DRY[3],BONE[1]]);
+ for(const [dx,dy] of [[-1,2],[0,2],[1,2]])b.line(27,44,27+dx,44+dy,BONE[2]);
+ // the notched sword, held low, point down and forward
+ b.rect(24,45,7,1,P.au1);b.rect(25,45,5,1,P.au2);
+ for(let i=0;i<14;i++){const x=27+Math.round(i*.3),y=46+i;b.set(x,y,P.m4);b.set(x+1,y,P.m3);if(i===3||i===7)b.set(x+1,y,P.lf1);if(i===9)b.set(x+1,y,P.dk2);if(i===5)b.set(x,y,P.lf1);}
+ b.set(31,60,P.m5);b.set(31,61,P.m4);
 });}
+
 function caveS(){return mk(104,64,b=>{const T={tex:fur(8)}; // faces left; mirrored by the sheet
  cap(b,46,46,42,57,7,5.5,HIDED,T);cap(b,86,46,90,57,7,5.5,HIDED,T);blob(b,42,59,8,3.5,HIDED,T);blob(b,90,59,8,3.5,HIDED,T);
  blob(b,76,37,19,15,HIDE,T);cap(b,44,40,76,40,13,13,HIDE,T);blob(b,46,34,19,16,HIDE,T);blob(b,50,27,12,8,HIDE,T);
@@ -674,16 +724,22 @@ const sdEll=(x,y,z,cx,cy,cz,a,b,c)=>{const px=(x-cx)/a,py=(y-cy)/b,pz=(z-cz)/c,k
 const sdCap=(x,y,z,ax,ay,az,bx,by,bz,r0,r1)=>{const pax=x-ax,pay=y-ay,paz=z-az,bax=bx-ax,bay=by-ay,baz=bz-az,h=clamp((pax*bax+pay*bay+paz*baz)/(bax*bax+bay*bay+baz*baz),0,1);return Math.hypot(pax-bax*h,pay-bay*h,paz-baz*h)-(r0+(r1-r0)*h);};
 let MAT=0;
 function chariotSdf(x,y,z,ph){let d=1e9,m=0;const u=(dd,mm)=>{if(dd<d){d=dd;m=mm;}};
- // horse group (bounds first)
- const dh=sdBox(x,y,z,34,28,0,32,30,8);
+ // horse group (bounds first): a real profile, arched neck, head and ears, mane, tail, jointed legs
+ const dh=sdBox(x,y,z,33,31,0,32,32,11);
  if(dh>3)u(dh,0);else{
-  u(sdEll(x,y,z,30,31,0,14,8.5,6),0);u(sdEll(x,y,z,20,30,0,9,9,6.4),0);u(sdEll(x,y,z,40,31,0,7,9,5.5),0);
-  u(sdCap(x,y,z,42,35,0,49,45,0,4.8,3.6),0);u(sdCap(x,y,z,49,45,0,58,39,0,3.6,2.4),0);u(sdEll(x,y,z,58.5,38.5,0,2.6,2.2,2.3),0);
-  u(sdCap(x,y,z,48,48,1.6,48,53,1.6,1,.5),1);u(sdCap(x,y,z,48,48,-1.6,48,53,-1.6,1,.5),1);
-  u(sdCap(x,y,z,41,40,0,47,49,0,1.7,1.4),1);u(sdCap(x,y,z,14,36,0,8,22,0,1.9,1.1),1);
-  for(const lz of [-3,3]){u(sdCap(x,y,z,40,26,lz,40,3,lz,2.5,1.4),0);u(sdCap(x,y,z,18,26,lz,17,3,lz,2.8,1.4),0);u(sdBox(x,y,z,40,1,lz,2,1.3,1.8),1);u(sdBox(x,y,z,17,1,lz,2,1.3,1.8),1);}
-  u(sdEll(x,y,z,53.5,44,2.7,1,1,.6),1);u(sdEll(x,y,z,53.5,44,-2.7,1,1,.6),1);
-  u(sdEll(x,y,z,41,31,0,1.3,9.6,6.6),6);u(sdCap(x,y,z,47,41,0,55,41,0,.5,.5),6);
+  u(sdEll(x,y,z,30,31,0,13,8.2,8.2),0);u(sdEll(x,y,z,40,30,0,7.5,10,7.8),0);u(sdEll(x,y,z,19,31.5,0,8.5,9.3,8.6),0);u(sdEll(x,y,z,37,40,0,4,3,5),0);      // barrel, chest, quarters
+  u(sdCap(x,y,z,40,34,0,46,45,0,5.7,4.2),0);u(sdCap(x,y,z,46,45,0,50,52,0,4.2,3.4),0);                              // neck: thick base, arched crest
+  u(sdCap(x,y,z,51,52.5,0,58,43.5,0,3.5,2.3),0);u(sdEll(x,y,z,53,48.5,0,3.2,3.6,3.5),0);u(sdEll(x,y,z,59,42.7,0,2.8,2.4,2.4),1);   // head, cheek, dark muzzle
+  u(sdCap(x,y,z,50.5,54.5,1.8,49,60.5,1.4,1.1,.35),0);u(sdCap(x,y,z,50.5,54.5,-1.8,49,60.5,-1.4,1.1,.35),0);        // ears
+  u(sdEll(x,y,z,54.6,49.4,3.2,1,1,.6),1);u(sdEll(x,y,z,54.6,49.4,-3.2,1,1,.6),1);                                  // eyes
+  u(sdCap(x,y,z,35.4,36.5,0,41.4,47,0,2,1.6),1);u(sdCap(x,y,z,41.4,47,0,46.3,54,0,1.6,1.3),1);u(sdCap(x,y,z,51.5,55.5,0,55.5,51,0,1.2,.7),1);   // mane and forelock
+  u(sdCap(x,y,z,13,38,0,7.5,32,.6,2.8,2.4),1);u(sdCap(x,y,z,7.5,32,.6,5.5,22,1.6,2.3,1.8),1);u(sdCap(x,y,z,5.5,22,1.6,6.5,11,1,1.5,.8),1);   // tail
+  for(const lz of [-5,5]){const f=lz>0?1.8:-1.8,h=-f;
+   u(sdCap(x,y,z,41+f,26,lz,41.5+f,13.2,lz,3,1.8),0);u(sdEll(x,y,z,41.5+f,12.6,lz,1.9,1.9,1.9),0);u(sdCap(x,y,z,41.5+f,12,lz,41+f,5.5,lz,1.3,1.05),0);   // front leg: forearm, knee, cannon
+   u(sdEll(x,y,z,41+f,4.6,lz,1.5,1.4,1.5),1);u(sdCap(x,y,z,41+f,4,lz,42.2+f,1.8,lz,1.1,1.3),1);u(sdBox(x,y,z,42.5+f,.9,lz,2,1,1.8),1);
+   u(sdCap(x,y,z,19+h,28,lz,22.5+h,17.5,lz,3.6,2.3),0);u(sdCap(x,y,z,22.5+h,17.5,lz,16.5+h,10,lz,2.3,1.6),0);u(sdEll(x,y,z,16.2+h,10,lz,1.7,1.9,1.7),0);   // hind leg: thigh, stifle, hock
+   u(sdCap(x,y,z,16.5+h,9.5,lz,17.5+h,5,lz,1.2,1.05),0);u(sdEll(x,y,z,17.5+h,4.6,lz,1.5,1.4,1.5),1);u(sdCap(x,y,z,17.5+h,4,lz,19+h,1.8,lz,1.1,1.3),1);u(sdBox(x,y,z,19.3+h,.9,lz,2,1,1.8),1);}
+  u(sdEll(x,y,z,41,31,0,1.3,9.8,6.9),6);u(sdCap(x,y,z,53,52,0,58.3,44,0,.6,.6),6);                                  // collar, bridle
  }
  u(sdCap(x,y,z,30,24,0,-2,19,0,1.2,1.2),2);                     // pole
  // car group
@@ -694,7 +750,7 @@ function chariotSdf(x,y,z,ph){let d=1e9,m=0;const u=(dd,mm)=>{if(dd<d){d=dd;m=mm
   u(sdBox(x,y,z,-12,21.5,7.3,3.3,3.3,.5),4);u(sdBox(x,y,z,-12,21.5,-7.3,3.3,3.3,.5),4);u(sdBox(x,y,z,-12,21.5,7.8,1,1,.4),3);u(sdBox(x,y,z,-12,21.5,-7.8,1,1,.4),3);
   // driver
   u(sdCap(x,y,z,-14,23,0,-14,33,0,3.4,2.9),4);u(sdEll(x,y,z,-14,37,0,2.5,2.8,2.4),5);u(sdEll(x,y,z,-14,38.7,0,2.8,2.3,2.8),3);
-  u(sdCap(x,y,z,-14,31,3,-8,28,2.4,1.2,1.1),4);u(sdCap(x,y,z,-14,31,-3,-8,28,-2.4,1.2,1.1),4);u(sdCap(x,y,z,-8,28,0,45,44,0,.55,.55),6);
+  u(sdCap(x,y,z,-14,31,3,-8,28,2.4,1.2,1.1),4);u(sdCap(x,y,z,-14,31,-3,-8,28,-2.4,1.2,1.1),4);u(sdCap(x,y,z,-8,28,0,46,44,0,.55,.55),6);
   u(sdCap(x,y,z,-15,36,-5.8,-15,34,-5.8,0,0)+0,4);
   // wheels
   for(const wz of [-8.6,8.6]){const px=x+14,py=y-10,pz=z-wz,r=Math.hypot(px,py);
@@ -706,24 +762,29 @@ function chariotSdf(x,y,z,ph){let d=1e9,m=0;const u=(dd,mm)=>{if(dd<d){d=dd;m=mm
  }
  MAT=m;return d;}
 const CH_RAMPS=col=>[[P.br1,P.br2,P.br3,P.br4],[P.dk1,P.dk2,P.hb,P.br1],RAMP.wood.slice(1,5),RAMP.iron.slice(0,4),RAMP[col],RAMP.skin,[P.w1,P.w2,P.k1,P.w4]];
+const CHC={};   // per facing: colours of the pixels no wheel can touch, so wheel frames 1-3 only re-cast the wheel rays
+function rayBox(o,dv,lo,hi){let t0=0,t1=1e9;for(let a=0;a<3;a++){if(Math.abs(dv[a])<1e-6){if(o[a]<lo[a]||o[a]>hi[a])return null;}else{let ta=(lo[a]-o[a])/dv[a],tb=(hi[a]-o[a])/dv[a];if(ta>tb){const q=ta;ta=tb;tb=q;}t0=Math.max(t0,ta);t1=Math.min(t1,tb);}}return t0>t1?null:[t0,t1];}
 function chariotFrame(yawDeg,frame,col){
  const Wd=112,Hd=104,pit=30*Math.PI/180,sp=Math.sin(pit),cp=Math.cos(pit),yaw=yawDeg*Math.PI/180,cy=Math.cos(yaw),sy=Math.sin(yaw),ph=frame*(Math.PI/4)/4;
  const toL=(x,y,z)=>[x*cy-z*sy,y,x*sy+z*cy];
  const dv=toL(0,-sp,-cp),Rl=toL(1,0,0),Ul=toL(0,cp,-sp),Tl=toL(0,sp,cp);
  let Ll=toL(-.5,.7*cp+.55*sp,-.7*sp+.55*cp);const ln=Math.hypot(...Ll);Ll=Ll.map(v=>v/ln);
- const RR=CH_RAMPS(col),b=new PB(Wd,Hd),ox=Wd*.46,oy=Hd-22,lo=[-30,0,-12],hi=[66,58,12];
- for(let j=0;j<Hd;j++)for(let i=0;i<Wd;i++){const sx=i+.5-ox,sy2=oy-(j+.5);
+ const RR=CH_RAMPS(col),b=new PB(Wd,Hd),ox=Wd*.46,oy=Hd-22,lo=[-30,0,-12],hi=[66,64,12];
+ const key=yawDeg+col,C=CHC[key]||(CHC[key]={c:new Array(Wd*Hd).fill(null),w:new Uint8Array(Wd*Hd),done:false}),first=!C.done;
+ const WL1=[-27,-2.5,5],WH1=[-1,22.5,12.5],WL2=[-27,-2.5,-12.5],WH2=[-1,22.5,-5];
+ for(let j=0;j<Hd;j++)for(let i=0;i<Wd;i++){const idx=j*Wd+i;
+  if(!first&&!C.w[idx]){if(C.c[idx])b.set(i,j,C.c[idx]);continue;}
+  const sx=i+.5-ox,sy2=oy-(j+.5);
   const o=[Rl[0]*sx+Ul[0]*sy2+Tl[0]*300,Rl[1]*sx+Ul[1]*sy2+Tl[1]*300,Rl[2]*sx+Ul[2]*sy2+Tl[2]*300];
-  // ray vs the local bounding box
-  let t0=0,t1=1e9,ok=true;for(let a=0;a<3;a++){if(Math.abs(dv[a])<1e-6){if(o[a]<lo[a]||o[a]>hi[a]){ok=false;break;}}else{let ta=(lo[a]-o[a])/dv[a],tb=(hi[a]-o[a])/dv[a];if(ta>tb){const q=ta;ta=tb;tb=q;}t0=Math.max(t0,ta);t1=Math.min(t1,tb);}}
-  if(!ok||t0>t1)continue;
-  let t=t0,hit=false;for(let s=0;s<90&&t<=t1+1;s++){const d=chariotSdf(o[0]+dv[0]*t,o[1]+dv[1]*t,o[2]+dv[2]*t,ph);if(d<.2){hit=true;break;}t+=Math.max(d*.85,.12);}
+  const bx=rayBox(o,dv,lo,hi);if(!bx)continue;
+  if(first)C.w[idx]=(rayBox(o,dv,WL1,WH1)||rayBox(o,dv,WL2,WH2))?1:0;
+  let t=bx[0],hit=false;for(let s=0;s<90&&t<=bx[1]+1;s++){const d=chariotSdf(o[0]+dv[0]*t,o[1]+dv[1]*t,o[2]+dv[2]*t,ph);if(d<.2){hit=true;break;}t+=Math.max(d*.85,.12);}
   if(!hit)continue;
   const hx=o[0]+dv[0]*t,hy=o[1]+dv[1]*t,hz=o[2]+dv[2]*t;chariotSdf(hx,hy,hz,ph);const mat=MAT,e=.45;
   let nx=chariotSdf(hx+e,hy,hz,ph)-chariotSdf(hx-e,hy,hz,ph),ny=chariotSdf(hx,hy+e,hz,ph)-chariotSdf(hx,hy-e,hz,ph),nz=chariotSdf(hx,hy,hz+e,ph)-chariotSdf(hx,hy,hz-e,ph);const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
   const lam=nx*Ll[0]+ny*Ll[1]+nz*Ll[2],R=RR[mat],k=clamp(Math.floor(clamp(lam*.55+.5,0,.999)*R.length+(hy<2&&mat===0?-1:0)),0,R.length-1);
-  b.set(i,j,R[k]);}
- // a little cloth trim on the driver's cloak and a bright eye
+  if(first)C.c[idx]=R[k];b.set(i,j,R[k]);}
+ C.done=true;
  b.outline();return b.canvas();}
 const FACINGS=['E','NE','N','NW','W','SW','S','SE'];
 
@@ -747,13 +808,32 @@ function chevalScene(){return scene(176,72,'dirt',(g,sc)=>{
 });}
 
 /* ---------- siege ladder ---------- */
-function ladderPB(b,x0,y0,deg,len,hooks){const a=deg*Math.PI/180,c=Math.cos(a),s=-Math.sin(a),px=-s*4,py=c*4;
- const rail=(k,c1,c2)=>{const ox=px*k,oy=py*k,xa=x0+ox,ya=y0+oy,xb=x0+c*len+ox,yb=y0+s*len+oy;b.line(xa,ya,xb,yb,c1);b.line(xa+1,ya,xb+1,yb,c1);b.line(xa,ya+1,xb,yb+1,c2);};
- rail(-1,P.w2,P.w1);
- for(let t=6;t<len-2;t+=8){b.line(x0+c*t-px,y0+s*t-py,x0+c*t+px,y0+s*t+py,P.w3);b.line(x0+c*t-px+1,y0+s*t-py,x0+c*t+px+1,y0+s*t+py,P.w4);}
- rail(1,P.w4,P.w3);
- b.rect(Math.round(x0-3),Math.round(y0+3),6,2,P.m2);
- if(hooks){const xt=x0+c*len,yt=y0+s*len;b.line(xt,yt-4,xt+4,yt-2,P.m4);b.line(xt,yt+4,xt+4,yt+2,P.m3);}}
+function ladderPB(b,x0,y0,deg,len,hooks,bow){bow=bow||0;
+ /* two split rails with a bow under load, rungs lashed with rope, an iron shoe at the foot and iron hooks at the head */
+ const L=(x0,y0,x1,y1,col)=>b.line(Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1),col),a=deg*Math.PI/180,c=Math.cos(a),s=-Math.sin(a),nx=-s,ny=c,HW=5;
+ const pos=(t,k)=>{const bw=bow*Math.sin(Math.PI*t/len);return[x0+c*t+nx*(k*HW+bw),y0+s*t+ny*(k*HW+bw)];};
+ // rungs first, so the rails and lashings sit over their ends; one is split, one is a patch of newer wood
+ const rungs=[];for(let t=6,i=0;t<len-3;t+=8,i++)rungs.push([t,i]);
+ rungs.forEach(([t,i])=>{const A=pos(t,-1),B=pos(t,1);
+  L(A[0],A[1],B[0],B[1],i===3?P.w2:P.w3);L(A[0]+1,A[1],B[0]+1,B[1],i===3?P.w3:P.w4);L(A[0],A[1]+1,B[0],B[1]+1,P.w1);
+  if(i===5){const M=pos(t,.1);b.set(M[0],M[1],P.dk2);b.set(M[0]+1,M[1]+1,P.dk2);}});
+ // rails, in short runs so the bow follows
+ for(let t=0;t<=len;t+=.6){for(const k of [-1,1]){const p=pos(t,k),h=hash(Math.round(t),k+3,17),worn=k<0?[P.w2,P.w1]:[P.w4,P.w3];
+   b.set(p[0],p[1],h<.09?P.w1:h>.93?P.w5:worn[0]);b.set(p[0]+1,p[1],h<.09?P.w1:worn[1]);b.set(p[0],p[1]+1,P.w1);}}
+ // a split along the left rail, a knot on the right
+ {const p=pos(len*.42,-1),q=pos(len*.5,-1);L(p[0],p[1],q[0],q[1],P.dk2);const m=pos(len*.7,1);b.set(m[0],m[1],P.w1);b.set(m[0]+1,m[1],P.w5);}
+ // rope lashings where every rung meets a rail, with a loose end
+ rungs.forEach(([t,i])=>{for(const k of [-1,1]){for(let d=-1;d<=1;d++){const p=pos(t+d*1.4,k);b.set(p[0]-1,p[1],d===0?P.ln3:P.ln1);b.set(p[0],p[1],d%2?P.ln2:P.ln1);b.set(p[0]+1,p[1],P.ln1);b.set(p[0]+2,p[1],d===0?P.ln2:P.ln1);}
+   if(i%2===0){const p=pos(t-2.4,k);b.set(p[0]+2,p[1]+1,P.ln1);b.set(p[0]+2,p[1]+2,P.ln2);}}});
+ // iron shoe at the foot, with a spike
+ {const f=pos(0,0);b.rect(Math.round(f[0]-HW-1),Math.round(f[1]-1),HW*2+3,3,P.m2);b.rect(Math.round(f[0]-HW-1),Math.round(f[1]-1),HW*2+3,1,P.m3);for(const k of [-1,1]){const p=pos(-1,k);b.set(p[0],p[1]+1,P.m4);b.set(p[0]+1,p[1]+2,P.m3);}}
+ // an iron band and a hook on each rail head, bent toward the wall
+ for(const k of [-1,1]){const p=pos(len,k),q=pos(len-5,k),ex=nx*6,ey=ny*6;
+  L(p[0],p[1],q[0],q[1],P.m2);L(p[0]+1,p[1],q[0]+1,q[1],P.m3);
+  const t1=[p[0]+ex,p[1]+ey],t2=[t1[0]-c*5,t1[1]-s*5];
+  L(p[0],p[1],t1[0],t1[1],P.m4);L(p[0],p[1]+1,t1[0],t1[1]+1,P.m2);L(t1[0],t1[1],t2[0],t2[1],P.m3);b.set(t2[0],t2[1],P.m5);b.set(t2[0]-nx,t2[1]-ny,P.m4);}
+ void hooks;
+}
 function wallPB(b,x,y,w,h){b.rect(x,y,w,h,P.s3);for(let j=0;j<h;j+=8){b.rect(x,y+j,w,1,P.s1);for(let i=((j/8)%2)*6;i<w;i+=12)b.rect(x+i,y+j,1,8,P.s1);}b.rect(x,y,w,2,P.s5);for(let j=2;j<h;j+=8)b.rect(x,y+j,w,1,P.s4);b.rect(x,y,2,h,P.s4);b.rect(x+w-3,y,3,h,P.s2);
  for(let i=0;i<w;i+=10){b.rect(x+i,y-8,6,8,P.s3);b.rect(x+i,y-8,6,1,P.s5);b.rect(x+i,y-8,1,8,P.s4);b.rect(x+i+5,y-8,1,8,P.s2);}}
 function ladderFrame(deg,fall,hooked){const c=document.createElement('canvas');c.width=192;c.height=144;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
@@ -762,11 +842,15 @@ function ladderFrame(deg,fall,hooked){const c=document.createElement('canvas');c
  const gb=new PB(192,144);
  if(fall===1)for(let i=0;i<5;i++){const a=(60+i*14)*Math.PI/180;gb.set(130+Math.cos(a)*118,130-Math.sin(a)*118,P.pl2);gb.set(130+Math.cos(a)*118+1,130-Math.sin(a)*118,P.pl1);}
  if(fall===2)for(let i=0;i<7;i++){const a=(95+i*12)*Math.PI/180;gb.set(130+Math.cos(a)*(100+i),130-Math.sin(a)*(100+i),P.pl3);gb.set(130+Math.cos(a)*(100+i)+1,130-Math.sin(a)*(100+i),P.pl2);}
- const lb=new PB(192,144);ladderPB(lb,130,130,deg,112,hooked);lb.outline();
+ const lb=new PB(192,144);ladderPB(lb,130,130,deg,112,hooked,[3,2,4,0][fall]);lb.outline();
  shd(g,deg>150?70:128,134,deg>150?46:9,P.d1);
  g.drawImage(gb.canvas(),0,0);g.drawImage(lb.canvas(),0,0);
  if(fall===3){const d=new PB(192,144);for(const [x,y,r] of [[130,134,6],[40,134,7],[24,132,5],[60,135,5]]){blob(d,x,y,r,r*.55,[P.sd1,P.sd2,P.sd3,P.sd4],{mask:(px,py)=>hash(px,py,3)<.85});}g.drawImage(d.canvas(),0,0);}
- if(fall===0)g.drawImage(SOLDIER('red',{spear:0,shield:'red'}),96,70);
+ if(fall===0){ // a climber on the ladder: boots on a rung, both hands on the rails
+  const cl=SOLDIER('red',{spear:0,shield:'red'}),fy=104,fx=130+(130-fy)*Math.cos(deg*Math.PI/180)/Math.sin(deg*Math.PI/180);
+  g.drawImage(cl,Math.round(fx-16),fy-59);
+  const hb=new PB(192,144),hy=fy-59+24,hx=130+(130-hy)/Math.tan(deg*Math.PI/180);
+  hb.rect(Math.round(hx-6),hy-1,3,3,P.k2);hb.rect(Math.round(hx+4),hy-1,3,3,P.k2);hb.set(hx-6,hy-1,P.k3);hb.set(hx+4,hy-1,P.k3);hb.outline();g.drawImage(hb.canvas(),0,0);}
  return c;}
 
 /* ---------- siege tower ---------- */
@@ -967,9 +1051,9 @@ step('barghest',()=>{const a=barghestF(false),n=barghestF(true),s=barghestS(fals
  put('m-barghest',[[c,3,'<b>left to right:</b> villager, barghest by day (embers), barghest at night (eyes flaring, the fear shock), side view. Shoulder height about 0.9 m.']]);});
 step('lindworm',()=>{const st=lindStretch(),co=lindCoil(),p=VILLAGER();
  const s1=scene(440,96,'cave',(g,sc)=>{plant(g,p,20,88,59,0,sc,9);g.drawImage(st,40,32);shd(g,230,88,170,sc);},9);
- const s2=scene(256,140,'cave',(g,sc)=>{plant(g,p,20,128,59,0,sc,9);g.drawImage(co,40,6);},10);
+ const s2=scene(256,158,'cave',(g,sc)=>{plant(g,p,20,148,59,0,sc,9);g.drawImage(co,50,4);},10);
  put('m-worm-s',[[s1,2,'<b>stretched:</b> six 64×64 segments, tail on the left, head on the right, about 11 m with the head (9 m of body). Two small forelegs on the fifth segment.']]);
- put('m-worm-c',[[s2,2,'<b>coiled:</b> the same segments with two bend pieces; the head, drawn mirrored, lies back along the body. How it rests in a flooded chamber.']]);});
+ put('m-worm-c',[[s2,2,'<b>coiled:</b> the same six segments, bent into a spiral of 1.75 turns with the tail outermost; the last segment lifts out of the middle and the head rides above the coil. How it rests in a flooded chamber.']]);});
 
 /* ---- war ---- */
 step('wagons',()=>{const mk1=(col,up,ph)=>{const w=wagon(col,up,ph);return scene(128,80,'dirt',(g,sc)=>plant(g,w,64,76,64,0,sc,46),col==='red'?3:col==='blue'?4:5);};
@@ -983,7 +1067,7 @@ step('chariot',()=>{const cols=8,rows=4,cw=112,chh=104;
  put('w-chariot',[[c,2,'<b>columns:</b> facing E, NE, N, NW, W, SW, S, SE. <b>rows:</b> wheel frames 0 to 3.']]);});
 step('cheval',()=>{const t=chevalTile();
  put('w-cheval',[[scene(40,48,'dirt',(g,sc)=>{shd(g,20,44,15,sc);g.drawImage(t,4,12);},13),4,'<b>one tile</b>, 32×32.'],[chevalScene(),3,'<b>four in a row</b> across a ford, with a soldier for scale.']]);});
-step('ladder',()=>{put('w-ladder',[[ladderFrame(75,0,true),2,'<b>1 raised:</b> hooked on the wall, a climber waits.'],[ladderFrame(90,1,false),2,'<b>2 pushed off:</b> the top leaves the wall.'],[ladderFrame(118,2,false),2,'<b>3 falling:</b> motion marks mark the swing.'],[ladderFrame(172,3,false),2,'<b>4 down:</b> dust where it lands.']]);});
+step('ladder',()=>{put('w-ladder',[[ladderFrame(75,0,true),2,'<b>1 raised:</b> hooked on the wall, bowed under the climber, rungs lashed with rope.'],[ladderFrame(90,1,false),2,'<b>2 pushed off:</b> the top leaves the wall.'],[ladderFrame(118,2,false),2,'<b>3 falling:</b> motion marks mark the swing.'],[ladderFrame(172,3,false),2,'<b>4 down:</b> dust where it lands.']]);});
 step('tower',()=>{put('w-tower',[[towerScene(false),2,'<b>bridge up:</b> a shield on the front, a soldier waiting.'],[towerScene(true),2,'<b>bridge down:</b> chained, resting on the wall top, a soldier crossing.']]);});
 
 /* ---- roofs ---- */
