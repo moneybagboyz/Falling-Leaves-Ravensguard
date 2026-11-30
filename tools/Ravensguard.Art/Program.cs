@@ -25,7 +25,7 @@ if (args.Length == 0 || args[0] is "-h" or "--help")
           rig      [--out art/out] [--out-game dir]    bake the posed paper-doll rig: rig_32x64.png + rig_index.json
           cvd                                          colour-blind check of the faction palette and the UI state colours (CIEDE2000 under protan, deutan and tritan sight; exit 1 on failure; P8-AX-1)
           same     <dirA> <dirB>                      compare two atlas folders: PNGs by decoded pixels, other files by bytes (*.import ignored); exit 1 on any difference
-          rig-preview [--out path] [--scale 3] [--outfits soldier,peasant] [--cols idle:0,walk:1,..]   contact sheet of rig outfits, 4 directions
+          rig-preview [--out path] [--scale 3] [--outfits soldier,peasant] [--cols idle:0,walk:1,..] [--looks hair[:outfit]|skin]   contact sheet of rig outfits, 4 directions; --looks draws the hair styles x colours or the skin tones
         """);
     return args.Length == 0 ? 2 : 0;
 }
@@ -103,6 +103,16 @@ if (args[0] is "rig" or "rig-preview")
         return 0;
     }
     var scale = int.Parse(Opt(args, "--scale") ?? "3");
+    if (Opt(args, "--looks") is { } looks)
+    {
+        // --looks hair[:outfit] | skin: the 6 hair styles x 8 colours on one body, or the 5 skin tones (P8-PP-1b)
+        var lp = Path.GetFullPath(Opt(args, "--out") ?? Path.Combine(root, "art", "out", "looks.png"), Directory.GetCurrentDirectory());
+        Directory.CreateDirectory(Path.GetDirectoryName(lp)!);
+        var lq = looks.Split(':');
+        Png.Write(lp, lq[0] == "skin" ? rb.SkinSheet(scale) : rb.HairSheet(lq.Length > 1 ? lq[1] : "peasant", scale));
+        Console.WriteLine($"wrote {lp}");
+        return 0;
+    }
     var ids = (Opt(args, "--outfits") ?? "soldier,peasant").Split(',');
     var rec = new Dictionary<string, (string, string)[]> { ["peasant"] = new[] { ("green", "red") }, ["traveller"] = new[] { ("green", "brown") } };
     var op = Path.GetFullPath(Opt(args, "--out") ?? Path.Combine(root, "art", "out", "rig.png"), Directory.GetCurrentDirectory());
