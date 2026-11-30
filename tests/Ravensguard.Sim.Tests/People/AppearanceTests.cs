@@ -1,3 +1,4 @@
+using Ravensguard.Content;
 using Ravensguard.Sim.People;
 
 namespace Ravensguard.Sim.Tests.People;
@@ -41,5 +42,49 @@ public class AppearanceTests
         Assert.True(longish * 100 / women >= 80, $"{longish}/{women}");
         Assert.True(greyOld * 100 / old >= 90, $"{greyOld}/{old}");
         Assert.Equal(0, childBald);
+    }
+
+    [Fact]
+    public void NoBiasIsThePlainMixAndABiasIsStable()
+    {
+        var blonde = Appearance.Bias.FromMaps(new Dictionary<string, int> { ["blonde"] = 1 }, new Dictionary<string, int> { ["dark"] = 1 });
+        for (ulong id = 1; id <= 600; id++)
+        {
+            Assert.Equal(Appearance.Of(id * 7, Sex.Male, 25), Appearance.Of(id * 7, Sex.Male, 25, null));
+            var a = Appearance.Of(id * 7, Sex.Female, 25, blonde);
+            Assert.Equal(a, Appearance.Of(id * 7, Sex.Female, 25, blonde));
+            Assert.Equal(5, a.HairColour); Assert.Equal(4, a.Skin);            // young: no greying, so only the weighted entries come up
+            Assert.Equal(Appearance.Of(id * 7, Sex.Female, 25).HairStyle, a.HairStyle);   // the style does not depend on the culture
+        }
+        // an empty bias falls back to the plain mix
+        var none = Appearance.Bias.FromMaps(null, null);
+        for (ulong id = 1; id <= 200; id++) Assert.Equal(Appearance.Of(id, Sex.Male, 30), Appearance.Of(id, Sex.Male, 30, none));
+    }
+
+    [Fact]
+    public void CultureLooksInContentNameRealColoursAndTonesAndShiftTheMix()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
+        var r = new ModLoader(ContentTypeRegistry.Default).Load([Path.Combine(root, "content", "base")]);
+        Assert.True(r.Success, r.Report.ToString());
+        var with = r.Database.All<CultureDef>().Where(c => c.Looks != null).ToList();
+        Assert.True(with.Count >= 2);
+        foreach (var c in with)
+        {
+            foreach (var k in c.Looks!.Hair.Keys) Assert.Contains(k, Appearance.HairColours);
+            foreach (var k in c.Looks.Skin.Keys) Assert.Contains(k, Appearance.SkinTones);
+        }
+        var north = Appearance.Bias.FromMaps(r.Database.Get<CultureDef>("north").Looks!.Hair, r.Database.Get<CultureDef>("north").Looks!.Skin);
+        var coast = Appearance.Bias.FromMaps(r.Database.Get<CultureDef>("coast").Looks!.Hair, r.Database.Get<CultureDef>("coast").Looks!.Skin);
+        int northBlonde = 0, coastBlonde = 0, northDark = 0, coastDark = 0;
+        for (ulong id = 1; id <= 2000; id++)
+        {
+            if (Appearance.Of(id * 2654435761UL, Sex.Male, 25, north).HairColour == 5) northBlonde++;
+            if (Appearance.Of(id * 2654435761UL, Sex.Male, 25, coast).HairColour == 5) coastBlonde++;
+            if (Appearance.Of(id * 2654435761UL, Sex.Male, 25, north).Skin >= 3) northDark++;
+            if (Appearance.Of(id * 2654435761UL, Sex.Male, 25, coast).Skin >= 3) coastDark++;
+        }
+        Assert.True(northBlonde > coastBlonde * 2, $"{northBlonde} v {coastBlonde}");
+        Assert.True(coastDark > northDark + 300, $"{coastDark} v {northDark}");
     }
 }

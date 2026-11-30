@@ -152,7 +152,7 @@ public sealed record FightSetup(FightKind Kind, IReadOnlyList<FighterKit> Kits, 
         if (best != null && shapes[best.ShapeId].TwoHanded) shield = null;
         return new FighterKit
         {
-            Name = name ?? h.Name, Team = 0, Person = heroId, Weapon = best, Shield = launcher == null ? shield : null, Worn = worn, Launcher = launcher, Ammo = ammo, AmmoCount = ammoCount, Throwables = throws,
+            Name = name ?? h.Name, Team = 0, Person = heroId, Female = h.Female, AgeYears = 25, Weapon = best, Shield = launcher == null ? shield : null, Worn = worn, Launcher = launcher, Ammo = ammo, AmmoCount = ammoCount, Throwables = throws,
             Skill = Sk(CombatSkills.Of(fam)), ShieldSkill = Sk(Skill.Shields), ThrowSkill = Sk(Skill.Throwing), ArcherySkill = Sk(Skill.Archery),
             Strength = 1250 * Math.Max(1, h.Attribute(HeroAttr.Strength)) / Math.Max(1, HeroRecord.BaselineAttribute), Toughness = 10 * Math.Max(1, h.Attribute(HeroAttr.Toughness)) / Math.Max(1, HeroRecord.BaselineAttribute),
             Stance = "balanced", Tactics = h.Skill(HeroRecord.SkillId(Skill.Tactics)),

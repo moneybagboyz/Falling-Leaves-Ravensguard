@@ -88,7 +88,7 @@ public sealed class PeopleSprites
             if (f == null)
             {
                 // the person's own hair, colour and skin from their id, sex and age (Appearance: the same every time)
-                var app = Appearance.Of(p.Id.Value, p.Sex, p.AgeYears);
+                var app = Appearance.Of(p.Id.Value, p.Sex, p.AgeYears, PeopleLooks.BiasOf(_clothes?.Book.Db, p.Culture));
                 var worn = look is { } lk && lk.Layers.Length > 0 ? lk.Layers : _rig.Outfits[outfit];
                 f = new Figure { Actor = new RigActor(_rig, outfit, PeopleLooks.WithHair(worn, app)), Outfit = outfit, Look = lookKey };
                 f.Actor.Paint(app);

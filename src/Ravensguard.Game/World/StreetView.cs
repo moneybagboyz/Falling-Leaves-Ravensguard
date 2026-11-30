@@ -1324,20 +1324,29 @@ public partial class StreetView : Control, IHandlesBack
         }
         else _clothes.StepHero(sec, _wx, indoors, fire, act);
         // the hero is drawn with the cloak and hood they actually wear (the rest of the figure is the hero's own art until the character screen dresses them piece by piece)
-        var look = _clothes.LookOf(_clothes.Hero, Ravensguard.Sim.People.Occupation.None);
+        var look = _clothes.LookOf(_clothes.Hero, Ravensguard.Sim.People.Occupation.None, _hero?.Female ?? false);
         if (look.Key != _heroLookKey) { _heroLookKey = look.Key; RebuildHeroSprite(look); }
     }
 
     void RebuildHeroSprite(ClothingFeed.Look look)
     {
-        var layers = new System.Collections.Generic.List<string> { "body", "hair_short", "hose", "linen", "gambeson" };
-        foreach (var l in new[] { "cloak", "hood" }) if (System.Array.IndexOf(look.Layers, l) >= 0) layers.Add(l);
+        // the hero's own sex decides the body, the hair and the outfit (P8-PP-1e): a woman in no body armour wears the dress, in armour she stays in armour; the armour worn is drawn
+        bool female = _hero?.Female ?? false;
+        bool Has(string l) => System.Array.IndexOf(look.Layers, l) >= 0;
+        var layers = new System.Collections.Generic.List<string> { "body", "hose", "linen", "gambeson" };
+        foreach (var l in new[] { "mail", "plate", "surcoat" }) if (Has(l)) layers.Add(l);
+        bool armoured = Has("mail") || Has("plate") || Has("surcoat") || Has("gambeson");
+        if (female && !armoured) { layers.Remove("gambeson"); if (Has("tunic")) layers.Add("tunic"); }
+        foreach (var l in new[] { "cloak", "hood", "helm" }) if (Has(l)) layers.Add(l);
         layers.Add("sword");
-        var heroApp = Ravensguard.Sim.People.Appearance.Of(PeopleLooks.StableId(_hero?.Name ?? ""), (_hero?.Female ?? false) ? Ravensguard.Sim.People.Sex.Female : Ravensguard.Sim.People.Sex.Male, 25);
-        var neu = new RigActor(_rig, look.Layers.Length > 0 && System.Array.IndexOf(look.Layers, "cloak") >= 0 ? "traveller" : "hero", PeopleLooks.WithHair(layers, heroApp));
+        var gown = PeopleLooks.Gown(layers, female);
+        bool dress = System.Array.IndexOf(gown, "dress") >= 0;
+        var heroApp = Ravensguard.Sim.People.Appearance.Of(PeopleLooks.StableId(_hero?.Name ?? ""), female ? Ravensguard.Sim.People.Sex.Female : Ravensguard.Sim.People.Sex.Male, 25);
+        string outfit = dress ? (Has("cloak") ? "woman_traveller" : "woman") : Has("cloak") ? "traveller" : "hero";
+        var neu = new RigActor(_rig, outfit, PeopleLooks.WithHair(gown, heroApp));
         neu.Paint(heroApp);
         var tints = new System.Collections.Generic.Dictionary<string, Color>();
-        foreach (var l in new[] { "cloak", "hood" }) if (look.Tints.TryGetValue(l, out var c)) tints[l] = c;
+        foreach (var l in new[] { "cloak", "hood", "dress" }) if (look.Tints.TryGetValue(l, out var c)) tints[l] = c;
         neu.Dress(tints);
         var old = _heroSprite;
         var np = old.GetNodeOrNull("Nameplate");

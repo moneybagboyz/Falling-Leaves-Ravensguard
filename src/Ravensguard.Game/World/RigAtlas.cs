@@ -21,6 +21,7 @@ public sealed class RigAtlas
     public Color[] HairRef = System.Array.Empty<Color>(), SkinRef = System.Array.Empty<Color>();
     public readonly Dictionary<string, Color[]> HairRamps = new(), SkinRamps = new();
     ImageTexture _tex = null!;
+    Image _img = null!;
     /// <summary>The atlas texture (the fight view draws pieces itself, by region).</summary>
     public Texture2D Atlas => _tex;
     readonly Dictionary<string, Piece[][]> _sprites = new();
@@ -36,6 +37,7 @@ public sealed class RigAtlas
         using var doc = JsonDocument.Parse(ArtAtlas.ReadText(dir + "rig_index.json"));
         var r = doc.RootElement;
         var img = ArtAtlas.ReadImage(dir + r.GetProperty("atlas").GetString());
+        a._img = img;
         a._tex = ImageTexture.CreateFromImage(img);
         a.Order = r.GetProperty("order").EnumerateArray().Select(e => e.GetString()!).ToArray();
         var anc = r.GetProperty("anchorX");
@@ -70,6 +72,34 @@ public sealed class RigAtlas
     {
         if (!_sprites.TryGetValue($"{layer}/{ViewNames[view]}/{stance}/{action}", out var fr) || fr.Length == 0) return System.Array.Empty<Piece>();
         return fr[frame % fr.Length];
+    }
+
+    readonly Dictionary<(Piece, string, string), ImageTexture> _painted = new();
+    /// <summary>
+    /// A piece of a body or hair layer with the baked brown hair and fair skin ramps swapped for a look's own (what <see cref="RigActor.Paint(Ravensguard.Sim.People.Appearance.Look)"/> does with a shader, for the fight view, which draws the atlas by region).
+    /// Made once per piece and look, from the atlas image; null for any other layer, or when the look is the baked one.
+    /// </summary>
+    public Texture2D? Painted(string layer, Piece p, Ravensguard.Sim.People.Appearance.Look look)
+    {
+        bool hair = layer.StartsWith("hair_", System.StringComparison.Ordinal);
+        if (!hair && layer != "body") return null;
+        HairRamps.TryGetValue(look.ColourName, out var h); SkinRamps.TryGetValue(look.SkinName, out var s);
+        if (hair ? h == null || HairRef.Length != 4 || h.Length != 4 : s == null || SkinRef.Length != 4 || s.Length != 4) return null;
+        var key = (p, hair ? look.ColourName : "", hair ? "" : look.SkinName);
+        if (_painted.TryGetValue(key, out var t)) return t;
+        var from = hair ? HairRef : SkinRef; var to = hair ? h! : s!;
+        var im = _img.GetRegion(new Rect2I(p.X, p.Y, p.W, p.H));
+        for (int y = 0; y < im.GetHeight(); y++)
+            for (int x = 0; x < im.GetWidth(); x++)
+            {
+                var c = im.GetPixel(x, y);
+                if (c.A <= 0f) continue;
+                for (int i = 0; i < 4; i++)
+                    if (new Vector3(c.R - from[i].R, c.G - from[i].G, c.B - from[i].B).Length() < 0.02f) { im.SetPixel(x, y, new Color(to[i].R, to[i].G, to[i].B, c.A)); break; }
+            }
+        t = ImageTexture.CreateFromImage(im);
+        _painted[key] = t;
+        return t;
     }
 
     public AtlasTexture Texture(Piece p)

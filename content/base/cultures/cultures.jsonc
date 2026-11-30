@@ -1,8 +1,11 @@
 // Culture packs (plan §2.9, §5 Phase 1). One per name pool in content/base/names. The calendar is twelve five-day months (a 60-day year,
 // four 15-day seasons of three months each: spring, summer, autumn, winter). Feast days name a month (1..12) and a day (1..5).
 // "crimes" maps a crime id to a punishment table key (resolved later by the law system); hearth_tax is in pence per hearth per year.
+// "looks" (view only, P8-PP-1e) weights the hair colours (black, dark_brown, brown, auburn, red, blonde; grey and white come with age) and the skin tones (pale, fair, olive, brown, dark) of a culture's people. A person's pick is
+// still drawn from their stable id; only the table it is drawn from differs. A culture with no "looks" uses the plain mix.
 [
   { "type": "culture", "id": "north", "gaming": "free", "stews": "licensed", "slavery": "war_captives", "name": "Northmark", "name_pool": "names_north",
+    "looks": { "hair": { "black": 1, "dark_brown": 2, "brown": 3, "auburn": 2, "red": 3, "blonde": 6 }, "skin": { "pale": 6, "fair": 5, "olive": 1 } },
     "building_styles": { "poor": "northern", "middling": "northern", "rich": "common" },
     "roof_palette": ["thatch_straw", "turf_green", "slate_grey"], "wall_palette": ["weathered_oak", "tarred_black", "limewash_white"],
     "inheritance": "partible", "marriage_age": { "male": 18, "female": 16 }, "tithe_percent": 8, "hearth_tax": 6,
@@ -17,6 +20,7 @@
     ] },
 
   { "type": "culture", "id": "vale", "gaming": "licensed", "stews": "banned", "slavery": "none", "name": "Valeholt", "name_pool": "names_vale",
+    "looks": { "hair": { "black": 2, "dark_brown": 4, "brown": 4, "auburn": 1, "red": 1, "blonde": 2 }, "skin": { "pale": 2, "fair": 5, "olive": 3, "brown": 1 } },
     "building_styles": { "poor": "common", "middling": "common", "rich": "vale_brick" },
     "roof_palette": ["thatch_straw", "clay_tile_red", "slate_grey"], "wall_palette": ["limewash_white", "ochre_daub", "red_brick"],
     "inheritance": "primogeniture", "marriage_age": { "male": 21, "female": 17 }, "tithe_percent": 10, "hearth_tax": 12,
@@ -31,6 +35,7 @@
     ] },
 
   { "type": "culture", "id": "high", "gaming": "free", "stews": "banned", "slavery": "debt", "name": "Highmarch", "name_pool": "names_high",
+    "looks": { "hair": { "black": 4, "dark_brown": 4, "brown": 3, "auburn": 2, "red": 4, "blonde": 1 }, "skin": { "pale": 5, "fair": 5, "olive": 1 } },
     "building_styles": { "poor": "hillfolk", "middling": "hillfolk", "rich": "hillfolk" },
     "roof_palette": ["slate_grey", "stone_slab", "heather_thatch"], "wall_palette": ["grey_granite", "dry_stone", "limewash_white"],
     "inheritance": "elective", "marriage_age": { "male": 19, "female": 16 }, "tithe_percent": 5, "hearth_tax": 4,
@@ -45,6 +50,7 @@
     ] },
 
   { "type": "culture", "id": "coast", "gaming": "free", "stews": "licensed", "slavery": "chattel", "name": "Seaboard", "name_pool": "names_coast",
+    "looks": { "hair": { "black": 5, "dark_brown": 5, "brown": 2, "auburn": 1, "blonde": 1 }, "skin": { "fair": 2, "olive": 5, "brown": 4, "dark": 2 } },
     "building_styles": { "poor": "coastal", "middling": "coastal", "rich": "common" },
     "roof_palette": ["tarred_shingle", "thatch_straw", "clay_tile_red"], "wall_palette": ["driftwood_grey", "tarred_black", "limewash_white"],
     "inheritance": "partible", "marriage_age": { "male": 20, "female": 17 }, "tithe_percent": 9, "hearth_tax": 8,

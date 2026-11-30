@@ -812,6 +812,16 @@ public partial class FightView : Node2D
             return;
         }
         var (layers, stance, outfit) = LookOf(f);
+        // P8-PP-1e: a named fighter has their own hair, colour and skin from their person id, sex and age (nameless harness soldiers keep the default short brown hair); a woman out of body armour is in her dress
+        Ravensguard.Sim.People.Appearance.Look? look = null;
+        if (f.Person != 0)
+        {
+            bool she = f.Kit.Female;
+            look = Ravensguard.Sim.People.Appearance.Of(f.Person, she ? Ravensguard.Sim.People.Sex.Female : Ravensguard.Sim.People.Sex.Male, f.Kit.AgeYears > 0 ? f.Kit.AgeYears : -1);
+            var gown = PeopleLooks.Gown(layers, she);
+            if (System.Array.IndexOf(gown, "dress") >= 0 && !layers.Contains("dress")) outfit = layers.Contains("cloak") ? "woman_traveller" : "woman";
+            layers = [.. PeopleLooks.WithHair(gown, look.Value)];
+        }
         var (overlays, missing) = WoundLook(f);
         if (!f.WeaponArm) { layers.Remove("sword"); layers.Remove("spear"); }
         if ((missing & 4) != 0) { layers.Remove("sword"); layers.Remove("spear"); }
@@ -830,6 +840,11 @@ public partial class FightView : Node2D
         DrawSetTransform(pos, 0, new Vector2(mirror ? -1 : 1, 1));
         void Piece(RigAtlas.Piece p) =>
             DrawTextureRectRegion(_rig.Atlas, new Rect2((p.Ox - ax) * z, (p.Oy - 64) * z, p.W * z, p.H * z), new Rect2(p.X, p.Y, p.W, p.H), tint);
+        void Own(string layer, RigAtlas.Piece p)
+        {
+            if (look is { } lk && _rig.Painted(layer, p, lk) is { } pt) DrawTextureRect(pt, new Rect2((p.Ox - ax) * z, (p.Oy - 64) * z, p.W * z, p.H * z), false, tint);
+            else Piece(p);
+        }
         if (missing == 0)
         {
             foreach (var p in _rig.Get("outline." + outfit, view, stance, action, frame)) if (p.Plane == 0) Piece(p);
@@ -844,10 +859,10 @@ public partial class FightView : Node2D
                 bool split = missing != 0 && pcs.Any(p => p.Plane >= 3);
                 foreach (var p in pcs)
                 {
-                    if (!split) { if (p.Plane == depth) Piece(p); continue; }
+                    if (!split) { if (p.Plane == depth) Own(layer, p); continue; }
                     if (p.Plane < 3) continue;
                     int q = p.Plane - 3, d = q % 3, g = q / 3;
-                    if (d == depth && (missing & (1 << g)) == 0) Piece(p);
+                    if (d == depth && (missing & (1 << g)) == 0) Own(layer, p);
                 }
             }
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);

@@ -40,6 +40,8 @@ public readonly struct PersonAnchors
     public bool Child { get; init; }
     /// <summary>Age in years at the time the anchors were made (view only: the look of the figure).</summary>
     public int AgeYears { get; init; }
+    /// <summary>The person's culture index (view only: their look's bias).</summary>
+    public int Culture { get; init; }
     public bool HasWork { get; init; }
     public bool WorkInField { get; init; }
     public bool HasSquare { get; init; }
@@ -141,7 +143,7 @@ public readonly struct PersonAnchors
         var book0 = book ?? Ravensguard.Sim.Behaviour.ScheduleBook.Default;
         return new PersonAnchors
         {
-            Id = p.IdOf(index), Region = regionId, Index = index, Seed = seed, Occupation = occ, Sex = p.Sex[index], Class = p.Class[index], Name = p.FullName(index), Child = child, AgeYears = age,
+            Id = p.IdOf(index), Region = regionId, Index = index, Seed = seed, Occupation = occ, Sex = p.Sex[index], Class = p.Class[index], Name = p.FullName(index), Child = child, AgeYears = age, Culture = p.Culture[index],
             HasWork = hasWork, WorkInField = field, HasSquare = hasSq, HomeX = hx, HomeY = hy, HomeJit = hj, HomeJitY = hjy, HomeFacing = hf, HomeSettlement = hs, HomeLot = p.HomeLot[index],
             WorkX = wx, WorkY = wy, WorkJit = wj, WorkJitY = wjy, WorkFacing = wf, WorkSettlement = ws, WorkLot = wl, SquareX = sx, SquareY = sy, SquareJit = sj, SquareJitY = sjy,
             FieldTiles = tiles, LatTenths = lat, Book = book0, HolyMask = book0.FeastMasks is { } fm && hs >= 0 && hs < r.Settlements.Count ? fm[(byte)r.Settlements[hs].Culture] : 0UL, HasBed = hasBed, BedX = bedx, BedY = bedy, BedZ = bedz, BedAxis = bedAxis, HasChurch = hasChurch, ChurchX = cx, ChurchY = cy, ChurchJit = cj, ChurchJitY = cjy,
