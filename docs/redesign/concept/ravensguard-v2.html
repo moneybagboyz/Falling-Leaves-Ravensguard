@@ -1,0 +1,1007 @@
+<title>Ravensguard Style Sheet v2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Style sheet v2: monsters, war art, roofs and the logo. Same dark look as v1. Every sprite is drawn by code on this page at native size; the CSS zoom is a whole number so the pixels stay square. */
+:root{
+  --bg:#141118; --panel:#221c20; --edge:#1a1418; --rim:#6b5a48; --text:#e8dcc0; --dim:#a39a86; --gold:#e0b450; --red:#c0392b; --line:rgba(232,220,192,.15);
+  --f-px:"Pixelify Sans", "Silkscreen", monospace; --f-tiny:"Silkscreen", monospace; --f-body:"Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html{background:var(--bg);overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--f-body);font-size:17px;line-height:1.6;margin:0;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-px);font-weight:700;margin:0;color:var(--text);text-wrap:balance;letter-spacing:.02em}
+h3{font-size:1.15rem;color:var(--gold)}
+p{margin:0}
+.eyebrow{font-family:var(--f-tiny);font-size:.75rem;letter-spacing:.08em;color:var(--gold)}
+header .wrap{padding-block:52px 28px;display:grid;gap:12px}
+header h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1}
+.lede{font-size:1.1rem;max-width:68ch;color:var(--text)}
+.muted{color:var(--dim)}
+section{padding-block:40px;border-top:1px solid var(--line)}
+.sh{display:grid;gap:6px;margin-bottom:16px;max-width:76ch}
+.sh h2{font-size:clamp(1.5rem,3.4vw,2.1rem)}
+.scroll{overflow-x:auto;max-width:100%;padding-bottom:6px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+.row{display:flex;gap:18px;align-items:flex-end;width:max-content;padding:2px 2px 8px}
+.row.top{align-items:flex-start}
+figure{margin:0;display:grid;gap:6px;align-content:start}
+figure canvas{display:block;image-rendering:pixelated;border:2px solid var(--edge);box-shadow:0 0 0 2px var(--rim)}
+figcaption{font-family:var(--f-tiny);font-size:.68rem;letter-spacing:.04em;color:var(--dim);max-width:46ch;line-height:1.5}
+figcaption b{color:var(--gold);font-weight:400}
+.block{margin-top:26px;display:grid;gap:8px}
+.block>p{max-width:76ch}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 28px;margin-top:16px;list-style:none;padding:0}
+.notes li{min-width:0}
+.notes b{color:var(--gold);font-weight:700}
+footer{padding-block:32px 56px;color:var(--dim);font-size:.95rem;border-top:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+
+<header><div class="wrap">
+  <p class="eyebrow">ravensguard · style sheet v2 · draft for approval</p>
+  <h1>Ravensguard Style Sheet v2</h1>
+  <p class="lede">The rest of the game's art, drawn as code in the same hand as style sheet v1: the monsters, the war machines, four kinds of roof and a logo. The people are the approved option A, drawn next to each monster so you can judge its size. Light comes from the top left, outlines are dark, and every colour is a row of the fixed palette. Nothing here is in the game yet; tell me what to change.</p>
+</div></header>
+
+<main>
+
+<section><div class="wrap">
+  <div class="sh"><p class="eyebrow">monsters · 3×</p><h2>The bestiary, front and side</h2>
+  <p class="muted">Five creatures from the bestiary spec, each beside an approved person (a villager, 1.75 m) with 1 m ticks. They are drawn on their own bodies, not tinted humans. In play the front view is used when a monster faces you and the side view when it runs or lunges; the sim's body plan decides which parts can be wounded, so the sprites show the same parts.</p></div>
+
+  <div class="block"><h3>Draugr · 70 kg · barrows</h3>
+  <p class="muted">A barrow dead on its own body: stooped, dried skin on bone, old rusted mail hanging in rags, a dented cap, a notched sword. It has no blood and no pain, so limbs or the head must go. A cold pinprick glows in each socket.</p>
+  <div class="scroll"><div class="row" id="m-draugr"></div></div></div>
+
+  <div class="block"><h3>Cave beast · 260 kg · deep caves</h3>
+  <p class="muted">A pale, near-blind bear-kin gone heavy in the dark. Thick scarred hide soaks up blows; the claws are the weapon. It hunts by sound, so it is slow to turn on a hero who moves quietly.</p>
+  <div class="scroll"><div class="row" id="m-cave"></div></div></div>
+
+  <div class="block"><h3>Bog-thing · 140 kg · marsh sites</h3>
+  <p class="muted">Peat, root and drowned reed in a man's rough shape, rising out of the mud with arms too long. It grapples and drags into water cells, where the breath rule does the killing. The mud pool is part of the sprite, so it never walks on dry ground.</p>
+  <div class="scroll"><div class="row" id="m-bog"></div></div></div>
+
+  <div class="block"><h3>Barghest · 90 kg · haunted ruins</h3>
+  <p class="muted">A black hound the size of a calf, 64×64, with coals for eyes. At night its fear shock (−150 pm morale within 8 m) is shown by the eyes flaring (right-hand pair); by day it is only a big dog with a bad temper.</p>
+  <div class="scroll"><div class="row" id="m-barghest"></div></div></div>
+
+  <div class="block"><h3>Lindworm · 1,800 kg · tier-3 deep caves</h3>
+  <p class="muted">Six segments of 64×64, chained head to tail in the game so the body can bend and coil: a northern wyrm with two small forelegs, no wings, no fire. Below, stretched out and coiled, with a person for scale. A segment is a straight piece, and the bake adds a bend piece for coiling (drawn here as the coil's corners).</p>
+  <div class="scroll"><div class="row" id="m-worm-s"></div></div>
+  <div class="scroll"><div class="row top" id="m-worm-c"></div></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sh"><p class="eyebrow">war · 2×</p><h2>Wagons, chariots, stakes, ladders and a tower</h2>
+  <p class="muted">The machines of a field battle. They share the wood, iron and faction rows of the existing carts and soldiers, so a faction is a palette swap and not a redraw. Soldiers beside them are the approved people.</p></div>
+
+  <div class="block"><h3>War wagon and the wagon fort</h3>
+  <p class="muted">The wagon rolls with its boards down (open bed, crew shoot over the rail) and is chained into a fort with its boards up: a wall that stops cavalry and gives archers cover. Chaining or unchaining is a work order and takes a minute a wagon. Red, blue and green are Ravensguard, House Vell and Ashby.</p>
+  <div class="scroll"><div class="row" id="w-wagon"></div></div>
+  <div class="scroll"><div class="row" id="w-fort"></div></div></div>
+
+  <div class="block"><h3>Chariot · 8 facings × 4 wheel frames</h3>
+  <p class="muted">One horse, one driver, a light plank car. Each row is a wheel frame (the wheel turns a quarter of a spoke gap per frame, so four frames loop one gap); each column is a facing, east then counter-clockwise. Baked from one small 3-D model so all 32 sprites agree, then outlined like everything else.</p>
+  <div class="scroll"><div class="row top" id="w-chariot"></div></div></div>
+
+  <div class="block"><h3>Cheval-de-frise</h3>
+  <p class="muted">A beam with crossed, iron-shod stakes: a portable obstacle that slows a charge and is laid across a ford or a gap in a wall. One tile is one metre, and they chain edge to edge.</p>
+  <div class="scroll"><div class="row" id="w-cheval"></div></div></div>
+
+  <div class="block"><h3>Siege ladder · raised and falling</h3>
+  <p class="muted">Four frames of one ladder at the wall: raised, pushed off, falling and down. A defender's push (or a cut rope) plays this as the climbers fall; a ladder lying down can be picked up and raised again.</p>
+  <div class="scroll"><div class="row" id="w-ladder"></div></div></div>
+
+  <div class="block"><h3>Siege tower · drawbridge up and down</h3>
+  <p class="muted">Hide-covered timber on four wheels, three floors and a fighting top. It is pushed with the bridge up, which shields the front; at the wall the bridge falls and men cross at a run.</p>
+  <div class="scroll"><div class="row" id="w-tower"></div></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sh"><p class="eyebrow">roofs · tiles 2× · houses 4×</p><h2>Roofs by culture and wealth</h2>
+  <p class="muted">Four roof sets seen from above with the light from the top left: the north slope is bright, the south slope dark. Each is a 32×32 tile set (open slopes, ridge, eaves and gable ends), then a small house at Field zoom (8 px a metre) and a cluster at Command zoom (2 px a metre). The game picks the set from the building's culture and the owner's wealth, and the roof lifts when you walk in. Houses are shown at 4× so the courses can be read.</p></div>
+  <div id="roofs"></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sh"><p class="eyebrow">logo · 1× and icons</p><h2>Falling Leaves: Ravensguard</h2>
+  <p class="muted">A pixel wordmark drawn from a small letter table in this page, a raven on the left and leaves falling through the title. It is used on the title screen, the loading screen and the store page, and as a 32×32 icon on the desktop and in the save list. Shown on dark (the title screen) and on light (the manual and print).</p></div>
+  <div class="scroll"><div class="row top" id="l-dark"></div></div>
+  <div class="scroll"><div class="row top" id="l-light"></div></div>
+  <div class="scroll"><div class="row" id="l-icons"></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <ul class="notes">
+    <li><b>One palette.</b> Every pixel of every sprite here is a colour of <code>art/palette.jsonc</code>; the page checks itself on load.</li>
+    <li><b>Scale.</b> 32 px is one metre. People are 32×64, the barghest and cave beast 64×64, the lindworm 64×64 a segment.</li>
+    <li><b>Faction rows.</b> Wagons, shields and surcoats swap red, blue or green rows; nothing is redrawn.</li>
+    <li><b>Not decided.</b> These are drafts for you to approve. Nothing here changes the game or the art tool.</li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap"><p>Everything on this page is generated in your browser from sprite code, the way the art tool bakes its atlases. Style sheet v2, draft: tell me what to change.</p></div></footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- palette ---------- */
+const P={out:'#1a1418',
+ g1:'#355c26',g2:'#447030',g3:'#56873a',g4:'#6f9e46',
+ d1:'#5a3e28',d2:'#735034',d3:'#8e6842',d4:'#a8835a',
+ s1:'#3e3d44',s2:'#57565e',s3:'#75747c',s4:'#9a99a0',s5:'#bdbcc0',
+ w1:'#4a2e1a',w2:'#653f24',w3:'#80552f',w4:'#9e6e3e',w5:'#bb8c55',
+ pl1:'#a8977a',pl2:'#c9b994',pl3:'#ddd0ae',pl4:'#ece4c8',
+ wa1:'#203a5a',wa2:'#2c4f78',wa3:'#3d6b9a',wa4:'#6a9cc4',
+ k1:'#7a4a32',k2:'#a46a48',k3:'#c98f68',k4:'#e8b48e',
+ hb:'#2a1e16',hbr:'#5a3a1e',hbl:'#b8863a',hr:'#8a3a1e',hg:'#7a7a7a',
+ r1:'#5e1a14',r2:'#8c2a1e',r3:'#b33a2c',r4:'#d4573f',
+ b1:'#1e2e4e',b2:'#2e4470',b3:'#43609a',b4:'#6584ba',
+ gr1:'#2e4422',gr2:'#3e5a2e',gr3:'#527a3c',
+ br1:'#3e2c1e',br2:'#5a4430',br3:'#7a5c40',br4:'#987656',
+ ln1:'#9a907c',ln2:'#bfb49c',ln3:'#d8d0bc',
+ m1:'#2e3034',m2:'#4e5258',m3:'#7a7f86',m4:'#a8adb3',m5:'#d6dadd',
+ au1:'#8a5e1e',au2:'#b8862e',au3:'#e0b450',
+ bl1:'#5a0c0c',bl2:'#8a1616',bl3:'#b52222',
+ f1:'#c23a12',f2:'#e8701c',f3:'#f5a82a',f4:'#fde27a',
+ lf1:'#8a3a14',lf2:'#b8561c',lf3:'#d98a2a',lf4:'#e6b33a',
+ bone:'#e8dcc0'};
+const RAMP={grass:[P.g1,P.g2,P.g3,P.g4],dirt:[P.d1,P.d2,P.d3,P.d4],stone:[P.s1,P.s2,P.s3,P.s4,P.s5],wood:[P.w1,P.w2,P.w3,P.w4,P.w5],plaster:[P.pl1,P.pl2,P.pl3,P.pl4],water:[P.wa1,P.wa2,P.wa3,P.wa4],
+ skin:[P.k1,P.k2,P.k3,P.k4],red:[P.r1,P.r2,P.r3,P.r4],blue:[P.b1,P.b2,P.b3,P.b4],green:[P.gr1,P.gr2,P.gr3,P.g4],brown:[P.br1,P.br2,P.br3,P.br4],linen:[P.ln1,P.ln2,P.ln3,P.pl4],iron:[P.m1,P.m2,P.m3,P.m4,P.m5],gold:[P.au1,P.au2,P.au3,P.f4],leather:[P.w1,P.w2,P.k1,P.w4]};
+const cache={};function C(h){if(cache[h])return cache[h];const n=parseInt(h.slice(1),16);return cache[h]=[(n>>16)&255,(n>>8)&255,n&255];}
+function hash(x,y,s){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296;}
+function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- pixel buffer ---------- */
+class PB{constructor(w,h){this.w=w;this.h=h;this.d=new Uint8ClampedArray(w*h*4);}
+ set(x,y,c){x=Math.round(x);y=Math.round(y);if(!c||x<0||y<0||x>=this.w||y>=this.h)return;const i=(y*this.w+x)*4,a=C(c);this.d[i]=a[0];this.d[i+1]=a[1];this.d[i+2]=a[2];this.d[i+3]=255;}
+ clr(x,y){if(x<0||y<0||x>=this.w||y>=this.h)return;this.d[(y*this.w+x)*4+3]=0;}
+ a(x,y){if(x<0||y<0||x>=this.w||y>=this.h)return 0;return this.d[(y*this.w+x)*4+3];}
+ rect(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)this.set(x+i,y+j,c);}
+ shade(x,y,w,h,ramp,o){o=o||{};const n=ramp.length;for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(o.mask&&!o.mask(i,j))continue;let k=Math.min(n-2,Math.max(1,(n>>1)));if(i===0)k=Math.min(n-1,k+1);if(i>=w-2)k=Math.max(0,k-1);if(j>=h-1)k=Math.max(0,k-1);if(j===0&&o.topHi)k=Math.min(n-1,k+1);this.set(x+i,y+j,ramp[k]);}}
+ line(x0,y0,x1,y1,c){const dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx-dy;for(let g=0;g<400;g++){this.set(x0,y0,c);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>-dy){e-=dy;x0+=sx;}if(e2<dx){e+=dx;y0+=sy;}}}
+ ell(cx,cy,rx,ry,c,fill){for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const v=(x*x)/(rx*rx)+(y*y)/(ry*ry);if(fill?v<=1:(v<=1&&v>=.62))this.set(cx+x,cy+y,c);}}
+ outline(c){const t=[];for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){if(this.a(x,y))continue;if(this.a(x-1,y)||this.a(x+1,y)||this.a(x,y-1)||this.a(x,y+1))t.push([x,y]);}t.forEach(p=>this.set(p[0],p[1],c||P.out));return this;}
+ canvas(){const c=document.createElement('canvas');c.width=this.w;c.height=this.h;c.getContext('2d').putImageData(new ImageData(this.d,this.w,this.h),0,0);return c;}}
+
+
+/* the rest of art/palette.jsonc */
+Object.assign(P,{out:"#1a1418",dk1:"#0e0b0c",dk2:"#120c0c",g1:"#355c26",g2:"#447030",g3:"#56873a",g4:"#6f9e46",d1:"#5a3e28",d2:"#735034",d3:"#8e6842",d4:"#a8835a",s1:"#3e3d44",s2:"#57565e",s3:"#75747c",s4:"#9a99a0",s5:"#bdbcc0",w1:"#4a2e1a",w2:"#653f24",w3:"#80552f",w4:"#9e6e3e",w5:"#bb8c55",pl1:"#a8977a",pl2:"#c9b994",pl3:"#ddd0ae",pl4:"#ece4c8",wa1:"#203a5a",wa2:"#2c4f78",wa3:"#3d6b9a",wa4:"#6a9cc4",k1:"#7a4a32",k2:"#a46a48",k3:"#c98f68",k4:"#e8b48e",hb:"#2a1e16",hbr:"#5a3a1e",hbl:"#b8863a",hr:"#8a3a1e",hg:"#7a7a7a",r1:"#5e1a14",r2:"#8c2a1e",r3:"#b33a2c",r4:"#d4573f",b1:"#1e2e4e",b2:"#2e4470",b3:"#43609a",b4:"#6584ba",gr1:"#2e4422",gr2:"#3e5a2e",gr3:"#527a3c",br1:"#3e2c1e",br2:"#5a4430",br3:"#7a5c40",br4:"#987656",ln1:"#9a907c",ln2:"#bfb49c",ln3:"#d8d0bc",m1:"#2e3034",m2:"#4e5258",m3:"#7a7f86",m4:"#a8adb3",m5:"#d6dadd",au1:"#8a5e1e",au2:"#b8862e",au3:"#e0b450",bl1:"#5a0c0c",bl2:"#8a1616",bl3:"#b52222",f1:"#c23a12",f2:"#e8701c",f3:"#f5a82a",f4:"#fde27a",lf1:"#8a3a14",lf2:"#b8561c",lf3:"#d98a2a",lf4:"#e6b33a",bone:"#e8dcc0",gs1:"#3a6a2c",gs2:"#4e8636",gs3:"#66a03f",gs4:"#88bd55",ga1:"#4c4c24",ga2:"#6c6532",ga3:"#8c7c3c",ga4:"#aa9450",gw1:"#46503c",gw2:"#5c6650",gw3:"#747c64",gw4:"#929883",fo4:"#7aa84c",fs1:"#3c6a2e",fs2:"#588a3a",fs3:"#7aaa48",fs4:"#a0c968",fw1:"#34382c",fw2:"#464a38",fw3:"#5c604a",fw4:"#767a60",ly1:"#3a6a2a",ly2:"#56903a",ly3:"#78b244",ly4:"#9fcf5c",lp1:"#4a8a3c",lp2:"#6aac4a",lp3:"#8ccc64",lp4:"#b4e48a",la1:"#8a6a1c",la2:"#b88a2a",la3:"#e0b43c",la4:"#f2dc7a",lw1:"#4a4638",lw2:"#605a48",lw3:"#78705a",lw4:"#968c74",pn1:"#1c3624",pn2:"#284a30",pn3:"#38603e",pn4:"#4c7a50",pa1:"#26382a",pa2:"#34502f",pa3:"#48683a",pa4:"#5e8048",sn1:"#8a9cb8",sn2:"#b4c4da",sn3:"#dce6f2",sn4:"#f6faff",ic1:"#4a7898",ic2:"#6e9cba",ic3:"#98c0d6",ic4:"#c4e0ec",sd1:"#a08858",sd2:"#bca26a",sd3:"#d4bc82",sd4:"#e8d49e",mu1:"#34261a",mu2:"#46341f",mu3:"#5a442a",pt1:"#261e16",pt2:"#382c20",pt3:"#4c3e2c",mg1:"#34503a",mg2:"#466a48",rd1:"#6a6a30",rd2:"#8c8a46",rd3:"#b0aa62",th1:"#6a5428",th2:"#8a7236",th3:"#aa9048",th4:"#cab064",sl1:"#2a323e",sl2:"#3c4654",sl3:"#54606f",sl4:"#747f8d",tc1:"#7a2e1e",tc2:"#a2442a",tc3:"#c4603a",tc4:"#de8456",sh1:"#3e362e",sh2:"#564c40",sh3:"#72665a",sh4:"#90836f",bk1:"#5e281e",bk2:"#80382a",bk3:"#a24c38",bk4:"#bc6850",fv:"#7a4a9a",fp:"#d88aa8"});
+Object.assign(RAMP,{thatch:[P.th1,P.th2,P.th3,P.th4],slate:[P.sl1,P.sl2,P.sl3,P.sl4],tile:[P.tc1,P.tc2,P.tc3,P.tc4],shingle:[P.sh1,P.sh2,P.sh3,P.sh4],peat:[P.pt1,P.pt2,P.pt3],mud:[P.mu1,P.mu2,P.mu3]});
+/* ---------- objects (transparent, outlined) ---------- */
+const OC={};function obj(key,w,h,fn){if(OC[key])return OC[key];const b=new PB(w,h);fn(b);b.outline();return OC[key]=b.canvas();}
+/* ---------- people: natural proportions (style sheet v2, option A) ---------- */
+const HAIRKEY={[P.hb]:'black',[P.hbr]:'brown',[P.hbl]:'blonde',[P.hr]:'red',[P.hg]:'grey'};
+function norm(o){o=Object.assign({},o);if(o.hair&&o.hair[0]==='#')o.hair=HAIRKEY[o.hair]||'brown';if(o.fem)o.long=1;return o;}
+/* ---------- people v2: built from a body, not boxes ---------- */
+const HAIR={black:[P.out,P.hb,P.br1,P.br2],brown:[P.br1,P.hbr,P.br3,P.br4],blonde:[P.au1,P.hbl,P.au3,P.f4],red:[P.r1,P.hr,P.lf2,P.lf3],grey:[P.s2,P.hg,P.s4,P.s5]};
+const SKIN={light:RAMP.skin,dark:[P.br1,P.k1,P.k2,P.k3]};
+const BOOT=[P.w1,P.br1,P.br2,P.br3];
+const VAR={
+ A:{H:9,W:8,T:12,waist:10,hip:10,leg:23,torso:20,arm:3,thigh:4},
+ B:{H:11,W:10,T:14,waist:12,hip:12,leg:20,torso:18,arm:3,thigh:5}};
+function fig(o,vk){o=norm(o);
+ const v=VAR[vk],key='F'+vk+JSON.stringify(o);if(OC[key])return OC[key];
+ const W=32,HH=64,feet=59,hipY=feet-2-v.leg,torsoTop=hipY-v.torso,neckTop=torsoTop-2,headTop=neckTop-v.H;
+ const part=[],mat=[],pat=[];for(let y=0;y<HH;y++){part.push(Array(W).fill(null));mat.push(Array(W).fill(null));pat.push(Array(W).fill(null));}
+ const put=(x,y,p,m,pt)=>{if(x<0||y<0||x>=W||y>=HH)return;part[y][x]=p;mat[y][x]=m;pat[y][x]=pt||null;};
+ const span=(y,x0,x1,p,m,pt)=>{for(let x=x0;x<=x1;x++)put(x,y,p,m,pt);};
+ const L=w=>Math.round(15.5-w/2+.5),R=w=>Math.round(15.5+w/2-.5);
+ const sk=o.dark?SKIN.dark:SKIN.light,hose=o.legs||RAMP.brown,hair=HAIR[o.hair||'brown'];
+ const even=w=>w-(w%2);
+ // legs and feet
+ const tl=L(v.hip),tr=R(v.hip),lL0=tl,lL1=tl+v.thigh-1,lR0=tr-v.thigh+1,lR1=tr;
+ for(let y=hipY;y<=feet-3;y++){const calf=(y-hipY)/(v.leg-3)>.55?1:0;span(y,lL0+calf,lL1,'legL',hose);span(y,lR0,lR1-calf,'legR',hose);if(y<hipY+2)span(y,lL1+1,lR0-1,'torso',hose);}
+ [[feet-2,1,0],[feet-1,0,0],[feet,-1,0]].forEach(([y,a])=>{span(y,lL0+a,lL1,'footL',BOOT);span(y,lR0,lR1-a,'footR',BOOT);});
+ // torso
+ const waistY=torsoTop+Math.round(v.torso*.62);
+ for(let i=0;i<v.torso;i++){const y=torsoTop+i,t=i/(v.torso-1);let w=i===0?v.T-4:t<.45?v.T:t<.7?even(Math.round(v.T+(v.waist-v.T)*((t-.45)/.25))):v.hip;span(y,L(w),R(w),'torso',sk);}
+ // arms and hands
+ const aL1=L(v.T)-1,aL0=aL1-v.arm+1,aR0=R(v.T)+1,aR1=aR0+v.arm-1,elbow=torsoTop+Math.round(v.torso*.5),wrist=hipY+1;
+ for(let y=torsoTop+1;y<=wrist;y++){const sh=y>elbow+1?1:0,top=y===torsoTop+1?1:0;if(!o.noLeftArm)span(y,aL0-sh+top,aL1-sh,'armL',sk);span(y,aR0+sh,aR1+sh-top,'armR',sk);}
+ for(let y=wrist+1;y<=wrist+3;y++){const last=y===wrist+3?1:0;if(!o.noLeftArm)span(y,aL0-1+last,aL1-1,'handL',sk);span(y,aR0+1,aR1+1-last,'handR',sk);}
+ // neck and head
+ for(let y=neckTop;y<neckTop+2;y++)span(y,L(4),R(4),'neck',sk);
+ const ins=[2,1];for(let r=0;r<v.H;r++){const i=r<2?ins[r]:r>=v.H-2?ins[v.H-1-r]:0;span(headTop+r,L(v.W)+i,R(v.W)-i,'head',sk);}
+ const eyeY=headTop+Math.floor(v.H*.5),chin=headTop+v.H-1;
+ const ears=!o.hood&&!o.helm&&!o.long;
+ // clothing helpers
+ const paint=(parts,y0,y1,ramp,pt,cond,np)=>{for(let y=y0;y<=y1;y++)for(let x=0;x<W;x++){const p=part[y][x];if(p&&parts.includes(p)&&(!cond||cond(x,y))){mat[y][x]=ramp;pat[y][x]=pt||null;if(np)part[y][x]=np;}}};
+ const skirt=(y0,y1,w0,flare,ramp,id,pt)=>{for(let y=y0;y<=y1;y++){const w=w0+2*Math.floor((y-y0)/flare);span(y,L(w),R(w),id,ramp,pt);}};
+ const linen=RAMP.linen;
+ if(o.shirt!==false){paint(['torso'],torsoTop,hipY-1,linen);paint(['armL','armR'],torsoTop,wrist,linen);}
+ if(o.body&&!o.fem){paint(['torso'],torsoTop,hipY-1,o.body);paint(['armL','armR'],torsoTop,elbow+1,o.body);skirt(hipY,hipY+Math.round(v.leg*.3),v.hip+2,4,o.body,'skirt');}
+ if(o.fem){paint(['torso'],torsoTop,hipY-1,o.body);paint(['armL','armR'],torsoTop,elbow+1,o.body);skirt(hipY,feet-3,v.hip+2,5,o.body,'skirt');}
+ if(o.robe){const R_=RAMP[o.robe];paint(['torso'],torsoTop,hipY-1,R_);paint(['armL','armR'],torsoTop,wrist,R_);skirt(hipY,feet-2,v.hip+2,5,R_,'skirt');}
+ if(o.gambeson){paint(['torso'],torsoTop,hipY-1,linen,'quilt');paint(['armL','armR'],torsoTop,wrist,linen,'quilt');skirt(hipY,hipY+5,v.hip+2,9,linen,'skirt','quilt');}
+ if(o.mail){paint(['torso'],torsoTop,hipY-1,RAMP.iron,'mail');paint(['armL','armR'],torsoTop,elbow+2,RAMP.iron,'mail');skirt(hipY,hipY+7,v.hip+2,9,RAMP.iron,'mskirt','mail');}
+ if(o.surcoat){const R_=RAMP[o.surcoat];paint(['torso'],torsoTop+1,hipY-1,R_,null,(x,y)=>x>=L(v.T-2)&&x<=R(v.T-2),'surcoat');skirt(hipY,hipY+Math.round(v.leg*.42),v.hip,7,R_,'surcoat');}
+ if(o.apron){const w=v.T-4;paint(['torso','skirt'],torsoTop+Math.round(v.torso*.3),hipY+Math.round(v.leg*.55),RAMP.leather,null,(x,y)=>x>=L(w)&&x<=R(w),'apron');for(let y=hipY;y<=hipY+Math.round(v.leg*.55);y++)if(!part[y][L(w)]||part[y][L(w)]!=='apron')span(y,L(w),R(w),'apron',RAMP.leather);}
+ if(o.fur){paint(['torso','armL','armR'],torsoTop,torsoTop+1,RAMP.linen.slice(1).concat([P.pl4]),null,null,'fur');}
+ // hair (under hats and hoods)
+ const hL=L(v.W),hR=R(v.W);
+ if(!o.hood&&!o.helm){
+  const hi=[1,0,0];for(let r=0;r<3;r++)span(headTop+r,hL+hi[r],hR-hi[r],'hair',hair);
+  span(headTop-1,hL+2,hR-2,'hair',hair);
+  for(let y=headTop+3;y<eyeY-(o.fem?0:1);y++){put(hL,y,'hair',hair);put(hR,y,'hair',hair);}
+  if(o.fem)for(let y=headTop+3;y<eyeY+1;y++){put(hL+1,y,'hair',hair);}
+  if(o.long){for(let y=headTop+2;y<=torsoTop+5;y++)for(const x of [hL-1,hL-2,hR+1,hR+2]){if(Math.abs(x-15.5)>v.W/2+1.6&&y<eyeY)continue;if(!part[y][x]||part[y][x]==='neck')put(x,y,x<16?'hairL':'hairR',hair);}}
+ }
+ if(o.hood){const R_=RAMP[o.hood];for(let y=headTop-1;y<=torsoTop+3;y++)for(let x=hL-1;x<=hR+1;x++){const face=y>=eyeY-2&&y<=chin&&x>=hL+1&&x<=hR-1;if(face)continue;if(y>chin+0&&y<torsoTop)continue;if(y===headTop-1&&(x<hL+2||x>hR-2))continue;put(x,y,'hood',R_);}
+  for(let y=neckTop;y<=torsoTop+3;y++){const w=Math.min(v.T+6,v.W+2+2*(y-neckTop));span(y,L(w),R(w),'hood',R_);}}
+ // shading
+ const out=new PB(32,64);
+ const SH=(x,y)=>{const p=part[y][x],m=mat[y][x],n=m.length,same=(a,b)=>a>=0&&b>=0&&a<W&&b<HH&&part[b][a]===p&&mat[b][a]===m;
+  let x0=x,x1=x;while(same(x0-1,y))x0--;while(same(x1+1,y))x1++;const w=x1-x0+1;
+  let k=n-2;if(x===x0&&w>1)k=n-1;if(x===x1&&w>1)k=n-3;else if(x===x1-1&&w>=6)k=n-3;
+  if(!same(x,y-1))k=Math.min(n-1,k+1);if(!same(x,y+1))k=Math.max(0,k-1);
+  if(pat[y][x]==='mail'&&(x+y)%2)k=Math.max(0,k-1);
+  if(pat[y][x]==='quilt'&&(y-torsoTop)%3===2)k=Math.max(0,k-1);
+  return m[Math.max(0,Math.min(n-1,k))];};
+ // held things behind the body
+ if(o.spear){for(let y=7;y<=feet;y++){out.set(aL0-1,y,P.w3);out.set(aL0,y,P.w2);}out.rect(aL0-2,3,4,4,P.m4);out.set(aL0-1,2,P.m5);out.set(aL0,2,P.m4);out.set(aL0-1,1,P.m5);}
+ if(o.bow){for(let y=torsoTop-2;y<=hipY+12;y++){const t=(y-torsoTop+2)/(hipY+14-torsoTop);out.set(aL0-2-Math.round(3*Math.sin(t*Math.PI)),y,P.w3);out.set(aL0-1,y,P.pl3);}}
+ for(let y=0;y<HH;y++)for(let x=0;x<W;x++)if(mat[y][x])out.set(x,y,SH(x,y));
+ if(ears){out.set(hL-1,eyeY,sk[2]);out.set(hR+1,eyeY,sk[1]);out.set(hL-1,eyeY+1,sk[1]);out.set(hR+1,eyeY+1,sk[0]);}
+ // belt
+ if(!o.robe&&!o.fem||o.fem){for(let x=0;x<W;x++){const p=part[waistY][x];if(p==='torso'||p==='surcoat')out.set(x,waistY,P.br1);}out.set(16,waistY,P.au3);}
+ // face
+ if(!o.helm||true){const brow=sk[1];out.set(14,eyeY,P.hb);out.set(17,eyeY,P.hb);out.set(14,eyeY-1,brow);out.set(17,eyeY-1,brow);out.set(13,eyeY-1,brow);out.set(18,eyeY-1,brow);
+  out.set(15,eyeY+1,sk[3]);out.set(16,eyeY+2,sk[1]);out.set(15,eyeY+3,sk[1]);out.set(16,eyeY+3,sk[1]);}
+ if(o.beard){for(let y=eyeY+2;y<=chin+1;y++)for(let x=hL;x<=hR;x++){if(y===eyeY+2&&x>hL+1&&x<hR-1)continue;if(y===chin+1&&(x<hL+2||x>hR-2))continue;if(part[y][x]==='head'||y===chin+1)out.set(x,y,hair[(x-hL)<2?2:(hR-x)<2?0:1]);}out.set(15,eyeY+3,hair[0]);out.set(16,eyeY+3,hair[0]);}
+ if(o.helm){for(let y=headTop-1;y<eyeY;y++){const ii=y===headTop-1?3:y===headTop?1:0;for(let x=hL-1+ii;x<=hR+1-ii;x++){const k=x<hL+1?4:x>hR-1?1:y<headTop+1?4:3;out.set(x,y,RAMP.iron[(x-hL+y)%5===0?Math.min(4,k):k-1]);}}
+  for(let x=hL-1;x<=hR+1;x++)out.set(x,eyeY-1,P.m1);out.set(15,eyeY-1,P.m3);out.set(16,eyeY-1,P.m3);out.set(15,eyeY,P.m3);out.set(16,eyeY,P.m2);out.set(15,eyeY+1,P.m3);out.set(14,eyeY,P.hb);out.set(17,eyeY,P.hb);}
+ if(o.hat){for(let x=hL-3;x<=hR+3;x++){out.set(x,headTop+1,x<hL?P.au3:P.au2);}for(let y=headTop-2;y<=headTop;y++)for(let x=hL+1;x<=hR-1;x++)out.set(x,y,[P.au1,P.au2,P.au3,P.f4][x===hL+1?3:x>=hR-2?1:2]);for(let x=hL+1;x<=hR-1;x++)out.set(x,headTop,P.br2);}
+ // emblem on surcoat
+ if(o.surcoat){const cy=torsoTop+4;[[15,cy],[16,cy],[15,cy+1],[16,cy+1],[14,cy],[17,cy],[13,cy-1],[18,cy-1],[15,cy+2],[16,cy+2],[15,cy+3],[16,cy+3]].forEach(q=>out.set(q[0],q[1],P.out));}
+ // held in front
+ if(o.sword){out.set(aL0-1,wrist+2,P.au3);out.set(aL0-3,wrist+3,P.au2);out.set(aL0-2,wrist+3,P.au3);out.set(aL0,wrist+3,P.au3);out.set(aL0+1,wrist+3,P.au2);for(let y=wrist+4;y<wrist+18;y++){out.set(aL0-1,y,P.m5);out.set(aL0,y,P.m3);}out.set(aL0-1,wrist+18,P.m4);}
+ if(o.axe){for(let y=wrist-14;y<=wrist+4;y++)out.set(aL0-1,y,P.w3);for(let y=wrist-15;y<wrist-9;y++)for(let x=aL0-6;x<aL0-1;x++){const e=(x===aL0-6);out.set(x,y,e?P.m5:(y===wrist-10?P.m2:P.m3));}}
+ if(o.hammer){for(let y=wrist+2;y<=wrist+11;y++)out.set(aR1+1,y,P.w3);for(let y=wrist+10;y<=wrist+13;y++)for(let x=aR1-1;x<=aR1+4;x++)out.set(x,y,y===wrist+10?P.m4:P.m3);}
+ if(o.carry){const x0=L(v.T)-1,x1=R(v.T)+1,y0=waistY-1,y1=waistY+5;for(let y=y0;y<=y1;y++)for(let x=x0+(y===y1?1:0);x<=x1-(y===y1?1:0);x++)out.set(x,y,(x+y)%2?P.au1:P.au2);for(let x=x0;x<=x1;x++)out.set(x,y0,P.f3);
+  for(let x=x0+2;x<=x1-2;x++)out.set(x,y0-5,P.au1);for(let y=y0-4;y<y0;y++){out.set(x0+1,y,P.au1);out.set(x1-1,y,P.au1);}
+  [[x0+3,y0-1,P.r3],[x0+5,y0-2,P.r4],[x0+7,y0-1,P.g4],[x0+9,y0-1,P.r3]].forEach(q=>{if(q[0]<x1){out.set(q[0],q[1],q[2]);out.set(q[0]+1,q[1],q[2]);}});
+  out.set(x0-1,y0+1,sk[2]);out.set(x1+1,y0+1,sk[1]);}
+ if(o.shield){const R_=RAMP[o.shield],cx=aR1-1,top=torsoTop+3;for(let y=top;y<top+24;y++){const w=y<top+12?6:Math.max(0,6-Math.round((y-top-11)*.55));for(let x=cx-w;x<cx+w;x++)out.set(x,y,R_[x===cx-w?3:x>=cx+w-2?1:2]);}for(let y=top;y<top+20;y++)out.set(cx,y,P.au2);for(let x=cx-4;x<cx+4;x++)out.set(x,top+6,P.au2);out.set(cx,top+6,P.au3);}
+ // wounds
+ if(o.blood)o.blood.forEach(q=>{out.set(q[0],q[1],P.bl3);out.set(q[0]+1,q[1],P.bl2);out.set(q[0],q[1]+1,P.bl2);out.set(q[0]+1,q[1]+2,P.bl1);});
+ if(o.bandageArm){for(let y=elbow-2;y<=elbow+1;y++)for(let x=aR0;x<=aR1;x++)out.set(x,y,y===elbow?P.pl2:P.pl4);out.set(aR0+1,elbow-1,P.bl3);}
+ if(o.limp){for(let y=hipY+3;y<=hipY+12;y++)out.set(lL0,y,P.bl2);out.set(lL0+1,hipY+13,P.bl3);out.set(lL0,hipY+14,P.bl2);}
+ if(o.noLeftArm){const x=L(v.T);out.set(x,torsoTop+1,P.bl3);out.set(x+1,torsoTop+1,P.bl2);out.set(x,torsoTop+2,P.bl2);out.set(x+1,torsoTop+2,P.bl1);}
+ out.outline();return OC[key]=out.canvas();}
+function person(o){return fig(o,'A');}
+
+/* =====================================================================
+   v2 helpers: shaded shapes, scenes, scale
+   ===================================================================== */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lit=(nx,ny,nz)=>clamp((-nx*.5-ny*.62+nz*.6)*.62+.5,0,.999);   // light from the top left, a little toward you
+function blob(b,cx,cy,rx,ry,ramp,o){o=o||{};const n=ramp.length;
+ for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){
+  const nx=(x-cx)/rx,ny=(y-cy)/ry,d=nx*nx+ny*ny;if(d>1)continue;if(o.mask&&!o.mask(x,y))continue;if(o.under&&b.a(x,y))continue;
+  const nz=Math.sqrt(1-d);let k=Math.floor(lit(nx,ny,nz)*n);if(o.tex)k+=o.tex(x,y,k);if(o.rim&&d>.78)k-=1;b.set(x,y,ramp[clamp(k,0,n-1)]);}}
+function cap(b,x0,y0,x1,y1,r0,r1,ramp,o){o=o||{};const n=ramp.length,dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy||1,R=Math.max(r0,r1)+1;
+ for(let y=Math.floor(Math.min(y0,y1)-R);y<=Math.ceil(Math.max(y0,y1)+R);y++)for(let x=Math.floor(Math.min(x0,x1)-R);x<=Math.ceil(Math.max(x0,x1)+R);x++){
+  const t=clamp(((x-x0)*dx+(y-y0)*dy)/L2,0,1),px=x0+dx*t,py=y0+dy*t,r=r0+(r1-r0)*t,ex=x-px,ey=y-py,d=Math.sqrt(ex*ex+ey*ey);if(d>r)continue;
+  if(o.mask&&!o.mask(x,y))continue;if(o.under&&b.a(x,y))continue;
+  const nx=ex/r,ny=ey/r,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));let k=Math.floor(lit(nx,ny,nz)*n);if(o.tex)k+=o.tex(x,y,k);b.set(x,y,ramp[clamp(k,0,n-1)]);}}
+function poly(b,pts,f){let y0=1e9,y1=-1e9;pts.forEach(p=>{y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+ for(let y=Math.ceil(y0);y<=Math.floor(y1);y++){const xs=[];for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];if((a[1]<=y&&c[1]>y)||(c[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])/(c[1]-a[1])*(c[0]-a[0]));}
+  xs.sort((p,q)=>p-q);for(let i=0;i+1<xs.length;i+=2)for(let x=Math.round(xs[i]);x<=Math.round(xs[i+1]);x++)b.set(x,y,typeof f==='function'?f(x,y):f);}}
+function mk(w,h,fn,keep){const b=new PB(w,h);fn(b);if(!keep)b.outline();return b.canvas();}
+function upscale(c,k){const o=document.createElement('canvas');o.width=c.width*k;o.height=c.height*k;const g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,o.width,o.height);return o;}
+function flipH(c){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return o;}
+const FB={}; // faction rows
+function fillC(ctx,col,x,y,w,h){ctx.fillStyle=col;ctx.fillRect(x,y,w,h);}
+/* ground for a scene: whole-palette noise rows */
+function ground(w,h,kind,seed){const b=new PB(w,h),s=seed||5;
+ const R={grass:RAMP.grass,dirt:RAMP.dirt,cave:[P.s1,P.s1,P.s2,P.s2,P.s3],bog:[P.mg1,P.mg1,P.gr1,P.mg2],road:RAMP.dirt,dark:[P.dk1,P.dk2,P.dk2,P.s1]}[kind];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=vn(x/7,y/7,s)*.62+hash(x,y,s)*.38;let k=n<.3?0:n<.6?1:n<.86?2:3;if(kind==='cave'||kind==='dark')k=n<.35?0:n<.62?1:n<.88?2:3;b.set(x,y,R[Math.min(R.length-1,k)]);}
+ const r=rng(s*3+1);
+ if(kind==='grass')for(let i=0;i<w*h/160;i++){const x=r()*w|0,y=r()*h|0;b.set(x,y,P.g4);b.set(x,y-1,P.g4);b.set(x+1,y,P.g1);}
+ if(kind==='bog'){for(let i=0;i<w*h/900;i++){const x=r()*w|0,y=r()*h|0;b.ell(x,y,5,2,P.wa1,true);b.ell(x-1,y-1,3,1,P.wa2,true);b.set(x-2,y-1,P.wa4);}
+  for(let i=0;i<w*h/300;i++){const x=r()*w|0,y=r()*h|0;b.set(x,y,P.rd2);b.set(x,y-1,P.rd3);b.set(x,y-2,P.rd2);}}
+ if(kind==='cave'||kind==='dark')for(let i=0;i<w*h/260;i++){const x=r()*w|0,y=r()*h|0;b.rect(x,y,2,1,P.s4);b.set(x,y+1,P.s1);}
+ if(kind==='dirt'||kind==='road')for(let i=0;i<w*h/220;i++){const x=r()*w|0,y=r()*h|0;b.set(x,y,P.s3);b.set(x+1,y,P.s4);}
+ return b;}
+const SHD={grass:P.g1,dirt:P.d1,cave:P.dk2,bog:P.dk2,road:P.d1,dark:P.dk1};
+function scene(w,h,kind,fn,seed){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.drawImage(ground(w,h,kind,seed).canvas(),0,0);fn(g,SHD[kind]);return c;}
+function shd(g,x,y,w,col){for(let i=-w;i<=w;i++){const hh=Math.round(Math.sqrt(1-(i*i)/(w*w))*2.2);g.fillStyle=col;g.fillRect(Math.round(x+i),Math.round(y-hh+1),1,hh*2-1);}}
+/* put a sprite so that its foot row sits on gy, centred on cx */
+function plant(g,c,cx,gy,foot,sh,col,sw){shd(g,cx,gy,sw||Math.round(c.width*.36),col);g.drawImage(c,Math.round(cx-c.width/2),Math.round(gy-foot));}
+function metre(g,x,gy,n,col){for(let i=0;i<=n;i++){g.fillStyle=col||P.ln2;g.fillRect(x,gy-i*32,i%2?3:5,1);}g.fillRect(x,gy-n*32,1,n*32+1);}
+function figure(c,zoom,cap){const f=document.createElement('figure');c.style.width=c.width*zoom+'px';c.style.height=c.height*zoom+'px';f.appendChild(c);if(cap){const s=document.createElement('figcaption');s.innerHTML=cap;f.appendChild(s);}return f;}
+function put(id,items){const r=document.getElementById(id);items.forEach(i=>r.appendChild(figure(i[0],i[1],i[2])));}
+const VILLAGER=()=>fig({body:RAMP.brown,hair:'brown',beard:1,spear:1},'A');
+const SOLDIER=(col,x)=>fig(Object.assign({mail:1,surcoat:col,helm:1,spear:1,shield:col,legs:RAMP.brown},x||{}),'A');
+
+/* =====================================================================
+   1. monsters
+   ===================================================================== */
+const DRY=[P.pt3,P.sh2,P.sh3,P.sh4], BONE=[P.ln1,P.ln2,P.ln3,P.bone], OLDM=[P.m1,P.m2,P.m3,P.m4], RAG=[P.mu1,P.mu2,P.mu3,P.br3];
+const mailAt=(x,y,xl,xr)=>{let k=x<xl?3:x>xr?1:2;if((x+y)%2)k-=1;let c=OLDM[clamp(k,0,3)];const h=hash(x,y,5);if(h<.12)c=P.lf1;else if(h<.17)c=P.lf2;else if(h<.2)c=P.dk2;return c;};
+
+function draugrF(){return mk(32,64,b=>{
+ // legs: shin bone under dried skin, wrapped in rag
+ cap(b,13,41,13,57,2.7,1.9,DRY);cap(b,19,41,19,57,2.7,1.9,DRY);
+ for(const [lx] of [[13],[19]]){b.rect(lx-2,47,5,2,RAG[1]);b.rect(lx-2,52,5,2,RAG[2]);b.set(lx-2,49,RAG[0]);b.set(lx+2,54,RAG[0]);}
+ b.rect(10,57,6,2,DRY[1]);b.rect(16,57,6,2,DRY[1]);for(const x of [10,12,16,18,20])b.set(x,59,BONE[2]);
+ // torn loincloth
+ poly(b,[[11,38],[21,38],[22,47],[19,44],[17,50],[15,45],[12,49],[10,45]],(x,y)=>RAG[y<42?2:y<46?1:0]);
+ // ribcage: dark cavity, then ribs and spine
+ cap(b,16,22,16,39,5.6,4.2,DRY);
+ b.rect(12,31,9,8,P.dk2);for(const y of [31,33,35,37]){for(let x=12;x<=14;x++)b.set(x,y,BONE[x===12?3:2]);for(let x=18;x<=20;x++)b.set(x,y,BONE[x===20?1:2]);}
+ for(let y=30;y<=39;y++)b.set(16,y,BONE[1]);b.rect(14,39,5,1,BONE[1]);
+ // old mail shirt, ragged at the hem
+ poly(b,[[9,22],[23,22],[24,27],[22,31],[20,29],[18,33],[16,30],[14,32],[12,29],[10,31],[8,27]],(x,y)=>mailAt(x,y,13,19));
+ // arms: long, thin, bony wrists
+ cap(b,9,23,6,38,2.1,1.6,DRY);cap(b,6,38,6,47,1.6,1.2,DRY);cap(b,23,23,26,38,2.1,1.6,DRY);cap(b,26,38,25,47,1.6,1.2,DRY);
+ b.rect(5,28,3,2,OLDM[1]);b.rect(24,28,3,2,OLDM[2]);b.set(6,43,RAG[2]);b.set(26,43,RAG[1]);
+ for(const [x,y,dx] of [[5,48,-1],[6,48,0],[7,48,1]])b.line(x,y,x+dx,y+4,BONE[2]);
+ b.rect(23,46,5,2,P.m3);   // grip
+ // the notched sword, point down
+ for(let y=48;y<=60;y++){b.set(25,y,y%5===0?P.lf1:P.m3);b.set(26,y,P.m2);}b.set(25,61,P.m4);b.rect(22,46,7,1,P.au1);b.set(25,45,P.m2);b.set(25,44,P.au1);
+ // neck, skull
+ cap(b,16,17,16,24,2,2.3,DRY);
+ blob(b,16,12,5.2,6,DRY,{rim:1});
+ b.rect(13,11,3,2,P.dk2);b.rect(17,11,3,2,P.dk2);b.set(13,11,P.wa4);b.set(18,11,P.wa4);b.set(14,12,P.ic1);b.set(19,12,P.ic1);
+ b.set(15,14,P.dk2);b.set(16,14,P.dk2);b.set(15,13,DRY[0]);
+ b.set(12,14,DRY[0]);b.set(20,14,DRY[0]);b.set(12,15,DRY[0]);b.set(20,15,DRY[0]);
+ b.rect(13,17,7,1,P.dk2);for(let x=13;x<=19;x+=2)b.set(x,17,BONE[3]);b.rect(14,18,5,2,DRY[0]);b.set(16,19,BONE[1]);
+ // dented cap and stringy hair
+ blob(b,16,8,5.6,3.4,OLDM,{mask:(x,y)=>y<=9,tex:(x,y)=>hash(x,y,9)<.16?-1:0});
+ b.rect(11,9,10,1,P.m1);b.set(14,6,P.lf2);b.set(17,7,P.lf1);b.rect(16,10,1,4,P.m2);
+ for(let y=10;y<=22;y++){if(y%3)b.set(10,y,P.sh1);if(y%4)b.set(22,y,P.sh1);}
+});}
+function draugrS(){return mk(32,64,b=>{
+ // facing right, bent forward from the hips
+ cap(b,14,41,11,57,2.7,1.9,DRY.map((c,i)=>DRY[Math.max(0,i-1)]));            // far leg
+ cap(b,16,41,19,57,2.9,2,DRY);b.rect(8,57,6,2,DRY[0]);b.rect(17,57,7,2,DRY[1]);b.set(24,59,BONE[2]);
+ b.rect(15,48,4,2,RAG[1]);b.rect(15,53,4,2,RAG[2]);
+ poly(b,[[11,38],[19,38],[20,47],[17,44],[15,50],[12,44],[9,46]],(x,y)=>RAG[y<42?2:y<46?1:0]);
+ // cloak of rags streaming behind
+ poly(b,[[11,23],[8,26],[3,38],[6,36],[4,46],[8,43],[9,50],[12,40],[13,30]],(x,y)=>RAG[x<7?0:x<10?1:2]);
+ cap(b,14,40,17,25,4.6,4,DRY);
+ poly(b,[[12,25],[21,24],[22,29],[20,34],[17,31],[15,35],[13,31],[11,32]],(x,y)=>mailAt(x,y,14,18));
+ b.rect(13,35,2,1,BONE[1]);
+ cap(b,18,24,22,16,2.2,2.4,DRY);
+ blob(b,24,14,4.6,5.2,DRY,{rim:1});
+ b.rect(26,12,2,2,P.dk2);b.set(27,12,P.wa4);b.set(28,16,P.dk2);b.rect(25,17,4,1,P.dk2);b.set(26,17,BONE[3]);b.set(28,17,BONE[3]);b.rect(24,18,4,2,DRY[0]);
+ blob(b,23,10,5,3,OLDM,{mask:(x,y)=>y<=11,tex:(x,y)=>hash(x,y,9)<.16?-1:0});b.rect(19,11,9,1,P.m1);b.set(21,8,P.lf1);
+ for(let y=12;y<=21;y++)if(y%3)b.set(19,y,P.sh1);
+ // reaching arm
+ cap(b,19,25,25,33,2,1.6,DRY);cap(b,25,33,30,36,1.6,1.2,DRY);for(const dy of [-1,1,3])b.line(30,36,31,36+dy,BONE[2]);
+ // sword dragging behind
+ cap(b,13,31,9,34,1.6,1.3,DRY);for(let i=0;i<14;i++)b.set(8-Math.round(i*.25),34+i,i%5===3?P.lf1:P.m3);b.rect(5,33,7,1,P.au1);
+});}
+
+const HIDE=[P.sh1,P.sh2,P.sh3,P.sh4], HIDED=[P.dk2,P.sh1,P.sh2,P.sh3];
+const fur=(seed)=>(x,y)=>hash(x,y>>1,seed)<.24?-1:hash(x,y,seed+1)<.07?1:0;
+function claws(b,x,y,n,dir){for(let i=0;i<n;i++){const cx=x+i*3*(dir||1);b.rect(cx,y,2,3,BONE[2]);b.set(cx,y+3,BONE[1]);b.set(cx+1,y,BONE[3]);}}
+function caveF(){return mk(64,64,b=>{const T={tex:fur(3)};
+ blob(b,13,46,9,11,HIDED,T);blob(b,51,46,9,11,HIDED,T);
+ cap(b,17,37,15,56,9,7,HIDE,T);cap(b,47,37,49,56,9,7,HIDE,T);
+ blob(b,14,58,8,4,HIDE,T);blob(b,50,58,8,4,HIDE,T);claws(b,9,59,3);claws(b,45,59,3);
+ blob(b,32,39,22,15,HIDE,T);
+ blob(b,32,27,17,10,HIDE,T);
+ blob(b,23,18,4,4,HIDE,T);blob(b,41,18,4,4,HIDE,T);b.set(23,18,P.k1);b.set(41,18,P.k1);
+ blob(b,32,27,10.5,9,HIDE,T);
+ blob(b,32,33,5.5,4.2,[P.sh2,P.sh3,P.sh4,P.ln1]);b.rect(30,31,4,2,P.dk2);b.set(31,31,P.sh3);
+ b.rect(28,35,9,1,P.dk2);b.set(29,36,BONE[3]);b.set(30,36,BONE[3]);b.set(34,36,BONE[3]);b.set(35,36,BONE[3]);
+ // pale, scarred, nearly blind eyes
+ b.rect(26,24,3,2,P.ln2);b.set(27,24,P.ln3);b.rect(36,24,3,2,P.ln2);b.set(37,24,P.ln3);b.set(28,25,P.sh1);b.set(36,25,P.sh1);
+ b.line(40,19,37,26,P.ln1);b.line(24,38,28,47,P.ln1);b.line(41,36,37,45,P.sh4);
+ for(let i=0;i<9;i++){const x=20+i*3;b.set(x,45+(i%3),P.sh1);b.set(x+1,46+(i%2),P.sh1);}
+});}
+function caveS(){return mk(104,64,b=>{const T={tex:fur(8)};
+ cap(b,32,44,29,57,6,5,HIDED,T);cap(b,76,46,79,57,6,5,HIDED,T);b.rect(23,57,10,3,HIDED[2]);b.rect(75,57,10,3,HIDED[2]);claws(b,31,59,2);claws(b,83,59,2);
+ blob(b,66,38,19,15,HIDE,T);            // rump
+ cap(b,40,38,66,38,15,15,HIDE,T);
+ blob(b,40,32,22,17,HIDE,T);            // chest and shoulder
+ blob(b,38,22,18,10,HIDE,T);            // hump
+ cap(b,41,43,38,57,8,6.5,HIDE,T);cap(b,70,46,74,57,8,6.5,HIDE,T);
+ blob(b,36,59,9,4,HIDE,T);blob(b,75,59,9,4,HIDE,T);claws(b,40,59,3);claws(b,79,59,3);
+ cap(b,84,34,90,36,4,3,HIDE,T);b.rect(88,31,4,5,HIDE[1]);   // tail stub hangs behind? (right is the rear)
+ blob(b,20,37,11,9.5,HIDE,T);blob(b,10,42,6.5,5,[P.sh2,P.sh3,P.sh4,P.ln1]);b.set(4,40,P.dk2);b.set(5,40,P.dk2);b.rect(7,46,8,1,P.dk2);b.set(8,47,BONE[3]);b.set(12,47,BONE[3]);
+ blob(b,24,28,3.4,3.6,HIDE,T);b.rect(15,34,3,2,P.ln2);b.set(16,34,P.ln3);
+ b.line(46,20,50,34,P.ln1);b.line(54,30,58,42,P.sh4);
+});}
+function flipSide(c){return c;} // sprites are drawn facing the way noted in the caption
+/* side views: draugr and bog-thing face right; the beasts are drawn facing left and mirrored below so all four face right */
+
+const PEAT=[P.pt2,P.pt3,P.mu3,P.br2], MOSS=[P.mg1,P.mg2,P.gr2,P.gr3], REED=[P.rd1,P.rd2,P.rd3,P.ln2];
+const peatTex=(seed)=>(x,y)=>{const h=hash(x,y,seed);return h<.14?-1:h>.93?1:0;};
+function bogF(){return mk(32,64,b=>{const T={tex:peatTex(4)};
+ // pool
+ b.ell(16,58,15,4,P.wa1,true);b.ell(16,58,12,3,P.wa2,true);b.ell(13,57,5,1,P.wa3,true);b.set(9,57,P.wa4);b.set(10,57,P.wa4);b.ell(16,60,14,2,P.pt1,false);
+ for(const x of [3,5,27,29])for(let y=40+((x*7)%9);y<=57;y++)b.set(x,y,y<44?REED[3]:REED[1+(x%2)]);
+ // body: a heap of peat
+ blob(b,16,44,10,14,PEAT,T);
+ blob(b,16,29,13,8,PEAT,T);
+ // arms, far too long, hands dragging in the pool
+ cap(b,b,6,29,3,46.0,5.4,[P.pt1]);cap(b,6,29,3,45,4.4,3.2,PEAT,T);cap(b,3,45,5,57,3.2,2.6,PEAT,T);cap(b,b,26,29,29,46.0,5.4,[P.pt1]);cap(b,26,29,29,45,4.4,3.2,PEAT,T);cap(b,29,45,27,57,3.2,2.6,PEAT,T);
+ for(const [x,y,d] of [[3,56,-1],[5,57,0],[7,56,1],[25,56,-1],[27,57,0],[29,56,1]])b.line(x,y,x+d*2,y+2,P.pt3);
+ // head sunk between the shoulders
+ blob(b,16,19,5.2,4.6,PEAT,T);
+ b.rect(13,18,2,2,P.pl3);b.rect(18,18,2,2,P.pl3);b.set(14,19,P.dk2);b.set(19,19,P.dk2);b.set(13,18,P.pl4);b.set(18,18,P.pl4);
+ b.rect(14,22,5,2,P.dk2);b.set(15,22,P.pl2);b.set(17,22,P.pl2);
+ // moss, roots, reed hair and drip
+ for(let i=0;i<22;i++){const x=7+(hash(i,3,2)*18|0),y=22+(hash(i,4,2)*28|0);if(PEAT.includes(b.d&&0))continue;b.set(x,y,MOSS[i%3]);b.set(x+1,y,MOSS[(i+1)%3]);}
+ for(const x of [12,14,18,20]){for(let y=11;y<=16;y++)b.set(x,y,REED[(x+y)%2?1:2]);}b.set(13,10,REED[2]);b.set(19,10,REED[1]);
+ for(const x of [8,12,20,24]){const h=3+hash(x,1,1)*5|0;for(let y=34;y<34+h;y++)b.set(x,y,MOSS[y%2?0:1]);b.set(x,34+h,P.wa3);}
+ b.set(9,48,P.wa4);b.set(22,40,P.wa3);b.set(14,36,P.wa3);
+});}
+function bogS(){return mk(52,64,b=>{const T={tex:peatTex(6)};
+ b.ell(22,58,20,4,P.wa1,true);b.ell(22,58,17,3,P.wa2,true);b.ell(19,57,6,1,P.wa3,true);b.set(14,57,P.wa4);
+ for(const x of [2,4,6])for(let y=44+(x*5%7);y<=57;y++)b.set(x,y,y<48?REED[3]:REED[1+(x%2)]);
+ blob(b,17,44,10,14,PEAT,T);blob(b,19,30,12,9,PEAT,T);blob(b,12,52,12,6,PEAT,T);
+ // the grabbing arm, reaching for a man's chest
+ cap(b,b,24,29,35,34.0,5.2,[P.pt1]);cap(b,24,29,35,33,4.2,3.4,PEAT,T);cap(b,35,33,46,35,3.4,2.6,PEAT,T);
+ for(const dy of [-3,-1,1,3])b.line(46,35,50,35+dy,P.pt3);
+ cap(b,b,20,32,26,46.0,4.4,[P.pt1]);cap(b,20,32,26,45,3.4,3,PEAT,T);cap(b,26,45,34,55,3,2.4,PEAT,T);
+ blob(b,26,21,5.4,5,PEAT,T);b.rect(28,19,2,2,P.pl3);b.set(29,20,P.dk2);b.set(28,19,P.pl4);b.rect(28,24,5,2,P.dk2);b.set(29,24,P.pl2);b.set(31,24,P.pl2);
+ for(const x of [22,24,26]){for(let y=12;y<=17;y++)b.set(x,y,REED[(x+y)%2?1:2]);}
+ for(let i=0;i<22;i++){const x=8+(hash(i,7,2)*22|0),y=22+(hash(i,8,2)*28|0);b.set(x,y,MOSS[i%3]);b.set(x+1,y,MOSS[(i+1)%3]);}
+ for(const x of [10,16,22]){const h=3+hash(x,1,1)*5|0;for(let y=40;y<40+h;y++)b.set(x,y,MOSS[y%2?0:1]);b.set(x,40+h,P.wa3);}
+});}
+
+const BK=[P.dk1,P.dk2,P.m1,P.m2];
+const hackle=(b,pts)=>pts.forEach(p=>{b.set(p[0],p[1],BK[2]);b.set(p[0],p[1]-1,BK[1]);b.set(p[0]+(p[2]||0),p[1]-2,BK[1]);});
+function eyes(b,xs,y,flare){for(const x of xs){if(flare){b.rect(x-1,y-1,4,3,P.r2);b.rect(x,y-1,2,2,P.f3);b.set(x,y-1,P.f4);b.set(x-1,y+1,P.r3);b.set(x+2,y-2,P.r3);}else{b.rect(x,y,2,1,P.r3);b.set(x,y,P.f2);}}}
+function barghestF(flare){return mk(64,64,b=>{const T={tex:(x,y)=>hash(x,y>>1,13)<.2?-1:0};
+ cap(b,22,42,21,59,6.2,4.4,BK,T);cap(b,42,42,43,59,6.2,4.4,BK,T);
+ blob(b,20,60,6,3,BK,T);blob(b,44,60,6,3,BK,T);for(const x of [16,19,22,40,43,46])b.set(x,62,P.ln1);
+ blob(b,32,39,19,16,BK,T);
+ blob(b,32,29,15,9,BK,T);hackle(b,[[18,22,-1],[22,19],[26,17,-1],[32,16],[38,17,1],[42,19],[46,22,1]]);
+ // heavy ruff, so the head sits in a mane
+ blob(b,32,26,14,11,BK,T);
+ // ears
+ poly(b,[[23,17],[21,6],[29,14]],(x,y)=>BK[x<24?2:1]);poly(b,[[41,17],[43,6],[35,14]],(x,y)=>BK[x>40?1:2]);b.set(22,10,P.m3);b.set(42,10,P.m2);
+ blob(b,32,24,9,8,BK,T);
+ blob(b,32,31,5,4.4,[P.dk2,P.m1,P.m2,P.m3]);b.rect(31,29,3,2,P.dk1);b.set(31,29,P.m3);
+ eyes(b,[26,35],21,flare);b.rect(26,19,3,1,BK[0]);b.rect(35,19,3,1,BK[0]);
+ b.rect(28,34,9,1,P.dk1);for(const x of [29,35])b.rect(x,35,1,2,BONE[3]);for(const x of [31,33])b.set(x,35,BONE[2]);b.rect(31,36,3,2,P.r2);b.set(32,37,P.r3);
+});}
+function barghestS(flare){return mk(64,64,b=>{const T={tex:(x,y)=>hash(x,y>>1,14)<.2?-1:0};
+ // facing right
+ cap(b,18,40,14,59,5,3.6,BK.map((c,i)=>BK[Math.max(0,i-1)]),T);cap(b,42,40,40,59,5,3.6,BK.map((c,i)=>BK[Math.max(0,i-1)]),T);
+ b.rect(10,58,6,2,BK[1]);b.rect(37,58,6,2,BK[1]);
+ cap(b,10,34,3,52,2.6,1.4,BK,T);               // tail hanging
+ blob(b,18,36,14,12,BK,T);blob(b,34,32,17,13,BK,T);
+ cap(b,22,42,20,59,6,4.4,BK,T);cap(b,44,42,46,59,6,4.4,BK,T);b.rect(16,58,7,3,BK[2]);b.rect(42,58,7,3,BK[2]);
+ for(const x of [18,20,22,43,45,47])b.set(x,62-1,P.ln1);
+ hackle(b,[[16,24,-1],[22,21],[28,19],[34,18],[40,19,1],[44,21,1]]);
+ cap(b,44,28,52,26,8,6,BK,T);                  // neck
+ blob(b,53,28,7,6.5,BK,T);
+ poly(b,[[49,23],[48,13],[55,22]],(x,y)=>BK[x<50?2:1]);
+ blob(b,59,32,5,3.4,[P.dk2,P.m1,P.m2,P.m3]);b.set(62,31,P.dk1);b.set(61,32,P.dk1);
+ eyes(b,[55],26,flare);b.rect(53,24,3,1,BK[0]);
+ b.rect(55,35,6,1,P.dk1);b.set(57,36,BONE[3]);b.set(60,36,BONE[3]);b.rect(57,37,3,1,P.r2);
+ // coat streaks of lighter fur on the chest
+ for(let i=0;i<6;i++)b.set(38+i*2,40+(i%3),P.m2);
+});}
+
+/* ---- lindworm: a tube along a path, 64x64 a segment ---- */
+const WORM=[P.pa1,P.gw1,P.gw2,P.gw3], BELLY=[P.sh2,P.sh3,P.sh4,P.ln1];
+const MID={W:[0,32],E:[64,32],N:[32,0],S:[32,64]};
+function wormPath(entry,exit){const a=MID[entry],c=MID[exit],pts=[],N=96;
+ if((entry==='W'&&exit==='E')||(entry==='E'&&exit==='W')||(entry==='N'&&exit==='S')||(entry==='S'&&exit==='N')){for(let i=0;i<=N;i++)pts.push([a[0]+(c[0]-a[0])*i/N,a[1]+(c[1]-a[1])*i/N]);return pts;}
+ const hor=entry==='W'||entry==='E',cx=hor?a[0]:c[0],cy=hor?c[1]:a[1];let a0=Math.atan2(a[1]-cy,a[0]-cx),a1=Math.atan2(c[1]-cy,c[0]-cx),d=a1-a0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+ for(let i=0;i<=N;i++){const t=a0+d*i/N;pts.push([cx+Math.cos(t)*32,cy+Math.sin(t)*32]);}return pts;}
+function wormSeg(b,ox,oy,entry,exit,r0,r1,o){o=o||{};const pts=wormPath(entry,exit),N=pts.length-1;
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++){let best=1e9,bi=0;for(let i=0;i<=N;i++){const dx=x+.5-pts[i][0],dy=y+.5-pts[i][1],d=dx*dx+dy*dy;if(d<best){best=d;bi=i;}}
+  const s=bi/N,r=r0+(r1-r0)*s,d=Math.sqrt(best);if(d>r||r<.6)continue;
+  const ex=x+.5-pts[bi][0],ey=y+.5-pts[bi][1],nx=ex/r,ny=ey/r,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
+  const arc=s*(exit==='E'||exit==='W'||entry==='E'||entry==='W'?64:64);
+  let k=Math.floor(lit(nx,ny,nz)*4),c;
+  const belly=ny>.52&&Math.abs(nx)<1;
+  if(belly){const plate=Math.floor(arc/4)%2;c=BELLY[clamp(k-(plate?1:0)-1,0,3)];}
+  else{const row=Math.floor((ny*r+r)/4),uu=arc+(row%2)*2;let sc=0;if(Math.floor(uu)%4===0&&Math.floor(ny*r+r)%4===0)sc=1;else if(hash(Math.floor(uu/4),row,o.seed||2)<.16)sc=-1;if(d<r*.22&&ny<0)k-=1;c=WORM[clamp(k+sc,0,3)];}
+  b.set(ox+x,oy+y,c);}
+ if(o.spines&&entry==='W'&&exit==='E')for(let x=3;x<62;x+=6){const s=x/64,r=r0+(r1-r0)*s,y=Math.round(32-r);if(r<2)continue;const h=Math.min(4,1+(r>>2));for(let j=1;j<=h;j++)b.set(ox+x,oy+y-j,WORM[1]);for(let j=1;j<=h-1;j++)b.set(ox+x-1,oy+y-j+1,WORM[0]);}
+}
+function wormHead(b,ox,oy){ // east end of segment 6, facing right
+ cap(b,ox+30,oy+32,ox+48,oy+31,10,8.5,WORM);
+ blob(b,ox+52,oy+31,10,7.6,WORM,{tex:(x,y)=>hash(x,y,4)<.1?-1:0});
+ blob(b,ox+57,oy+36,7,3.2,[P.pa1,P.pa2,P.pa3,P.pa4]);          // lower jaw
+ b.rect(ox+54,oy+34,9,1,P.dk2);for(const x of [56,59,62])b.rect(ox+x,oy+34,1,2,BONE[3]);b.set(ox+60,oy+33,BONE[3]);
+ blob(b,ox+51,oy+27,2.4,2,[P.dk2,P.f1,P.f3,P.f4]);b.set(ox+51,oy+27,P.dk1);b.set(ox+50,oy+26,P.f4);
+ b.set(ox+61,oy+30,P.dk2);b.set(ox+62,oy+31,P.dk2);
+ poly(b,[[ox+44,oy+22],[ox+40,oy+15],[ox+49,oy+22]],WORM[1]);       // brow horn
+ b.set(ox+63,oy+37,P.r3);b.set(ox+64,oy+38,P.r3);b.set(ox+65,oy+39,P.r2);
+}
+function wormLegs(b,ox,oy){ // two small forelegs of segment 5
+ cap(b,ox+26,oy+40,ox+24,oy+54,4.5,3.2,WORM);b.rect(ox+20,oy+53,9,3,WORM[1]);for(const x of [20,23,26])b.rect(ox+x,oy+56,2,2,BONE[2]);
+ cap(b,ox+40,oy+41,ox+43,oy+55,4.5,3.2,WORM);b.rect(ox+39,oy+54,9,3,WORM[1]);for(const x of [39,42,45])b.rect(ox+x,oy+57,2,2,BONE[2]);
+}
+const WR=[0,6,9,12,13.5,12,10.5]; // radius at each joint, tail to head
+function lindStretch(){const b=new PB(392,64);
+ for(let i=0;i<6;i++){if(i===4)wormLegs(b,i*64,0);wormSeg(b,i*64,0,'W','E',WR[i],WR[i+1],{spines:1,seed:i+2});}
+ wormHead(b,5*64,0);b.outline();return b.canvas();}
+function mirrorInto(t,b,ox,oy,cw){for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){const i=(y*t.w+x)*4;if(!t.d[i+3])continue;const nx=ox+cw-1-x,ny=oy+y;if(nx<0||ny<0||nx>=b.w||ny>=b.h)continue;const j=(ny*b.w+nx)*4;for(let k=0;k<4;k++)b.d[j+k]=t.d[i+k];}}
+function lindCoil(){const b=new PB(208,128),OX=8;
+ const plan=[[0,0,'W','E',0],[1,0,'W','E',1],[2,0,'W','S',2],[2,1,'N','W',3],[1,1,'E','W',4]];
+ plan.forEach(p=>{if(p[4]===4)wormLegs(b,OX+p[0]*64,p[1]*64);wormSeg(b,OX+p[0]*64,p[1]*64,p[2],p[3],WR[p[4]],WR[p[4]+1],{spines:p[2]==='W'&&p[3]==='E'?1:0,seed:p[4]+2});});
+ const t=new PB(80,64);wormSeg(t,0,0,'W','E',WR[5],WR[6],{spines:1,seed:7});wormHead(t,0,0);mirrorInto(t,b,OX,64,64);
+ b.outline();return b.canvas();}
+/* ---- second pass on the monsters ---- */
+function draugrS(){return mk(32,64,b=>{
+ const DD=[DRY[0],DRY[0],DRY[1],DRY[2]];
+ cap(b,14,41,11,57,2.5,1.8,DD);cap(b,16,41,19,57,2.6,1.9,DRY);b.rect(8,57,6,2,DRY[0]);b.rect(17,57,7,2,DRY[1]);b.set(24,59,BONE[2]);
+ b.rect(15,48,4,2,RAG[1]);b.rect(15,53,4,2,RAG[2]);
+ poly(b,[[12,38],[19,38],[20,46],[17,44],[15,49],[12,44]],(x,y)=>RAG[y<42?2:y<46?1:0]);
+ poly(b,[[12,24],[9,27],[6,38],[8,36],[7,46],[10,42],[12,34]],(x,y)=>RAG[x<8?0:1]);
+ cap(b,14,40,17,26,3.2,3.4,DRY);
+ for(const y of [31,33,36])b.rect(13,y,3,1,BONE[2]);
+ poly(b,[[13,25],[20,24],[21,28],[19,32],[17,30],[15,33],[13,30]],(x,y)=>mailAt(x,y,14,18));
+ cap(b,18,25,22,17,2,2.2,DRY);
+ blob(b,24,14,4.6,5,DRY,{rim:1});
+ b.rect(26,12,2,2,P.dk2);b.set(27,12,P.wa4);b.set(28,16,P.dk2);b.rect(25,17,4,1,P.dk2);b.set(26,17,BONE[3]);b.set(28,17,BONE[3]);b.rect(24,18,4,2,DRY[0]);
+ blob(b,23,10,5,3,OLDM,{mask:(x,y)=>y<=11,tex:(x,y)=>hash(x,y,9)<.16?-1:0});b.rect(19,11,9,1,P.m1);b.set(21,8,P.lf1);
+ for(let y=12;y<=21;y++)if(y%3)b.set(19,y,P.sh1);
+ cap(b,18,27,24,34,1.9,1.5,DRY);cap(b,24,34,29,38,1.5,1.2,DRY);for(const dy of [-1,1,3])b.line(29,38,30,38+dy,BONE[2]);
+ cap(b,13,31,9,34,1.5,1.2,DRY);for(let i=0;i<14;i++)b.set(8-Math.round(i*.25),34+i,i%5===3?P.lf1:P.m3);b.rect(5,33,7,1,P.au1);
+});}
+function caveS(){return mk(104,64,b=>{const T={tex:fur(8)}; // faces left; mirrored by the sheet
+ cap(b,46,46,42,57,7,5.5,HIDED,T);cap(b,86,46,90,57,7,5.5,HIDED,T);blob(b,42,59,8,3.5,HIDED,T);blob(b,90,59,8,3.5,HIDED,T);
+ blob(b,76,37,19,15,HIDE,T);cap(b,44,40,76,40,13,13,HIDE,T);blob(b,46,34,19,16,HIDE,T);blob(b,50,27,12,8,HIDE,T);
+ cap(b,38,44,34,57,8,6.5,HIDE,T);cap(b,78,46,82,57,8,6.5,HIDE,T);
+ blob(b,33,59,9,3.8,HIDE,T);blob(b,81,59,9,3.8,HIDE,T);claws(b,26,59,3);claws(b,74,59,3);
+ b.rect(93,31,6,4,HIDE[1]);
+ blob(b,22,41,10.5,9.5,HIDE,T);blob(b,12,46,6.5,5,[P.sh2,P.sh3,P.sh4,P.ln1]);b.rect(6,44,3,2,P.dk2);b.rect(8,50,9,1,P.dk2);b.set(10,51,BONE[3]);b.set(14,51,BONE[3]);
+ blob(b,27,32,3.4,3.6,HIDE,T);b.rect(17,38,3,2,P.ln2);b.set(18,38,P.ln3);
+ b.line(54,22,58,36,P.ln1);b.line(64,32,68,44,P.sh4);
+});}
+function barghestF(flare){return mk(64,64,b=>{const T={tex:(x,y)=>hash(x,y>>1,13)<.2?-1:0};
+ cap(b,25,44,25,59,4.6,2.8,BK,T);cap(b,39,44,39,59,4.6,2.8,BK,T);
+ b.rect(21,59,8,3,BK[2]);b.rect(35,59,8,3,BK[2]);for(const x of [22,25,28,36,39,42])b.set(x,62,P.ln1);
+ blob(b,32,41,12,14,BK,T);blob(b,32,32,16,8,BK,T);
+ hackle(b,[[18,27,-1],[22,24],[26,22,-1],[32,21],[38,22,1],[42,24],[46,27,1]]);
+ blob(b,32,30,12,9,BK,T);
+ poly(b,[[24,19],[22,5],[30,14]],(x,y)=>BK[x<25?2:1]);poly(b,[[40,19],[42,5],[34,14]],(x,y)=>BK[x>39?1:2]);b.set(23,9,P.m3);b.set(41,9,P.m2);
+ blob(b,32,24,8,7,BK,T);
+ cap(b,32,26,32,35,3.8,3,[P.dk1,P.dk2,P.m1,P.m2]);blob(b,32,36,3,2,[P.dk1,P.dk2,P.m1]);
+ eyes(b,[27,35],21,flare);b.rect(27,19,3,1,BK[0]);b.rect(34,19,3,1,BK[0]);
+ b.set(29,38,BONE[3]);b.set(35,38,BONE[3]);b.rect(30,38,5,1,P.dk1);b.rect(31,39,3,2,P.r2);
+});}
+function barghestS(flare){return mk(64,64,b=>{const T={tex:(x,y)=>hash(x,y>>1,14)<.2?-1:0},BD=BK.map((c,i)=>BK[Math.max(0,i-1)]);
+ cap(b,38,40,36,59,4,2.4,BD,T);cap(b,16,38,12,50,5,3,BD,T);cap(b,12,50,15,59,3,2.2,BD,T);
+ b.rect(33,58,6,2,BD[2]);b.rect(12,58,6,2,BD[2]);
+ cap(b,10,32,3,46,2.8,1.4,BK,T);
+ cap(b,16,33,38,32,8,9,BK,T);blob(b,38,36,10,10,BK,T);blob(b,16,34,8,8,BK,T);
+ cap(b,42,40,43,59,4.6,2.6,BK,T);cap(b,20,38,15,50,6,3.4,BK,T);cap(b,15,50,18,59,3.4,2.4,BK,T);
+ b.rect(39,58,7,3,BK[2]);b.rect(15,58,7,3,BK[2]);
+ hackle(b,[[14,24,-1],[20,22],[26,21],[32,21],[38,22,1],[43,25,1]]);
+ cap(b,42,30,50,23,7,5,BK,T);blob(b,53,23,6,5.2,BK,T);
+ poly(b,[[50,19],[49,9],[55,18]],(x,y)=>BK[x<51?2:1]);
+ cap(b,55,25,62,28,3.8,2.6,[P.dk2,P.m1,P.m2,P.m3]);b.set(63,27,P.dk1);
+ eyes(b,[55],22,flare);b.rect(53,20,3,1,BK[0]);
+ b.rect(56,30,6,1,P.dk1);b.set(57,31,BONE[3]);b.set(60,31,BONE[3]);b.rect(57,32,3,1,P.r2);
+});}
+function wormHead(b,ox,oy){
+ cap(b,ox+28,oy+32,ox+46,oy+31,10.5,8,WORM);
+ blob(b,ox+49,oy+29,9,7,WORM,{tex:(x,y)=>hash(x,y,4)<.1?-1:0});
+ cap(b,ox+53,oy+31,ox+65,oy+33,5.5,4,WORM);
+ cap(b,ox+50,oy+38,ox+64,oy+37,2.8,1.8,[WORM[0],WORM[1],WORM[1],WORM[2]]);
+ b.rect(ox+54,oy+35,11,1,P.dk2);for(const x of [56,59,62,64])b.rect(ox+x,oy+35,1,2,BONE[3]);b.set(ox+58,oy+34,BONE[3]);b.set(ox+62,oy+34,BONE[3]);
+ blob(b,ox+51,oy+26,2.6,2.2,[P.dk2,P.f1,P.f3,P.f4]);b.set(ox+51,oy+26,P.dk1);b.set(ox+50,oy+25,P.f4);
+ b.set(ox+64,oy+31,P.dk2);b.set(ox+65,oy+32,P.dk2);
+ poly(b,[[ox+40,oy+23],[ox+30,oy+14],[ox+47,oy+22]],(x,y)=>WORM[x<ox+38?0:1]);poly(b,[[ox+46,oy+23],[ox+40,oy+15],[ox+52,oy+22]],WORM[1]);
+ b.set(ox+66,oy+38,P.r3);b.set(ox+67,oy+39,P.r2);b.set(ox+68,oy+38,P.r3);
+}
+
+/* =====================================================================
+   2. war: wagons, chariot, stakes, ladders, tower
+   ===================================================================== */
+function spokeWheel(b,cx,cy,r,ph){ // a side-on wheel, iron tyre, 8 spokes
+ for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=Math.hypot(x+.5,y+.5);if(d>r)continue;const lx=-(x+.5)/d,ly=-(y+.5)/d,l=clamp((lx*.5+ly*.62)*.5+.5,0,.99);
+  if(d>r-1.6)b.set(cx+x,cy+y,RAMP.iron[Math.floor(l*3)+1]);else if(d>r-4.2)b.set(cx+x,cy+y,RAMP.wood[Math.floor(l*3)+1]);else b.set(cx+x,cy+y,P.w1);}
+ for(let i=0;i<8;i++){const a=ph+i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);for(let t=2;t<r-3.5;t+=.5){const x=cx+c*t,y=cy+s*t;b.set(x,y,(c*-.5+s*-.62)>0?P.w4:P.w3);b.set(x+(Math.abs(s)>.7?1:0),y+(Math.abs(s)>.7?0:1),P.w2);}}
+ blob(b,cx,cy,3,3,[P.w2,P.w3,P.w4,P.w5]);b.set(cx,cy,P.m3);b.set(cx-1,cy-1,P.m4);}
+function chainLine(b,x0,y0,x1,y1,sag){const N=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/2));for(let i=0;i<=N;i++){const t=i/N,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t+Math.sin(t*Math.PI)*sag;b.set(x,y,i%2?P.m3:P.m4);b.set(x+(i%2?0:1),y+1,P.m1);}}
+function shieldDisc(b,cx,cy,r,col){for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=Math.hypot(x,y);if(d>r+.3)continue;const R=RAMP[col];const l=clamp((-x*.5-y*.62)/r*.5+.55,0,.99);b.set(cx+x,cy+y,d>r-1?RAMP.iron[Math.floor(l*3)+1]:R[Math.floor(l*3.9)]);}b.set(cx,cy,P.m5);b.set(cx-1,cy,P.m4);b.set(cx,cy-1,P.m4);}
+function wagonSide(col,up,ph){return mk(104,68,b=>{
+ const gy=65;
+ spokeWheel(b,28,gy-12,12,ph||0);
+ // bed and the near wheel's cousin behind
+ b.shade(10,32,86,16,RAMP.wood,{topHi:1});for(let x=14;x<94;x+=7)b.rect(x,33,1,14,P.w1);b.rect(10,32,86,1,P.w5);b.rect(10,47,86,1,P.w1);
+ for(const x of [18,52,86])b.rect(x,32,3,16,P.m2),b.rect(x,32,1,16,P.m3);
+ spokeWheel(b,78,gy-12,12,(ph||0)+.2);
+ b.rect(2,41,10,3,P.w3);b.rect(2,41,10,1,P.w4);b.rect(2,43,10,1,P.w1);b.rect(0,39,3,7,P.m2);b.rect(1,40,1,5,P.m4);          // tongue and yoke
+ // wall
+ if(up){b.shade(8,8,90,25,RAMP.wood,{topHi:1});for(let y=14;y<32;y+=6)b.rect(8,y,90,1,P.w1);for(let x=8;x<98;x+=11)b.rect(x,8,1,25,P.w1);
+  for(const x of [14,34,54,74,92])b.rect(x,8,3,25,P.m2),b.rect(x,8,1,25,P.m3);
+  for(const x of [26,46,66,84]){b.rect(x,17,6,2,P.out);b.set(x,16,P.w1);}
+  for(let x=10;x<96;x+=6){poly(b,[[x,8],[x+2,1],[x+4,8]],(px,py)=>px<x+2?P.w4:P.w2);b.set(x+2,1,P.m4);}
+  for(const [x,y] of [[22,24],[44,24],[64,24],[84,24]])shieldDisc(b,x,y,5,col);
+ }else{
+  b.shade(8,24,90,9,RAMP.wood,{topHi:1});for(let x=8;x<98;x+=11)b.rect(x,24,1,9,P.w1);b.rect(8,24,90,1,P.w5);
+  for(const x of [16,40,60,80])b.rect(x,24,3,9,P.m2);
+  for(const [x,h,lean] of [[20,26,-3],[26,30,-1],[48,27,2],[56,31,0],[76,28,-2],[84,24,3]]){b.line(x,24,x+lean,24-h+6,P.w3);b.set(x+lean,24-h+5,P.m5);b.set(x+lean,24-h+6,P.m4);}
+  b.shade(30,12,12,12,RAMP.wood,{topHi:1});b.rect(30,17,12,1,P.m2);b.shade(62,14,11,10,RAMP.wood);b.line(62,14,73,24,P.w1);
+  for(const x of [20,44,66,86])shieldDisc(b,x,38,5,col);   // shields hung on the sideboard
+ }
+ // hooks for the chain at both ends
+ b.rect(96,38,5,2,P.m3);b.set(100,40,P.m4);b.set(100,37,P.m3);
+ b.rect(8,35,0,0,P.out);
+ b.rect(8,46,90,2,P.w1);
+});}
+function wagonEnd(col,up){return mk(44,68,b=>{
+ b.rect(2,44,5,20,P.m2);b.rect(2,44,2,20,P.m3);b.rect(37,44,5,20,P.m2);b.rect(37,44,2,20,P.m1);
+ b.rect(2,40,40,5,P.w3);b.rect(2,40,40,1,P.w5);b.rect(2,44,40,1,P.w1);
+ b.shade(8,6,28,40,RAMP.wood,{topHi:1});for(let y=12;y<44;y+=6)b.rect(8,y,28,1,P.w1);for(const x of [8,22,35])b.rect(x,6,1,40,P.w1);
+ b.rect(8,20,28,3,P.m2);b.rect(8,20,28,1,P.m3);b.rect(8,34,28,3,P.m2);b.rect(8,34,28,1,P.m3);
+ for(let x=8;x<36;x+=5){poly(b,[[x,6],[x+2,0],[x+4,6]],(px,py)=>px<x+2?P.w4:P.w2);b.set(x+2,0,P.m4);}
+ shieldDisc(b,22,28,6,col);b.rect(14,12,2,6,P.out);b.rect(27,12,2,6,P.out);
+ b.rect(14,46,16,2,P.m2);b.set(22,48,P.m3);
+});}
+function wagon(col,up,ph){return wagonSide(col,up,ph);}
+
+function fortScene(){const W=360,H=210;return scene(W,H,'dirt',(g,sc)=>{
+ const wb=wagon('red',1,.3),wb2=wagon('red',1,.9),eL=wagonEnd('red',1),eR=wagonEnd('red',1);
+ const g2=(cx,gy,c)=>plant(g,c,cx,gy,64,0,sc,Math.round(c.width*.42));
+ // back wall
+ g2(180,92,wb);
+ // chained ends
+ g2(26,138,eL);g2(334,138,eR);
+ // banner
+ const bn=mk(20,60,b=>{b.rect(2,0,2,60,P.w3);b.rect(2,0,1,60,P.w4);b.rect(0,0,4,2,P.au3);b.shade(4,3,14,11,RAMP.red);for(let i=0;i<14;i+=3)b.rect(4+i,14,2,2-(i%2),RAMP.red[1]);b.rect(9,6,4,1,P.au3);b.rect(10,5,2,4,P.au3);});
+ plant(g,bn,180,128,58,0,sc,3);
+ // people inside
+ const ppl=[[96,128,SOLDIER('red')],[134,148,fig({mail:1,surcoat:'red',helm:1,bow:1,legs:RAMP.brown},'A')],[222,132,SOLDIER('red')],[262,150,fig({gambeson:1,surcoat:'red',helm:1,spear:1,legs:RAMP.brown},'A')],[162,150,fig({body:RAMP.brown,hair:'brown',carry:1},'A')]].sort((a,b)=>a[1]-b[1]);
+ ppl.forEach(p=>plant(g,p[2],p[0],p[1],59,0,sc,9));
+ // front row, with a gate
+ g2(60,196,wb2);g2(156,196,wb);g2(300,196,wb2);
+ // chains between wagon ends, drawn into a PB so they stay on the palette
+ const cb=new PB(W,H);
+ chainLine(cb,108,170,106,172,0);chainLine(cb,100,182,52,174,0);
+ chainLine(cb,14,150,18,170,3);chainLine(cb,18,126,14,98,2);chainLine(cb,346,150,342,170,3);chainLine(cb,342,126,346,98,2);
+ chainLine(cb,106,163,111,163,0);chainLine(cb,205,163,252,163,5);   // the gate chain hangs slack, open
+ cb.outline();g.drawImage(cb.canvas(),0,0);
+ const ln=(x,y)=>{const t=mk(3,3,b=>{b.rect(0,0,3,3,P.m3);},1);g.drawImage(t,x,y);};ln(104,163);ln(110,163);
+},21);}
+
+/* ---------- chariot: a small 3-D model baked to 8 facings x 4 wheel frames ---------- */
+const sdBox=(x,y,z,cx,cy,cz,hx,hy,hz)=>{const dx=Math.abs(x-cx)-hx,dy=Math.abs(y-cy)-hy,dz=Math.abs(z-cz)-hz;return Math.min(Math.max(dx,dy,dz),0)+Math.hypot(Math.max(dx,0),Math.max(dy,0),Math.max(dz,0));};
+const sdEll=(x,y,z,cx,cy,cz,a,b,c)=>{const px=(x-cx)/a,py=(y-cy)/b,pz=(z-cz)/c,k0=Math.hypot(px,py,pz),k1=Math.hypot(px/a,py/b,pz/c);return k0*(k0-1)/(k1||1e-6);};
+const sdCap=(x,y,z,ax,ay,az,bx,by,bz,r0,r1)=>{const pax=x-ax,pay=y-ay,paz=z-az,bax=bx-ax,bay=by-ay,baz=bz-az,h=clamp((pax*bax+pay*bay+paz*baz)/(bax*bax+bay*bay+baz*baz),0,1);return Math.hypot(pax-bax*h,pay-bay*h,paz-baz*h)-(r0+(r1-r0)*h);};
+let MAT=0;
+function chariotSdf(x,y,z,ph){let d=1e9,m=0;const u=(dd,mm)=>{if(dd<d){d=dd;m=mm;}};
+ // horse group (bounds first)
+ const dh=sdBox(x,y,z,34,28,0,32,30,8);
+ if(dh>3)u(dh,0);else{
+  u(sdEll(x,y,z,30,31,0,14,8.5,6),0);u(sdEll(x,y,z,20,30,0,9,9,6.4),0);u(sdEll(x,y,z,40,31,0,7,9,5.5),0);
+  u(sdCap(x,y,z,42,35,0,49,45,0,4.8,3.6),0);u(sdCap(x,y,z,49,45,0,58,39,0,3.6,2.4),0);u(sdEll(x,y,z,58.5,38.5,0,2.6,2.2,2.3),0);
+  u(sdCap(x,y,z,48,48,1.6,48,53,1.6,1,.5),1);u(sdCap(x,y,z,48,48,-1.6,48,53,-1.6,1,.5),1);
+  u(sdCap(x,y,z,41,40,0,47,49,0,1.7,1.4),1);u(sdCap(x,y,z,14,36,0,8,22,0,1.9,1.1),1);
+  for(const lz of [-3,3]){u(sdCap(x,y,z,40,26,lz,40,3,lz,2.5,1.4),0);u(sdCap(x,y,z,18,26,lz,17,3,lz,2.8,1.4),0);u(sdBox(x,y,z,40,1,lz,2,1.3,1.8),1);u(sdBox(x,y,z,17,1,lz,2,1.3,1.8),1);}
+  u(sdEll(x,y,z,53.5,44,2.7,1,1,.6),1);u(sdEll(x,y,z,53.5,44,-2.7,1,1,.6),1);
+  u(sdEll(x,y,z,41,31,0,1.3,9.6,6.6),6);u(sdCap(x,y,z,47,41,0,55,41,0,.5,.5),6);
+ }
+ u(sdCap(x,y,z,30,24,0,-2,19,0,1.2,1.2),2);                     // pole
+ // car group
+ const dc=sdBox(x,y,z,-14,22,0,13,20,11);
+ if(dc>3)u(dc,2);else{
+  u(sdBox(x,y,z,-14,15,0,9,.9,6.2),2);u(sdBox(x,y,z,-14,19,6.4,9,3.5,.7),2);u(sdBox(x,y,z,-14,19,-6.4,9,3.5,.7),2);u(sdBox(x,y,z,-5,20.5,0,.9,5.5,6.4),2);
+  u(sdCap(x,y,z,-14,10,-9,-14,10,9,1,1),3);
+  u(sdBox(x,y,z,-12,21.5,7.3,3.3,3.3,.5),4);u(sdBox(x,y,z,-12,21.5,-7.3,3.3,3.3,.5),4);u(sdBox(x,y,z,-12,21.5,7.8,1,1,.4),3);u(sdBox(x,y,z,-12,21.5,-7.8,1,1,.4),3);
+  // driver
+  u(sdCap(x,y,z,-14,23,0,-14,33,0,3.4,2.9),4);u(sdEll(x,y,z,-14,37,0,2.5,2.8,2.4),5);u(sdEll(x,y,z,-14,38.7,0,2.8,2.3,2.8),3);
+  u(sdCap(x,y,z,-14,31,3,-8,28,2.4,1.2,1.1),4);u(sdCap(x,y,z,-14,31,-3,-8,28,-2.4,1.2,1.1),4);u(sdCap(x,y,z,-8,28,0,45,44,0,.55,.55),6);
+  u(sdCap(x,y,z,-15,36,-5.8,-15,34,-5.8,0,0)+0,4);
+  // wheels
+  for(const wz of [-8.6,8.6]){const px=x+14,py=y-10,pz=z-wz,r=Math.hypot(px,py);
+   if(Math.hypot(r,pz)>13){u(Math.hypot(r,pz)-11.5,3);continue;}
+   const fell=Math.max(Math.abs(r-8.2)-1.1,Math.abs(pz)-1.2),tyre=Math.max(Math.abs(r-9.8)-.9,Math.abs(pz)-1.5),hub=Math.max(r-2.6,Math.abs(pz)-2);
+   let a=Math.atan2(py,px)-ph;a=((a%(Math.PI/4))+Math.PI/4)%(Math.PI/4)-Math.PI/8;const qx=r*Math.cos(a),qy=r*Math.sin(a);
+   const spoke=Math.max(Math.abs(qx-5.2)-3.4,Math.abs(qy)-.75,Math.abs(pz)-.8);
+   u(fell,2);u(tyre,3);u(hub,2);u(spoke,2);u(Math.max(r-1.2,Math.abs(pz)-2.6),3);}
+ }
+ MAT=m;return d;}
+const CH_RAMPS=col=>[[P.br1,P.br2,P.br3,P.br4],[P.dk1,P.dk2,P.hb,P.br1],RAMP.wood.slice(1,5),RAMP.iron.slice(0,4),RAMP[col],RAMP.skin,[P.w1,P.w2,P.k1,P.w4]];
+function chariotFrame(yawDeg,frame,col){
+ const Wd=112,Hd=104,pit=30*Math.PI/180,sp=Math.sin(pit),cp=Math.cos(pit),yaw=yawDeg*Math.PI/180,cy=Math.cos(yaw),sy=Math.sin(yaw),ph=frame*(Math.PI/4)/4;
+ const toL=(x,y,z)=>[x*cy-z*sy,y,x*sy+z*cy];
+ const dv=toL(0,-sp,-cp),Rl=toL(1,0,0),Ul=toL(0,cp,-sp),Tl=toL(0,sp,cp);
+ let Ll=toL(-.5,.7*cp+.55*sp,-.7*sp+.55*cp);const ln=Math.hypot(...Ll);Ll=Ll.map(v=>v/ln);
+ const RR=CH_RAMPS(col),b=new PB(Wd,Hd),ox=Wd*.46,oy=Hd-22,lo=[-30,0,-12],hi=[66,58,12];
+ for(let j=0;j<Hd;j++)for(let i=0;i<Wd;i++){const sx=i+.5-ox,sy2=oy-(j+.5);
+  const o=[Rl[0]*sx+Ul[0]*sy2+Tl[0]*300,Rl[1]*sx+Ul[1]*sy2+Tl[1]*300,Rl[2]*sx+Ul[2]*sy2+Tl[2]*300];
+  // ray vs the local bounding box
+  let t0=0,t1=1e9,ok=true;for(let a=0;a<3;a++){if(Math.abs(dv[a])<1e-6){if(o[a]<lo[a]||o[a]>hi[a]){ok=false;break;}}else{let ta=(lo[a]-o[a])/dv[a],tb=(hi[a]-o[a])/dv[a];if(ta>tb){const q=ta;ta=tb;tb=q;}t0=Math.max(t0,ta);t1=Math.min(t1,tb);}}
+  if(!ok||t0>t1)continue;
+  let t=t0,hit=false;for(let s=0;s<90&&t<=t1+1;s++){const d=chariotSdf(o[0]+dv[0]*t,o[1]+dv[1]*t,o[2]+dv[2]*t,ph);if(d<.2){hit=true;break;}t+=Math.max(d*.85,.12);}
+  if(!hit)continue;
+  const hx=o[0]+dv[0]*t,hy=o[1]+dv[1]*t,hz=o[2]+dv[2]*t;chariotSdf(hx,hy,hz,ph);const mat=MAT,e=.45;
+  let nx=chariotSdf(hx+e,hy,hz,ph)-chariotSdf(hx-e,hy,hz,ph),ny=chariotSdf(hx,hy+e,hz,ph)-chariotSdf(hx,hy-e,hz,ph),nz=chariotSdf(hx,hy,hz+e,ph)-chariotSdf(hx,hy,hz-e,ph);const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+  const lam=nx*Ll[0]+ny*Ll[1]+nz*Ll[2],R=RR[mat],k=clamp(Math.floor(clamp(lam*.55+.5,0,.999)*R.length+(hy<2&&mat===0?-1:0)),0,R.length-1);
+  b.set(i,j,R[k]);}
+ // a little cloth trim on the driver's cloak and a bright eye
+ b.outline();return b.canvas();}
+const FACINGS=['E','NE','N','NW','W','SW','S','SE'];
+
+/* ---------- cheval-de-frise ---------- */
+function chevalTile(){return mk(32,32,b=>{
+ // two crossed pairs along a beam; the stakes that point at you are short and dark
+ b.shade(0,19,32,6,RAMP.wood,{topHi:1});b.rect(0,19,32,1,P.w5);b.rect(0,24,32,1,P.w1);
+ for(const cx of [8,24]){
+  cap(b,cx-6,29,cx+6,9,1.7,1.5,RAMP.wood);cap(b,cx+6,29,cx-6,9,1.7,1.5,RAMP.wood);
+  poly(b,[[cx-8,10],[cx-5,8],[cx-5,12]],P.m4);poly(b,[[cx+8,10],[cx+5,8],[cx+5,12]],P.m4);b.set(cx-8,10,P.m5);b.set(cx+8,10,P.m5);
+  b.rect(cx-1,19,3,6,P.m2);b.rect(cx-1,19,1,6,P.m3);
+  cap(b,cx,24,cx,31,2.2,1.6,RAMP.wood);poly(b,[[cx-2,30],[cx+2,30],[cx,32]],P.m4);}
+ b.rect(15,19,2,6,P.m2);
+});}
+function chevalScene(){return scene(176,72,'dirt',(g,sc)=>{
+ // a ford: water across the top, a bank below
+ const w=new PB(176,26);for(let y=0;y<26;y++)for(let x=0;x<176;x++){const n=vn(x/8,y/4,91);w.set(x,y,RAMP.water[n<.35?0:n<.7?1:2]);}for(let i=0;i<9;i++)w.rect(hash(i,2,3)*160|0,hash(i,5,3)*24|0,5,1,P.wa4);
+ for(let x=0;x<176;x++)w.set(x,25-(hash(x,2,4)<.5?0:1),P.d1);g.drawImage(w.canvas(),0,0);
+ const c=chevalTile();for(let i=0;i<4;i++){shd(g,i*32+16+8,67,13,sc);g.drawImage(c,8+i*32,38+4);}
+ const s=SOLDIER('red');g.drawImage(s,2,8);
+});}
+
+/* ---------- siege ladder ---------- */
+function ladderPB(b,x0,y0,deg,len,hooks){const a=deg*Math.PI/180,c=Math.cos(a),s=-Math.sin(a),px=-s*4,py=c*4;
+ const rail=(k,c1,c2)=>{const ox=px*k,oy=py*k,xa=x0+ox,ya=y0+oy,xb=x0+c*len+ox,yb=y0+s*len+oy;b.line(xa,ya,xb,yb,c1);b.line(xa+1,ya,xb+1,yb,c1);b.line(xa,ya+1,xb,yb+1,c2);};
+ rail(-1,P.w2,P.w1);
+ for(let t=6;t<len-2;t+=8){b.line(x0+c*t-px,y0+s*t-py,x0+c*t+px,y0+s*t+py,P.w3);b.line(x0+c*t-px+1,y0+s*t-py,x0+c*t+px+1,y0+s*t+py,P.w4);}
+ rail(1,P.w4,P.w3);
+ b.rect(Math.round(x0-3),Math.round(y0+3),6,2,P.m2);
+ if(hooks){const xt=x0+c*len,yt=y0+s*len;b.line(xt,yt-4,xt+4,yt-2,P.m4);b.line(xt,yt+4,xt+4,yt+2,P.m3);}}
+function wallPB(b,x,y,w,h){b.rect(x,y,w,h,P.s3);for(let j=0;j<h;j+=8){b.rect(x,y+j,w,1,P.s1);for(let i=((j/8)%2)*6;i<w;i+=12)b.rect(x+i,y+j,1,8,P.s1);}b.rect(x,y,w,2,P.s5);for(let j=2;j<h;j+=8)b.rect(x,y+j,w,1,P.s4);b.rect(x,y,2,h,P.s4);b.rect(x+w-3,y,3,h,P.s2);
+ for(let i=0;i<w;i+=10){b.rect(x+i,y-8,6,8,P.s3);b.rect(x+i,y-8,6,1,P.s5);b.rect(x+i,y-8,1,8,P.s4);b.rect(x+i+5,y-8,1,8,P.s2);}}
+function ladderFrame(deg,fall,hooked){const c=document.createElement('canvas');c.width=192;c.height=144;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.drawImage(ground(192,144,'dirt',31).canvas(),0,0);
+ const wb=new PB(192,144);wallPB(wb,160,22,32,110);wb.outline();g.drawImage(wb.canvas(),0,0);
+ const gb=new PB(192,144);
+ if(fall===1)for(let i=0;i<5;i++){const a=(60+i*14)*Math.PI/180;gb.set(130+Math.cos(a)*118,130-Math.sin(a)*118,P.pl2);gb.set(130+Math.cos(a)*118+1,130-Math.sin(a)*118,P.pl1);}
+ if(fall===2)for(let i=0;i<7;i++){const a=(95+i*12)*Math.PI/180;gb.set(130+Math.cos(a)*(100+i),130-Math.sin(a)*(100+i),P.pl3);gb.set(130+Math.cos(a)*(100+i)+1,130-Math.sin(a)*(100+i),P.pl2);}
+ const lb=new PB(192,144);ladderPB(lb,130,130,deg,112,hooked);lb.outline();
+ shd(g,deg>150?70:128,134,deg>150?46:9,P.d1);
+ g.drawImage(gb.canvas(),0,0);g.drawImage(lb.canvas(),0,0);
+ if(fall===3){const d=new PB(192,144);for(const [x,y,r] of [[130,134,6],[40,134,7],[24,132,5],[60,135,5]]){blob(d,x,y,r,r*.55,[P.sd1,P.sd2,P.sd3,P.sd4],{mask:(px,py)=>hash(px,py,3)<.85});}g.drawImage(d.canvas(),0,0);}
+ if(fall===0)g.drawImage(SOLDIER('red',{spear:0,shield:'red'}),96,70);
+ return c;}
+
+/* ---------- siege tower ---------- */
+function towerPB(b,down){const TX=24,TW=104;
+ // wheels under
+ const wh=(cx)=>spokeWheel(b,cx,186,13,cx*.05);
+ b.shade(TX,40,TW,126,RAMP.brown,{topHi:1});
+ for(let y=48;y<166;y+=9){b.rect(TX,y,TW,1,P.br1);}for(let y=44;y<166;y+=9)b.rect(TX,y,TW,1,P.br4);
+ for(let y=46;y<166;y+=9)for(let x=TX+4;x<TX+TW;x+=14)if(hash(x,y,7)<.35)b.set(x,y,P.br2);
+ // frame posts, braces and lashings
+ for(const x of [TX,TX+TW/2-2,TX+TW-4]){b.shade(x,36,5,134,RAMP.wood,{topHi:1});}
+ b.rect(TX,36,TW+1,4,P.w3);b.rect(TX,36,TW+1,1,P.w5);
+ for(const y of [88,128,164])b.shade(TX,y,TW+1,5,RAMP.wood,{topHi:1});
+ b.line(TX+5,128,TX+TW/2-3,92,P.w3);b.line(TX+6,128,TX+TW/2-2,93,P.w2);b.line(TX+TW/2+3,92,TX+TW-5,128,P.w3);b.line(TX+TW/2+4,92,TX+TW-4,129,P.w2);
+ b.line(TX+5,166,TX+TW/2-3,132,P.w3);b.line(TX+6,166,TX+TW/2-2,133,P.w2);b.line(TX+TW/2+3,132,TX+TW-5,166,P.w3);b.line(TX+TW/2+4,132,TX+TW-4,167,P.w2);
+ for(const [x,y] of [[TX+2,60],[TX+2,110],[TX+2,146],[TX+TW-2,60],[TX+TW-2,110],[TX+TW-2,146]]){b.rect(x-1,y,3,2,P.ln2);b.rect(x-1,y+3,3,1,P.ln1);}
+ // loops and slits
+ for(const [x,y] of [[TX+20,60],[TX+44,60],[TX+20,104],[TX+44,104],[TX+20,142],[TX+44,142]]){b.rect(x,y,3,9,P.out);b.set(x,y,P.dk2);}
+ // fighting top
+ b.shade(TX-4,26,TW+9,12,RAMP.wood,{topHi:1});for(let x=TX-4;x<TX+TW+5;x+=9){b.rect(x,12,7,14,P.w2);b.rect(x,12,7,1,P.w4);b.rect(x,12,1,14,P.w3);b.rect(x+6,12,1,14,P.w1);}
+ for(let x=TX;x<TX+TW;x+=9)b.rect(x+7,24,2,2,P.out);
+ b.rect(TX+TW/2,-4,2,20,P.w3);b.shade(TX+TW/2+2,-3,16,10,RAMP.red);b.rect(TX+TW/2+8,-1,4,6,P.au3);
+ wh(TX+22);wh(TX+TW-18);b.rect(TX+4,168,TW-8,6,P.w2);b.rect(TX+4,168,TW-8,1,P.w4);
+ // hide skirt on the front, damp and dark
+ for(let y=60;y<150;y+=18)b.rect(TX+TW-6,y,6,12,P.br1);
+ // drawbridge hinge
+ b.rect(TX+TW-3,58,6,5,P.m2);b.set(TX+TW-1,60,P.m4);
+ const hx=TX+TW+3,hy=60;
+ if(down){ // lowered to the wall: planks across, chains from the top
+  b.shade(hx,hy,60,6,RAMP.wood,{topHi:1});for(let x=hx;x<hx+60;x+=6)b.rect(x,hy,1,6,P.w1);b.rect(hx+56,hy,4,6,P.m2);b.rect(hx,hy+5,60,1,P.m1);
+  chainLine(b,TX+TW-2,38,hx+58,hy,4);chainLine(b,TX+TW-5,38,hx+54,hy,6);
+ }else{ // raised, flat on the front face, a shield in front of the middle floor
+  b.shade(hx-4,34,8,62,RAMP.wood,{topHi:1});for(let y=36;y<96;y+=7)b.rect(hx-4,y,8,1,P.w1);b.rect(hx-4,38,8,2,P.m2);b.rect(hx-4,88,8,2,P.m2);
+  chainLine(b,hx-1,34,TX+TW-4,28,3);b.rect(hx-4,34,8,1,P.w5);
+ }}
+function towerScene(down){const W=down?250:160,H=210;return scene(W,H,'dirt',(g,sc)=>{
+ if(down){const w=new PB(W,H);wallPB(w,186,64,64,150);w.outline();g.drawImage(w.canvas(),0,0);}
+ shd(g,76,200,52,sc);
+ const t=new PB(W,H);towerPB(t,down);t.outline();g.drawImage(t.canvas(),0,0);
+ const s=SOLDIER('red');g.drawImage(s,down?150:132,down?1:141);
+},41);}
+
+/* =====================================================================
+   3. roofs: four materials, drawn as plans with the light from the top left
+   ===================================================================== */
+const ROOFS={
+ thatch: {cw:2,ch:9,name:'Thatch',who:'poor farmsteads and cottages, all cultures of the north',wall:'cob'},
+ shingle:{cw:4,ch:5,name:'Shingle',who:'timber houses of the northern towns',wall:'log'},
+ slate:  {cw:8,ch:7,name:'Slate',who:'manors, guild halls and the wealthy of the hill country',wall:'stone'},
+ tile:   {cw:8,ch:9,name:'Clay tile',who:'the wealthy, and every town of the south',wall:'plaster'}};
+function roofCell(mat,u,e,pxm,seed){ // colour index 0..3 and an optional special colour, e = distance up the slope from the eave
+ const R=ROOFS[mat],cw=Math.max(1,Math.round(R.cw*pxm/32)),ch=Math.max(1,Math.round(R.ch*pxm/32));let k=1,sp=null;
+ if(mat==='thatch'){const si=Math.floor(u/cw),sh=Math.floor(hash(si,0,seed)*ch),row=Math.floor((e+sh)/ch),f=(e+sh)%ch;k=1+(hash(si,row,seed)<.38?1:0);if(f===0)k-=1;else if(f===ch-1&&ch>2)k+=1;if(hash(u,e,seed+4)<.02&&pxm>=16)sp=P.mg2;if(pxm<16&&hash(u,e,seed+9)<.18)k-=1;}
+ else if(mat==='shingle'){const row=Math.floor(e/ch),off=Math.floor(hash(row,1,seed)*cw),si=Math.floor((u+off)/cw);k=1+(hash(si,row,seed)<.45?1:0);if((u+off)%cw===0&&cw>1)k-=1;if(e%ch===0)k-=1;else if(e%ch===ch-1&&ch>1)k+=1;if(pxm>=16&&hash(si,row,seed+2)<.06)k-=1;}
+ else if(mat==='slate'){const row=Math.floor(e/ch),off=((row%2)*(cw>>1)),si=Math.floor((u+off)/cw);k=1+(hash(si,row,seed)<.3?1:0);if((u+off)%cw===0&&cw>1)k-=1;if(e%ch===0)k-=1;else if(e%ch===ch-1&&ch>1)k+=1;if(hash(si,row,seed+6)<.05)k+=1;}
+ else{const row=Math.floor(e/ch),off=(row%2)*(cw>>1),cu=((u+off)%cw)/cw;k=1+(cu<.34?1:cu>.72?-1:0);if(e%ch===0)k-=1;else if(e%ch===ch-1&&ch>2)k+=1;if(hash(Math.floor((u+off)/cw),row,seed)<.14)k-=1;}
+ return [k,sp];}
+function ridgeCell(mat,u,t,rt,pxm,seed){ // t 0..rt-1 across the ridge, u along it
+ const top=t===0,bot=t===rt-1,R={thatch:RAMP.thatch,shingle:RAMP.shingle,slate:RAMP.slate,tile:RAMP.tile}[mat];let k=2;
+ if(mat==='thatch'){k=top?3:bot?1:2;if(pxm>=16&&u%8===0)return P.rd1;if(pxm>=16&&hash(u>>1,t,seed)<.2)k-=1;}
+ else if(mat==='shingle'){k=top?3:bot?1:2;if(pxm>=16&&u%16===0)return P.w1;if(pxm>=16&&u%16===8&&t===1)return P.m3;}
+ else if(mat==='slate'){const c=top?3:bot?1:2;if(pxm>=16&&u%12===0)return P.sl1;return RAMP.iron.slice(1,5)[c];}
+ else{const sw=Math.max(1,Math.round(8*pxm/32)),cu=(u%sw)/sw;k=top?3:bot?1:2;if(cu<.2&&pxm>=8)k-=1;if(cu>.55&&cu<.8)k+=0;else if(!top&&!bot&&cu>=.8)k-=1;if(pxm>=16&&u%8===7)return P.tc1;}
+ return R[clamp(k,0,3)];}
+function roofPlan(b,x0,y0,w,h,mat,pxm,seed,o){o=o||{};seed=seed||3;const R={thatch:RAMP.thatch,shingle:RAMP.shingle,slate:RAMP.slate,tile:RAMP.tile}[mat];
+ const rt=Math.max(1,Math.round(.22*pxm)),vg=Math.max(1,Math.round(.1*pxm)),mid=y0+(h>>1),r0=mid-(rt>>1),r1=r0+rt-1;
+ for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){
+  const u=(x-x0)%(o.period||99999),inRidge=y>=r0&&y<=r1;let c;
+  if(inRidge)c=ridgeCell(mat,u,y-r0,rt,pxm,seed);
+  else{const north=y<r0,e=north?y-y0:y0+h-1-y,cell=roofCell(mat,u,e,pxm,seed);
+   const idx=clamp(cell[0]+(north?1:0),0,3);c=cell[1]||R[idx];
+   if(e===0&&pxm>=16){c=mat==='thatch'?R[0]:RAMP.wood[north?2:1];}   // the eave's fascia and drip edge
+   if(e===1&&pxm>=16&&mat==='thatch')c=R[clamp(idx-1,0,3)];}
+  if(x<x0+vg&&pxm>=4)c=RAMP.wood[vg>2?[4,3,2][x-x0]:3];
+  if(x>=x0+w-vg&&pxm>=4)c=RAMP.wood[vg>2?[1,1,0][x0+w-1-x]:1];
+  b.set(x,y,c);}
+ if(mat==='tile'&&pxm>=16){for(let x=x0+vg;x<x0+w-vg;x+=2)b.set(x,r1+1,P.tc1);}
+}
+const WALL={cob:[P.pl1,P.pl2,P.pl3],log:[P.w2,P.w3,P.w4],stone:[P.s2,P.s3,P.s4],plaster:[P.pl2,P.pl3,P.pl4]};
+function chimney(b,x,y,w,h){b.shade(x,y,w,h,RAMP.stone,{topHi:1});b.rect(x+1,y+1,w-2,h-2,P.dk2);b.rect(x,y,w,1,P.s4);b.rect(x,y,1,h,P.s4);b.rect(x+w-1,y,1,h,P.s2);b.rect(x,y+h-1,w,1,P.s2);b.set(x+1,y+1,P.s1);}
+function houseField(mat,seed){const R=ROOFS[mat],rich=mat==='slate'||mat==='tile',wm=rich?7:mat==='shingle'?6.5:6,hm=rich?5:mat==='shingle'?4.5:4;
+ const ov=Math.round(.45*8),w=Math.round(wm*8)+ov*2,h=Math.round(hm*8)+ov*2,W=w+18,H=h+34,x0=8,y0=14;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.drawImage(ground(W,H,'grass',seed+40).canvas(),0,0);
+ // path to the door
+ const pb=new PB(W,H);for(let y=y0+h;y<H;y++)for(let x=x0+14;x<x0+22;x++)pb.set(x,y,hash(x,y,3)<.3?P.d3:P.d2);g.drawImage(pb.canvas(),0,0);
+ // cast shadow to the south-east
+ const sb=new PB(W,H);for(let y=y0+4;y<y0+h+7;y++)for(let x=x0+4;x<x0+w+6;x++)sb.set(x,y,P.g1);g.drawImage(sb.canvas(),0,0);
+ // wall under the south eave
+ const wb=new PB(W,H),wc=WALL[R.wall],wy=y0+h-6;
+ for(let y=wy;y<wy+13;y++)for(let x=x0+ov-1;x<x0+w-ov+1;x++){let k=1;if(R.wall==='log'){k=(y-wy)%3===0?0:(y-wy)%3===1?2:1;}else if(R.wall==='stone'){k=(Math.floor((y-wy)/4)+Math.floor((x+((y-wy>>2)%2)*3)/6))%2?1:2;if((y-wy)%4===0||(x+((y-wy>>2)%2)*3)%6===0)k=0;}else{k=hash(x,y,3)<.12?0:1;if(R.wall==='cob'&&hash(x,y,5)<.1)k=2;}
+  wb.set(x,y,wc[k]);}
+ if(R.wall==='plaster'||R.wall==='cob'){for(let x=x0+ov-1;x<x0+w-ov+1;x+=wm>6?14:12)wb.rect(x,wy,2,13,P.w2);wb.rect(x0+ov-1,wy+4,w-2*ov+2,1,P.w2);}
+ wb.rect(x0+ov-1,wy+12,w-2*ov+2,1,P.s1);
+ // door and window
+ wb.rect(x0+15,wy+3,6,10,P.out);wb.rect(x0+16,wy+4,4,9,P.w3);wb.rect(x0+16,wy+4,1,9,P.w4);wb.set(x0+19,wy+8,P.au3);
+ for(const wx of [x0+34,x0+w-30]){wb.rect(wx,wy+4,5,5,P.out);wb.rect(wx+1,wy+5,3,3,P.dk2);wb.set(wx+1,wy+5,P.wa3);wb.rect(wx-1,wy+9,7,1,P.w3);}
+ if(rich){wb.rect(x0+w-28,wy+3,6,10,P.out);wb.rect(x0+w-27,wy+4,4,9,P.w3);}
+ wb.outline();g.drawImage(wb.canvas(),0,0);
+ // the roof
+ const rb=new PB(W,H);roofPlan(rb,x0,y0,w,h,mat,8,seed);
+ const cx=x0+Math.round(w*.68),cy=y0+(h>>1)-5;chimney(rb,cx,cy,7,8);if(rich)chimney(rb,x0+Math.round(w*.25),cy+1,6,7);
+ if(mat==='tile'){rb.rect(x0+3,y0+(h>>1)-1,3,3,P.au2);rb.rect(x0+w-6,y0+(h>>1)-1,3,3,P.au2);}
+ if(mat==='thatch'){for(let i=0;i<5;i++)rb.set(cx+3+(i%2),cy-2-i,[P.sn2,P.sn1,P.ln1,P.ln2,P.ln3][i]);}
+ rb.outline();g.drawImage(rb.canvas(),0,0);
+ // a few leaves
+ const r=rng(seed);for(let i=0;i<5;i++){const x=r()*W|0,y=y0+h+8+(r()*(H-y0-h-9)|0);g.fillStyle=[P.lf2,P.lf3,P.lf1][i%3];g.fillRect(x,y,2,1);}
+ return c;}
+function houseCommand(mat,seed){const W=72,H=48,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.drawImage(ground(W,H,'grass',seed+70).canvas(),0,0);
+ const rd=new PB(W,H);for(let x=0;x<W;x++){const y=33+Math.round(Math.sin(x/9)*1.5);rd.rect(x,y,1,3,hash(x,y,2)<.3?P.d3:P.d2);}g.drawImage(rd.canvas(),0,0);
+ const rich=mat==='slate'||mat==='tile',L=[[3,5,15,9],[24,3,16,10],[46,6,12,8],[8,19,12,8],[30,20,17,10]];
+ if(!rich)L.pop();
+ const sb=new PB(W,H);L.forEach(l=>{for(let y=l[1]+1;y<l[1]+l[3]+2;y++)for(let x=l[0]+1;x<l[0]+l[2]+2;x++)sb.set(x,y,P.g1);});g.drawImage(sb.canvas(),0,0);
+ const rb=new PB(W,H);L.forEach((l,i)=>{roofPlan(rb,l[0],l[1],l[2],l[3],mat,2,seed+i);rb.rect(l[0]+Math.round(l[2]*.65),l[1]+(l[3]>>1)-1,2,2,P.s3);});rb.outline();g.drawImage(rb.canvas(),0,0);
+ return c;}
+function roofTileSet(mat,seed){const b=new PB(96,160);roofPlan(b,0,0,96,160,mat,32,seed,{period:32});
+ const c=document.createElement('canvas');c.width=96+8;c.height=160+16;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle=P.dk2;g.fillRect(0,0,c.width,c.height);
+ const src=b.canvas();for(let r=0;r<5;r++)for(let q=0;q<3;q++)g.drawImage(src,q*32,r*32,32,32,q*36,r*36,32,32);return c;}
+
+/* =====================================================================
+   4. logo: a pixel wordmark, a raven and falling leaves
+   ===================================================================== */
+const FONT={
+ A:['01110','10001','10001','11111','10001','10001','10001'],D:['11110','10001','10001','10001','10001','10001','11110'],
+ E:['11111','10000','10000','11110','10000','10000','11111'],F:['11111','10000','10000','11110','10000','10000','10000'],
+ G:['01111','10000','10000','10011','10001','10001','01111'],I:['11111','00100','00100','00100','00100','00100','11111'],
+ L:['10000','10000','10000','10000','10000','10000','11111'],N:['10001','11001','10101','10101','10011','10001','10001'],
+ R:['11110','10001','10001','11110','10100','10010','10001'],S:['01111','10000','10000','01110','00001','00001','11110'],
+ U:['10001','10001','10001','10001','10001','10001','01110'],V:['10001','10001','10001','10001','01010','01010','00100'],
+ ':':['0','0','1','0','0','1','0'],' ':['000','000','000','000','000','000','000']};
+function textMask(str,s){const cols=[];[...str].forEach((ch,i)=>{const g=FONT[ch];for(let x=0;x<g[0].length;x++){const col=[];for(let y=0;y<7;y++)col.push(g[y][x]==='1');cols.push(col);}if(i<str.length-1&&ch!==' '&&str[i+1]!==' ')cols.push(Array(7).fill(false));});
+ const w=cols.length*s,h=7*s;return {w,h,at:(x,y)=>x>=0&&y>=0&&x<w&&y<h&&cols[Math.floor(x/s)][Math.floor(y/s)]};}
+function inkWord(b,ox,oy,str,s,ramp,shadow){const m=textMask(str,s),n=ramp.length,d=Math.max(1,Math.round(s/4));
+ if(shadow)for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.at(x,y))b.set(ox+x+d,oy+y+d,shadow);
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){if(!m.at(x,y))continue;let k=Math.min(n-1,Math.floor((1-y/m.h)*(n-1)+.5));
+  if(!m.at(x-d,y)||!m.at(x,y-d))k=Math.min(n-1,k+1);else if(!m.at(x+d,y)||!m.at(x,y+d))k=Math.max(0,k-1);
+  b.set(ox+x,oy+y,ramp[k]);}
+ return m;}
+function leaf(ang,ramp,sz){sz=sz||9;return mk(sz,sz,b=>{const c=Math.cos(ang),s=Math.sin(ang),h=(sz-1)/2;
+ for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const dx=x-h,dy=y-h,u=dx*c+dy*s,v=-dx*s+dy*c,L=h*.95,Wd=h*.5*(1-(u/L)*(u/L)*.5);if(Math.abs(u)>L||Math.abs(v)>Wd)continue;
+  let k=v<0?2:1;if(u>0)k+=0;if(Math.abs(v)<.55)k=0;if(v<-Wd*.55)k=3;b.set(x,y,ramp[clamp(k,0,3)]);}
+ b.set(Math.round(h-c*h),Math.round(h-s*h),ramp[0]);},1);}
+const BKR=[P.dk1,P.dk2,P.m1,P.m2];
+function raven(perch){return mk(32,32,b=>{
+ if(perch){cap(b,0,29,31,27,1.6,1.4,RAMP.wood);b.rect(0,27,31,1,P.w4);}
+ // tail and far wing
+ poly(b,[[9,19],[1,27],[4,29],[13,23]],(x,y)=>BKR[x<5?1:2]);poly(b,[[13,19],[9,27],[12,28],[15,23]],BKR[1]);
+ // body: leaning forward, the chest out
+ cap(b,10,21,19,15,6,6.2,BKR);blob(b,18,15,7,6,BKR);
+ // folded wing with a blue sheen
+ cap(b,11,14,9,24,3.4,3,BKR,{tex:(x,y)=>hash(x,y>>1,3)<.2?-1:0});
+ for(const [x,y] of [[12,12],[13,12],[14,12],[11,14],[12,15],[11,18],[10,21]])b.set(x,y,P.b2);b.set(12,11,P.b3);b.set(13,11,P.b3);b.set(10,15,P.b3);
+ // head, a heavy beak and a bright eye
+ blob(b,22,9,4.8,4.4,BKR);
+ poly(b,[[25,7],[31,10],[26,13],[25,12]],(x,y)=>y<10?P.m3:y<12?P.m2:P.m1);b.set(30,10,P.m1);b.rect(25,10,5,1,P.dk1);
+ b.rect(22,7,2,2,P.pl3);b.set(23,7,P.out);b.set(22,7,P.f4);
+ // feet
+ b.rect(15,22,1,5,P.m2);b.rect(19,22,1,5,P.m2);b.rect(14,27,3,1,P.m2);b.rect(18,27,3,1,P.m2);
+});}
+function leafScatter(pb,list){list.forEach(l=>{const c=leaf(l[2],l[3],l[4]||9);pb.drawImage(upscale(c,l[5]||2),Math.round(l[0]),Math.round(l[1]));});}
+const LFA=[P.lf1,P.lf2,P.lf3,P.lf4],LFB=[P.r1,P.r2,P.r3,P.r4],LFC=[P.au1,P.au2,P.au3,P.f4];
+function lockup(dark){const W=720,H=176,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ const bg=dark?P.dk2:P.pl4;g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const w1=dark?LFA:LFB,w2=dark?LFC:[P.br1,P.w1,P.w2,P.w3];
+ const b=new PB(W,H);
+ inkWord(b,148,28,'FALLING LEAVES:',4,w1,dark?P.dk1:P.pl1);
+ inkWord(b,148,72,'RAVENSGUARD',8,w2,dark?P.dk1:P.pl1);
+ b.outline();b.outline();g.drawImage(b.canvas(),0,0);
+ const rv=upscale(raven(true),3);g.drawImage(rv,18,40);
+ leafScatter(g,[[470,10,.6,LFA,9,2],[586,14,2.2,dark?LFA:LFB,9,2],[684,8,1.2,LFC,7,2],[430,52,2.9,dark?LFA:LFB,7,2],[626,56,.2,LFA,9,2],[690,60,2.6,dark?LFC:LFA,7,2],[26,10,1.4,LFA,9,2],[120,126,.9,dark?LFB:LFA,7,2],[100,14,2.4,dark?LFC:LFB,7,2],[660,138,2.0,LFA,9,2],[560,150,.4,dark?LFB:LFA,7,2],[180,148,2.8,LFC,7,2]]);
+ return c;}
+function iconPB(dark){const c=document.createElement('canvas');c.width=32;c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ const b=new PB(32,32);
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++){const cut=(x<2&&y<2&&x+y<2)||(x>29&&y<2&&(31-x)+y<2)||(x<2&&y>29&&x+(31-y)<2)||(x>29&&y>29&&(31-x)+(31-y)<2);if(cut)continue;
+  const edge=x===0||y===0||x===31||y===31;b.set(x,y,edge?(dark?P.w2:P.w3):(x===1||y===1||x===30||y===30)?(dark?P.dk1:P.pl2):(dark?P.dk2:P.pl4));}
+ g.drawImage(b.canvas(),0,0);
+ const rv=raven(false);g.drawImage(rv,0,0);
+ leafScatter(g,[[3,3,.7,LFA,5,1],[24,18,2.3,dark?LFA:LFB,5,1]]);
+ return c;}
+
+/* =====================================================================
+   5. lay the sheets out, then check the palette
+   ===================================================================== */
+function step(name,fn){try{fn();}catch(e){console.error('v2 section failed: '+name+' '+e.message+' '+(e.stack||'').split('\n')[1]);}}
+const GY=70;
+step('draugr',()=>{const f=draugrF(),s=draugrS(),p=VILLAGER();
+ const c=scene(176,80,'cave',(g,sc)=>{metre(g,6,GY,2);plant(g,p,34,GY,59,0,sc,9);plant(g,f,86,GY,59,0,sc,9);plant(g,s,136,GY,59,0,sc,9);},5);
+ put('m-draugr',[[c,3,'<b>left to right:</b> villager, draugr from the front, draugr from the side. Ticks are 1 m and 2 m.']]);});
+step('cave',()=>{const f=caveF(),s=flipH(caveS()),p=VILLAGER();
+ const c=scene(280,80,'cave',(g,sc)=>{metre(g,6,GY,2);plant(g,p,34,GY,59,0,sc,9);plant(g,f,100,GY,60,0,sc,24);plant(g,s,206,GY,60,0,sc,40);},6);
+ put('m-cave',[[c,3,'<b>left to right:</b> villager, cave beast front (64×64), side (104×64). Shoulder height about 1.2 m.']]);});
+step('bog',()=>{const f=bogF(),s=bogS(),p=VILLAGER();
+ const c=scene(176,80,'bog',(g,sc)=>{metre(g,6,GY,2);plant(g,p,34,GY,59,0,sc,9);plant(g,f,86,GY,59,0,sc,0);plant(g,s,142,GY,59,0,sc,0);},7);
+ put('m-bog',[[c,3,'<b>left to right:</b> villager, bog-thing front, bog-thing side reaching to grapple. Only the upper body is ever on land.']]);});
+step('barghest',()=>{const a=barghestF(false),n=barghestF(true),s=barghestS(false),p=VILLAGER();
+ const c=scene(280,80,'dark',(g,sc)=>{metre(g,6,GY,2,P.s4);plant(g,p,34,GY,59,0,sc,9);plant(g,a,96,GY,61,0,sc,18);plant(g,n,166,GY,61,0,sc,18);plant(g,s,242,GY,61,0,sc,18);},8);
+ put('m-barghest',[[c,3,'<b>left to right:</b> villager, barghest by day (embers), barghest at night (eyes flaring, the fear shock), side view. Shoulder height about 0.9 m.']]);});
+step('lindworm',()=>{const st=lindStretch(),co=lindCoil(),p=VILLAGER();
+ const s1=scene(440,96,'cave',(g,sc)=>{plant(g,p,20,88,59,0,sc,9);g.drawImage(st,40,32);shd(g,230,88,170,sc);},9);
+ const s2=scene(256,140,'cave',(g,sc)=>{plant(g,p,20,128,59,0,sc,9);g.drawImage(co,40,6);},10);
+ put('m-worm-s',[[s1,2,'<b>stretched:</b> six 64×64 segments, tail on the left, head on the right, about 11 m with the head (9 m of body). Two small forelegs on the fifth segment.']]);
+ put('m-worm-c',[[s2,2,'<b>coiled:</b> the same segments with two bend pieces; the head, drawn mirrored, lies back along the body. How it rests in a flooded chamber.']]);});
+
+/* ---- war ---- */
+step('wagons',()=>{const mk1=(col,up,ph)=>{const w=wagon(col,up,ph);return scene(128,80,'dirt',(g,sc)=>plant(g,w,64,76,64,0,sc,46),col==='red'?3:col==='blue'?4:5);};
+ const e=wagonEnd('red',1);
+ put('w-wagon',[[mk1('red',0,.1),2,'<b>boards down:</b> Ravensguard red. Open bed, shields hung on the rail, spears bundled.'],[mk1('red',1,.4),2,'<b>boards up:</b> the wall raised, loopholes, sharpened tops.'],[mk1('blue',1,.8),2,'<b>House Vell</b> blue row.'],[mk1('green',1,.2),2,'<b>Ashby</b> green row.'],
+  [scene(64,80,'dirt',(g,sc)=>plant(g,e,32,76,64,0,sc,18),6),2,'<b>end view</b> as used on the short sides of a fort.']]);});
+step('fort',()=>{put('w-fort',[[fortScene(),2,'<b>wagon fort:</b> six wagons chained, boards up, banner and crew inside. The gate on the south side is a gap closed by a chain that can be dropped.']]);});
+step('chariot',()=>{const cols=8,rows=4,cw=112,chh=104;
+ const c=scene(cols*cw,rows*chh,'dirt',(g,sc)=>{for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){const f=chariotFrame(q*45,r,'red');shd(g,q*cw+cw*.46,r*chh+chh-18,26,sc);g.drawImage(f,q*cw,r*chh);}
+  g.fillStyle=P.dk2;for(let q=1;q<cols;q++)g.fillRect(q*cw,0,1,rows*chh);for(let r=1;r<rows;r++)g.fillRect(0,r*chh,cols*cw,1);},12);
+ put('w-chariot',[[c,2,'<b>columns:</b> facing E, NE, N, NW, W, SW, S, SE. <b>rows:</b> wheel frames 0 to 3.']]);});
+step('cheval',()=>{const t=chevalTile();
+ put('w-cheval',[[scene(40,48,'dirt',(g,sc)=>{shd(g,20,44,15,sc);g.drawImage(t,4,12);},13),4,'<b>one tile</b>, 32×32.'],[chevalScene(),3,'<b>four in a row</b> across a ford, with a soldier for scale.']]);});
+step('ladder',()=>{put('w-ladder',[[ladderFrame(75,0,true),2,'<b>1 raised:</b> hooked on the wall, a climber waits.'],[ladderFrame(90,1,false),2,'<b>2 pushed off:</b> the top leaves the wall.'],[ladderFrame(118,2,false),2,'<b>3 falling:</b> motion marks mark the swing.'],[ladderFrame(172,3,false),2,'<b>4 down:</b> dust where it lands.']]);});
+step('tower',()=>{put('w-tower',[[towerScene(false),2,'<b>bridge up:</b> a shield on the front, a soldier waiting.'],[towerScene(true),2,'<b>bridge down:</b> chained, resting on the wall top, a soldier crossing.']]);});
+
+/* ---- roofs ---- */
+step('roofs',()=>{const host=document.getElementById('roofs');
+ ['thatch','shingle','slate','tile'].forEach((m,i)=>{const R=ROOFS[m],blk=document.createElement('div');blk.className='block';
+  blk.innerHTML='<h3>'+R.name+' · '+R.who+'</h3><div class="scroll"><div class="row top"></div></div>';host.appendChild(blk);
+  const row=blk.querySelector('.row');
+  [[roofTileSet(m,5+i*4),2,'<b>tile set</b> 32×32: eave, slope, ridge, slope, eave down; gable end, open, gable end across.'],[houseField(m,3+i*3),4,'<b>Field zoom</b>, 8 px a metre.'],[houseCommand(m,2+i),4,'<b>Command zoom</b>, 2 px a metre.']].forEach(a=>row.appendChild(figure(a[0],a[1],a[2])));});});
+
+/* ---- logo ---- */
+step('logo',()=>{put('l-dark',[[lockup(true),1,'<b>on dark</b> (title screen, loading screen). 720×176, drawn on a 4 px and 8 px grid with a 3 px raven.']]);
+ put('l-light',[[lockup(false),1,'<b>on light</b> (manual, print, parchment).']]);
+ const id=iconPB(true),il=iconPB(false);
+ put('l-icons',[[iconPB(true),1,'<b>icon</b> 32×32, dark'],[upscale(id,1),4,'<b>4×</b>'],[iconPB(false),1,'<b>icon</b> 32×32, light'],[iconPB(false),4,'<b>4×</b>']]);});
+
+/* ---- palette check: every opaque pixel on the page must be a palette colour ---- */
+step('check',()=>{const ok=new Set(Object.values(P).map(h=>(C(h)[0]<<16)|(C(h)[1]<<8)|C(h)[2]));let bad=0;const seen={};
+ document.querySelectorAll('canvas').forEach(cv=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;for(let i=0;i<d.length;i+=4){if(d[i+3]===0)continue;const k=(d[i]<<16)|(d[i+1]<<8)|d[i+2];if(!ok.has(k)&&!seen[k]){seen[k]=1;bad++;}}});
+ window.__paletteBad=bad;if(bad)console.error('v2 palette check: '+bad+' off-palette colours: '+Object.keys(seen).slice(0,6).map(k=>'#'+(+k).toString(16).padStart(6,'0')).join(' '));});
+})();
+</script>
