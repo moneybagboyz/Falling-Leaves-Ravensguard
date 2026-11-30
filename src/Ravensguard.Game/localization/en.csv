@@ -1620,12 +1620,14 @@ AP_ADD_TRAIN,Train
 AP_ADD_REST,Rest
 AP_ADD_TRAVEL,Travel
 AP_ADD_TRADE,Trade route
+AP_ADD_AMBITION,My ambition
 AP_D_WORK,Work for pay
 AP_D_GUARD,Guard the town
 AP_D_TRAIN,Train {0}
 AP_D_REST,Rest and recover
 AP_D_TRAVEL,Travel to {0}
 AP_D_TRADE,Trade route
+AP_D_AMBITION,Pursue my ambition
 AP_PICK,Pick a directive on the left.
 AP_K_WORK,"Takes the best-paying job on the board each morning, does it, eats, sleeps."
 AP_K_TRADEROUTE,"Buys goods at one town and sells them at the other, when the margin is worth the road."
@@ -1634,8 +1636,8 @@ AP_K_TRAIN,"Practises the skill, then takes work that teaches it."
 AP_K_GUARD,Takes watch jobs at the post and sleeps in the off hours.
 AP_K_ESCORT,Walks beside a person and shares their road.
 AP_K_REST,"Goes to bed, eats and dresses wounds until healed."
-AP_K_TEND,Tend your own fields and business: a later phase.
-AP_K_PURSUEAMBITION,Pursue an ambition step: a later phase.
+AP_K_TEND,"Minds your own stall: opens it, serves buyers and restocks it from your store."
+AP_K_PURSUEAMBITION,"Works towards your ambition's next step: a job, trade, training or travel."
 AP_TO,To
 AP_AT,At
 AP_FROM,From

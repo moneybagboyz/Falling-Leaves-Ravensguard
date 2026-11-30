@@ -126,6 +126,7 @@ public partial class AutopilotPanel : Control
         Add("AP_ADD_REST", () => { var d = Directive.Rest(); d.Name = L.T("AP_D_REST"); return d; });
         Add("AP_ADD_TRAVEL", () => { var p = places.FirstOrDefault(); var d = Directive.TravelTo(p.X, p.Y, p.Name ?? ""); d.Name = L.F("AP_D_TRAVEL", p.Name ?? "?"); return d; });
         Add("AP_ADD_TRADE", () => { var d = Directive.TradeRoute(places.Count > 0 ? places[0].Settlement : 0, places.Count > 1 ? places[1].Settlement : 0, _h.GoodId("wheat"), 20_000, 100); d.Name = L.T("AP_D_TRADE"); return d; });
+        Add("AP_ADD_AMBITION", () => Directive.Pursue(L.T("AP_D_AMBITION")));
         _queueBox.AddChild(add);
     }
 

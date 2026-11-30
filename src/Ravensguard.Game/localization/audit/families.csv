@@ -18,7 +18,7 @@ jl_,line,800,112,"Justice: crimes, sentences, the court screen and the gaol",
 HERO_,line,800,109,"Hero desk results: the lines the sim returns for the hero actions (trade, work, site, abroad)",
 in_,wrap,560,108,"Industry, wills and inheritance panels",
 sl_,line,800,107,"Bondage screen: kinds, laws, origins, treatment and work",
-AP_,line,800,106,"Autopilot panel: limits, interrupts and the verbs",
+AP_,line,800,108,"Autopilot panel: limits, interrupts and the verbs",two rows for the pursue-my-ambition button (playtest build)
 dp_,line,800,103,"Diplomacy and the faction screen: acts, refusals and the pact kinds",
 px_,wrap,560,103,Prospecting and extraction: the prospect panel and the extraction desk,
 tr_,line,800,102,"Treatment screen: the verbs, wounds, dressings and states",
