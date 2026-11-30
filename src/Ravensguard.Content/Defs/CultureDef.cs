@@ -55,4 +55,13 @@ public sealed record CultureDef : ContentDef
     public string Gaming { get; init; } = "licensed";
     /// <summary>P8-LV-3: the culture's law of the baths (the stews): the same three values as <see cref="Gaming"/>.</summary>
     public string Stews { get; init; } = "banned";
+    /// <summary>P8-PP-1e: how the culture's people look (view only): weights over hair colours and skin tones (names as in the rig's looks); absent means the plain mix.</summary>
+    public CultureLooksDef? Looks { get; init; }
+}
+
+/// <summary>Weights over hair colours (black, dark_brown, brown, auburn, red, blonde, grey, white) and skin tones (pale, fair, olive, brown, dark) for a culture's people.</summary>
+public sealed record CultureLooksDef
+{
+    public Dictionary<string, int> Hair { get; init; } = [];
+    public Dictionary<string, int> Skin { get; init; } = [];
 }

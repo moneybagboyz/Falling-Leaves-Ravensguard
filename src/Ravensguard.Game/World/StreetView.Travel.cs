@@ -547,7 +547,9 @@ public partial class StreetView
                 want.Add(id);
                 if (!_castActors.TryGetValue(id, out var a))
                 {
-                    a = new RigActor(_rig, OutfitFor(arch.GetValueOrDefault(id, groupArch))); _ysort.AddChild(a); _castActors[id] = a;
+                    string oc = OutfitFor(arch.GetValueOrDefault(id, groupArch));
+                    var capp = Ravensguard.Sim.People.Appearance.Of(id, Ravensguard.Sim.People.Sex.Male, -1);        // P8-PP-1e: their own hair, colour and skin from their id
+                    a = new RigActor(_rig, oc, PeopleLooks.WithHair(_rig.Outfits[oc], capp)); a.Paint(capp); _ysort.AddChild(a); _castActors[id] = a;
                 }
                 var (hx, hy) = _world.WorldMm; double ox = (i % 3 - 1) * 1.1, oy = (i / 3) * 1.0 - 0.5;
                 a.Position = new Vector2((float)Math.Round((ev.SpawnXMm / 1000.0 + ox) * Tile), (float)Math.Round((ev.SpawnYMm / 1000.0 + oy) * Tile));

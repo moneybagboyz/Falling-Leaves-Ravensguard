@@ -34,7 +34,7 @@ public sealed class CaravanSprites
             {
                 var key = (c.Id, p.Kind, p.Index);
                 _seen.Add(key);
-                if (!_nodes.TryGetValue(key, out var node)) { node = Make(p.Kind); _nodes[key] = node; _parent.AddChild(node); }
+                if (!_nodes.TryGetValue(key, out var node)) { node = Make(p.Kind, c.Id.Value * 31UL + (ulong)p.Index + 1UL); _nodes[key] = node; _parent.AddChild(node); }
                 float px = (float)((p.XMm / 1000.0 - originXM) * Tile), py = (float)((p.YMm / 1000.0 - originYM) * Tile);
                 node.Position = new Vector2(Mathf.Round(px), Mathf.Round(py));
                 node.Visible = visible;
@@ -49,13 +49,21 @@ public sealed class CaravanSprites
             if (!_seen.Contains(key)) { _nodes[key].QueueFree(); _nodes.Remove(key); }
     }
 
-    Node2D Make(LivePartKind kind)
+    /// <summary>A rig figure with its own hair, colour and skin from a stable id (P8-PP-1e).</summary>
+    RigActor Person(string outfit, ulong id)
+    {
+        var app = Ravensguard.Sim.People.Appearance.Of(id, Ravensguard.Sim.People.Sex.Male, -1);
+        var a = new RigActor(_rig, outfit, PeopleLooks.WithHair(_rig.Outfits[outfit], app)); a.Paint(app);
+        return a;
+    }
+
+    Node2D Make(LivePartKind kind, ulong who)
     {
         switch (kind)
         {
-            case LivePartKind.Master: return new RigActor(_rig, "traveller");
-            case LivePartKind.Driver: return new RigActor(_rig, "peasant");
-            case LivePartKind.Guard: return new RigActor(_rig, "spearman");
+            case LivePartKind.Master: return Person("traveller", who);
+            case LivePartKind.Driver: return Person("peasant", who);
+            case LivePartKind.Guard: return Person("spearman", who);
             default:
             {
                 string id = kind switch { LivePartKind.OxWagon => "object.cart_goods", LivePartKind.Cart => "object.cart_barrels", LivePartKind.PackHorse => "object.draught_horse", _ => "object.draught_ox" };

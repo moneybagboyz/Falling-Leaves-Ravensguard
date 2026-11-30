@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Ravensguard.Content;
 using Ravensguard.Sim.People;
 
 namespace Ravensguard.Game.World;
@@ -19,6 +20,33 @@ public static class PeopleLooks
         int at = l.IndexOf("body");
         l.Insert(at + 1, "hair_" + Appearance.HairStyles[style]);
         return [.. l];
+    }
+
+    static readonly string[] BodyArmour = ["mail", "plate", "surcoat", "gambeson"];
+
+    /// <summary>
+    /// A woman's layers: with no body armour (mail, plate, a surcoat or a gambeson) the tunic is her dress; with none of either she gets the dress after the shirt. In armour she stays in armour. Men's layers are returned as they are.
+    /// </summary>
+    public static string[] Gown(IEnumerable<string> layers, bool female)
+    {
+        var l = layers.ToList();
+        if (!female || l.Any(x => System.Array.IndexOf(BodyArmour, x) >= 0)) return [.. l];
+        int t = l.IndexOf("tunic");
+        if (t >= 0) { if (l.Contains("dress")) l.RemoveAt(t); else l[t] = "dress"; }
+        else if (!l.Contains("dress")) l.Insert(System.Math.Max(l.IndexOf("linen"), l.IndexOf("body")) + 1, "dress");
+        return [.. l];
+    }
+
+    static ContentDatabase? _biasDb;
+    static readonly Dictionary<int, Appearance.Bias?> _bias = new();
+    /// <summary>The look bias of a culture index (its content's <c>looks</c> weights), or null for the plain mix. Cached per content database.</summary>
+    public static Appearance.Bias? BiasOf(ContentDatabase? db, int culture)
+    {
+        if (db == null || culture < 0) return null;
+        if (!ReferenceEquals(db, _biasDb)) { _bias.Clear(); _biasDb = db; }
+        if (_bias.TryGetValue(culture, out var b)) return b;
+        var l = Ravensguard.Sim.Faith.ReligionBook.CultureOf(db, culture)?.Looks;
+        return _bias[culture] = l == null ? null : Appearance.Bias.FromMaps(l.Hair, l.Skin);
     }
 
     /// <summary>A stable number for a name (string.GetHashCode differs between runs).</summary>

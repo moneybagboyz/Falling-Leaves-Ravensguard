@@ -15,6 +15,11 @@ public sealed record FighterKit
 {
     public string Name { get; init; } = "";
     public int Team { get; init; }
+    /// <summary>View only (P8-PP-1e): the person's sex and age in years (0: unknown), which with <see cref="Person"/> pick the figure's hair, colour and skin. Not part of the fight.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Female { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int AgeYears { get; init; }
     /// <summary>The person this fighter is (the wound book key); 0 for a harness fighter (the book is the fight's own).</summary>
     public ulong Person { get; init; }
     /// <summary>The weapon in hand; null for bare hands (an improvised object, if any, is held instead).</summary>
